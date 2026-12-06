@@ -70,6 +70,9 @@ class PreferencesFragment :
             childFragmentOnBackPressedCallback.isEnabled = childFragmentManager.backStackEntryCount > 0
         }
 
+    private var bigScreenCallbacks: FragmentManager.FragmentLifecycleCallbacks? = null
+    private var bigScreenBackStackListener: FragmentManager.OnBackStackChangedListener? = null
+
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
@@ -87,6 +90,10 @@ class PreferencesFragment :
     override fun onDestroyView() {
         super.onDestroyView()
         childFragmentManager.removeOnBackStackChangedListener(childBackStackListener)
+        bigScreenCallbacks?.let(childFragmentManager::unregisterFragmentLifecycleCallbacks)
+        bigScreenCallbacks = null
+        bigScreenBackStackListener?.let(childFragmentManager::removeOnBackStackChangedListener)
+        bigScreenBackStackListener = null
     }
 
     override fun onPreferenceStartFragment(
@@ -170,7 +177,7 @@ class PreferencesFragment :
         if (!settingsIsSplit) return
 
         // Configure the toolbars
-        childFragmentManager.registerFragmentLifecycleCallbacks(
+        val callbacks =
             object : FragmentManager.FragmentLifecycleCallbacks() {
                 override fun onFragmentViewCreated(
                     fm: FragmentManager,
@@ -194,12 +201,7 @@ class PreferencesFragment :
                         view.findViewById<MaterialToolbar>(R.id.toolbar)?.navigationIcon = null
                     }
                 }
-            },
-            false,
-        )
 
-        childFragmentManager.registerFragmentLifecycleCallbacks(
-            object : FragmentManager.FragmentLifecycleCallbacks() {
                 override fun onFragmentCreated(
                     fm: FragmentManager,
                     fragment: Fragment,
@@ -210,18 +212,21 @@ class PreferencesFragment :
                     val key = getHeaderKeyForFragment(fragment) ?: return
                     (headerFragment as? HeaderFragment)?.highlightPreference(key)
                 }
-            },
-            false,
-        )
+            }
+        bigScreenCallbacks = callbacks
+        childFragmentManager.registerFragmentLifecycleCallbacks(callbacks, false)
 
         // Configure headers highlight
-        childFragmentManager.addOnBackStackChangedListener {
-            val headerFragment = childFragmentManager.findFragmentById(R.id.lateral_nav_container)
-            if (headerFragment !is HeaderFragment) return@addOnBackStackChangedListener
-            val fragment = childFragmentManager.findFragmentById(R.id.settings_container) ?: return@addOnBackStackChangedListener
-            val key = getHeaderKeyForFragment(fragment) ?: return@addOnBackStackChangedListener
-            headerFragment.highlightPreference(key)
-        }
+        val listener =
+            FragmentManager.OnBackStackChangedListener {
+                val headerFragment = childFragmentManager.findFragmentById(R.id.lateral_nav_container)
+                if (headerFragment !is HeaderFragment) return@OnBackStackChangedListener
+                val fragment = childFragmentManager.findFragmentById(R.id.settings_container) ?: return@OnBackStackChangedListener
+                val key = getHeaderKeyForFragment(fragment) ?: return@OnBackStackChangedListener
+                headerFragment.highlightPreference(key)
+            }
+        bigScreenBackStackListener = listener
+        childFragmentManager.addOnBackStackChangedListener(listener)
     }
 
     private fun setFadeTransition(fragmentTransaction: FragmentTransaction) {
