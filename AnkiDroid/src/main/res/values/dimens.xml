@@ -6,9 +6,11 @@
     <!-- Top margin for action bar subtitles -->
     <dimen name="action_bar_subtitle_top_margin">-3dp</dimen>
 
-    <!-- Match 56dp default ActionBar height on portrait orientation -->
-    <dimen name="nav_drawer_margin_offset">-8dp</dimen>
     <dimen name="nav_drawer_width">280dp</dimen>
+    <dimen name="nav_drawer_surface_radius">28dp</dimen>
+    <dimen name="nav_drawer_card_radius">16dp</dimen>
+    <dimen name="nav_drawer_card_margin">12dp</dimen>
+    <dimen name="nav_drawer_item_radius">24dp</dimen>
 
     <!-- Material design dialogs -->
     <dimen name="dialog_frame_margin">24dp</dimen>

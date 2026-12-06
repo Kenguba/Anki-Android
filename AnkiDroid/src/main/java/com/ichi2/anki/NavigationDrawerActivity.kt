@@ -11,11 +11,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
 import android.view.LayoutInflater
-import android.view.MenuItem
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.CallSuper
+import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.ActionBarDrawerToggle
@@ -25,11 +27,11 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.get
-import androidx.core.view.size
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.ClosableDrawerLayout
@@ -37,7 +39,6 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.navigation.NavigationView
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.NoteEditorFragment.Companion.NoteEditorCaller
 import com.ichi2.anki.common.android.animationEnabled
@@ -58,8 +59,7 @@ import com.ichi2.anki.common.android.R as CommonR
 
 abstract class NavigationDrawerActivity(
     @LayoutRes contentLayoutId: Int? = null,
-) : AnkiActivity(contentLayoutId),
-    NavigationView.OnNavigationItemSelectedListener {
+) : AnkiActivity(contentLayoutId) {
     /**
      * Navigation Drawer
      */
@@ -69,7 +69,9 @@ abstract class NavigationDrawerActivity(
 
     // Navigation drawer list item entries
     lateinit var drawerLayout: DrawerLayout
-    private var navigationView: NavigationView? = null
+    private var navigationDrawerContainer: View? = null
+    private val drawerRows = linkedMapOf<Int, View>()
+    private var selectedNavItemId = -1
     lateinit var drawerToggle: ActionBarDrawerToggle
         private set
 
@@ -149,7 +151,10 @@ abstract class NavigationDrawerActivity(
     /** Whether android:fitsSystemWindows="true" should be applied to the navigation drawer  */
     protected open fun fitsSystemWindows(): Boolean = true
 
-    fun navDrawerIsReady(): Boolean = navigationView != null
+    fun navDrawerIsReady(): Boolean = navigationDrawerContainer != null
+
+    /** Base usable drawer width before system-bar start insets; overridden by drawer mode settings (4B). */
+    protected open fun resolveDrawerBaseWidthPx(): Int = resources.getDimensionPixelSize(R.dimen.nav_drawer_width)
 
     // Navigation drawer initialisation
     @Suppress("DEPRECATION", "API35 properly handle edge-to-edge")
@@ -166,11 +171,9 @@ abstract class NavigationDrawerActivity(
             ),
         )
         // Setup toolbar and hamburger
-        navigationView =
-            drawerLayout.findViewById<NavigationView>(R.id.navdrawer_items_container).apply {
-                setNavigationItemSelectedListener(this@NavigationDrawerActivity)
-                menu.findItem(R.id.nav_decks)?.title = TR.actionsDecks()
-                menu.findItem(R.id.nav_stats)?.title = TR.statisticsTitle()
+        navigationDrawerContainer =
+            drawerLayout.findViewById<View>(R.id.navdrawer_items_container).apply {
+                bindDrawerRows(this)
                 setupDrawerInsets(this)
             }
         val toolbar: Toolbar? = mainView.findViewById(R.id.toolbar)
@@ -226,28 +229,65 @@ abstract class NavigationDrawerActivity(
         enablePostShortcut(this)
     }
 
-    /**
-     * Edge to edge: the header image and rows extend to the window edge. The text labels
-     * are not drawn underneath the system UI.
-     */
-    private fun setupDrawerInsets(navigationView: NavigationView) {
-        val contentWidth = resources.getDimensionPixelSize(R.dimen.nav_drawer_width)
-        val itemPadding = navigationView.itemHorizontalPadding
-        val dividerInset = navigationView.dividerInsetStart
-        // setting the values below requests a layout: only do so if the inset changed
-        var appliedStartInset = -1
-        ViewCompat.setOnApplyWindowInsetsListener(navigationView) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            // the top is not inset: the header image is meant to draw under the status bar
-            view.updatePadding(bottom = bars.bottom)
+    private fun bindDrawerRows(container: View) {
+        drawerRows.clear()
+        bindRow(container, R.id.nav_decks, R.id.nav_decks, R.drawable.ic_list_black, TR.actionsDecks(), true)
+        val browserLabel = getString(CommonString.card_browser)
+        bindRow(container, R.id.drawer_item_browser, R.id.nav_browser, R.drawable.ic_flashcard_black, browserLabel, true)
+        bindRow(container, R.id.drawer_item_stats, R.id.nav_stats, R.drawable.ic_bar_chart_black, TR.statisticsTitle(), true)
+        bindRow(container, R.id.nav_settings, R.id.nav_settings, R.drawable.ic_settings_black, getString(CommonString.settings), false)
+        bindRow(container, R.id.nav_help, R.id.nav_help, R.drawable.ic_help_black, getString(CommonString.help), false)
+    }
 
-            // Widen by the start inset, so the usable width is unchanged.
-            val startInset = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) bars.right else bars.left
+    private fun bindRow(
+        container: View,
+        viewId: Int,
+        itemId: Int,
+        @DrawableRes iconRes: Int,
+        label: CharSequence,
+        checkable: Boolean,
+    ) {
+        val row = container.findViewById<View>(viewId) ?: return
+        row.findViewById<ImageView>(R.id.drawer_row_icon).setImageResource(iconRes)
+        row.findViewById<TextView>(R.id.drawer_row_label).text = label
+        row.setOnClickListener { onDrawerItemClicked(itemId) }
+        if (checkable) {
+            ViewCompat.setAccessibilityDelegate(
+                row,
+                object : AccessibilityDelegateCompat() {
+                    override fun onInitializeAccessibilityNodeInfo(
+                        host: View,
+                        info: AccessibilityNodeInfoCompat,
+                    ) {
+                        super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.isCheckable = true
+                        info.isChecked = host.isSelected
+                    }
+                },
+            )
+        }
+        drawerRows[itemId] = row
+    }
+
+    /** Edge to edge: extend drawer surface under system bars while keeping cards inside safe insets. */
+    private fun setupDrawerInsets(container: View) {
+        if (fitsSystemWindows()) return
+        val content = container.findViewById<View>(R.id.navdrawer_content)
+        val cardMargin = resources.getDimensionPixelSize(R.dimen.nav_drawer_card_margin)
+        var appliedStartInset = -1
+        ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val isRtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val startInset = if (isRtl) bars.right else bars.left
+            content.updatePadding(
+                left = cardMargin + if (isRtl) 0 else startInset,
+                top = bars.top,
+                right = cardMargin + if (isRtl) startInset else 0,
+                bottom = cardMargin + bars.bottom,
+            )
             if (startInset != appliedStartInset) {
                 appliedStartInset = startInset
-                navigationView.itemHorizontalPadding = itemPadding + startInset
-                navigationView.dividerInsetStart = dividerInset + startInset
-                view.updateLayoutParams { width = contentWidth + startInset }
+                view.updateLayoutParams { width = resolveDrawerBaseWidthPx() + startInset }
             }
             insets
         }
@@ -268,18 +308,14 @@ abstract class NavigationDrawerActivity(
      * Sets selected navigation drawer item
      */
     protected fun selectNavigationItem(itemId: Int) {
-        val menu = navigationView!!.menu
         if (itemId == -1) {
-            for (i in 0 until menu.size) {
-                menu[i].isChecked = false
-            }
+            selectedNavItemId = -1
+            drawerRows.values.forEach { it.isSelected = false }
+        } else if (drawerRows.containsKey(itemId)) {
+            selectedNavItemId = itemId
+            drawerRows.forEach { (id, row) -> row.isSelected = id == itemId }
         } else {
-            val item = menu.findItem(itemId)
-            if (item != null) {
-                item.isChecked = true
-            } else {
-                Timber.e("Could not find item %d", itemId)
-            }
+            Timber.e("Could not find item %d", itemId)
         }
     }
 
@@ -371,11 +407,11 @@ abstract class NavigationDrawerActivity(
         }
     }
 
-    override fun onNavigationItemSelected(item: MenuItem): Boolean {
+    private fun onDrawerItemClicked(itemId: Int) {
         // Don't do anything if user selects already selected position
-        if (item.isChecked) {
+        if (itemId == selectedNavItemId) {
             closeDrawer()
-            return true
+            return
         }
 
         /*
@@ -385,7 +421,7 @@ abstract class NavigationDrawerActivity(
         pendingRunnable =
             Runnable {
                 // Take action if a different item selected
-                when (item.itemId) {
+                when (itemId) {
                     R.id.nav_decks -> {
                         Timber.i("Navigating to decks")
                         val deckPicker = Intent(this@NavigationDrawerActivity, DeckPicker::class.java)
@@ -416,7 +452,6 @@ abstract class NavigationDrawerActivity(
                 }
             }
         closeDrawer()
-        return true
     }
 
     protected fun openCardBrowser() {
