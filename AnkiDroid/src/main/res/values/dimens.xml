@@ -29,4 +29,10 @@
     <dimen name="answer_button_corner_radius">12dp</dimen>
     <dimen name="reviewer_mark_flag">16dp</dimen>
     <dimen name="nested_overflow_popup_corner_radius">24dp</dimen>
+    <dimen name="nav_drawer_outer_corner_radius">28dp</dimen>
+    <dimen name="nav_drawer_card_corner_radius">16dp</dimen>
+    <dimen name="nav_drawer_card_margin">12dp</dimen>
+    <dimen name="nav_drawer_card_spacing">12dp</dimen>
+    <dimen name="nav_drawer_item_capsule_radius">24dp</dimen>
+    <dimen name="nav_drawer_item_min_height">48dp</dimen>
 </resources>

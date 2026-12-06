@@ -1,15 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.navigation.NavigationView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/navdrawer_items_container"
     style="@style/NavDrawer"
     android:layout_width="@dimen/nav_drawer_width"
     android:layout_height="match_parent"
     android:layout_gravity="start"
-    app:headerLayout="@layout/view_navdrawer_header"
-    app:itemIconTint="?attr/navDrawerItemColor"
-    app:itemTextColor="?attr/navDrawerItemColor"
-    app:itemMaxLines="2"
-    app:itemBackground="?attr/navDrawerItemBackground"
-    app:menu="@menu/navigation_drawer" />
+    android:background="@drawable/bg_nav_drawer_surface"
+    android:clipToOutline="true"
+    android:fitsSystemWindows="false">
+
+    <ScrollView
+        android:id="@+id/navdrawer_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/navdrawer_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/nav_drawer_card_margin"
+            android:paddingEnd="@dimen/nav_drawer_card_margin"
+            android:paddingBottom="@dimen/nav_drawer_card_margin">
+
+            <include
+                android:id="@+id/navdrawer_header"
+                layout="@layout/view_navdrawer_header" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/navdrawer_card_primary"
+                style="@style/NavDrawerCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/nav_drawer_card_spacing">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="6dp">
+
+                    <include
+                        android:id="@+id/drawer_item_decks"
+                        layout="@layout/item_nav_drawer_row" />
+
+                    <include
+                        android:id="@+id/drawer_item_browser"
+                        layout="@layout/item_nav_drawer_row" />
+
+                    <include
+                        android:id="@+id/drawer_item_stats"
+                        layout="@layout/item_nav_drawer_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/navdrawer_card_secondary"
+                style="@style/NavDrawerCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/nav_drawer_card_spacing">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="6dp">
+
+                    <include
+                        android:id="@+id/drawer_item_settings"
+                        layout="@layout/item_nav_drawer_row" />
+
+                    <include
+                        android:id="@+id/drawer_item_help"
+                        layout="@layout/item_nav_drawer_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

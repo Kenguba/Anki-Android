@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="?attr/colorPrimary"/>
-    <item android:alpha="0.87" android:color="?attr/colorOnSurface"/>
+    <item android:state_selected="true" android:color="?attr/colorOnSecondaryContainer" />
+    <item android:state_checked="true" android:color="?attr/colorOnSecondaryContainer" />
+    <item android:alpha="0.87" android:color="?attr/colorOnSurface" />
 </selector>

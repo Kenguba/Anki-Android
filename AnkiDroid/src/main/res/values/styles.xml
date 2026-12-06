@@ -17,7 +17,14 @@
 
     <!-- Nav drawer style to set width specified by Material Design specification -->
     <style name="NavDrawer">
-        <item name="android:layout_marginRight">@dimen/nav_drawer_margin_offset</item>
+    </style>
+
+    <style name="NavDrawerCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceBright</item>
+        <item name="cardCornerRadius">@dimen/nav_drawer_card_corner_radius</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">?attr/widgetStrokeWidth</item>
+        <item name="strokeColor">?attr/widgetStrokeColor</item>
     </style>
 
     <!--  Material Design-style persistent footer button -->
