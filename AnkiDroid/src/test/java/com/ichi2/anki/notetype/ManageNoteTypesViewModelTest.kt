@@ -300,6 +300,34 @@ class ManageNoteTypesViewModelTest : JvmTest() {
             assertEquals(UserMessage.DeletingLastModel, viewModel.state.value.message)
         }
 
+    @Test
+    fun `deleting all selected note types warns instead of deleting`() =
+        runTest {
+            val viewModel = ManageNoteTypesViewModel()
+            val initialCount = viewModel.noteTypes.size
+            viewModel.onItemLongClick(viewModel.noteTypes.first())
+            viewModel.noteTypes.drop(1).forEach { viewModel.onItemClick(it) }
+
+            viewModel.deleteSelectedNoteTypes()
+
+            assertEquals(UserMessage.DeletingLastModel, viewModel.state.value.message)
+            assertThat(viewModel.noteTypes, hasSize(initialCount))
+        }
+
+    @Test
+    fun `renaming note type updates displayed flag under active filter`() =
+        runTest {
+            addStandardNoteType(TEST_NAME_1, arrayOf("front", "back"), "", "")
+            val viewModel = ManageNoteTypesViewModel()
+            val targetId = viewModel.noteTypeForName(TEST_NAME_1).id
+            viewModel.filter(TEST_NAME_1)
+            assertTrue(viewModel.noteTypeForName(TEST_NAME_1).shouldBeDisplayed)
+
+            viewModel.rename(targetId, TEST_NAME_2)
+
+            assertFalse(viewModel.noteTypeForName(TEST_NAME_2).shouldBeDisplayed)
+        }
+
     private fun runProgressTest(testBody: suspend ManageNoteTypesViewModel.() -> Unit) =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
