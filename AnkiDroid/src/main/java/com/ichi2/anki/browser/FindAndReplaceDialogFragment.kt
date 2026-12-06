@@ -93,8 +93,14 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
         binding.inputAsRegexCheckBox.text = TR.browsingTreatInputAsRegularExpression()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!isStateSaved && activity?.isChangingConfigurations != true) removeIdsFile()
+    }
+
     override fun onStart() {
         super.onStart()
+        if (binding.fieldsSelector.adapter != null) return
         lifecycleScope.launch {
             (dialog as? AlertDialog)?.positiveButton?.isEnabled = false
             binding.contentViewsGroup.isVisible = false
