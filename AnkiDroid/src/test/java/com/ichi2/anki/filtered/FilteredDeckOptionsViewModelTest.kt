@@ -443,7 +443,7 @@ class FilteredDeckOptionsViewModelTest : JvmTest() {
         }
 
     @Test
-    fun `changed status is not updated for properties that are not observed`() =
+    fun `changed status is updated for reschedule allowEmpty and delays`() =
         runTest {
             val testDid = createTestFilteredDeck()
             withViewModel(did = testDid) {
@@ -451,7 +451,17 @@ class FilteredDeckOptionsViewModelTest : JvmTest() {
                 assertTrue(current.shouldReschedule)
                 assertFalse(hasUnsavedChanges.value)
                 onAllowEmptyChange(true)
+                assertTrue(hasUnsavedChanges.value)
+                onAllowEmptyChange(false)
+                assertFalse(hasUnsavedChanges.value)
                 onRescheduleChange(false)
+                assertTrue(hasUnsavedChanges.value)
+                onRescheduleChange(true)
+                assertFalse(hasUnsavedChanges.value)
+                val initialAgain = current.delayAgain
+                onRescheduleDelayChange(RescheduleDelay.Again, "120")
+                assertTrue(hasUnsavedChanges.value)
+                onRescheduleDelayChange(RescheduleDelay.Again, initialAgain)
                 assertFalse(hasUnsavedChanges.value)
             }
         }
