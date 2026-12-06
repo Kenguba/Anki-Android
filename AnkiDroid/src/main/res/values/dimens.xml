@@ -28,4 +28,5 @@
     <dimen name="answer_button_margin_horizontal">3dp</dimen>
     <dimen name="answer_button_corner_radius">12dp</dimen>
     <dimen name="reviewer_mark_flag">16dp</dimen>
+    <dimen name="nested_overflow_popup_corner_radius">24dp</dimen>
 </resources>

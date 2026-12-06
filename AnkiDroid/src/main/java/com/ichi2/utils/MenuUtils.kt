@@ -113,3 +113,17 @@ fun Menu.configureIconsDirection(context: Context) {
         item.icon?.layoutDirection = direction
     }
 }
+
+/**
+ * Returns top-level visible overflow [MenuItem]s (excluding action buttons) in declaration order.
+ */
+fun Menu.visibleOverflowItems(): List<MenuItem> {
+    (this as? MenuBuilder)?.flagActionItems()
+    return buildList {
+        forEach { item ->
+            if (item.isVisible && (item as? MenuItemImpl)?.isActionButton == false) {
+                add(item)
+            }
+        }
+    }
+}

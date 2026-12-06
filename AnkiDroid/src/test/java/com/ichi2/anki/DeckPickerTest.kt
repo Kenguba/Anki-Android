@@ -432,6 +432,15 @@ class DeckPickerTest : RobolectricTest() {
         assertEquals(PreferencesActivity::class.qualifiedName, settings.component?.className)
     }
 
+    @Test
+    fun `deck picker overflow menu preserves checks submenu items`() {
+        val deckPicker = startRegularActivity<DeckPicker>()
+        advanceRobolectricLooper()
+        val checks = deckPicker.menu().findItem(R.id.checks)
+        assertNotNull(checks.subMenu)
+        assertThat(checks.subMenu!!.size(), equalTo(3))
+    }
+
     /** Until the storage setup flow exists (#19552), the user gets recovery options, not a crash */
     @Test
     fun `storage undecided shows load-failure options rather than crashing`() {

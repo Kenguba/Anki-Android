@@ -198,6 +198,7 @@ import com.ichi2.anki.sync.MeteredSyncPermission
 import com.ichi2.anki.sync.MeteredSyncPolicy
 import com.ichi2.anki.sync.launchCatchingRequiringOneWaySyncDiscardUndo
 import com.ichi2.anki.ui.BottomFadeFrameLayout
+import com.ichi2.anki.ui.NestedOverflowPopup
 import com.ichi2.anki.ui.ResizablePaneManager
 import com.ichi2.anki.ui.animations.fadeIn
 import com.ichi2.anki.ui.animations.fadeOut
@@ -361,6 +362,14 @@ open class DeckPicker :
 
     private var toolbarSearchItem: MenuItem? = null
     private var toolbarSearchView: AccessibleSearchView? = null
+
+    private val overflowPopup by lazy(LazyThreadSafetyMode.NONE) {
+        NestedOverflowPopup(
+            anchorContext = this,
+            menuProvider = { findViewById<Toolbar>(R.id.toolbar).menu },
+            onBeforeShow = { floatingActionMenu.closeFloatingActionMenu(style = CloseAnimation.LONG) },
+        )
+    }
 
     override val permissionScreenLauncher = recreateActivityResultLauncher()
 
@@ -1342,6 +1351,7 @@ open class DeckPicker :
                 updateDeckRelatedMenuItems(menu)
                 updateMenuFromState(menu)
             }
+        overflowPopup.attach(findViewById(R.id.toolbar))
         return super.onCreateOptionsMenu(menu)
     }
 
@@ -1378,6 +1388,7 @@ open class DeckPicker :
                 // When SearchItem is expanded
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                     Timber.i("DeckPicker:: SearchItem opened")
+                    overflowPopup.dismiss()
                     viewModel.updateDeckSearchExpanded(true)
                     // Hide the floating action button if it is visible
                     floatingActionMenu.hideFloatingActionButton()
@@ -1698,6 +1709,16 @@ open class DeckPicker :
         // The deck count will be computed on resume. No need to compute it now
         viewModel.loadDeckCounts?.cancel()
         super.onPause()
+    }
+
+    override fun onStop() {
+        overflowPopup.dismiss()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        overflowPopup.detach()
+        super.onDestroy()
     }
 
     /**
