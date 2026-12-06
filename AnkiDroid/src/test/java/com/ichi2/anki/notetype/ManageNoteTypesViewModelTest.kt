@@ -328,6 +328,24 @@ class ManageNoteTypesViewModelTest : JvmTest() {
             assertFalse(viewModel.noteTypeForName(TEST_NAME_2).shouldBeDisplayed)
         }
 
+    @Test
+    fun `refreshing note types keeps active filter and valid selection`() =
+        runTest {
+            addStandardNoteType(TEST_NAME_1, arrayOf("front", "back"), "", "")
+            addStandardNoteType(TEST_NAME_2, arrayOf("front", "back"), "", "")
+            val viewModel = ManageNoteTypesViewModel()
+            viewModel.onItemLongClick(viewModel.noteTypeForName(TEST_NAME_1))
+            viewModel.filter(TEST_NAME_1)
+
+            viewModel.addStockNoteType("UnmatchedAdded", StockNotetype.Kind.KIND_BASIC).await()
+
+            assertTrue(viewModel.noteTypeForName(TEST_NAME_1).isSelected)
+            assertTrue(viewModel.noteTypeForName(TEST_NAME_1).shouldBeDisplayed)
+            assertFalse(viewModel.noteTypeForName(TEST_NAME_2).shouldBeDisplayed)
+            assertFalse(viewModel.noteTypeForName("UnmatchedAdded").shouldBeDisplayed)
+            assertTrue(viewModel.state.value.isInMultiSelectMode)
+        }
+
     private fun runProgressTest(testBody: suspend ManageNoteTypesViewModel.() -> Unit) =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))

@@ -196,6 +196,34 @@ class FindAndReplaceDialogFragmentTest : RobolectricTest() {
                 }
         }
 
+    @Test
+    fun `recreating dialog preserves unchecked state and field selection`() =
+        runTest {
+            val note = createFindReplaceTestNote("A", "kart", "kilogram")
+            val file = IdsFile(targetContext.cacheDir, listOf(note.id), IdsFile.Purpose.PREVIEW)
+            FragmentScenario
+                .launch(
+                    fragmentClass = FindAndReplaceDialogFragment::class.java,
+                    fragmentArgs = Bundle().apply { putParcelable(FindAndReplaceDialogFragment.ARG_IDS, file) },
+                    themeResId = CommonR.style.Theme_AnkiDroid,
+                ).use { scenario ->
+                    scenario.onFragment { fragment ->
+                        advanceUntilIdle()
+                        val dialog = fragment.dialog!!
+                        dialog.findViewById<CheckBox>(R.id.only_selected_notes_check_box).isChecked = false
+                        dialog.findViewById<Spinner>(R.id.fields_selector).setSelection(2)
+                    }
+                    scenario.recreate()
+                    scenario.onFragment { fragment ->
+                        advanceUntilIdle()
+                        val dialog = fragment.dialog!!
+                        assertTrue(dialog.findViewById<CheckBox>(R.id.only_selected_notes_check_box).isEnabled)
+                        assertFalse(dialog.findViewById<CheckBox>(R.id.only_selected_notes_check_box).isChecked)
+                        assertEquals(2, dialog.findViewById<Spinner>(R.id.fields_selector).selectedItemPosition)
+                    }
+                }
+        }
+
     private fun onFindReplaceFragment(
         noteIds: List<NoteId>,
         action: FindAndReplaceDialogFragment.() -> Unit,
