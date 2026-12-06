@@ -54,6 +54,7 @@ class LoggedInFragment : Fragment(R.layout.fragment_my_account_logged_in) {
 
         val toolbar: MaterialToolbar = view.findViewById(R.id.toolbar)
         val activity = requireActivity() as AppCompatActivity
+        activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, onRemoveAccountBackCallback)
         activity.setSupportActionBar(toolbar)
 
         activity.supportActionBar?.apply {

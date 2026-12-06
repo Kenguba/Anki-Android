@@ -141,7 +141,15 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
         binding.notetypeName.text = intent.getStringExtra(EXTRA_NOTETYPE_NAME)
         startLoadingCollection()
         setFragmentResultListener(REQUEST_HINT_LOCALE_SELECTION, ::onDialogInput)
-        for (requestKey in listOf(REQUEST_ADD_FIELD, REQUEST_DELETE_FIELD, REQUEST_REPOSITION_FIELD, REQUEST_SORT_FIELD)) {
+        val requestKeys =
+            listOf(
+                REQUEST_ADD_FIELD,
+                REQUEST_DELETE_FIELD,
+                REQUEST_RENAME_FIELD,
+                REQUEST_REPOSITION_FIELD,
+                REQUEST_SORT_FIELD,
+            )
+        for (requestKey in requestKeys) {
             registerConfirmationHandler(requestKey) { result -> onDialogInput(requestKey, result) }
         }
     }
@@ -246,6 +254,15 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
                 } catch (e: JSONException) {
                     throw RuntimeException(e)
                 }
+            REQUEST_RENAME_FIELD -> {
+                val fieldName = result.getString(RESULT_FIELD_NAME) ?: return
+                if (fieldName in fieldsLabels) {
+                    showThemedToast(this, resources.getString(CommonString.toast_duplicate_field), true)
+                    return
+                }
+                getColUnsafe.modSchema(check = false)
+                renameField(fieldName)
+            }
             REQUEST_SORT_FIELD -> {
                 getColUnsafe.modSchema(check = false)
                 launchCatchingTask { changeSortField(notetype, currentPos) }
@@ -443,30 +460,20 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
                 customView(view = fieldNameInput, paddingStart = 64, paddingEnd = 64, paddingTop = 32)
                 title(CommonString.model_field_editor_rename)
                 positiveButton(CommonString.rename) {
-                    if (uniqueName(fieldNameInput) == null) {
-                        return@positiveButton
-                    }
+                    val fieldName = uniqueName(fieldNameInput) ?: return@positiveButton
                     // Field is valid, now rename
                     try {
-                        renameField()
+                        renameField(fieldName)
                     } catch (e: ConfirmModSchemaException) {
                         e.log()
-
-                        // Handler mod schema confirmation
-                        val c = ConfirmationDialog()
-                        c.setArgs(resources.getString(CommonString.full_sync_confirmation))
-                        val confirm =
-                            Runnable {
-                                getColUnsafe.modSchema(check = false)
-                                try {
-                                    renameField()
-                                } catch (e1: ConfirmModSchemaException) {
-                                    e1.log()
-                                    // This should never be thrown
-                                }
-                            }
-                        c.setConfirm(confirm)
-                        this@NoteTypeFieldEditor.showDialogFragment(c)
+                        // Handle mod schema confirmation
+                        this@NoteTypeFieldEditor.showDialogFragment(
+                            ConfirmationDialog.newFullSyncInstance(
+                                context = this@NoteTypeFieldEditor,
+                                requestKey = REQUEST_RENAME_FIELD,
+                                result = Bundle().apply { putString(RESULT_FIELD_NAME, fieldName) },
+                            ),
+                        )
                     }
                 }
                 negativeButton(CommonString.dialog_cancel)
@@ -560,14 +567,8 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
      * Renames the current field
      */
     @Throws(ConfirmModSchemaException::class)
-    private fun renameField() {
-        val fieldLabel =
-            fieldNameInput!!
-                .text
-                .toString()
-                .replace("[\\n\\r]".toRegex(), "")
-        val field = noteFields[currentPos]
-        getColUnsafe.notetypes.renameFieldLegacy(notetype, field, fieldLabel)
+    private fun renameField(fieldLabel: String) {
+        getColUnsafe.notetypes.renameFieldLegacy(notetype, noteFields[currentPos], fieldLabel)
         initialize()
     }
 
@@ -644,8 +645,8 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
     @VisibleForTesting(otherwise = VisibleForTesting.NONE)
     @Throws(ConfirmModSchemaException::class)
     fun renameField(fieldNameInput: EditText?) {
-        this.fieldNameInput = fieldNameInput
-        renameField()
+        val fieldName = fieldNameInput?.let(::uniqueName) ?: return
+        renameField(fieldName)
     }
 
     /*
@@ -672,6 +673,7 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
         private const val INPUT_ACTION = "action"
         private const val REQUEST_ADD_FIELD = "request_add_field"
         private const val REQUEST_DELETE_FIELD = "request_delete_field"
+        private const val REQUEST_RENAME_FIELD = "request_rename_field"
         private const val REQUEST_REPOSITION_FIELD = "request_reposition_field"
         private const val REQUEST_SORT_FIELD = "request_sort_field"
         private const val RESULT_FIELD_NAME = "field_name"

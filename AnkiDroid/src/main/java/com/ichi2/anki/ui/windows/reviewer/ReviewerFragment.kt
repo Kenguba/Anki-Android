@@ -559,6 +559,7 @@ class ReviewerFragment :
                     savedInstanceState: Bundle?,
                 ) {
                     if (f !is WhiteboardFragment) return
+                    f.gestureFallbackListener = { gesture -> bindingMap.onGesture(gesture) }
                     f.setOnScrollByListener { y ->
                         webViewLayout.scrollVerticallyBy(y)
                     }
@@ -575,7 +576,6 @@ class ReviewerFragment :
                         show(existingFragment)
                     } else {
                         val newFragment = WhiteboardFragment()
-                        newFragment.gestureFallbackListener = { gesture -> bindingMap.onGesture(gesture) }
                         add(R.id.web_view_container, newFragment, WhiteboardFragment::class.jvmName)
                     }
                 } else {

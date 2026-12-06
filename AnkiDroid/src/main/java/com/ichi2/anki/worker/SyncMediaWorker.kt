@@ -31,6 +31,7 @@ import com.ichi2.anki.cancelMediaSync
 import com.ichi2.anki.common.permissions.canPostNotifications
 import com.ichi2.anki.notifications.NotificationId
 import com.ichi2.anki.receiver.CopyToClipboardReceiver
+import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.sync.MeteredSyncPolicy
 import com.ichi2.anki.sync.SyncAuth
 import com.ichi2.anki.sync.syncMedia
@@ -77,6 +78,7 @@ class SyncMediaWorker(
             // The collection must be open, but we should not block collection operations while
             // `syncMedia` is executing, the app should be usable during a background media sync
             val backend = CollectionManager.getColUnsafe().backend
+            CollectionManager.updateCustomCertificate(Prefs.customSyncCertificate ?: "")
             backend.syncMedia(auth)
 
             delay(1.seconds) // avoid notifications if sync occurs too quickly

@@ -182,6 +182,7 @@ class AudioRecordView : ConstraintLayout {
             if (state == ViewState.RECORDING) {
                 when (motionEvent.action) {
                     MotionEvent.ACTION_UP -> stopRecording(RecordingBehavior.RELEASE)
+                    MotionEvent.ACTION_CANCEL -> stopRecording(RecordingBehavior.CANCEL)
                     MotionEvent.ACTION_MOVE -> handleMove(motionEvent)
                 }
             }

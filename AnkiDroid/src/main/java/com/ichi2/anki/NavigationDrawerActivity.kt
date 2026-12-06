@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Handler
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -76,6 +77,7 @@ abstract class NavigationDrawerActivity(
      * runnable that will be executed after the drawer has been closed.
      */
     private var pendingRunnable: Runnable? = null
+    private var pendingHandler: Handler? = null
 
     private val drawerBackCallback =
         object : OnBackPressedCallback(enabled = false) {
@@ -197,12 +199,14 @@ abstract class NavigationDrawerActivity(
                     drawerBackCallback.isEnabled = false
                     // If animations are disabled, this is executed before onNavigationItemSelected is called
                     // PERF: May be able to reduce this delay
-                    HandlerUtils.postDelayedOnNewHandler({
-                        if (pendingRunnable != null) {
-                            HandlerUtils.postOnNewHandler(pendingRunnable!!) // TODO: See if we can use the same handler here
+                    pendingHandler?.removeCallbacksAndMessages(null)
+                    pendingHandler =
+                        HandlerUtils.postDelayedOnNewHandler({
+                            pendingHandler = null
+                            val action = pendingRunnable ?: return@postDelayedOnNewHandler
                             pendingRunnable = null
-                        }
-                    }, 100)
+                            if (!isFinishing && !isDestroyed && !supportFragmentManager.isStateSaved) action.run()
+                        }, 100)
                 }
 
                 override fun onDrawerOpened(drawerView: View) {
@@ -294,6 +298,13 @@ abstract class NavigationDrawerActivity(
         super.onPostCreate(savedInstanceState)
         // Sync the toggle state after onRestoreInstanceState has occurred.
         drawerToggle.syncState()
+    }
+
+    override fun onDestroy() {
+        pendingHandler?.removeCallbacksAndMessages(null)
+        pendingHandler = null
+        pendingRunnable = null
+        super.onDestroy()
     }
 
     private val preferences: SharedPreferences
