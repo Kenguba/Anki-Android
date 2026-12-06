@@ -163,7 +163,12 @@ class ManageNoteTypesViewModel :
                         .onSuccess { changes ->
                             state.update { oldState ->
                                 val updatedNoteTypes =
-                                    oldState.noteTypes.withUpdatedItem(ntid) { old -> old.copy(name = name) }
+                                    oldState.noteTypes.withUpdatedItem(ntid) { old ->
+                                        old.copy(
+                                            name = name,
+                                            shouldBeDisplayed = name.contains(oldState.searchQuery, ignoreCase = true),
+                                        )
+                                    }
                                 oldState.copy(noteTypes = updatedNoteTypes)
                             }
                             return@undoableOp changes
@@ -299,6 +304,10 @@ class ManageNoteTypesViewModel :
      */
     fun deleteSelectedNoteTypes() {
         val noteTypesToDelete = selectedNoteTypes.toMutableList()
+        if (state.value.noteTypes.size - noteTypesToDelete.size < 1) {
+            state.update { it.copy(message = UserMessage.DeletingLastModel) }
+            return
+        }
         Timber.i("Deleting currently selected notetypes: ${noteTypesToDelete.map { it.id }}")
         // show loading and clear selection
         state.update { oldState ->
