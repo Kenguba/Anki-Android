@@ -133,9 +133,17 @@ class ManageNoteTypesViewModel :
                 state.update { oldState ->
                     oldState.copy(error = ReportableException(it))
                 }
-            }.onSuccess {
-                state.update { oldState ->
-                    oldState.copy(noteTypes = it)
+            }.onSuccess { items ->
+                state.update { s ->
+                    val ids = s.noteTypes.filter { it.isSelected }.mapTo(hashSetOf()) { it.id }
+                    val list =
+                        items.map {
+                            it.copy(
+                                isSelected = it.id in ids,
+                                shouldBeDisplayed = it.name.contains(s.searchQuery, ignoreCase = true),
+                            )
+                        }
+                    s.copy(noteTypes = list, isInMultiSelectMode = list.multiSelectModeStatus)
                 }
             }
     }

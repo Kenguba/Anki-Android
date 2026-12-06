@@ -57,12 +57,14 @@ import timber.log.Timber
 // TODO desktop offers history for inputs
 class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
     private lateinit var binding: FragmentFindReplaceBinding
+    private var savedPos = -1
 
     private val idsFile: IdsFile by lazy {
         requireArguments().requireParcelable(ARG_IDS)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        savedPos = savedInstanceState?.getInt(RESULT_FIELD, -1) ?: -1
         binding = FragmentFindReplaceBinding.inflate(layoutInflater)
         setupLabels()
         val title = TR.sentenceCase.findAndReplace
@@ -93,6 +95,12 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
         binding.inputAsRegexCheckBox.text = TR.browsingTreatInputAsRegularExpression()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val p = if (::binding.isInitialized) binding.fieldsSelector.selectedItemPosition else -1
+        outState.putInt(RESULT_FIELD, if (p >= 0) p else savedPos)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         if (!isStateSaved && activity?.isChangingConfigurations != true) removeIdsFile()
@@ -111,8 +119,10 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
                 dismiss()
                 return@launch
             }
-            binding.onlySelectedNotesCheckBox.isChecked = noteIds.isNotEmpty()
-            binding.onlySelectedNotesCheckBox.isEnabled = noteIds.isNotEmpty()
+            binding.onlySelectedNotesCheckBox.apply {
+                isEnabled = noteIds.isNotEmpty()
+                if (!isEnabled || savedPos < 0) isChecked = isEnabled
+            }
             val fieldsNames =
                 buildList {
                     add(TR.sentenceCase.allFields)
@@ -125,6 +135,7 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
                     android.R.layout.simple_spinner_item,
                     fieldsNames,
                 ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            if (savedPos in fieldsNames.indices) binding.fieldsSelector.setSelection(savedPos)
             binding.loadingViewsGroup.isVisible = false
             binding.contentViewsGroup.isVisible = true
             (dialog as? AlertDialog)?.positiveButton?.isEnabled = true
