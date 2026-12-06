@@ -27,6 +27,15 @@
         <item name="strokeColor">?attr/widgetStrokeColor</item>
     </style>
 
+    <style name="Theme.AnkiDroid.CrashReportDialog" parent="Theme.Material3.DayNight.Dialog.Alert">
+        <item name="android:scrollbars">none</item>
+        <item name="android:scrollbarSize">0dp</item>
+        <item name="android:scrollbarThumbVertical">@null</item>
+        <item name="android:scrollbarThumbHorizontal">@null</item>
+        <item name="android:scrollbarTrackVertical">@null</item>
+        <item name="android:scrollbarTrackHorizontal">@null</item>
+    </style>
+
     <!--  Material Design-style persistent footer button -->
     <style name="FooterButtonBase">
         <item name="android:layout_height">48dp</item>

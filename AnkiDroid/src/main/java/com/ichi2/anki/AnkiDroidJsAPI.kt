@@ -386,12 +386,10 @@ open class AnkiDroidJsAPI(
                 "isTopbarShown" -> convertToByteArray(apiContract, activity.prefShowTopbar)
                 "isInNightMode" -> convertToByteArray(apiContract, activity.isInNightMode)
                 "enableHorizontalScrollbar" -> {
-                    activity.webView!!.isHorizontalScrollBarEnabled = apiParams.toBoolean()
                     convertToByteArray(apiContract, true)
                 }
 
                 "enableVerticalScrollbar" -> {
-                    activity.webView!!.isVerticalScrollBarEnabled = apiParams.toBoolean()
                     convertToByteArray(apiContract, true)
                 }
 

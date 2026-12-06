@@ -94,6 +94,13 @@
         <!-- Reminder troubleshooting - check contrast before changing -->
         <item name="reminderTroubleshootingOk">@color/google_green_700</item>
         <item name="reminderTroubleshootingWarning">@color/warning_orange</item>
+        <!-- Scrollbars are never shown (scrolling is retained) -->
+        <item name="android:scrollbars">none</item>
+        <item name="android:scrollbarSize">0dp</item>
+        <item name="android:scrollbarThumbVertical">@null</item>
+        <item name="android:scrollbarThumbHorizontal">@null</item>
+        <item name="android:scrollbarTrackVertical">@null</item>
+        <item name="android:scrollbarTrackHorizontal">@null</item>
     </style>
 
     <style name="Theme.AnkiDroid" parent="Base.Theme.AnkiDroid">
