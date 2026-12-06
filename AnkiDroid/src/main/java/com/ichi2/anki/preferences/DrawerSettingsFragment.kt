@@ -16,7 +16,7 @@ import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import com.ichi2.anki.preferences.sharedPrefs
 import com.ichi2.anki.ui.NavDrawerMode
-import com.ichi2.anki.ui.compose.theme.AnkiDroidTheme
+import com.ichi2.compose.theme.AnkiDroidTheme
 
 class DrawerSettingsFragment : Fragment() {
     private var mode by mutableStateOf(NavDrawerMode.DEFAULT_MODE)
