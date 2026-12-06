@@ -21,6 +21,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.verify
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.Test
@@ -201,6 +202,20 @@ class CardMediaPlayerTest : JvmTest() {
 
             stop()
             assertThat("isPlaying cleared after stop", !isPlaying)
+            verify(exactly = 0) { onMediaGroupCompleted.invoke() }
+        }
+
+    @Test
+    fun `onMediaGroupCompleted is called when tag player cancels itself`() =
+        runSoundPlayerTest(
+            questions = listOf(SoundOrVideoTag("aa.mp3")),
+        ) {
+            coEvery { tagPlayer.play(any(), any()) } throws CancellationException("audio focus denied")
+
+            playAllAndWait()
+
+            coVerify(exactly = 1) { tagPlayer.play(any(), any()) }
+            ensureOnMediaGroupCompletedCalled()
         }
 
     @Test

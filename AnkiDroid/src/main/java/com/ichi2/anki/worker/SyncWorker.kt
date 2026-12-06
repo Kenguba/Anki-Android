@@ -40,8 +40,11 @@ import com.ichi2.anki.sync.fullUploadOrDownload
 import com.ichi2.anki.sync.syncCollection
 import com.ichi2.anki.utils.ext.trySetForeground
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import timber.log.Timber
@@ -96,7 +99,6 @@ class SyncWorker(
             Timber.w(cancellationException, "SyncWorker cancelled (user tapped Cancel or WorkManager cancelled)")
             notificationManager?.cancel(NotificationId.SYNC)
             Timber.d("SyncWorker: progress notification cancelled after worker cancellation")
-            cancelSync(CollectionManager.getBackend())
             throw cancellationException
         } catch (throwable: Throwable) {
             Timber.w(throwable, "SyncWorker failed")
@@ -118,16 +120,21 @@ class SyncWorker(
         return Result.success()
     }
 
+    @OptIn(InternalCoroutinesApi::class)
     private suspend fun syncCollection(
         auth: SyncAuth,
         syncMedia: Boolean,
     ) {
         Timber.v("SyncWorker::syncCollection")
+        val backend = CollectionManager.getBackend()
+        CollectionManager.updateCustomCertificate(Prefs.customSyncCertificate ?: "")
         val syncAuth =
             coroutineScope {
+                val job = coroutineContext.job
+                val abort =
+                    job.invokeOnCompletion(onCancelling = true) { if (it != null) runCatching { cancelSync(backend) } }
                 val monitor =
                     launch(Dispatchers.IO) {
-                        val backend = CollectionManager.getBackend()
                         var syncProgress: Progress.NormalSync? = null
                         while (true) {
                             val progress = backend.latestProgress() // avoid sending repeated notifications
@@ -170,7 +177,9 @@ class SyncWorker(
                 } finally {
                     Timber.d("Collection sync completed. Cancelling monitor...")
                     // this doesn't wait for completion; the outer `coroutineScope` does.
+                    abort.dispose()
                     monitor.cancel()
+                    ensureActive()
                 }
             } ?: return
         if (syncMedia) syncMedia(syncAuth)

@@ -102,6 +102,7 @@ object CollectionManager {
 
     private var useTestMutex = true
 
+    @Volatile
     private var currentSyncCertificate: String = ""
 
     /**
@@ -309,6 +310,7 @@ object CollectionManager {
             backend!!.close()
             backend = null
         }
+        currentSyncCertificate = ""
     }
 
     /**

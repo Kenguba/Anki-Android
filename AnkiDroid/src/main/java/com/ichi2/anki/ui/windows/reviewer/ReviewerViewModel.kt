@@ -176,6 +176,7 @@ class ReviewerViewModel(
                 } else {
                     showQuestion()
                 }
+                startAutoAdvanceIf(!cardMediaPlayer.isPlaying)
             }
         } else {
             launchCatchingIO {
@@ -225,9 +226,7 @@ class ReviewerViewModel(
         updateNextTimes()
         showAnswer()
         loadAndPlayMedia(CardSide.ANSWER)
-        if (!autoAdvance.shouldWaitForAudio()) {
-            autoAdvance.onShowAnswer()
-        } // else wait for onMediaGroupCompleted
+        startAutoAdvanceIf(!willAutoplay())
 
         if (answerTimer.state.value == AnswerTimerState.Hidden) return
         val did = currentCard.await().currentDeckId()
@@ -429,13 +428,14 @@ class ReviewerViewModel(
             }
         actionFeedbackFlow.emit(message)
 
-        if (autoAdvance.shouldWaitForAudio() && cardMediaPlayer.isPlaying) return
+        startAutoAdvanceIf(!cardMediaPlayer.isPlaying)
+    }
 
-        if (showingAnswer.value) {
-            autoAdvance.onShowAnswer()
-        } else {
-            autoAdvance.onShowQuestion()
-        }
+    private fun willAutoplay() = cardMediaPlayer.isEnabled && cardMediaPlayer.config?.autoplay == true
+
+    private suspend fun startAutoAdvanceIf(audioIdle: Boolean) {
+        if (autoAdvance.shouldWaitForAudio() && !audioIdle) return
+        if (showingAnswer.value) autoAdvance.onShowAnswer() else autoAdvance.onShowQuestion()
     }
 
     override suspend fun handlePostRequest(
@@ -482,9 +482,6 @@ class ReviewerViewModel(
         runStateMutationHook()
         updateMarkIcon()
         updateFlagIcon()
-        if (!autoAdvance.shouldWaitForAudio()) {
-            autoAdvance.onShowQuestion()
-        } // else run in onMediaGroupCompleted
     }
 
     private suspend fun runStateMutationHook() {
@@ -613,6 +610,7 @@ class ReviewerViewModel(
         onCardUpdatedFlow.emit(Unit) // must be before showQuestion()
         showQuestion()
         loadAndPlayMedia(CardSide.QUESTION)
+        startAutoAdvanceIf(!willAutoplay())
         canBuryNoteFlow.emit(isBuryNoteAvailable(card))
         canSuspendNoteFlow.emit(isSuspendNoteAvailable(card))
         countsFlow.emit(StudyCounts(state))
@@ -838,11 +836,8 @@ class ReviewerViewModel(
                     withCol { card.load(this) }
                     cardMediaPlayer.loadCardAvTags(card)
                     updateMarkIcon()
-                    if (showingAnswer.value) {
-                        showAnswer()
-                    } else {
-                        showQuestion()
-                    }
+                    if (showingAnswer.value) showAnswer() else showQuestion()
+                    startAutoAdvanceIf(!cardMediaPlayer.isPlaying)
                 }
                 changes.card -> {
                     val card = currentCard.await()

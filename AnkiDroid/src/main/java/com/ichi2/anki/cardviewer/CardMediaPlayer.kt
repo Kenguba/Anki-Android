@@ -32,7 +32,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -261,8 +263,7 @@ class CardMediaPlayer : Closeable {
                 }
             }
         } finally {
-            // call the completion listener, even if a CancellationException was thrown
-            onMediaGroupCompleted?.invoke()
+            if (currentCoroutineContext().isActive) onMediaGroupCompleted?.invoke()
         }
     }
 
