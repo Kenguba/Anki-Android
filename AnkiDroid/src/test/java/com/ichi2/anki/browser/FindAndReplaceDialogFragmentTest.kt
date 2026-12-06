@@ -4,6 +4,7 @@ package com.ichi2.anki.browser
 
 import android.content.Context
 import android.os.Bundle
+import android.widget.CheckBox
 import android.widget.Spinner
 import android.widget.SpinnerAdapter
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -30,6 +31,8 @@ import org.hamcrest.MatcherAssert.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import com.ichi2.anki.common.android.R as CommonR
@@ -138,6 +141,58 @@ class FindAndReplaceDialogFragmentTest : RobolectricTest() {
                         val allTargets = targetContext.getDefaultTargets() + listOf("Afield0", "Afield1")
                         assertThat(fragment.adapter.items, equalTo(allTargets))
                     }
+                }
+        }
+
+    @Test
+    fun `restarting dialog preserves checkbox and field selection`() =
+        runTest {
+            val note = createFindReplaceTestNote("A", "kart", "kilogram")
+            val file = IdsFile(targetContext.cacheDir, listOf(note.id), IdsFile.Purpose.PREVIEW)
+            val fragment =
+                FindAndReplaceDialogFragment().apply {
+                    arguments = Bundle().apply { putParcelable(FindAndReplaceDialogFragment.ARG_IDS, file) }
+                }
+            Robolectric.buildActivity(FragmentActivity::class.java).use { controller ->
+                controller.get().setTheme(CommonR.style.Theme_AnkiDroid)
+                val activity = controller.setup().get()
+                activity.setContentView(CoordinatorLayout(activity).apply { id = R.id.root_layout })
+                fragment.show(activity.supportFragmentManager, "find-replace")
+                advanceRobolectricLooper()
+                advanceUntilIdle()
+                val dialog = fragment.dialog!!
+                dialog.findViewById<CheckBox>(R.id.only_selected_notes_check_box).isChecked = false
+                dialog.findViewById<Spinner>(R.id.fields_selector).setSelection(2)
+
+                controller.pause().stop()
+                controller.start().resume()
+                advanceRobolectricLooper()
+                advanceUntilIdle()
+
+                assertTrue(file.exists())
+                assertFalse(dialog.findViewById<CheckBox>(R.id.only_selected_notes_check_box).isChecked)
+                assertEquals(2, dialog.findViewById<Spinner>(R.id.fields_selector).selectedItemPosition)
+            }
+        }
+
+    @Test
+    fun `dismissing dialog deletes ids file`() =
+        runTest {
+            val note = createFindReplaceTestNote("A", "kart", "kilogram")
+            val file = IdsFile(targetContext.cacheDir, listOf(note.id), IdsFile.Purpose.PREVIEW)
+            FragmentScenario
+                .launch(
+                    fragmentClass = FindAndReplaceDialogFragment::class.java,
+                    fragmentArgs = Bundle().apply { putParcelable(FindAndReplaceDialogFragment.ARG_IDS, file) },
+                    themeResId = CommonR.style.Theme_AnkiDroid,
+                ).use { scenario ->
+                    scenario.onFragment { fragment ->
+                        advanceUntilIdle()
+                        assertTrue(file.exists())
+                        fragment.dismiss()
+                    }
+                    advanceRobolectricLooper()
+                    assertFalse(file.exists())
                 }
         }
 
