@@ -404,11 +404,6 @@ abstract class NavigationDrawerActivity(
                         showDialogFragment(HelpDialog.newHelpInstance())
                     }
 
-                    R.id.support_ankidroid -> {
-                        Timber.i("Navigating to support AnkiDroid")
-                        val canRateApp = IntentUtil.canOpenIntent(this, AnkiDroidApp.getMarketIntent(this))
-                        showDialogFragment(HelpDialog.newSupportInstance(canRateApp))
-                    }
                 }
             }
         closeDrawer()
