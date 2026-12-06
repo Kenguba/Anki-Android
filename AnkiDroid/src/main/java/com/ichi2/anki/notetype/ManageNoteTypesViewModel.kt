@@ -133,9 +133,20 @@ class ManageNoteTypesViewModel :
                 state.update { oldState ->
                     oldState.copy(error = ReportableException(it))
                 }
-            }.onSuccess {
+            }.onSuccess { items ->
                 state.update { oldState ->
-                    oldState.copy(noteTypes = it)
+                    val selectedIds =
+                        oldState.noteTypes.filter { it.isSelected }.mapTo(hashSetOf()) { it.id }
+                    val query = oldState.searchQuery
+                    val projected =
+                        items.map { item ->
+                            item.copy(
+                                isSelected = item.id in selectedIds,
+                                shouldBeDisplayed =
+                                    query.isEmpty() || item.name.contains(query, ignoreCase = true),
+                            )
+                        }
+                    oldState.copy(noteTypes = projected)
                 }
             }
     }

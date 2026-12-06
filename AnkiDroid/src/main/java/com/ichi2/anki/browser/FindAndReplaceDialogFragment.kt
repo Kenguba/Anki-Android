@@ -58,11 +58,14 @@ import timber.log.Timber
 class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
     private lateinit var binding: FragmentFindReplaceBinding
 
+    private var savedPos: Int = -1
+
     private val idsFile: IdsFile by lazy {
         requireArguments().requireParcelable(ARG_IDS)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        savedPos = savedInstanceState?.getInt(ARG_SAVED_POS, -1) ?: -1
         binding = FragmentFindReplaceBinding.inflate(layoutInflater)
         setupLabels()
         val title = TR.sentenceCase.findAndReplace
@@ -91,6 +94,17 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
         binding.onlySelectedNotesCheckBox.text = TR.browsingSelectedNotesOnly()
         binding.ignoreCaseCheckBox.text = TR.browsingIgnoreCase()
         binding.inputAsRegexCheckBox.text = TR.browsingTreatInputAsRegularExpression()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val pos =
+            if (binding.fieldsSelector.adapter != null) {
+                binding.fieldsSelector.selectedItemPosition
+            } else {
+                savedPos
+            }
+        outState.putInt(ARG_SAVED_POS, pos)
     }
 
     override fun onDestroy() {
@@ -125,6 +139,10 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
                     android.R.layout.simple_spinner_item,
                     fieldsNames,
                 ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            if (savedPos in 0 until fieldsNames.size) {
+                binding.fieldsSelector.setSelection(savedPos, false)
+                savedPos = -1
+            }
             binding.loadingViewsGroup.isVisible = false
             binding.contentViewsGroup.isVisible = true
             (dialog as? AlertDialog)?.positiveButton?.isEnabled = true
@@ -172,6 +190,7 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
         const val TAG = "FindAndReplaceDialogFragment"
         const val REQUEST_FIND_AND_REPLACE = "request_find_and_replace"
         const val ARG_IDS = "arg_ids"
+        private const val ARG_SAVED_POS = "savedPos"
         const val RESULT_SEARCH = "arg_search"
         const val RESULT_REPLACEMENT = "arg_replacement"
         const val RESULT_FIELD = "arg_field"
