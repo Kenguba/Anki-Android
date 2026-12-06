@@ -25,7 +25,7 @@
 
 
     <com.ichi2.preferences.HeaderPreference
-        android:fragment="com.ichi2.anki.preferences.ReviewerOptionsFragment"
+        android:fragment="com.ichi2.anki.preferences.StudyScreenEntryFragment"
         android:title="@string/new_study_screen"
         android:icon="@drawable/ic_cards_star"
         android:key="@string/new_reviewer_options_key"

@@ -130,6 +130,7 @@ import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.startup.ensureStorageIsReady
+import com.ichi2.anki.ui.StudyScreenMode
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.ext.cardStatsNoCardClean
@@ -2170,12 +2171,16 @@ open class Reviewer :
 
         private val flagItemIds: Set<Int> = Flag.entries.map { it.id }.toSet()
 
-        fun getIntent(context: Context): Intent =
-            if (Prefs.isNewStudyScreenEnabled) {
-                ReviewerFragment.getIntent(context)
-            } else {
-                Intent(context, Reviewer::class.java)
+        fun getIntent(
+            context: Context,
+            modeOverride: StudyScreenMode? = null,
+        ): Intent {
+            val target = StudyScreenMode.resolveEffectiveMode(Prefs.isNewStudyScreenEnabled, modeOverride)
+            return when (target) {
+                StudyScreenMode.NEW -> ReviewerFragment.getIntent(context)
+                StudyScreenMode.LEGACY -> Intent(context, Reviewer::class.java)
             }
+        }
     }
 
     override fun processAction(
