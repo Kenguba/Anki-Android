@@ -42,8 +42,10 @@ class AutoAdvance(
                 cancelQuestionAndAnswerActionJobs()
             }
         }
+
     @Volatile
     private var questionActionJob: Job? = null
+
     @Volatile
     private var answerActionJob: Job? = null
     private val generation = AtomicInteger()

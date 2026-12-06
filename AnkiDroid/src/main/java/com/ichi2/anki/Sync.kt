@@ -364,32 +364,32 @@ suspend fun monitorMediaSync(deckPicker: DeckPicker) {
     var job: Job? = null
     var isAborted = false
 
-    suspend fun showMessage(msg: () -> String) =
-        withContext(Dispatchers.Main) { deckPicker.showSnackbar(msg(), Snackbar.LENGTH_SHORT) }
+    suspend fun showMessage(msg: () -> String) = withContext(Dispatchers.Main) { deckPicker.showSnackbar(msg(), Snackbar.LENGTH_SHORT) }
 
-    fun startPolling(dialog: AlertDialog) = deckPicker.lifecycleScope.launch(Dispatchers.IO) {
-        try {
-            while (true) {
-                // this will throw if the sync exited with an error
-                val resp = backend.mediaSyncStatus()
-                if (!resp.active) {
-                    break
+    fun startPolling(dialog: AlertDialog) =
+        deckPicker.lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                while (true) {
+                    // this will throw if the sync exited with an error
+                    val resp = backend.mediaSyncStatus()
+                    if (!resp.active) {
+                        break
+                    }
+                    val text = resp.progress.run { "$added\n$removed\n$checked" }
+                    withContext(Dispatchers.Main) { dialog.setMessage(text) }
+                    delay(100.milliseconds)
                 }
-                val text = resp.progress.run { "$added\n$removed\n$checked" }
-                withContext(Dispatchers.Main) { dialog.setMessage(text) }
-                delay(100.milliseconds)
+                showMessage { if (isAborted) TR.syncMediaAborted() else TR.syncMediaComplete() }
+            } catch (_: BackendInterruptedException) {
+                showMessage { TR.syncMediaAborted() }
+            } catch (_: CancellationException) {
+                // do nothing
+            } catch (_: Exception) {
+                showMessage { TR.syncMediaFailed() }
+            } finally {
+                dialog.dismissSafely()
             }
-            showMessage { if (isAborted) TR.syncMediaAborted() else TR.syncMediaComplete() }
-        } catch (_: BackendInterruptedException) {
-            showMessage { TR.syncMediaAborted() }
-        } catch (_: CancellationException) {
-            // do nothing
-        } catch (_: Exception) {
-            showMessage { TR.syncMediaFailed() }
-        } finally {
-            dialog.dismissSafely()
         }
-    }
 
     withContext(Dispatchers.Main) {
         val dialog =

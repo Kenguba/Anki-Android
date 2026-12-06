@@ -619,7 +619,8 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
             templateFragment(position)?.takeIf { it.view != null }?.let { fragment ->
                 tabToCursorPositions[position]?.set(
                     fragment.currentEditorViewId,
-                    fragment.binding.editText.selectionStart.coerceAtLeast(0),
+                    fragment.binding.editText.selectionStart
+                        .coerceAtLeast(0),
                 )
             }
         }
