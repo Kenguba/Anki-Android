@@ -550,6 +550,8 @@ class NoteEditorFragment :
             caller = fromValue(savedInstanceState.getInt(STATE_CALLER))
             addNote = savedInstanceState.getBoolean("addNote")
             isFieldEdited = savedInstanceState.getBoolean("isFieldEdited")
+            isTagsEdited = savedInstanceState.getBoolean("isTagsEdited")
+            currentImageOccPath = savedInstanceState.getString("currentImageOccPath")
             deckId = savedInstanceState.getLong("did")
             selectedNoteTypeId =
                 if (savedInstanceState.containsKey("noteTypeId")) savedInstanceState.getLong("noteTypeId") else null
@@ -635,6 +637,8 @@ class NoteEditorFragment :
             savedInstanceState.putBoolean("isFieldEdited", isFieldEdited)
             savedInstanceState.putStringArrayList("addNoteFieldBaseline", ArrayList(addNoteFieldBaseline))
         }
+        savedInstanceState.putBoolean("isTagsEdited", isTagsEdited)
+        savedInstanceState.putString("currentImageOccPath", currentImageOccPath)
         savedInstanceState.putLong("did", deckId)
         selectedNoteTypeId?.let { savedInstanceState.putLong("noteTypeId", it) }
         savedInstanceState.putBoolean(STATE_NOTE_CHANGED, changed)
@@ -805,13 +809,15 @@ class NoteEditorFragment :
         } else {
             // When editing we always have a valid currentEditCard. Check to see if it's from a normal
             // deck or a filtered deck(in which case use it's original did or revert to 'Default')
-            val cardDeckId = currentEditedCard?.did
-            deckId =
-                if (cardDeckId == null || col.decks.isFiltered(cardDeckId)) {
-                    currentEditedCard?.oDid ?: Consts.DEFAULT_DECK_ID
-                } else {
-                    cardDeckId
-                }
+            if (deckId == 0L || col.decks.getLegacy(deckId)?.isFiltered != false) {
+                val cardDeckId = currentEditedCard?.did
+                deckId =
+                    if (cardDeckId == null || col.decks.isFiltered(cardDeckId)) {
+                        currentEditedCard?.oDid ?: Consts.DEFAULT_DECK_ID
+                    } else {
+                        cardDeckId
+                    }
+            }
         }
         view?.findViewById<TextView>(R.id.note_deck_name)?.apply {
             text = col.decks.name(deckId)
