@@ -32,6 +32,7 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.withProgress
 import com.ichi2.utils.ContentResolverUtil
 import com.ichi2.utils.openInputStreamSafe
+import com.ichi2.utils.withFileNameSafe
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
@@ -172,23 +173,20 @@ internal class NoteEditorMultimediaController(
     private fun copyUriToInternalCache(uri: Uri): String? {
         return try {
             val context = fragment.requireContext()
-            val inputStream = context.contentResolver.openInputStreamSafe(uri) ?: return null
-
             val fileName = ContentResolverUtil.getFileName(context.contentResolver, uri)
             val cacheDir = context.cacheDir
-            val destFile = File(cacheDir, fileName)
-
-            val canonicalCacheDir = cacheDir.canonicalFile
-            val canonicalDestFile = destFile.canonicalFile
-
-            if (!canonicalDestFile.path.startsWith(canonicalCacheDir.path)) {
+            val destFile = cacheDir.withFileNameSafe(fileName).canonicalFile
+            if (destFile.parentFile != cacheDir.canonicalFile) {
                 // Do not log the name: it is attacker-controlled and warn logs are reported to ACRA.
                 Timber.w("Rejected path due to directory traversal risk")
                 return null
             }
 
-            destFile.outputStream().use { output ->
-                inputStream.copyTo(output)
+            val inputStream = context.contentResolver.openInputStreamSafe(uri) ?: return null
+            inputStream.use { input ->
+                destFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
             }
 
             Timber.d("copyUriToInternalCache() copied to ${destFile.absolutePath}")

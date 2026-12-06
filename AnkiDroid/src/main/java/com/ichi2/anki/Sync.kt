@@ -5,6 +5,7 @@ package com.ichi2.anki
 
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import androidx.work.NetworkType
 import anki.collection.Progress
 import anki.sync.SyncCollectionResponse
@@ -31,9 +32,8 @@ import com.ichi2.preferences.VersatileTextWithASwitchPreference
 import com.ichi2.utils.NetworkUtils
 import com.ichi2.utils.dismissSafely
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -361,26 +361,13 @@ fun shouldFetchMedia(): Boolean {
 
 suspend fun monitorMediaSync(deckPicker: DeckPicker) {
     val backend = CollectionManager.getBackend()
-    val scope = CoroutineScope(Dispatchers.IO)
+    var job: Job? = null
     var isAborted = false
 
-    val dialog =
-        withContext(Dispatchers.Main) {
-            AlertDialog
-                .Builder(deckPicker)
-                .setTitle(with(deckPicker) { TR.sentenceCase.mediaSyncLog })
-                .setMessage("")
-                .setPositiveButton(CommonString.dialog_continue) { _, _ ->
-                    scope.cancel()
-                }.setNegativeButton(TR.syncAbortButton()) { _, _ ->
-                    isAborted = true
-                    cancelMediaSync(backend)
-                }.show()
-        }
+    suspend fun showMessage(msg: () -> String) =
+        withContext(Dispatchers.Main) { deckPicker.showSnackbar(msg(), Snackbar.LENGTH_SHORT) }
 
-    fun showMessage(msg: String) = deckPicker.showSnackbar(msg, Snackbar.LENGTH_SHORT)
-
-    scope.launch {
+    fun startPolling(dialog: AlertDialog) = deckPicker.lifecycleScope.launch(Dispatchers.IO) {
         try {
             while (true) {
                 // this will throw if the sync exited with an error
@@ -389,19 +376,36 @@ suspend fun monitorMediaSync(deckPicker: DeckPicker) {
                     break
                 }
                 val text = resp.progress.run { "$added\n$removed\n$checked" }
-                dialog.setMessage(text)
+                withContext(Dispatchers.Main) { dialog.setMessage(text) }
                 delay(100.milliseconds)
             }
-            showMessage(if (isAborted) TR.syncMediaAborted() else TR.syncMediaComplete())
+            showMessage { if (isAborted) TR.syncMediaAborted() else TR.syncMediaComplete() }
         } catch (_: BackendInterruptedException) {
-            showMessage(TR.syncMediaAborted())
+            showMessage { TR.syncMediaAborted() }
         } catch (_: CancellationException) {
             // do nothing
         } catch (_: Exception) {
-            showMessage(TR.syncMediaFailed())
+            showMessage { TR.syncMediaFailed() }
         } finally {
             dialog.dismissSafely()
         }
+    }
+
+    withContext(Dispatchers.Main) {
+        val dialog =
+            AlertDialog
+                .Builder(deckPicker)
+                .setTitle(with(deckPicker) { TR.sentenceCase.mediaSyncLog })
+                .setMessage("")
+                .setPositiveButton(CommonString.dialog_continue) { _, _ ->
+                    job?.cancel()
+                }.setNegativeButton(TR.syncAbortButton()) { _, _ ->
+                    isAborted = true
+                    cancelMediaSync(backend)
+                }.setOnCancelListener {
+                    job?.cancel()
+                }.show()
+        job = startPolling(dialog)
     }
 }
 

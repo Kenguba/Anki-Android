@@ -384,7 +384,7 @@ data class DownloadFile(
                     FileNameAndExtension.fromString(maybeCorruptFileName)
                         // default if maybeCorruptFileName doesn't contain a '.'
                         // Add randomness to avoid file name conflicts between different decks
-                        ?: FileNameAndExtension.fromString("download-${Random.nextInt()}$extension")!!
+                        ?: FileNameAndExtension.fromString("download-${Random.nextInt()}.${extension.removePrefix(".")}")!!
                 ).replaceExtension(extension = extension) // enforce the provided extension
                     .toString()
             }

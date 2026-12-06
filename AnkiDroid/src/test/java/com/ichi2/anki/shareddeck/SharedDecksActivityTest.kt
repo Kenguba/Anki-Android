@@ -513,6 +513,24 @@ class SharedDecksActivityTest : RobolectricTest() {
         webViewClient.onReceivedHttpError(webView, mock(), response)
     }
 
+    @Test
+    fun `DownloadFile toFileName fallback adds single dot before extension`() {
+        val file =
+            DownloadFile(
+                url = "https://ankiweb.net/svc/shared/download-deck/1234",
+                userAgent = "AnkiDroid",
+                contentDisposition = "attachment; filename=\".apkg\"",
+                mimeType = "application/octet-stream",
+            )
+        val noDot = file.toFileName("apkg")
+        val withDot = file.toFileName(".apkg")
+
+        assertTrue(noDot.endsWith(".apkg"), "expected .apkg suffix: $noDot")
+        assertFalse(noDot.endsWith("..apkg"), "unexpected double dot: $noDot")
+        assertTrue(withDot.endsWith(".apkg"), "expected .apkg suffix: $withDot")
+        assertFalse(withDot.endsWith("..apkg"), "unexpected double dot: $withDot")
+    }
+
     private val SharedDecksActivity.safeWebViewLayout: SafeWebViewLayout
         get() = findViewById(R.id.web_view)
 

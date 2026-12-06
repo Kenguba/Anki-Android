@@ -198,4 +198,36 @@ class AutoAdvanceTest {
             advanceTimeBy(2.seconds)
             coVerify(exactly = 1) { listener.onAutoAdvanceAction(AnswerAction.ANSWER_GOOD) }
         }
+
+    @Test
+    fun `re-entering onShowAnswer cancels previous timer`() =
+        testScope.runTest {
+            autoAdvance = createAutoAdvance()
+            autoAdvance.isEnabled = true
+            testScheduler.advanceUntilIdle()
+
+            autoAdvance.onShowAnswer()
+            advanceTimeBy(3.seconds)
+            autoAdvance.onShowAnswer()
+            autoAdvance.isEnabled = false
+            advanceTimeBy(10.seconds)
+
+            coVerify(exactly = 0) { listener.onAutoAdvanceAction(any()) }
+        }
+
+    @Test
+    fun `re-entering onShowQuestion cancels previous timer`() =
+        testScope.runTest {
+            autoAdvance = createAutoAdvance()
+            autoAdvance.isEnabled = true
+            testScheduler.advanceUntilIdle()
+
+            autoAdvance.onShowQuestion()
+            advanceTimeBy(3.seconds)
+            autoAdvance.onShowQuestion()
+            autoAdvance.isEnabled = false
+            advanceTimeBy(10.seconds)
+
+            coVerify(exactly = 0) { listener.onAutoAdvanceAction(any()) }
+        }
 }

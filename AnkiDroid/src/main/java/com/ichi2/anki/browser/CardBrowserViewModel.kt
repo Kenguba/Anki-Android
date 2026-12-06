@@ -929,6 +929,7 @@ class CardBrowserViewModel(
     }
 
     fun selectNone(): Job? {
+        lastSelectedId = null
         if (_selectedRows.isEmpty()) return null
         Timber.d("selecting none")
         val removalReason =
@@ -993,7 +994,12 @@ class CardBrowserViewModel(
     ) {
         val startPos = cards.indexOf(start)
         val endPos = cards.indexOf(end)
-
+        if (endPos < 0) return
+        if (startPos < 0) {
+            selectRowsBetweenPositions(endPos, endPos)
+            lastSelectedId = end
+            return
+        }
         selectRowsBetweenPositions(startPos, endPos)
     }
 
@@ -1015,6 +1021,7 @@ class CardBrowserViewModel(
     ) {
         val begin = min(startPos, endPos)
         val end = max(startPos, endPos)
+        if (begin < 0 || end >= cards.size) return
         Timber.d("selecting indices between %d and %d", begin, end)
         val cards = (begin..end).map { cards[it] }
         if (_selectedRows.addAll(cards)) {
@@ -1483,6 +1490,7 @@ class CardBrowserViewModel(
     fun endMultiSelectMode(reason: SingleSelectCause) {
         reason.previouslySelectedRowIds = _selectedRows.toSet()
         _selectedRows.clear()
+        lastSelectedId = null
         flowOfMultiSelectModeChanged.value = reason
     }
 
@@ -1623,6 +1631,7 @@ class CardBrowserViewModel(
 
     private suspend fun clearCardsList() {
         cards.reset()
+        lastSelectedId = null
         flowOfCardsUpdated.emit(Unit)
     }
 

@@ -112,8 +112,9 @@ class CardMediaPlayer : Closeable {
     }
 
     @VisibleForTesting
+    @Volatile
     var playAvTagsJob: Job? = null
-    val isPlaying get() = playAvTagsJob != null
+    val isPlaying get() = playAvTagsJob?.isActive == true
 
     private var onMediaGroupCompleted: (suspend () -> Unit)? = null
 
@@ -167,15 +168,18 @@ class CardMediaPlayer : Closeable {
 
     suspend fun playAllForSide(cardSide: CardSide) {
         if (!isEnabled) return
-        playAvTagsJob =
-            playbackMutex.withLock {
-                playAvTagsJob?.cancelAndJoin()
+        playbackMutex.withLock {
+            playAvTagsJob?.cancelAndJoin()
+            playAvTagsJob =
                 scope.launch {
-                    Timber.i("playing sounds for %s", cardSide)
-                    playAllAvTagsInternal(cardSide, isAutomaticPlayback = true)
-                    playAvTagsJob = null
+                    try {
+                        Timber.i("playing sounds for %s", cardSide)
+                        playAllAvTagsInternal(cardSide, isAutomaticPlayback = true)
+                    } finally {
+                        if (playAvTagsJob === coroutineContext[Job]) playAvTagsJob = null
+                    }
                 }
-            }
+        }
     }
 
     suspend fun playOne(tag: AvTag) {
@@ -193,11 +197,11 @@ class CardMediaPlayer : Closeable {
             }
         }
 
-        playAvTagsJob =
-            playbackMutex.withLock {
-                playAvTagsJob?.cancelAndJoin()
-                Timber.i("playing one AV Tag")
+        playbackMutex.withLock {
+            playAvTagsJob?.cancelAndJoin()
+            Timber.i("playing one AV Tag")
 
+            playAvTagsJob =
                 scope.launch {
                     try {
                         play(tag)
@@ -210,16 +214,21 @@ class CardMediaPlayer : Closeable {
                         throw e
                     } catch (e: Exception) {
                         Timber.w(e, "Exception playing AV Tag")
+                    } finally {
+                        Timber.v("completed playing one AV Tag")
+                        if (playAvTagsJob === coroutineContext[Job]) playAvTagsJob = null
                     }
-                    Timber.v("completed playing one AV Tag")
-                    playAvTagsJob = null
                 }
-            }
+        }
     }
 
     suspend fun stop() {
-        if (isPlaying) Timber.i("stopping playing all AV tags")
-        playAvTagsJob?.cancelAndJoin()
+        playbackMutex.withLock {
+            if (isPlaying) Timber.i("stopping playing all AV tags")
+            val job = playAvTagsJob
+            job?.cancelAndJoin()
+            if (playAvTagsJob === job) playAvTagsJob = null
+        }
     }
 
     override fun close() {

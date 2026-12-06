@@ -617,7 +617,10 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
         // Save the live cursor positions before the fragments are recreated at their new positions.
         for (position in positions) {
             templateFragment(position)?.takeIf { it.view != null }?.let { fragment ->
-                tabToCursorPositions[position]?.set(fragment.currentEditorViewId, fragment.binding.editText.selectionStart)
+                tabToCursorPositions[position]?.set(
+                    fragment.currentEditorViewId,
+                    fragment.binding.editText.selectionStart.coerceAtLeast(0),
+                )
             }
         }
         positions.add(to, positions.removeAt(from))
@@ -1067,18 +1070,15 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
             // saving the cursor position before changing the editor view
             templateEditor.tabToCursorPositions[cardId]?.set(
                 currentEditorViewId,
-                binding.editText.selectionStart,
+                binding.editText.selectionStart.coerceAtLeast(0),
             )
             currentEditorViewId = viewId
             binding.editText.setText(editorContent)
             if (isCurrentPage) {
                 binding.editText.requestFocus()
             }
-            binding.editText.setSelection(
-                templateEditor.tabToCursorPositions[cardId]?.get(
-                    currentEditorViewId,
-                ) ?: 0,
-            )
+            val pos = templateEditor.tabToCursorPositions[cardId]?.get(currentEditorViewId) ?: 0
+            binding.editText.setSelection(pos.coerceIn(0, binding.editText.length()))
         }
 
         /**
@@ -1646,6 +1646,11 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
                     Timber.d("deleteTemplate() found match - removing template with ord %s", possibleMatch.ord)
                     templateEditor.tempNoteType!!.removeTemplate(possibleMatch.ord)
                 }
+            }
+            val keep = (0 until oldTemplates.length()).filter { it != tmpl.ord }
+            templateEditor.apply {
+                tabToCursorPositions = reorderTabState(tabToCursorPositions, keep)
+                tabToViewId = reorderTabState(tabToViewId, keep)
             }
             notetype.templates = newTemplates
             Notetypes._updateTemplOrds(notetype)

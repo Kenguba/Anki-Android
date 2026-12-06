@@ -676,6 +676,25 @@ class CardBrowserViewModelTest : JvmCardBrowserViewModelTestBase() {
         }
 
     @Test
+    fun `selectRowsBetween ignores stale ids and selectNone clears lastSelectedId`() {
+        val notes = List(2) { addBasicNote() }
+        val validId = CardOrNoteId(notes[0].firstCard().id)
+        val staleId = CardOrNoteId(-999L)
+
+        runViewModelTest {
+            toggleRowSelectionAtPosition(0)
+            selectNone()
+            assertThat("lastSelectedId cleared on selectNone", lastSelectedId == null)
+
+            selectRowsBetween(staleId, validId)
+            assertThat("fallback selects valid row without crashing", selectedRowCount(), equalTo(1))
+
+            selectRowsBetween(validId, staleId)
+            assertThat("missing end id is ignored", selectedRowCount(), equalTo(1))
+        }
+    }
+
+    @Test
     fun `selected card and note ids`() {
         val notes = List(2) { addBasicAndReversedNote() }
 

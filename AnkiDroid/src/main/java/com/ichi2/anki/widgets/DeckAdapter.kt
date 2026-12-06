@@ -253,7 +253,7 @@ class DeckAdapter(
         collapseImage = context.requireAutoMirroredDrawable(CommonR.drawable.ic_expand_more)
         ta.recycle()
         context.withStyledAttributes(attrs = intArrayOf(android.R.attr.selectableItemBackground)) {
-            selectableItemBackground = ta.getResourceId(0, 0)
+            selectableItemBackground = getResourceId(0, 0)
         }
     }
 }

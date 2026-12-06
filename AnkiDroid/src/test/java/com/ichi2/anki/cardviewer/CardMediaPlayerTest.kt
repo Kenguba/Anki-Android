@@ -183,6 +183,35 @@ class CardMediaPlayerTest : JvmTest() {
             }
         }
 
+    @Test
+    fun `isPlaying becomes false after stop cancels active playback`() =
+        runSoundPlayerTest(
+            questions = listOf(SoundOrVideoTag("long.mp3")),
+        ) {
+            val started = CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
+            coEvery { tagPlayer.play(any(), any()) } coAnswers {
+                started.complete(Unit)
+                gate.await()
+            }
+
+            playAllForSide(SingleCardSide.FRONT.toCardSide())
+            started.await()
+            assertThat("isPlaying during active playback", isPlaying)
+
+            stop()
+            assertThat("isPlaying cleared after stop", !isPlaying)
+        }
+
+    @Test
+    fun `isPlaying is false after normal playback completes`() =
+        runSoundPlayerTest(
+            questions = listOf(SoundOrVideoTag("short.mp3")),
+        ) {
+            playAllAndWait()
+            assertThat("isPlaying cleared after completion", !isPlaying)
+        }
+
     private fun verifyNoSoundsPlayed() {
         coVerify(exactly = 0) { tagPlayer.play(any(), any()) }
         coVerify(exactly = 0) { ttsPlayer.play(any()) }

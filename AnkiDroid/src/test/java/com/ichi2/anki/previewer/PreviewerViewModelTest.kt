@@ -326,5 +326,26 @@ class PreviewerViewModelTest : JvmTest() {
             assertFalse("audio should keep playing", audio.isCancelled)
         }
 
+    @Test
+    fun `repeated next clicks on last card stay within bounds`() =
+        runTest {
+            onSliderChange(sliderPosition = 4)
+            onNextButtonClick()
+            onNextButtonClick()
+            onNextButtonClick()
+
+            assertEquals(3, viewModel.currentIndex.value)
+            assertFalse(viewModel.isNextButtonEnabled.first())
+        }
+
+    @Test
+    fun `next button is disabled on last card when backSideOnly is enabled`() =
+        runTest {
+            onSliderChange(sliderPosition = 4)
+            viewModel.backSideOnly.value = true
+
+            assertFalse(viewModel.isNextButtonEnabled.first())
+        }
+
     private fun audioPlaying() = Job().also { viewModel.cardMediaPlayer.playAvTagsJob = it }
 }

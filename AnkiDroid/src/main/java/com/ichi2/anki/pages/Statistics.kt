@@ -24,6 +24,7 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.updateBottomNavOnScroll
 import com.ichi2.anki.withProgress
 import dev.androidbroadcast.vbpd.viewBinding
+import org.json.JSONObject
 import timber.log.Timber
 
 class Statistics : PageFragment(R.layout.page_statistics) {
@@ -33,6 +34,7 @@ class Statistics : PageFragment(R.layout.page_statistics) {
     /** The PrintJob launched by this Fragment */
     // After killing the app, printManager.printJobs can still list active jobs
     private var pendingPrintJob: PrintJob? = null
+    private var currentDeckName: String? = null
 
     override fun onViewCreated(
         view: View,
@@ -59,11 +61,10 @@ class Statistics : PageFragment(R.layout.page_statistics) {
             }
         }
         registerDeckSelectedHandler(action = ::onDeckSelected)
+        savedInstanceState?.getString(STATE_DECK_NAME, null)?.let { currentDeckName = it }
         requireActivity().launchCatchingTask {
             withProgress {
-                val deckName =
-                    savedInstanceState?.getString(STATE_DECK_NAME, null) ?: withCol { decks.current().name }
-                changeDeck(deckName)
+                changeDeck(currentDeckName ?: withCol { decks.current().name })
             }
         }
     }
@@ -112,7 +113,7 @@ class Statistics : PageFragment(R.layout.page_statistics) {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(STATE_DECK_NAME, binding.deckName.text.toString())
+        currentDeckName?.let { outState.putString(STATE_DECK_NAME, it) }
     }
 
     /**
@@ -123,13 +124,18 @@ class Statistics : PageFragment(R.layout.page_statistics) {
      * stats. See issue #3394 in Anki repository.
      **/
     private fun changeDeck(selectedDeckName: String) {
+        currentDeckName = selectedDeckName
+        if (view == null) return
         binding.deckName.text = selectedDeckName
+        val query = JSONObject.quote("deck:\"${selectedDeckName.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         val javascriptCode =
             """
             var textBox = document.getElementById("statisticsSearchText");
-            textBox.value = "deck:\"$selectedDeckName\"";
-            textBox.dispatchEvent(new Event("input", { bubbles: true }));
-            textBox.dispatchEvent(new Event("change"));
+            if (textBox) {
+                textBox.value = $query;
+                textBox.dispatchEvent(new Event("input", { bubbles: true }));
+                textBox.dispatchEvent(new Event("change"));
+            }
             """.trimIndent()
         webViewLayout.evaluateJavascript(javascriptCode, null)
     }

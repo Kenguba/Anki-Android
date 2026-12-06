@@ -9,6 +9,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Implementation of the `Auto Advance` deck options
@@ -33,6 +34,7 @@ class AutoAdvance(
         suspend fun onAutoAdvanceAction(action: AutoAdvanceAction)
     }
 
+    @Volatile
     var isEnabled = false
         set(value) {
             field = value
@@ -40,8 +42,11 @@ class AutoAdvance(
                 cancelQuestionAndAnswerActionJobs()
             }
         }
+    @Volatile
     private var questionActionJob: Job? = null
+    @Volatile
     private var answerActionJob: Job? = null
+    private val generation = AtomicInteger()
 
     private var settings =
         scope.asyncIO {
@@ -59,9 +64,14 @@ class AutoAdvance(
     suspend fun shouldWaitForAudio() = settings.await().waitForAudio
 
     fun cancelQuestionAndAnswerActionJobs() {
-        questionActionJob?.cancel()
-        answerActionJob?.cancel()
+        cancelJobs()
     }
+
+    private fun cancelJobs(): Int =
+        generation.incrementAndGet().also {
+            questionActionJob?.cancel()
+            answerActionJob?.cancel()
+        }
 
     fun onCardChange(card: Card) {
         cancelQuestionAndAnswerActionJobs()
@@ -72,23 +82,27 @@ class AutoAdvance(
     }
 
     suspend fun onShowQuestion() {
-        answerActionJob?.cancel()
-        if (!durationToShowQuestionFor().isPositive() || !isEnabled) return
+        val gen = cancelJobs()
+        val duration = durationToShowQuestionFor()
+        if (!duration.isPositive() || !isEnabled || generation.get() != gen) return
 
+        questionActionJob?.cancel()
         questionActionJob =
             scope.launch {
-                delay(durationToShowQuestionFor())
+                delay(duration)
                 listener.onAutoAdvanceAction(questionAction())
             }
     }
 
     suspend fun onShowAnswer() {
-        questionActionJob?.cancel()
-        if (!durationToShowAnswerFor().isPositive() || !isEnabled) return
+        val gen = cancelJobs()
+        val duration = durationToShowAnswerFor()
+        if (!duration.isPositive() || !isEnabled || generation.get() != gen) return
 
+        answerActionJob?.cancel()
         answerActionJob =
             scope.launch {
-                delay(durationToShowAnswerFor())
+                delay(duration)
                 listener.onAutoAdvanceAction(answerAction())
             }
     }

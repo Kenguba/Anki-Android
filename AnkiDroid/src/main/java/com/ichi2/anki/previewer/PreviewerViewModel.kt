@@ -46,8 +46,8 @@ class PreviewerViewModel(
             index != 0 || (showingAnswer && !isBackSideOnly)
         }
     val isNextButtonEnabled =
-        combine(currentIndex, showingAnswer) { index, showingAnswer ->
-            index != selectedCardIds.lastIndex || !showingAnswer
+        combine(currentIndex, showingAnswer, backSideOnly) { index, showingAnswer, isBackSideOnly ->
+            index < selectedCardIds.lastIndex || (!showingAnswer && !isBackSideOnly)
         }
 
     private val showAnswerOnReload get() = showingAnswer.value || backSideOnly.value
@@ -137,8 +137,8 @@ class PreviewerViewModel(
                 cardMediaPlayer.stop()
                 showAnswer()
                 cardMediaPlayer.autoplayAllForSide(CardSide.ANSWER)
-            } else {
-                updateCurrentIndex { it + 1 }
+            } else if (currentIndex.value < selectedCardIds.lastIndex) {
+                updateCurrentIndex { (it + 1).coerceAtMost(selectedCardIds.lastIndex) }
             }
         }
     }

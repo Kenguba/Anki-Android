@@ -256,14 +256,13 @@ class IntentHandler : AbstractIntentHandler() {
             val importResult = withContext(ioDispatcher) { prepareImport(this@IntentHandler, intent) }
             // finish() may precede onDestroy(), which cancels the import scope.
             if (isFinishing) return@launch
-            if (intent.hasExtra(SharedDecksDownloadFragment.EXTRA_IS_SHARED_DOWNLOAD)) {
-                deleteDownloadedDeck(intent.data)
-            }
+            val isShared = intent.getBooleanExtra(SharedDecksDownloadFragment.EXTRA_IS_SHARED_DOWNLOAD, false)
             when (importResult) {
                 is ImportResult.Success -> {
                     openImport(importResult)
+                    if (isShared) deleteDownloadedDeck(intent.data)
                     if (importResult.file !is ImportResolution.Text) {
-                        deleteImportedDeck(intent.data?.path)
+                        if (!isShared) deleteImportedDeck(intent.data?.path)
                         reloadIntent.action = action
                         reloadIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         startActivity(reloadIntent)
@@ -279,24 +278,14 @@ class IntentHandler : AbstractIntentHandler() {
     }
 
     private fun deleteImportedDeck(path: String?) {
-        // TODO improve the handling of the imported temporary files
-        // Launching this scope without tying it to a lifecycle since ,
-        // IntentHandler finishes quickly, but deletion may still be in progress
+        val app = applicationContext ?: return
         applicationScope.launch(Dispatchers.IO) {
             try {
-                val file = File(path!!)
-                val fileUri =
-                    applicationContext?.let {
-                        FileProvider.getUriForFile(
-                            it,
-                            it.applicationContext?.packageName + ".apkgfileprovider",
-                            File(
-                                it.getExternalFilesDir(FileUtil.getDownloadDirectory()),
-                                file.name,
-                            ),
-                        )
-                    }
-                contentResolver.delete(fileUri!!, null, null)
+                val dir = app.getExternalFilesDir(FileUtil.getDownloadDirectory())?.canonicalFile ?: return@launch
+                val file = path?.let(::File)?.canonicalFile ?: return@launch
+                if (file.parentFile != dir) return@launch
+                val fileUri = FileProvider.getUriForFile(app, app.packageName + ".apkgfileprovider", file)
+                app.contentResolver.delete(fileUri, null, null)
                 Timber.i("onCreate() import successful and downloaded file deleted")
             } catch (e: Exception) {
                 Timber.w(e, "onCreate() import successful and cannot delete file")
@@ -330,16 +319,27 @@ class IntentHandler : AbstractIntentHandler() {
     }
 
     private fun deleteDownloadedDeck(sharedDeckUri: Uri?) {
-        if (sharedDeckUri == null) {
-            Timber.i("onCreate: downloaded a shared deck but uri was null when trying to delete its file")
+        val app = applicationContext ?: return
+        val dir = SharedDecksDownloadFragment.SHARED_DECKS_DOWNLOAD_FOLDER
+        val segs = sharedDeckUri?.pathSegments
+        val name = segs?.getOrNull(1)
+        if (sharedDeckUri == null ||
+            sharedDeckUri.authority != "${app.packageName}.apkgfileprovider" ||
+            sharedDeckUri.path?.startsWith("/$dir/") != true ||
+            segs?.size != 2 ||
+            segs[0] != dir ||
+            name == null ||
+            name.contains('/') ||
+            name == "." ||
+            name == ".."
+        ) {
+            Timber.w("onCreate: skipping deletion of non-shared-deck uri")
             return
         }
-        // TODO improve the handling of the imported temporary files
-        // Launching this scope without tying it to a lifecycle since ,
-        // IntentHandler finishes quickly, but deletion may still be in progress
+        val resolver = app.contentResolver
         applicationScope.launch(Dispatchers.IO) {
             try {
-                contentResolver.delete(sharedDeckUri, null, null)
+                resolver.delete(sharedDeckUri, null, null)
                 Timber.i("onCreate: downloaded shared deck deleted")
             } catch (e: Exception) {
                 Timber.w(e, "onCreate: failed to delete downloaded shared deck")
