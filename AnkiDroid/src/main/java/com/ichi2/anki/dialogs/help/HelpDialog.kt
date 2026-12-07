@@ -70,6 +70,7 @@ class HelpDialog : AnalyticsDialogFragment() {
                     }
                 }
                 setOnShowListener {
+                    if (!isAdded) return@setOnShowListener
                     // if there's no fragment added this is a fresh start so add the initial page from arguments
                     if (childFragmentManager.findFragmentByTag(PAGE_TAG) == null) {
                         newHelpPage(requireArgsHelpEntries())
