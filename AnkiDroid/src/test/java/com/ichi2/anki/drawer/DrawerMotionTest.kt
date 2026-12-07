@@ -107,6 +107,8 @@ class DrawerMotionTest {
                     near(real.pageX / 2, miniature.pageX, .0001f, "Preview has the same displacement")
                     near(real.menuX / 2, miniature.menuX, .0001f, "Preview has the same menu displacement")
                     near(real.pageScale, miniature.pageScale, 0f, "Preview depth matches")
+                    val depth = if (mode == DrawerMode.FULL_PAGE) .028f else .14f
+                    near(real.pageScale, 1f - depth * real.fraction, .0001f, "Page scale matches sink depth")
                     near(real.shade, .56f * real.fraction, .0001f, "Shade caps at .56 of black in every mode")
                     if (mode == DrawerMode.OVERLAY) {
                         near(real.pageX, 0f, 0f, "Overlay home stays horizontally fixed")

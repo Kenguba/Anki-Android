@@ -15,6 +15,7 @@ import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.testutils.insetsOf
 import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.closeTo
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.notNullValue
 import org.hamcrest.Matchers.nullValue
@@ -98,8 +99,10 @@ class NavigationDrawerActivityTest : RobolectricTest() {
             val container = findViewById<View>(R.id.navdrawer_items_container)
             val content = drawerLayout.getChildAt(0)
             drawerToggle.onDrawerSlide(container, 0.5f)
-            assertThat(content.translationX, equalTo(container.layoutParams.width * 0.5f))
-            assertThat(content.scaleX, equalTo(1f - 0.028f * 0.5f))
+            val expectedScale = 1f - 0.14f * 0.5f
+            val expectedGather = (1f - expectedScale) * content.width / 2f
+            assertThat(content.translationX.toDouble(), closeTo((container.layoutParams.width * 0.5f - expectedGather).toDouble(), 0.01))
+            assertThat(content.scaleX.toDouble(), closeTo(expectedScale.toDouble(), 0.0001))
             drawerToggle.onDrawerClosed(container)
             assertThat(content.translationX, equalTo(0f))
             assertThat(content.scaleX, equalTo(1f))
@@ -113,7 +116,7 @@ class NavigationDrawerActivityTest : RobolectricTest() {
             val content = drawerLayout.getChildAt(0)
             drawerToggle.onDrawerSlide(container, 0.75f)
             assertThat(content.translationX, equalTo(0f))
-            assertThat(content.scaleX, equalTo(1f - 0.022f * 0.75f))
+            assertThat(content.scaleX.toDouble(), closeTo((1f - 0.14f * 0.75f).toDouble(), 0.0001))
         }
 
     @Test

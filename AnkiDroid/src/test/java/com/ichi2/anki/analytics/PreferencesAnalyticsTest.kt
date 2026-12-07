@@ -66,6 +66,8 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.custom_buttons_link_preference, // custom_buttons_link
             // Opens Navigation drawer settings fragment
             R.string.drawer_settings_key, // drawerSettings
+            // Hidden PrefEnum declaration for drawer mode (chosen on drawer settings page)
+            R.string.drawer_mode_key, // drawerMode
             // Opens Custom sync server fragment
             R.string.custom_sync_server_key, // custom_sync_server_link
             R.string.thirdparty_apps_key, // thirdpartyapps_link
