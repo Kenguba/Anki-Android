@@ -261,7 +261,9 @@ abstract class NavigationDrawerActivity(
                     ) {
                         super.onInitializeAccessibilityNodeInfo(host, info)
                         info.isCheckable = true
-                        info.setChecked(if (host.isSelected) 1 else 0) // CHECKED_STATE_TRUE=1, FALSE=0
+                        info.setChecked(
+                            if (host.isSelected) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE,
+                        )
                     }
                 },
             )

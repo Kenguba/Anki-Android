@@ -64,7 +64,7 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        savedPos = savedInstanceState?.getInt(RESULT_FIELD, -1) ?: -1
+        savedPos = savedInstanceState?.getInt(STATE_FIELD_POS, -1) ?: -1
         binding = FragmentFindReplaceBinding.inflate(layoutInflater)
         setupLabels()
         val title = TR.sentenceCase.findAndReplace
@@ -98,7 +98,7 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         val p = if (::binding.isInitialized) binding.fieldsSelector.selectedItemPosition else -1
-        outState.putInt(RESULT_FIELD, if (p >= 0) p else savedPos)
+        outState.putInt(STATE_FIELD_POS, if (p >= 0) p else savedPos)
     }
 
     override fun onDestroy() {
@@ -186,6 +186,7 @@ class FindAndReplaceDialogFragment : AnalyticsDialogFragment() {
         const val RESULT_SEARCH = "arg_search"
         const val RESULT_REPLACEMENT = "arg_replacement"
         const val RESULT_FIELD = "arg_field"
+        private const val STATE_FIELD_POS = "STATE_FIELD_POS"
         const val RESULT_ONLY_SELECTED_NOTES = "arg_only_selected_notes"
         const val RESULT_MATCH_CASE = "arg_match_case"
         const val RESULT_REGEX = "arg_regex"
