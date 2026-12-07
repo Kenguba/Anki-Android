@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.R
@@ -32,7 +33,7 @@ import com.ichi2.anki.common.android.R as CommonR
 fun Context.showDeckOptionsSelectionDialog(
     options: List<DeckOptionsEntry>,
     onDeckSelected: (DeckOptionsEntry) -> Unit,
-) {
+): AlertDialog {
     Timber.i("Showing deck options selection dialog")
     val binding = DialogDeckOptionsSelectionBinding.inflate(LayoutInflater.from(this))
     val normalDeckNameColor: Int =
@@ -62,11 +63,11 @@ fun Context.showDeckOptionsSelectionDialog(
                 val rowView = super.getView(position, convertView, parent) as TextView
                 rowView.setTextColor(if (options[position].isFiltered) dynamicDeckNameColor else normalDeckNameColor)
                 rowView.setOnClickListener {
-                    dialog.dismiss()
                     onDeckSelected(options[position])
                 }
                 return rowView
             }
         }
     dialog.show()
+    return dialog
 }

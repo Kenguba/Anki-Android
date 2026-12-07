@@ -30,20 +30,26 @@ class DeckPickerContextMenu : AnalyticsDialogFragment() {
         require(requireArguments().containsKey(ARG_DECK_NAME)) { "Missing argument deck name" }
         require(requireArguments().containsKey(ARG_DECK_IS_DYN)) { "Missing argument deck is dynamic" }
         require(requireArguments().containsKey(ARG_DECK_HAS_BURIED_IN_DECK)) { "Missing argument deck has buried" }
-        val options = createOptionsList()
         return AlertDialog
             .Builder(requireActivity())
             .title(text = requireArguments().getString(ARG_DECK_NAME))
-            .setItems(
-                options.map { it.label(requireContext()) }.toTypedArray(),
-            ) { _, index: Int ->
-                parentFragmentManager.setDeckPickerContextMenuResult(
-                    DeckPickerContextMenuResult(
-                        deckId = requireArguments().getLong(ARG_DECK_ID),
-                        option = options[index],
-                    ),
-                )
-            }.create()
+            .setItems(createOptionsList().map { it.label(requireContext()) }.toTypedArray(), null)
+            .create()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Keep menu resident so returning from second-layer dialogs/pages restores it (Rule 3).
+        val list = (dialog as? AlertDialog)?.listView ?: return
+        val options = createOptionsList()
+        list.setOnItemClickListener { _, _, index, _ ->
+            parentFragmentManager.setDeckPickerContextMenuResult(
+                DeckPickerContextMenuResult(
+                    deckId = requireArguments().getLong(ARG_DECK_ID),
+                    option = options[index],
+                ),
+            )
+        }
     }
 
     private fun createOptionsList(): List<DeckPickerContextMenuOption> =

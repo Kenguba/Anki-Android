@@ -32,6 +32,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.ichi2.anki.AbstractFlashcardViewer.Companion.RESULT_NO_MORE_CARDS
@@ -229,15 +231,20 @@ class ReviewerFragment :
 
         viewModel.navigateFlow.collectInViewLifecycle { destination ->
             if (destination is DeckOptionsDestination && destination.options.size > 1) {
-                requireContext().showDeckOptionsSelectionDialog(destination.options) { selectedOption ->
-                    Timber.i("Deck options target selected: ${selectedOption.deckId}")
-                    navigate(
-                        destination.copy(
-                            deckId = selectedOption.deckId,
-                            isFiltered = selectedOption.isFiltered,
-                        ),
-                    )
-                }
+                val dialog =
+                    requireContext().showDeckOptionsSelectionDialog(destination.options) { selectedOption ->
+                        Timber.i("Deck options target selected: ${selectedOption.deckId}")
+                        navigate(
+                            destination.copy(
+                                deckId = selectedOption.deckId,
+                                isFiltered = selectedOption.isFiltered,
+                            ),
+                        )
+                    }
+                val lc = viewLifecycleOwner.lifecycle
+                val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_DESTROY) dialog.dismiss() }
+                lc.addObserver(obs)
+                dialog.setOnDismissListener { lc.removeObserver(obs) }
                 return@collectInViewLifecycle
             }
             navigate(destination)

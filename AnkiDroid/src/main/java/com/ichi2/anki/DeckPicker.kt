@@ -711,8 +711,10 @@ open class DeckPicker :
     }
 
     override fun setupBackPressedCallbacks() {
-        onBackPressedDispatcher.addCallback(this, exitAndSyncBackCallback)
-        onBackPressedDispatcher.addCallback(this, exitViaDoubleTapBackCallback())
+        if (!intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
+            onBackPressedDispatcher.addCallback(this, exitAndSyncBackCallback)
+            onBackPressedDispatcher.addCallback(this, exitViaDoubleTapBackCallback())
+        }
         onBackPressedDispatcher.addCallback(this, closeFloatingActionBarBackPressCallback)
         super.setupBackPressedCallbacks()
     }
@@ -1115,7 +1117,6 @@ open class DeckPicker :
             DeckPickerContextMenuOption.DECK_OPTIONS -> {
                 Timber.i("ContextMenu: Open deck options selected")
                 viewModel.openDeckOptions(deckId)
-                dismissAllDialogFragments()
             }
             DeckPickerContextMenuOption.CUSTOM_STUDY -> {
                 Timber.i("ContextMenu: Custom study option selected")
@@ -1124,11 +1125,11 @@ open class DeckPicker :
             DeckPickerContextMenuOption.CREATE_SHORTCUT -> {
                 Timber.i("ContextMenu: Create icon for a deck")
                 viewModel.createIcon(deckId)
+                dismissAllDialogFragments()
             }
             DeckPickerContextMenuOption.RENAME_DECK -> {
                 Timber.i("ContextMenu: Rename deck selected")
                 renameDeckDialog(deckId)
-                dismissAllDialogFragments()
             }
             DeckPickerContextMenuOption.EXPORT_DECK -> {
                 Timber.i("ContextMenu: Export deck selected")
@@ -1152,17 +1153,14 @@ open class DeckPicker :
             DeckPickerContextMenuOption.CREATE_SUBDECK -> {
                 Timber.i("ContextMenu: Create Subdeck selected")
                 createSubDeckDialog(deckId)
-                dismissAllDialogFragments()
             }
             DeckPickerContextMenuOption.BROWSE_CARDS -> {
                 Timber.i("ContextMenu: Browse cards")
                 viewModel.browseCards(deckId)
-                dismissAllDialogFragments()
             }
             DeckPickerContextMenuOption.ADD_CARD -> {
                 Timber.i("ContextMenu: Add selected")
                 viewModel.addNote(deckId, setAsCurrent = true)
-                dismissAllDialogFragments()
             }
             DeckPickerContextMenuOption.EDIT_DESCRIPTION -> {
                 Timber.i("Editing deck description for deck '%d'", deckId)
@@ -1170,7 +1168,6 @@ open class DeckPicker :
             }
             DeckPickerContextMenuOption.SCHEDULE_REMINDERS -> {
                 Timber.i("Scheduling review reminders for deck '%d'", deckId)
-                dismissAllDialogFragments()
                 openScheduleReminders(deckId)
             }
         }
@@ -2299,7 +2296,10 @@ open class DeckPicker :
 
     @NeedsTest("Instrumented tests for review reminders")
     private fun openScheduleReminders(deckId: DeckId) {
-        if (tryShowScheduleRemindersPanel(deckId)) return
+        if (tryShowScheduleRemindersPanel(deckId)) {
+            dismissAllDialogFragments()
+            return
+        }
 
         // otherwise, we need to launch the activity
         Timber.i("Opening Schedule Reminders")
