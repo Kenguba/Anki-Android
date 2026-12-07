@@ -11,6 +11,8 @@ import androidx.core.view.WindowInsetsCompat.Type.navigationBars
 import androidx.core.view.WindowInsetsCompat.Type.statusBars
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.testutils.insetsOf
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
@@ -63,7 +65,9 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         deckPicker {
             val container = findViewById<View>(R.id.navdrawer_items_container)
             val content = container.findViewById<View>(R.id.navdrawer_content)
-            val baseWidth = resources.getDimensionPixelSize(R.dimen.nav_drawer_width)
+            val viewport = drawerLayout.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+            val minW = 240.dp.toPx(targetContext).coerceAtMost(viewport)
+            val baseWidth = (viewport * DrawerMode.DEFAULT_PCT / 100).coerceIn(minW, viewport)
             val navBarWidth = 48.dp
             val insets =
                 WindowInsetsCompat
@@ -72,7 +76,60 @@ class NavigationDrawerActivityTest : RobolectricTest() {
                     .setInsets(navigationBars(), insetsOf(left = navBarWidth))
                     .build()
             ViewCompat.dispatchApplyWindowInsets(container, insets)
-            assertThat(container.layoutParams.width, equalTo(baseWidth + navBarWidth.toPx(targetContext)))
+            val expected = (baseWidth + navBarWidth.toPx(targetContext)).coerceAtMost(viewport)
+            assertThat(container.layoutParams.width, equalTo(expected))
             assertThat(content.paddingTop, equalTo(24.dp.toPx(targetContext)))
+        }
+
+    @Test
+    fun `push mode defaults to 85 percent and shifts content on drawer slide`() =
+        deckPicker {
+            assertThat(Prefs.drawerMode, equalTo(DrawerMode.PUSH))
+            assertThat(Prefs.drawerWidthPercent, equalTo(DrawerMode.DEFAULT_PCT))
+            val container = findViewById<View>(R.id.navdrawer_items_container)
+            val content = drawerLayout.getChildAt(0)
+            drawerToggle.onDrawerSlide(container, 0.5f)
+            assertThat(content.translationX, equalTo(container.layoutParams.width * 0.5f))
+            drawerToggle.onDrawerClosed(container)
+            assertThat(content.translationX, equalTo(0f))
+        }
+
+    @Test
+    fun `overlay mode keeps content translation at zero during slide`() =
+        deckPicker {
+            Prefs.drawerMode = DrawerMode.OVERLAY
+            val container = findViewById<View>(R.id.navdrawer_items_container)
+            val content = drawerLayout.getChildAt(0)
+            drawerToggle.onDrawerSlide(container, 0.75f)
+            assertThat(content.translationX, equalTo(0f))
+        }
+
+    @Test
+    fun `full page mode matches viewport width without inset overflow`() =
+        deckPicker {
+            Prefs.drawerMode = DrawerMode.FULL_PAGE
+            val container = findViewById<View>(R.id.navdrawer_items_container)
+            val viewport = drawerLayout.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(navigationBars(), insetsOf(left = 48.dp))
+                    .build()
+            ViewCompat.dispatchApplyWindowInsets(container, insets)
+            assertThat(container.layoutParams.width, equalTo(viewport))
+        }
+
+    @Test
+    fun `closable drawer layout remeasures drawer wider than 64dp min margin`() =
+        deckPicker {
+            val width = 400
+            val height = 800
+            val container = findViewById<View>(R.id.navdrawer_items_container)
+            container.layoutParams.width = width
+            drawerLayout.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+            assertThat(container.measuredWidth, equalTo(width))
         }
 }

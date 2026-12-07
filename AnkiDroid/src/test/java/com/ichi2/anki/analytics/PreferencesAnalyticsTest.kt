@@ -64,6 +64,8 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.search_preference_key, // searchPreference
             // Opens App Bar buttons fragment
             R.string.custom_buttons_link_preference, // custom_buttons_link
+            // Opens Navigation drawer settings fragment
+            R.string.drawer_settings_key, // drawerSettings
             // Opens Custom sync server fragment
             R.string.custom_sync_server_key, // custom_sync_server_link
             R.string.thirdparty_apps_key, // thirdpartyapps_link
