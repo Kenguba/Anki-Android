@@ -362,7 +362,14 @@ abstract class NavigationDrawerActivity(
         val sign = if (rtl) -1f else 1f
         val gather = if (mode == DrawerMode.PUSH) (1f - drawerGeometry.pageScale) * content.width / 2f else 0f
         content.translationX = (drawerGeometry.pageX - gather) * sign
-        content.pivotX = if (mode != DrawerMode.FULL_PAGE) content.width / 2f else if (rtl) 0f else content.width.toFloat()
+        content.pivotX =
+            if (mode != DrawerMode.FULL_PAGE) {
+                content.width / 2f
+            } else if (rtl) {
+                0f
+            } else {
+                content.width.toFloat()
+            }
         content.pivotY = content.height / 2f
         content.scaleX = drawerGeometry.pageScale
         content.scaleY = drawerGeometry.pageScale

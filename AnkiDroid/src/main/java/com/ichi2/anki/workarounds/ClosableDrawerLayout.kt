@@ -48,7 +48,10 @@ class ClosableDrawerLayout : DrawerLayout {
                     if (!pullDragging) setPullGlow(0f)
                 }
 
-                override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                override fun onDrawerSlide(
+                    drawerView: View,
+                    slideOffset: Float,
+                ) {
                     val glow = if (slideOffset >= prevOffset) (slideOffset * 3f).coerceAtMost(1f) * (1f - slideOffset) else 0f
                     if (pullDragging) setPullGlow(glow)
                     prevOffset = slideOffset
@@ -75,7 +78,13 @@ class ClosableDrawerLayout : DrawerLayout {
         }
     }
 
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+    override fun onLayout(
+        changed: Boolean,
+        l: Int,
+        t: Int,
+        r: Int,
+        b: Int,
+    ) {
         super.onLayout(changed, l, t, r, b)
         widenPullZone()
         // Claim the pull zone back from the system back gesture.
@@ -83,11 +92,17 @@ class ClosableDrawerLayout : DrawerLayout {
             val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
             val top = (height - 200 * resources.displayMetrics.density).toInt()
             if (rtl) zone.set(width - pullZonePx, top, width, height) else zone.set(0, top, pullZonePx, height)
-            systemGestureExclusionRects = if (getDrawerLockMode(GravityCompat.START) == LOCK_MODE_LOCKED_CLOSED) emptyList() else listOf(zone)
+            val excluded = getDrawerLockMode(GravityCompat.START) == LOCK_MODE_LOCKED_CLOSED
+            systemGestureExclusionRects = if (excluded) emptyList() else listOf(zone)
         }
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+    override fun onSizeChanged(
+        w: Int,
+        h: Int,
+        oldw: Int,
+        oldh: Int,
+    ) {
         super.onSizeChanged(w, h, oldw, oldh)
         val base = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, Color.TRANSPARENT)
         glowShader =
@@ -102,7 +117,11 @@ class ClosableDrawerLayout : DrawerLayout {
             )
     }
 
-    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean =
+    override fun drawChild(
+        canvas: Canvas,
+        child: View,
+        drawingTime: Long,
+    ): Boolean =
         super.drawChild(canvas, child, drawingTime).also { if (!isDrawerView(child)) drawGlow(canvas) }
 
     private fun drawGlow(canvas: Canvas) {
