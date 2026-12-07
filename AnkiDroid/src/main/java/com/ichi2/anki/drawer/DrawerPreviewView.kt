@@ -363,15 +363,14 @@ class DrawerPreviewView(
         paint.color = DrawerPalette.color(context, DrawerPalette.RIM)
         canvas.drawRoundRect(phone.left - rim, phone.top - rim, phone.right + rim, phone.bottom + rim, rimRadius, rimRadius, paint)
         paint.clearShadowLayer()
-        canvas.withClip {
-            canvas.clipPath(clip)
+        canvas.withClip(clip) {
             canvas.translate(phone.left, phone.top)
             geometry.update(
                 mode,
                 DrawerMotionController.clamp(motion.progress(), 0f, 100 / max(1f, ratio)),
                 limit,
                 travel,
-                density * scale,
+                this@DrawerPreviewView.density * scale,
             )
             canvas.drawColor(DrawerPalette.color(context, DrawerPalette.STAGE))
             if (mode == DrawerMode.PUSH) drawMenu(canvas)
@@ -397,7 +396,7 @@ class DrawerPreviewView(
                 canvas.drawBitmap(auraBitmap, -auraBitmap.width / 2f, -auraBitmap.height / 2f, paint)
             } else {
                 paint.shader = cardAura
-                canvas.drawCircle(0f, 0f, 105 * density, paint)
+                canvas.drawCircle(0f, 0f, 105 * this@DrawerPreviewView.density, paint)
                 paint.shader = null
             }
             paint.alpha = 255
@@ -506,6 +505,7 @@ class DrawerPreviewView(
 
     private fun drawPage(canvas: Canvas) {
         canvas.withTranslation(geometry.pageX, 0f) {
+            val density = this@DrawerPreviewView.density
             canvas.scale(geometry.pageScale, geometry.pageScale, phone.width(), phone.height() / 2)
             val radius = if (mode == DrawerMode.PUSH) 12 * density else 0f
             paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
@@ -544,6 +544,7 @@ class DrawerPreviewView(
     private fun drawMenu(canvas: Canvas) {
         if (motion.progress() <= 0) return
         canvas.withTranslation(geometry.menuX, geometry.menuY) {
+            val density = this@DrawerPreviewView.density
             canvas.scale(geometry.menuScale, geometry.menuScale, 0f, phone.height() / 2)
             canvas.clipRect(0f, 0f, travel, phone.height())
             paint.color = 0xffffffff.toInt()

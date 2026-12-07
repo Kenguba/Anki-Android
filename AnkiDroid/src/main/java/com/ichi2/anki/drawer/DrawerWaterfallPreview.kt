@@ -146,8 +146,7 @@ class DrawerWaterfallPreview(
         if (running) time = floor(time * 30) / 30
         paint.color = 0xffffffff.toInt()
         canvas.drawBitmap(back, 0f, 0f, paint)
-        canvas.withClip {
-            canvas.clipRect(0f, 0f, width, height)
+        canvas.withClip(0f, 0f, width, height) {
             canvas.translate(width / 2, height / 2)
             canvas.scale(scale, scale)
             pool.draw(canvas, time * .68f)
