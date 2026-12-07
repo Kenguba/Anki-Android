@@ -10,7 +10,6 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Outline
 import android.os.Bundle
-import android.os.Handler
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -53,7 +52,6 @@ import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.grantedStoragePermissions
-import com.ichi2.anki.common.utils.android.HandlerUtils
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.drawer.DrawerMotionController
@@ -96,12 +94,6 @@ abstract class NavigationDrawerActivity(
     private var appliedDrawerMode: DrawerMode? = null
     lateinit var drawerToggle: ActionBarDrawerToggle
         private set
-
-    /**
-     * runnable that will be executed after the drawer has been closed.
-     */
-    private var pendingRunnable: Runnable? = null
-    private var pendingHandler: Handler? = null
 
     private val drawerBackCallback =
         object : OnBackPressedCallback(enabled = false) {
@@ -239,16 +231,6 @@ abstract class NavigationDrawerActivity(
                     syncContentShift(0f)
                     invalidateOptionsMenu()
                     drawerBackCallback.isEnabled = false
-                    // If animations are disabled, this is executed before onNavigationItemSelected is called
-                    // PERF: May be able to reduce this delay
-                    pendingHandler?.removeCallbacksAndMessages(null)
-                    pendingHandler =
-                        HandlerUtils.postDelayedOnNewHandler({
-                            pendingHandler = null
-                            val action = pendingRunnable ?: return@postDelayedOnNewHandler
-                            pendingRunnable = null
-                            if (!isFinishing && !isDestroyed && !supportFragmentManager.isStateSaved) action.run()
-                        }, 100)
                 }
 
                 override fun onDrawerOpened(drawerView: View) {
@@ -465,13 +447,6 @@ abstract class NavigationDrawerActivity(
         navigationDrawerContainer?.let(::applyDrawerConfig)
     }
 
-    override fun onDestroy() {
-        pendingHandler?.removeCallbacksAndMessages(null)
-        pendingHandler = null
-        pendingRunnable = null
-        super.onDestroy()
-    }
-
     private val preferences: SharedPreferences
         get() = this@NavigationDrawerActivity.sharedPrefs()
 
@@ -544,49 +519,43 @@ abstract class NavigationDrawerActivity(
             return
         }
 
-        /*
-         * This runnable will be executed in onDrawerClosed(...)
-         * to make the animation more fluid on older devices.
-         */
-        pendingRunnable =
-            Runnable {
-                // Take action if a different item selected
-                when (itemId) {
-                    R.id.nav_decks -> {
-                        Timber.i("Navigating to decks")
-                        val deckPicker = Intent(this@NavigationDrawerActivity, DeckPicker::class.java)
-                        // opening DeckPicker should use the instance on the back stack & clear back history
-                        deckPicker.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        startActivity(deckPicker)
-                    }
-
-                    R.id.nav_browser -> {
-                        Timber.i("Navigating to card browser")
-                        openCardBrowser()
-                    }
-
-                    R.id.nav_stats -> {
-                        Timber.i("Navigating to stats")
-                        openStatistics()
-                    }
-
-                    R.id.nav_drawer_settings -> {
-                        Timber.i("Navigating to drawer settings")
-                        openDrawerSettings()
-                    }
-
-                    R.id.nav_settings -> {
-                        Timber.i("Navigating to settings")
-                        openSettings()
-                    }
-
-                    R.id.nav_help -> {
-                        Timber.i("Navigating to help")
-                        showDialogFragment(HelpDialog.newHelpInstance())
-                    }
-                }
+        // Return to origin: the drawer is the first layer, so entering a page
+        // must not close it. Navigate immediately; this activity only stops,
+        // so the drawer is still open and unchanged when the user returns.
+        when (itemId) {
+            R.id.nav_decks -> {
+                Timber.i("Navigating to decks")
+                val deckPicker = Intent(this@NavigationDrawerActivity, DeckPicker::class.java)
+                // opening DeckPicker should use the instance on the back stack & clear back history
+                deckPicker.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                startActivity(deckPicker)
             }
-        closeDrawer()
+
+            R.id.nav_browser -> {
+                Timber.i("Navigating to card browser")
+                openCardBrowser()
+            }
+
+            R.id.nav_stats -> {
+                Timber.i("Navigating to stats")
+                openStatistics()
+            }
+
+            R.id.nav_drawer_settings -> {
+                Timber.i("Navigating to drawer settings")
+                openDrawerSettings()
+            }
+
+            R.id.nav_settings -> {
+                Timber.i("Navigating to settings")
+                openSettings()
+            }
+
+            R.id.nav_help -> {
+                Timber.i("Navigating to help")
+                showDialogFragment(HelpDialog.newHelpInstance())
+            }
+        }
     }
 
     protected fun openCardBrowser() {
