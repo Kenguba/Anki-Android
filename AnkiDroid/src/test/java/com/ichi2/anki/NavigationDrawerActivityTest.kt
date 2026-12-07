@@ -2,6 +2,7 @@
 
 package com.ichi2.anki
 
+import android.content.Intent
 import android.view.View
 import android.widget.ScrollView
 import androidx.core.view.GravityCompat
@@ -21,7 +22,6 @@ import org.hamcrest.Matchers.notNullValue
 import org.hamcrest.Matchers.nullValue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 
 @RunWith(AndroidJUnit4::class)
 class NavigationDrawerActivityTest : RobolectricTest() {
@@ -52,11 +52,13 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         }
 
     @Test
-    fun `closing drawer and destroying activity cancels pending help dialog`() {
-        val controller = Robolectric.buildActivity(DeckPicker::class.java).setup()
+    fun `clicking help keeps drawer open and destroys cleanly`() {
+        setIntroductionSlidesShown(true)
+        val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
         val activity = controller.get()
         activity.drawerLayout.openDrawer(GravityCompat.START, false)
         activity.findViewById<View>(R.id.nav_help).performClick()
+        assertThat(activity.isDrawerOpen, equalTo(true))
         controller.pause().stop().destroy()
         advanceRobolectricLooper()
         assertThat(activity.isDestroyed, equalTo(true))
