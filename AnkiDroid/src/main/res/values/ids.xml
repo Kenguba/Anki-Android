@@ -38,6 +38,7 @@
     <item type="id" name="nav_browser"/>
     <item type="id" name="nav_stats"/>
     <item type="id" name="nav_settings"/>
+    <item type="id" name="nav_drawer_settings"/>
     <item type="id" name="nav_help"/>
 
     <item type="id" name="user_action_1"/>

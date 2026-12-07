@@ -14,4 +14,6 @@ fun PreferencesDestination.toIntent(context: Context): Intent =
             PreferencesActivity.getIntent(context, AdvancedSettingsFragment::class)
         PreferencesDestination.Accessibility ->
             PreferencesActivity.getIntent(context, AccessibilitySettingsFragment::class)
+        PreferencesDestination.DrawerSettings ->
+            PreferencesActivity.getIntent(context, DrawerSettingsFragment::class)
     }

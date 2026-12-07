@@ -56,6 +56,9 @@
                     android:orientation="vertical"
                     android:padding="6dp">
                     <include
+                        android:id="@+id/nav_drawer_settings"
+                        layout="@layout/item_nav_drawer_row" />
+                    <include
                         android:id="@id/nav_settings"
                         layout="@layout/item_nav_drawer_row" />
                     <include

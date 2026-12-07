@@ -12,4 +12,7 @@ sealed class PreferencesDestination : Destination() {
 
     /** Opens the Accessibility settings screen. */
     data object Accessibility : PreferencesDestination()
+
+    /** Opens the drawer opening-style settings screen. */
+    data object DrawerSettings : PreferencesDestination()
 }

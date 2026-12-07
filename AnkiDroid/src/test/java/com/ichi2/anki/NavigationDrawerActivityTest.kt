@@ -25,7 +25,7 @@ import org.robolectric.Robolectric
 @RunWith(AndroidJUnit4::class)
 class NavigationDrawerActivityTest : RobolectricTest() {
     @Test
-    fun `drawer renders strictly 5 card rows without scrollbars or bottom nav ID collision`() =
+    fun `drawer renders strictly 6 card rows without scrollbars or bottom nav ID collision`() =
         deckPicker {
             val container = findViewById<View>(R.id.navdrawer_items_container)
             assertThat(navDrawerIsReady(), equalTo(true))
@@ -38,6 +38,7 @@ class NavigationDrawerActivityTest : RobolectricTest() {
                     R.id.nav_decks,
                     R.id.drawer_item_browser,
                     R.id.drawer_item_stats,
+                    R.id.nav_drawer_settings,
                     R.id.nav_settings,
                     R.id.nav_help,
                 )
