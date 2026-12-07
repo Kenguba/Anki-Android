@@ -4,9 +4,6 @@ package com.ichi2.anki.drawer
 
 import android.content.Context
 import android.graphics.Bitmap
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.withClip
-import androidx.core.graphics.withSave
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -17,7 +14,12 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withSave
 import com.ichi2.anki.R
+import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
@@ -103,7 +105,7 @@ class DrawerWaterfallPreview(
         width: Float,
         height: Float,
     ) {
-        draw(canvas, width, height, java.time.Instant.now().toEpochMilli())
+        draw(canvas, width, height, Instant.now().toEpochMilli())
     }
 
     fun draw(
@@ -405,7 +407,7 @@ class DrawerWaterfallPreview(
         fun update(now: Long) {
             if (sampled != now / 1000) {
                 sampled = now / 1000
-                val local = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+                val local = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalTime()
                 tint =
                     tintAt(
                         local.hour + local.minute / 60f +
