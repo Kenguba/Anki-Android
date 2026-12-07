@@ -38,6 +38,7 @@ class HeaderFragment : SettingsFragment() {
 
         requirePreference<HeaderPreference>(R.string.pref_appearance_screen_key)
             .title = TR.preferencesAppearance()
+        updateStudyScreenSummary()
 
         requirePreference<HeaderPreference>(R.string.pref_sync_screen_key).summary =
             HeaderPreference.buildHeaderSummary(
@@ -72,6 +73,17 @@ class HeaderFragment : SettingsFragment() {
         binding.toolbar.setNavigationOnClickListener {
             requireActivity().finish()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateStudyScreenSummary()
+    }
+
+    private fun updateStudyScreenSummary() {
+        val res = if (Prefs.isNewStudyScreenEnabled) CommonString.study_screen_modern_title else CommonString.study_screen_classic_title
+        requirePreference<HeaderPreference>(R.string.new_reviewer_options_key).summary =
+            getString(CommonString.study_screen_default_summary, getString(res))
     }
 
     fun highlightPreference(
@@ -252,7 +264,7 @@ class HeaderFragment : SettingsFragment() {
                         .withKey(activity.getString(key))
                         .withTitle(title)
                         .withResId(R.xml.preferences_reviewer)
-                        .addBreadcrumb(activity.getString(CommonString.new_study_screen))
+                        .addBreadcrumb(activity.getString(CommonString.pref_cat_reviewer))
                         .addBreadcrumb(activity.getString(CommonString.answer_buttons))
                 }
                 val legacySettings =

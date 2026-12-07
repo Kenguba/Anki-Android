@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:search="http://schemas.android.com/apk/com.bytehamster.lib.preferencesearch"
-    android:title="@string/new_study_screen"
+    android:title="@string/pref_cat_reviewer"
     >
 
     <com.ichi2.preferences.HtmlHelpPreference
@@ -13,12 +13,10 @@
         search:ignore="true"
         />
 
-    <SwitchPreferenceCompat
+    <com.ichi2.anki.preferences.StudyScreenSelectorPreference
         android:key="@string/new_reviewer_options_key"
-        android:title="@string/new_study_screen"
-        android:defaultValue="false"
-        search:ignore="true"
-        />
+        android:title="@string/pref_cat_reviewer"
+        search:ignore="true" />
 
     <PreferenceCategory android:title="@string/screen">
 

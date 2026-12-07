@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical"
+  android:padding="12dp">
+  <include
+    android:id="@+id/study_screen_card_classic"
+    layout="@layout/view_study_screen_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp" />
+  <include
+    android:id="@+id/study_screen_card_modern"
+    layout="@layout/view_study_screen_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+</LinearLayout>

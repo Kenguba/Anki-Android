@@ -2170,8 +2170,11 @@ open class Reviewer :
 
         private val flagItemIds: Set<Int> = Flag.entries.map { it.id }.toSet()
 
-        fun getIntent(context: Context): Intent =
-            if (Prefs.isNewStudyScreenEnabled) {
+        fun getIntent(
+            context: Context,
+            useNewStudyScreen: Boolean = Prefs.isNewStudyScreenEnabled,
+        ): Intent =
+            if (useNewStudyScreen) {
                 ReviewerFragment.getIntent(context)
             } else {
                 Intent(context, Reviewer::class.java)

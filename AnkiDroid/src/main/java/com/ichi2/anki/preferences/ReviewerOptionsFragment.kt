@@ -6,12 +6,19 @@ import androidx.preference.ListPreference
 import androidx.preference.PreferenceCategory
 import androidx.preference.SwitchPreferenceCompat
 import com.ichi2.anki.CollectionManager
+import com.ichi2.anki.CollectionManager.withCol
+import com.ichi2.anki.CommonString
+import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
+import com.ichi2.anki.Reviewer
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.HideSystemBars
+import com.ichi2.anki.snackbar.showSnackbar
+import com.ichi2.anki.study.StudyAvailability
+import com.ichi2.anki.study.StudyCompletionUi
+import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.utils.CollectionPreferences
-import com.ichi2.preferences.HtmlHelpPreference
 
 class ReviewerOptionsFragment :
     SettingsFragment(),
@@ -24,29 +31,19 @@ class ReviewerOptionsFragment :
             requirePreference<SwitchPreferenceCompat>(R.string.ignore_display_cutout_key).apply {
                 isEnabled = Prefs.hideSystemBars != HideSystemBars.NONE
             }
-        val hideSystemBars =
-            requirePreference<ListPreference>(R.string.hide_system_bars_key).apply {
-                setOnPreferenceChangeListener { value ->
-                    ignoreDisplayCutout.isEnabled = value != getString(HideSystemBars.NONE.entryResId)
-                }
-            }
-        val newReviewerPref = requirePreference<SwitchPreferenceCompat>(R.string.new_reviewer_options_key)
-
-        fun setPrefsEnableState(newValue: Boolean) {
-            val prefs = preferenceScreen.allPreferences() - newReviewerPref
-            for (pref in prefs) {
-                if (pref is HtmlHelpPreference) continue
-                if (pref.key == ignoreDisplayCutout.key && newValue) {
-                    ignoreDisplayCutout.isEnabled = hideSystemBars.value != getString(HideSystemBars.NONE.entryResId)
-                    continue
-                }
-                pref.isEnabled = newValue
-            }
+        requirePreference<ListPreference>(R.string.hide_system_bars_key).setOnPreferenceChangeListener { value ->
+            ignoreDisplayCutout.isEnabled = value != getString(HideSystemBars.NONE.entryResId)
         }
-
-        setPrefsEnableState(newReviewerPref.isChecked)
-        newReviewerPref.setOnPreferenceChangeListener { newValue ->
-            setPrefsEnableState(newValue)
+        requirePreference<StudyScreenSelectorPreference>(R.string.new_reviewer_options_key).apply {
+            setNewDefault(Prefs.isNewStudyScreenEnabled)
+            onSetDefault = { useNew ->
+                if (Prefs.isNewStudyScreenEnabled != useNew) {
+                    Prefs.isNewStudyScreenEnabled = useNew
+                    NavigationDrawerActivity.enablePostShortcut(requireContext().applicationContext)
+                    setNewDefault(useNew)
+                }
+            }
+            onEnterNow = ::openStudy
         }
 
         // Show play buttons on cards with audio
@@ -70,5 +67,23 @@ class ReviewerOptionsFragment :
 
         requirePreference<PreferenceCategory>(R.string.pref_review_category_key).title =
             CollectionManager.TR.preferencesReview()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        findPreference<StudyScreenSelectorPreference>(getString(R.string.new_reviewer_options_key))
+            ?.setNewDefault(Prefs.isNewStudyScreenEnabled)
+    }
+
+    private fun openStudyScreen(useNew: Boolean) {
+        launchCatchingTask {
+            val state = withCol { currentDeckStudyState() }
+            val act = requireActivity()
+            when {
+                state.availability == StudyAvailability.CardsAvailable -> startActivity(Reviewer.getIntent(act, useNew))
+                state.isEmptyRegularDeck -> showSnackbar(CommonString.empty_deck)
+                else -> StudyCompletionUi.onReviewsCompleted(act, state)
+            }
+        }
     }
 }
