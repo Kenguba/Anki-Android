@@ -222,6 +222,18 @@
     <string name="card" maxLength="41" comment="Generic term to refer to a card">卡片</string>
     <string name="note" maxLength="41">备注</string>
     <string name="navigation" maxLength="41">导航</string>
+    <string name="drawer_settings_title" maxLength="41">导航抽屉</string>
+    <string name="drawer_settings_summary">抽屉样式与宽度</string>
+    <string name="drawer_style_title" maxLength="41">抽屉样式</string>
+    <string name="drawer_width_title" maxLength="41">抽屉宽度</string>
+    <string name="drawer_mode_push_title" maxLength="41">推开内容</string>
+    <string name="drawer_mode_push_summary">打开时将内容推到一旁</string>
+    <string name="drawer_mode_overlay_title" maxLength="41">悬浮抽屉</string>
+    <string name="drawer_mode_overlay_summary">浮于内容之上，带遮罩</string>
+    <string name="drawer_mode_full_page_title" maxLength="41">整页</string>
+    <string name="drawer_mode_full_page_summary">覆盖整个屏幕宽度</string>
+    <string name="drawer_live_preview_title" maxLength="41">实时预览</string>
+    <string name="drawer_live_preview_hint">拖动或点按以预览抽屉</string>
     <string name="media" maxLength="41">多媒体</string>
     <string name="misc" maxLength="41">杂项</string>
     <!-- #######################################################################################
@@ -445,6 +457,14 @@
     <string name="toolbar_position" maxLength="28">工具栏位置:</string>
     <string name="new_study_screen" maxLength="41">新学习屏</string>
     <string name="new_study_screen_summ"><![CDATA[完善了新学习屏，它会取代当前的学习屏。旧屏幕的一些功能已经更改或删除。请报告任何<a href="%1$s">反馈</a>或<a href="%2$s">故障</a>。]]></string>
+    <string name="study_screen_classic_title" maxLength="41">经典学习界面</string>
+    <string name="study_screen_classic_summary">传统布局，旧版选项</string>
+    <string name="study_screen_modern_title" maxLength="41">现代学习界面</string>
+    <string name="study_screen_modern_summary">重新设计的精简布局</string>
+    <string name="study_screen_study_now" maxLength="28">立即学习</string>
+    <string name="study_screen_set_default" maxLength="28">设为默认</string>
+    <string name="study_screen_current_default" maxLength="28">当前默认</string>
+    <string name="study_screen_default_summary">默认：%1$s</string>
     <string name="show_answer_feedback" maxLength="41">显示回答反馈</string>
     <string name="screen" maxLength="41">屏幕</string>
     <string name="also_assign_binding_to_show_answer" comment="Question shown after assigning binding to an \'Answer\' command, asking whether it should also be assigned to the \'Show answer\'; %1$s is \'Show answer\'">也分配到 ‘%1$s’ ？</string>
