@@ -8,11 +8,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Outline
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -54,6 +56,7 @@ import com.ichi2.anki.common.storage.grantedStoragePermissions
 import com.ichi2.anki.common.utils.android.HandlerUtils
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.dialogs.help.HelpDialog
+import com.ichi2.anki.drawer.DrawerMotionController
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.anki.utils.ext.showDialogFragment
@@ -79,6 +82,17 @@ abstract class NavigationDrawerActivity(
     private var selectedNavItemId = -1
     private var lastStartInset = 0
     private var experienceDrawerOpened = false
+    private val drawerGeometry = DrawerMotionController.Geometry()
+    private var contentCornerRadiusPx = 0f
+    private val contentOutlineProvider =
+        object : ViewOutlineProvider() {
+            override fun getOutline(
+                view: View,
+                outline: Outline,
+            ) {
+                outline.setRoundRect(0, 0, view.width, view.height, contentCornerRadiusPx)
+            }
+        }
     private var appliedDrawerMode: DrawerMode? = null
     lateinit var drawerToggle: ActionBarDrawerToggle
         private set
@@ -166,11 +180,9 @@ abstract class NavigationDrawerActivity(
 
     protected open fun resolveDrawerBaseWidthPx(): Int {
         val vp = drawerViewportPx()
-        if (Prefs.drawerMode == DrawerMode.FULL_PAGE) return vp
-        val pct = Prefs.drawerWidthPercent.coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT)
-        val minW = 240.dp.toPx(this).coerceAtMost(vp)
-        val maxW = if (resources.configuration.smallestScreenWidthDp >= 600) 420.dp.toPx(this).coerceAtMost(vp) else vp
-        return (vp * pct / 100).coerceIn(minW, maxW)
+        // jpdict model: drawer width is the viewport width multiplied by the
+        // current mode's own ratio (0-100); there is no dp clamping
+        return vp * Prefs.drawerRatio(Prefs.drawerMode) / 100
     }
 
     // Navigation drawer initialisation
@@ -331,7 +343,7 @@ abstract class NavigationDrawerActivity(
             appliedDrawerMode = mode
             if (mode == DrawerMode.OVERLAY) {
                 container.setBackgroundResource(R.drawable.bg_nav_drawer_surface)
-                drawerLayout.drawerElevation = 10.dp.toPx(this).toFloat()
+                drawerLayout.drawerElevation = 18.dp.toPx(this).toFloat()
                 drawerLayout.setScrimColor(DEFAULT_SCRIM)
             } else {
                 container.setBackgroundColor(MaterialColors.getColor(this, MaterialR.attr.colorSurfaceDim, 0))
@@ -342,15 +354,49 @@ abstract class NavigationDrawerActivity(
         syncContentShift(if (isDrawerOpen) 1f else 0f)
     }
 
+    /**
+     * Applies jpdict's drawer Geometry to the content view on every slide:
+     * content shift and scale for all modes, plus the PUSH depth treatment
+     * (content corner radius and elevation) and the PUSH menu parallax on the
+     * drawer's inner content. DrawerLayout still owns the drawer view's own
+     * motion, so the spring/fling feel is not jpdict's; only the geometry is.
+     */
     private fun syncContentShift(offset: Float) {
         val content = drawerLayout.getChildAt(0) ?: return
-        val drawer = navigationDrawerContainer
-        if (Prefs.drawerMode == DrawerMode.OVERLAY || drawer == null) {
-            content.translationX = 0f
-            return
-        }
+        val drawer = navigationDrawerContainer ?: return
+        val mode = Prefs.drawerMode
         val w = drawer.width.takeIf { it > 0 } ?: drawer.layoutParams.width.coerceAtLeast(0)
-        content.translationX = w * offset * if (drawerLayout.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1f else 1f
+        drawerGeometry.update(mode, offset, 1f, w.toFloat(), resources.displayMetrics.density)
+        val rtl = drawerLayout.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val sign = if (rtl) -1f else 1f
+        content.translationX = drawerGeometry.pageX * sign
+        content.pivotX = if (rtl) 0f else content.width.toFloat()
+        content.pivotY = content.height / 2f
+        content.scaleX = drawerGeometry.pageScale
+        content.scaleY = drawerGeometry.pageScale
+        val fraction = drawerGeometry.fraction
+        content.elevation = if (mode == DrawerMode.PUSH) 16.dp.toPx(this) * fraction else 0f
+        val radius = if (mode == DrawerMode.PUSH) 18.dp.toPx(this) * fraction else 0f
+        if (content.outlineProvider !== contentOutlineProvider || radius != contentCornerRadiusPx) {
+            contentCornerRadiusPx = radius
+            content.outlineProvider = contentOutlineProvider
+            content.clipToOutline = radius > 0f
+            content.invalidateOutline()
+        }
+        val inner = drawer.findViewById<View>(R.id.navdrawer_content)
+        if (mode == DrawerMode.PUSH && inner != null) {
+            inner.translationX = drawerGeometry.menuX * sign
+            inner.translationY = drawerGeometry.menuY
+            inner.pivotX = if (rtl) inner.width.toFloat() else 0f
+            inner.pivotY = inner.height / 2f
+            inner.scaleX = drawerGeometry.menuScale
+            inner.scaleY = drawerGeometry.menuScale
+        } else if (inner != null && (inner.translationX != 0f || inner.translationY != 0f || inner.scaleX != 1f || inner.scaleY != 1f)) {
+            inner.translationX = 0f
+            inner.translationY = 0f
+            inner.scaleX = 1f
+            inner.scaleY = 1f
+        }
     }
 
     /**
@@ -618,7 +664,8 @@ abstract class NavigationDrawerActivity(
     }
 
     companion object {
-        private const val DEFAULT_SCRIM = 0x99000000.toInt()
+        // jpdict's Overlay geometry caps the shade at 0.659 of black
+        private const val DEFAULT_SCRIM = 0xA8000000.toInt()
 
         /** Intent extra: open the drawer as soon as the activity is ready (drawer-settings "try it" flow). */
         const val EXTRA_EXPERIENCE_DRAWER = "com.ichi2.anki.EXPERIENCE_DRAWER"

@@ -92,25 +92,28 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         }
 
     @Test
-    fun `push mode shifts content on drawer slide`() =
+    fun `push mode shifts and scales content on drawer slide`() =
         deckPicker {
             Prefs.drawerMode = DrawerMode.PUSH
             val container = findViewById<View>(R.id.navdrawer_items_container)
             val content = drawerLayout.getChildAt(0)
             drawerToggle.onDrawerSlide(container, 0.5f)
             assertThat(content.translationX, equalTo(container.layoutParams.width * 0.5f))
+            assertThat(content.scaleX, equalTo(1f - 0.028f * 0.5f))
             drawerToggle.onDrawerClosed(container)
             assertThat(content.translationX, equalTo(0f))
+            assertThat(content.scaleX, equalTo(1f))
         }
 
     @Test
-    fun `overlay mode keeps content translation at zero during slide`() =
+    fun `overlay mode keeps content translation at zero and scales content during slide`() =
         deckPicker {
             Prefs.drawerMode = DrawerMode.OVERLAY
             val container = findViewById<View>(R.id.navdrawer_items_container)
             val content = drawerLayout.getChildAt(0)
             drawerToggle.onDrawerSlide(container, 0.75f)
             assertThat(content.translationX, equalTo(0f))
+            assertThat(content.scaleX, equalTo(1f - 0.022f * 0.75f))
         }
 
     @Test
