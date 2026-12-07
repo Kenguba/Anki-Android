@@ -348,7 +348,7 @@ abstract class NavigationDrawerActivity(
         if (!::drawerLayout.isInitialized) return
         val mode = Prefs.drawerMode
         val vp = drawerViewportPx()
-        val targetW = if (mode == DrawerMode.FULL_PAGE) vp else (resolveDrawerBaseWidthPx() + lastStartInset).coerceAtMost(vp)
+        val targetW = (resolveDrawerBaseWidthPx() + lastStartInset).coerceAtMost(vp)
         if (container.layoutParams.width != targetW) container.updateLayoutParams { width = targetW }
         if (appliedDrawerMode != mode) {
             appliedDrawerMode = mode
