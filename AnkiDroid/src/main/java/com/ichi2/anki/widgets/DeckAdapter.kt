@@ -242,16 +242,16 @@ class DeckAdapter(
                 android.R.attr.textColor,
                 CommonR.attr.dynDeckColor,
             )
-        val ta = context.obtainStyledAttributes(attrs)
-        zeroCountColor = ta.getColor(0, context.getColor(CommonR.color.black))
-        newCountColor = ta.getColor(1, context.getColor(CommonR.color.black))
-        learnCountColor = ta.getColor(2, context.getColor(CommonR.color.black))
-        reviewCountColor = ta.getColor(3, context.getColor(CommonR.color.black))
-        deckNameDefaultColor = ta.getColor(4, context.getColor(CommonR.color.black))
-        deckNameDynColor = ta.getColor(5, context.getColor(CommonR.color.material_blue_A700))
+        context.withStyledAttributes(attrs = attrs) {
+            zeroCountColor = getColor(0, context.getColor(CommonR.color.black))
+            newCountColor = getColor(1, context.getColor(CommonR.color.black))
+            learnCountColor = getColor(2, context.getColor(CommonR.color.black))
+            reviewCountColor = getColor(3, context.getColor(CommonR.color.black))
+            deckNameDefaultColor = getColor(4, context.getColor(CommonR.color.black))
+            deckNameDynColor = getColor(5, context.getColor(CommonR.color.material_blue_A700))
+        }
         expandImage = context.requireAutoMirroredDrawable(CommonR.drawable.ic_chevron_right)
         collapseImage = context.requireAutoMirroredDrawable(CommonR.drawable.ic_expand_more)
-        ta.recycle()
         context.withStyledAttributes(attrs = intArrayOf(android.R.attr.selectableItemBackground)) {
             selectableItemBackground = getResourceId(0, 0)
         }

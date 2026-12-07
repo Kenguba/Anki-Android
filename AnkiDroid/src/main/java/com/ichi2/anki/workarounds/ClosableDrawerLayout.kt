@@ -18,7 +18,9 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withSave
 import androidx.core.view.GravityCompat
+import androidx.core.view.isGone
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.common.annotations.CoverageOptIn
 
@@ -127,13 +129,13 @@ class ClosableDrawerLayout : DrawerLayout {
         if (pullGlow > 0f) {
             glowPaint.shader = glowShader ?: return
             glowPaint.alpha = (pullGlow * 255).toInt()
-            canvas.save()
-            if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-                canvas.translate(width.toFloat(), 0f)
-                canvas.scale(-1f, 1f)
+            canvas.withSave {
+                if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                    translate(width.toFloat(), 0f)
+                    scale(-1f, 1f)
+                }
+                drawRect(0f, 0f, glowBand, height.toFloat(), glowPaint)
             }
-            canvas.drawRect(0f, 0f, glowBand, height.toFloat(), glowPaint)
-            canvas.restore()
         }
     }
 
@@ -151,7 +153,7 @@ class ClosableDrawerLayout : DrawerLayout {
         for (i in 0 until childCount) {
             val c = getChildAt(i)
             val lp = c.layoutParams as? LayoutParams ?: continue
-            if (c.visibility == GONE || lp.gravity == Gravity.NO_GRAVITY) continue
+            if (c.isGone || lp.gravity == Gravity.NO_GRAVITY) continue
             val availW = (pw - lp.leftMargin - lp.rightMargin).coerceAtLeast(0)
             val w = if (lp.width == MATCH_PARENT) availW else lp.width.coerceAtMost(availW)
             if (w <= c.measuredWidth) continue
