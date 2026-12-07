@@ -76,7 +76,9 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         // the show transaction executes synchronously, but under the PAUSED looper the
         // dialog's MSG_SHOW is still queued, so its first page is not installed yet
         val helpDialog =
-            activity.supportFragmentManager.fragments.filterIsInstance<HelpDialog>().singleOrNull()
+            activity.supportFragmentManager.fragments
+                .filterIsInstance<HelpDialog>()
+                .singleOrNull()
         assertThat(helpDialog, notNullValue())
         val dialog = helpDialog!!
         assertThat(dialog.isAdded, equalTo(true))
