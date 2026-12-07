@@ -375,9 +375,9 @@ class DrawerPreviewView(
             canvas.drawColor(DrawerPalette.color(context, DrawerPalette.STAGE))
             if (mode == DrawerMode.PUSH) drawMenu(canvas)
             drawPage(canvas)
-            if (mode == DrawerMode.OVERLAY && geometry.shade > 0) {
+            if (geometry.shade > 0) {
                 paint.color = ((255 * geometry.shade).toInt() shl 24) or 0x020813
-                canvas.drawRect(0f, 0f, phone.width(), phone.height(), paint)
+                canvas.drawRect(geometry.pageX, 0f, phone.width(), phone.height(), paint)
             }
             if (mode != DrawerMode.PUSH) drawMenu(canvas)
         }
@@ -504,9 +504,11 @@ class DrawerPreviewView(
     }
 
     private fun drawPage(canvas: Canvas) {
-        canvas.withTranslation(geometry.pageX, 0f) {
+        val shift = geometry.pageX - if (mode == DrawerMode.PUSH) (1 - geometry.pageScale) * phone.width() / 2 else 0f
+        canvas.withTranslation(shift, 0f) {
             val density = this@DrawerPreviewView.density
-            canvas.scale(geometry.pageScale, geometry.pageScale, phone.width(), phone.height() / 2)
+            val pivotX = if (mode == DrawerMode.FULL_PAGE) phone.width() else phone.width() / 2
+            canvas.scale(geometry.pageScale, geometry.pageScale, pivotX, phone.height() / 2)
             val radius = if (mode == DrawerMode.PUSH) 12 * density else 0f
             paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
             canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)

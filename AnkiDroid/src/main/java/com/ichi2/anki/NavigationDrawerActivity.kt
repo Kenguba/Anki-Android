@@ -337,12 +337,11 @@ abstract class NavigationDrawerActivity(
             if (mode == DrawerMode.OVERLAY) {
                 container.setBackgroundResource(R.drawable.bg_nav_drawer_surface)
                 drawerLayout.drawerElevation = 18.dp.toPx(this).toFloat()
-                drawerLayout.setScrimColor(DEFAULT_SCRIM)
             } else {
                 container.setBackgroundColor(MaterialColors.getColor(this, MaterialR.attr.colorSurfaceDim, 0))
                 drawerLayout.drawerElevation = 0f
-                drawerLayout.setScrimColor(Color.TRANSPARENT)
             }
+            drawerLayout.setScrimColor(if (mode == DrawerMode.FULL_PAGE) Color.TRANSPARENT else DEFAULT_SCRIM)
         }
         syncContentShift(if (isDrawerOpen) 1f else 0f)
     }
@@ -362,8 +361,9 @@ abstract class NavigationDrawerActivity(
         drawerGeometry.update(mode, offset, 1f, w.toFloat(), resources.displayMetrics.density)
         val rtl = drawerLayout.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val sign = if (rtl) -1f else 1f
-        content.translationX = drawerGeometry.pageX * sign
-        content.pivotX = if (rtl) 0f else content.width.toFloat()
+        val gather = if (mode == DrawerMode.PUSH) (1f - drawerGeometry.pageScale) * content.width / 2f else 0f
+        content.translationX = (drawerGeometry.pageX - gather) * sign
+        content.pivotX = if (mode != DrawerMode.FULL_PAGE) content.width / 2f else if (rtl) 0f else content.width.toFloat()
         content.pivotY = content.height / 2f
         content.scaleX = drawerGeometry.pageScale
         content.scaleY = drawerGeometry.pageScale
@@ -643,8 +643,8 @@ abstract class NavigationDrawerActivity(
     }
 
     companion object {
-        // jpdict's Overlay geometry caps the shade at 0.659 of black
-        private const val DEFAULT_SCRIM = 0xA8000000.toInt()
+        // Ken's feel spec: the drawer shade caps at .56 of black in Overlay and Push
+        private const val DEFAULT_SCRIM = 0x8F000000.toInt()
 
         /** Intent extra: open the drawer as soon as the activity is ready (drawer-settings "try it" flow). */
         const val EXTRA_EXPERIENCE_DRAWER = "com.ichi2.anki.EXPERIENCE_DRAWER"

@@ -107,7 +107,8 @@ class DrawerMotionTest {
                     near(real.pageX / 2, miniature.pageX, .0001f, "Preview has the same displacement")
                     near(real.menuX / 2, miniature.menuX, .0001f, "Preview has the same menu displacement")
                     near(real.pageScale, miniature.pageScale, 0f, "Preview depth matches")
-                    assertTrue("Only Overlay dims", mode == DrawerMode.OVERLAY || real.shade == 0f)
+                    assertTrue("Only Full-page stays clear", mode != DrawerMode.FULL_PAGE || real.shade == 0f)
+                    if (mode != DrawerMode.FULL_PAGE) near(real.shade, .56f * real.fraction, .0001f, "Shade caps at .56 of black")
                     if (mode == DrawerMode.OVERLAY) {
                         near(real.pageX, 0f, 0f, "Overlay home stays horizontally fixed")
                     } else {

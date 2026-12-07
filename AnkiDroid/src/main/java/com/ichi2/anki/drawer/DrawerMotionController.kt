@@ -23,8 +23,9 @@ import kotlin.math.withSign
  * Necessary adaptations: jpdict's DrawerStyleSettings.Mode is AnkiDroid's
  * [DrawerMode], and the system animator-scale check reuses
  * [Animations.areSystemAnimationsEnabled] instead of a local copy. Geometry
- * gives FULL_PAGE the same .028 scale depth as PUSH (jpdict has 0 there), so
- * every mode scales the page as a whole (ken's rule, 2026-12-07).
+ * gives FULL_PAGE a .028 scale depth (jpdict has 0 there) so every mode
+ * scales the page as a whole; OVERLAY and PUSH sink the page to .78 around
+ * its centre under a shade capped at .56 of black (ken's rules, 2026-12-07).
  */
 class DrawerMotionController(
     private val view: View,
@@ -85,18 +86,16 @@ class DrawerMotionController(
             pageScale =
                 1 - fraction *
                 (
-                    if (mode == DrawerMode.OVERLAY) {
-                        .022f
-                    } else if (mode == DrawerMode.PUSH) {
+                    if (mode == DrawerMode.FULL_PAGE) {
                         .028f
                     } else {
-                        .028f
+                        .22f
                     }
                 )
             menuX = -width * (1 - progress)
             menuY = 0f
             menuScale = 1f
-            shade = if (mode == DrawerMode.OVERLAY) .659f * fraction else 0f
+            shade = if (mode == DrawerMode.FULL_PAGE) 0f else .56f * fraction
             if (mode == DrawerMode.PUSH) {
                 menuX = -12 * density * (1 - fraction)
                 menuY = 10 * density * (1 - fraction)
