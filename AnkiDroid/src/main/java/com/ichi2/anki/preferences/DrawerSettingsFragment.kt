@@ -2,313 +2,717 @@
 
 package com.ichi2.anki.preferences
 
+import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Shader
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.fragment.app.Fragment
+import com.google.android.material.color.MaterialColors
+import com.ichi2.anki.DeckPicker
+import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
-import com.ichi2.anki.common.android.Animations
+import com.ichi2.anki.drawer.DrawerMotionController
+import com.ichi2.anki.drawer.DrawerPalette
+import com.ichi2.anki.drawer.DrawerPreviewView
+import com.ichi2.anki.drawer.DrawerWaterfallPreview
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DrawerMode
-import com.ichi2.compose.theme.AnkiDroidTheme
-import com.ichi2.compose.theme.widgetBorder
-import com.ichi2.compose.ui.components.GroupedList
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
-import androidx.appcompat.R as AppCompatR
+import com.google.android.material.R as MaterialR
 import com.ichi2.anki.common.android.R as CommonR
 
+/**
+ * Drawer opening-style settings, using the same motion rules as the real drawer.
+ *
+ * Native-View 1:1 port of jpdict's DrawerStyleSettingsActivity (this replaces
+ * the previous Compose implementation, which only approximated jpdict's page).
+ * Necessary adaptations: the host is a settings Fragment instead of a
+ * standalone Activity (title bar built here, back handled by the host), state
+ * lives in [Prefs] instead of jpdict's private SharedPreferences file, all
+ * copy comes from string resources (jpdict hardcodes Chinese in its enum),
+ * and dark colors resolve through [DrawerPalette] to AnkiDroid's theme.
+ */
 class DrawerSettingsFragment : Fragment() {
+    private lateinit var preview: DrawerPreviewView
+    private lateinit var waterfall: DrawerWaterfallPreview
+    private lateinit var slider: RatioSlider
+    private var selected: DrawerMode = DrawerMode.FULL_PAGE
+    private val cards = arrayOfNulls<LinearLayout>(3)
+    private val checks = arrayOfNulls<TextView>(3)
+    private val tagRows = arrayOfNulls<LinearLayout>(3)
+    private val thumbnails = arrayOfNulls<DrawerPreviewView>(3)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View =
-        ComposeView(requireContext()).apply {
-            setViewCompositionStrategy(DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                AnkiDroidTheme {
-                    var mode by remember { mutableStateOf(Prefs.drawerMode) }
-                    var pct by remember { mutableIntStateOf(Prefs.drawerWidthPercent.coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT)) }
-                    DrawerSettingsScreen(
-                        mode = mode,
-                        widthPercent = pct,
-                        onModeChange = {
-                            mode = it
-                            Prefs.drawerMode = it
-                        },
-                        onWidthChange = {
-                            pct = it.coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT)
-                            Prefs.drawerWidthPercent = pct
-                        },
-                        onBack = { requireActivity().onBackPressedDispatcher.onBackPressed() },
-                    )
-                }
-            }
-        }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DrawerSettingsScreen(
-    mode: DrawerMode,
-    widthPercent: Int,
-    onModeChange: (DrawerMode) -> Unit,
-    onWidthChange: (Int) -> Unit,
-    onBack: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(CommonR.string.drawer_settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painterResource(R.drawable.ic_baseline_arrow_back_24),
-                            stringResource(AppCompatR.string.abc_action_bar_up_description),
-                        )
-                    }
-                },
-            )
-        },
-    ) { pad ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(pad)
-                    .consumeWindowInsets(pad)
-                    .navigationBarsPadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            DrawerPreview(mode, widthPercent)
-            Text(stringResource(CommonR.string.drawer_style_title), style = MaterialTheme.typography.titleSmall, color = cs.primary)
-            GroupedList(Modifier.selectableGroup()) {
-                for (opt in DrawerMode.entries) {
-                    val sel = opt == mode
-                    val (titleRes, summaryRes) = opt.labels()
-                    item(
-                        modifier = Modifier.selectable(sel, role = Role.RadioButton) { onModeChange(opt) },
-                        leadingContent = { ModeGlyph(opt, sel) },
-                        trailingContent = { RadioButton(sel, onClick = null) },
-                    ) {
-                        Column {
-                            Text(stringResource(titleRes), style = MaterialTheme.typography.bodyLarge)
-                            Text(stringResource(summaryRes), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-            val enabled = mode != DrawerMode.FULL_PAGE
-            val wTitle = stringResource(CommonR.string.drawer_width_title)
-            val wVal = stringResource(CommonR.string.percentage, (if (enabled) widthPercent else 100).toString())
-            val step = DrawerMode.STEP_PCT
-            GroupedList {
-                item {
-                    CompositionLocalProvider(LocalContentColor provides cs.onSurface.copy(alpha = if (enabled) 1f else 0.38f)) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(wTitle, Modifier.weight(1f))
-                                Text(wVal)
-                            }
-                            Slider(
-                                value = widthPercent.toFloat(),
-                                onValueChange = { onWidthChange((it / step).roundToInt() * step) },
-                                modifier =
-                                    Modifier.semantics {
-                                        contentDescription = wTitle
-                                        stateDescription = wVal
-                                    },
-                                valueRange = DrawerMode.MIN_PCT.toFloat()..DrawerMode.MAX_PCT.toFloat(),
-                                steps = (DrawerMode.MAX_PCT - DrawerMode.MIN_PCT) / step - 1,
-                                enabled = enabled,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DrawerPreview(
-    mode: DrawerMode,
-    widthPercent: Int,
-) {
-    val animOn = LocalInspectionMode.current || Animations.areAnimationsEnabled(LocalContext.current)
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    var dragOn by remember { mutableStateOf(false) }
-    var target by remember { mutableFloatStateOf(0.85f) }
-    var drag by remember { mutableFloatStateOf(0.85f) }
-    val anim by animateFloatAsState(target, label = "drawerPreview")
-    val p = if (dragOn) drag else if (animOn) anim else target
-    val frac = if (mode == DrawerMode.FULL_PAGE) 1f else widthPercent / 100f
-    val cs = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(20.dp)
-    val wb = MaterialTheme.widgetBorder
-    val border = if (wb != null) Modifier.border(wb, shape) else Modifier.border(1.dp, cs.outlineVariant, shape)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(CommonR.string.drawer_live_preview_title),
-            Modifier.weight(1f),
-            color = cs.primary,
-            style = MaterialTheme.typography.titleSmall,
+    ): View {
+        val context = requireContext()
+        selected = Prefs.drawerMode
+        val config = resources.configuration
+        val sw = config.screenWidthDp
+        val sh = config.screenHeightDp
+        val narrow = sw <= 365
+        val root = column()
+        root.setBackgroundColor(DrawerPalette.color(context, DrawerPalette.PAGE))
+        root.addView(createTitleBar(context), LinearLayout.LayoutParams(-1, dp(56)))
+        val scroll = ScrollView(context)
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.isFillViewport = true
+        val content = column()
+        content.setPadding(dp(12), dp(8), dp(12), dp(16))
+        val heading = LinearLayout(context)
+        heading.gravity = Gravity.CENTER_VERTICAL
+        heading.addView(
+            text(getString(CommonR.string.drawer_live_preview_title), 14, DrawerPalette.INK, true),
+            LinearLayout.LayoutParams(0, -2, 1f),
         )
-        Text(
-            stringResource(CommonR.string.percentage, (frac * 100).roundToInt().toString()),
-            color = cs.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
+        content.addView(heading, margins(-1, -2, 0, 0, 0, 12))
+        val stage = FrameLayout(context)
+        stage.background = DrawerPalette.shape(context, DrawerPalette.STAGE, 24f, DrawerPalette.LINE)
+        stage.clipToOutline = true
+        preview = DrawerPreviewView(context, true)
+        waterfall = DrawerWaterfallPreview(context, preview)
+        preview.setWaterfallPreview(waterfall)
+        stage.addView(preview, FrameLayout.LayoutParams(-1, -1))
+        slider = RatioSlider(context)
+        stage.addView(slider, FrameLayout.LayoutParams(-1, dp(48), Gravity.BOTTOM))
+        preview.setProgressListener { slider.invalidate() }
+        content.addView(stage, LinearLayout.LayoutParams(-1, dp(if (sh <= 740) 242 else if (narrow) 250 else 258)))
+        val hint = text("↔ " + getString(CommonR.string.drawer_live_preview_hint), 12, DrawerPalette.MUTED, false)
+        val hintText = SpannableString(hint.text)
+        hintText.setSpan(RelativeSizeSpan(19f / 12), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        hintText.setSpan(ForegroundColorSpan(0xfff9b748.toInt()), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        hint.text = hintText
+        hint.gravity = Gravity.CENTER
+        content.addView(hint, margins(-1, -2, 0, 10, 0, 18))
+        val choicesHeading = LinearLayout(context)
+        choicesHeading.gravity = Gravity.CENTER_VERTICAL
+        choicesHeading.addView(
+            text(getString(CommonR.string.drawer_choose_style_title), 14, DrawerPalette.INK, true),
+            LinearLayout.LayoutParams(0, -2, 1f),
         )
-    }
-    BoxWithConstraints(
-        Modifier
-            .fillMaxWidth()
-            .height(144.dp)
-            .clip(shape)
-            .background(cs.surface)
-            .then(border)
-            .clickable {
-                target = if (target > 0.5f) 0f else 1f
-                drag = target
-            },
-    ) {
-        val dPx = (with(LocalDensity.current) { maxWidth.toPx() } * frac).coerceAtLeast(1f)
-        Canvas(
-            Modifier.fillMaxSize().pointerInput(frac, rtl) {
-                detectHorizontalDragGestures(
-                    onDragStart = {
-                        dragOn = true
-                        drag = p
-                    },
-                    onDragEnd = {
-                        dragOn = false
-                        target = if (drag >= 0.45f) 1f else 0f
-                    },
-                    onDragCancel = { dragOn = false },
-                    onHorizontalDrag = { _, d -> drag = (drag + (if (rtl) -d else d) / dPx).coerceIn(0f, 1f) },
+        choicesHeading.addView(text(getString(CommonR.string.drawer_tap_card_hint), 12, DrawerPalette.MUTED, false))
+        content.addView(choicesHeading, margins(-1, -2, 0, 0, 0, 12))
+        val choices = LinearLayout(context)
+        val stacked = sw / config.fontScale < 330
+        choices.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        for (mode in DrawerMode.entries) {
+            val card = makeCard(context, mode)
+            val params =
+                if (stacked) {
+                    margins(-1, -2, 0, 0, 0, 10)
+                } else {
+                    LinearLayout.LayoutParams(0, -1, 1f)
+                }
+            if (!stacked && mode.ordinal > 0) params.leftMargin = dp(8)
+            choices.addView(card, params)
+        }
+        content.addView(choices, LinearLayout.LayoutParams(-1, -2))
+        scroll.addView(content, ScrollView.LayoutParams(-1, -2))
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val experience = text(getString(CommonR.string.drawer_experience_title), 15, DrawerPalette.ACCENT_INK, true)
+        experience.gravity = Gravity.CENTER
+        experience.background =
+            RippleDrawable(ColorStateList.valueOf(0x26000000), GradientPanel(context, true, true), null)
+        experience.setCompoundDrawablesWithIntrinsicBounds(ActionGlyph(context), null, null, null)
+        experience.compoundDrawablePadding = dp(12)
+        experience.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val padding =
+                max(
+                    dp(16),
+                    ((v.width - experience.paint.measureText(experience.text.toString()) - dp(48)) / 2).roundToInt(),
                 )
-            },
+            if (experience.paddingLeft != padding) experience.setPadding(padding, 0, padding, 0)
+        }
+        experience.elevation = dp(6).toFloat()
+        if (Build.VERSION.SDK_INT >= 28) {
+            experience.outlineAmbientShadowColor = DrawerPalette.color(context, DrawerPalette.BLUE)
+            experience.outlineSpotShadowColor = DrawerPalette.color(context, DrawerPalette.BLUE)
+        }
+        experience.setOnClickListener {
+            slider.cancel()
+            val intent =
+                Intent(requireContext(), DeckPicker::class.java)
+                    .putExtra(NavigationDrawerActivity.EXTRA_EXPERIENCE_DRAWER, true)
+            startActivity(intent)
+        }
+        root.addView(experience, margins(-1, dp(52), 12, 10, 12, 10))
+        val saved = text("●  " + getString(CommonR.string.drawer_autosave_note), 11, DrawerPalette.MUTED, false)
+        val note = SpannableString(saved.text)
+        note.setSpan(ForegroundColorSpan(0xff22c3a1.toInt()), 0, 1, 0)
+        saved.text = note
+        saved.gravity = Gravity.CENTER
+        root.addView(saved, margins(-1, -2, 12, 0, 12, 12))
+        select(selected, false)
+        return root
+    }
+
+    /** Title bar replacing jpdict's FloatingSearchPageActivity.createPage header. */
+    private fun createTitleBar(context: Context): View {
+        val bar = LinearLayout(context)
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.setPadding(dp(4), 0, dp(16), 0)
+        val back = ImageView(context)
+        back.setImageResource(R.drawable.ic_baseline_arrow_back_24)
+        back.setColorFilter(DrawerPalette.ink(context, DrawerPalette.INK))
+        back.setPadding(dp(12), dp(12), dp(12), dp(12))
+        back.isClickable = true
+        back.isFocusable = true
+        back.setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+        bar.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
+        bar.addView(text(getString(CommonR.string.drawer_page_title), 18, DrawerPalette.INK, true))
+        return bar
+    }
+
+    private fun makeCard(
+        context: Context,
+        mode: DrawerMode,
+    ): LinearLayout {
+        val i = mode.ordinal
+        val card = column()
+        cards[i] = card
+        card.setPadding(dp(9), dp(10), dp(9), dp(10))
+        card.isClickable = true
+        card.isFocusable = true
+        card.setOnClickListener { select(mode, true) }
+        card.accessibilityDelegate =
+            object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: AccessibilityNodeInfo,
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = "android.widget.RadioButton"
+                    info.isCheckable = true
+                    info.isChecked = selected == mode
+                }
+            }
+        val miniature = DrawerPreviewView(context, false)
+        thumbnails[i] = miniature
+        card.addView(miniature, LinearLayout.LayoutParams(-1, dp(if (resources.configuration.screenWidthDp <= 365) 59 else 64)))
+        val titleLine = LinearLayout(context)
+        titleLine.gravity = Gravity.CENTER_VERTICAL
+        titleLine.addView(text(getString(titleRes(mode)), 13, DrawerPalette.INK, true), LinearLayout.LayoutParams(0, -2, 1f))
+        val check = text("✓", 12, DrawerPalette.BLUE, true)
+        checks[i] = check
+        check.gravity = Gravity.CENTER
+        check.background = DrawerPalette.shape(context, DrawerPalette.ACCENT_PALE, 100f, DrawerPalette.BLUE)
+        check.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        titleLine.addView(check, LinearLayout.LayoutParams(dp(19), dp(19)))
+        card.addView(titleLine, margins(-1, -2, 0, 10, 0, 4))
+        val caption = LinearLayout(context)
+        caption.addView(text(englishName(mode), 11, DrawerPalette.MUTED, false), LinearLayout.LayoutParams(0, -2, 1f))
+        card.addView(caption)
+        val description = text(getString(summaryRes(mode)), 12, DrawerPalette.MUTED, false)
+        description.minLines = 3
+        description.setLineSpacing(dp(2).toFloat(), 1f)
+        val descriptionParams = margins(-1, -2, 0, 12, 0, 12)
+        descriptionParams.weight = 1f
+        card.addView(description, descriptionParams)
+        val tags = HorizontalScrollView(context)
+        tags.isHorizontalScrollBarEnabled = false
+        val row = LinearLayout(context)
+        tagRows[i] = row
+        for (label in listOf(getString(tagFirstRes(mode)), getString(tagSecondRes(mode)))) {
+            val tag = text(label, 9, DrawerPalette.MUTED, false)
+            tag.isSingleLine = true
+            tag.setPadding(dp(5), dp(3), dp(5), dp(3))
+            row.addView(tag, margins(-2, -2, if (row.childCount == 0) 0 else 3, 0, 0, 0))
+        }
+        tags.addView(row)
+        card.addView(tags)
+        return card
+    }
+
+    private fun select(
+        mode: DrawerMode,
+        animate: Boolean,
+    ) {
+        val context = requireContext()
+        slider.cancel()
+        selected = mode
+        if (animate) Prefs.drawerMode = mode
+        for (option in DrawerMode.entries) {
+            val i = option.ordinal
+            val checked = option == selected
+            cards[i]?.background =
+                RippleDrawable(ColorStateList.valueOf(0x18006bff), GradientPanel(context, checked, false), null)
+            cards[i]?.isSelected = checked
+            checks[i]?.visibility = if (checked) View.VISIBLE else View.INVISIBLE
+            val row = tagRows[i]
+            if (row != null) {
+                for (j in 0 until row.childCount) {
+                    val tag = row.getChildAt(j) as TextView
+                    tag.setTextColor(DrawerPalette.ink(context, if (checked) DrawerPalette.BLUE else DrawerPalette.MUTED))
+                    tag.background =
+                        DrawerPalette.shape(
+                            context,
+                            if (checked) DrawerPalette.ACCENT_PALE else DrawerPalette.STAGE,
+                            7f,
+                            if (checked) (DrawerPalette.BLUE and 0xffffff) or 0x80000000.toInt() else DrawerPalette.LINE,
+                        )
+                }
+            }
+            cards[i]?.contentDescription =
+                getString(titleRes(option)) + "，" + englishName(option) + "，" + getString(summaryRes(option))
+            thumbnails[i]?.show(option, Prefs.drawerRatio(option), false)
+        }
+        preview.show(mode, Prefs.drawerRatio(mode), animate)
+        if (!animate) preview.seek(0)
+        slider.refresh()
+    }
+
+    override fun onPause() {
+        if (::slider.isInitialized) slider.cancel()
+        if (::preview.isInitialized) preview.pause()
+        if (::waterfall.isInitialized) waterfall.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::preview.isInitialized) {
+            select(Prefs.drawerMode, false)
+            waterfall.resume()
+        }
+    }
+
+    private inner class RatioSlider(
+        context: Context,
+    ) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var value = 0
+        private var original = 0
+        private var pointer = -1
+        private var startX = 0f
+        private var startY = 0f
+        private var thumb = false
+
+        init {
+            isFocusable = true
+            isClickable = true
+        }
+
+        fun refresh() {
+            value = Prefs.drawerRatio(selected)
+            contentDescription = getString(CommonR.string.drawer_slider_description, value)
+            invalidate()
+        }
+
+        private fun left(): Float = dp(28).toFloat()
+
+        private fun right(): Float = max(left() + 1, width - dp(76).toFloat())
+
+        private fun thumbX(): Float = left() + (right() - left()) * value / 100f
+
+        private fun percent(x: Float): Int =
+            (DrawerMotionController.clamp((x - left()) / (right() - left()), 0f, 1f) * 100).roundToInt()
+
+        override fun onDraw(canvas: Canvas) {
+            val y = height / 2f
+            val x = thumbX()
+            val progress = (preview.progress() * 100).roundToInt()
+            paint.color = DrawerPalette.color(context, DrawerPalette.LINE)
+            paint.strokeWidth = dp(5).toFloat()
+            paint.strokeCap = Paint.Cap.ROUND
+            canvas.drawLine(left(), y, right(), y, paint)
+            paint.color = DrawerPalette.color(context, DrawerPalette.BLUE)
+            canvas.drawLine(left(), y, left() + (right() - left()) * progress / 100f, y, paint)
+            paint.color = (DrawerPalette.color(context, DrawerPalette.BLUE) and 0xffffff) or 0x18000000
+            canvas.drawCircle(x, y, dp(20).toFloat(), paint)
+            paint.setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), 0x48000000)
+            paint.color =
+                if (DrawerPalette.isDark(context)) {
+                    MaterialColors.getColor(context, MaterialR.attr.colorPrimaryContainer, 0xffffeab5.toInt())
+                } else {
+                    0xfff9fcff.toInt()
+                }
+            canvas.drawCircle(x, y, dp(16).toFloat(), paint)
+            paint.clearShadowLayer()
+            paint.color = DrawerPalette.color(context, DrawerPalette.BLUE)
+            canvas.drawCircle(x, y, dp(14.5f).toFloat(), paint)
+            paint.textSize = dp(10).toFloat()
+            paint.textAlign = Paint.Align.CENTER
+            paint.color = DrawerPalette.ink(context, DrawerPalette.ACCENT_INK)
+            canvas.drawText(value.toString(), x, y - (paint.ascent() + paint.descent()) / 2, paint)
+            paint.color = DrawerPalette.color(context, DrawerPalette.BLUE)
+            paint.textSize = dp(16).toFloat()
+            paint.typeface = Typeface.DEFAULT_BOLD
+            canvas.drawText(progress.toString() + "%", width - dp(35).toFloat(), y - (paint.ascent() + paint.descent()) / 2, paint)
+        }
+
+        private fun update(
+            x: Float,
+            width: Boolean,
         ) {
-            val (w, h) = size.width to size.height
-            val dw = w * frac
-            val pad = 9.dp.toPx()
-            val cr = CornerRadius(7.dp.toPx())
-            val sx = if (mode == DrawerMode.OVERLAY) 0f else dw * p * if (rtl) -1f else 1f
-            drawRect(cs.surface, Offset(sx, 0f), size)
-            drawRoundRect(cs.onSurface.copy(alpha = 0.25f), Offset(sx + pad, pad), Size(58.dp.toPx(), 9.dp.toPx()), cr)
-            repeat(3) { i ->
-                drawRoundRect(cs.surfaceContainerHigh, Offset(sx + pad, pad * 3 + i * 34.dp.toPx()), Size(w - pad * 2, 24.dp.toPx()), cr)
+            val next = percent(x)
+            if (width) value = next
+            preview.show(selected, value, false)
+            preview.seek(min(value, next))
+            waterfall.pause()
+        }
+
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            val action = e.actionMasked
+            if (action == MotionEvent.ACTION_DOWN) {
+                cancel()
+                pointer = e.getPointerId(0)
+                startX = e.x
+                startY = e.y
+                thumb = kotlin.math.abs(startX - thumbX()) <= dp(20)
+                preview.pause()
+                waterfall.pause()
+                original = (preview.progress() * 100).roundToInt()
+                if (!thumb) update(startX, false)
+                return true
             }
-            if (mode == DrawerMode.OVERLAY && p > 0f) drawRect(Color.Black.copy(alpha = 0.32f * p))
-            val dx = if (rtl) w - dw * p else dw * (p - 1f)
-            val dCr = if (mode == DrawerMode.OVERLAY) CornerRadius(14.dp.toPx()) else CornerRadius.Zero
-            drawRoundRect(cs.surfaceDim, Offset(dx, 0f), Size(dw, h), dCr)
-            if (mode == DrawerMode.OVERLAY) drawRect(cs.surfaceDim, Offset(if (rtl) dx + dw / 2f else dx, 0f), Size(dw / 2f, h))
-            drawRoundRect(cs.primary.copy(alpha = 0.7f), Offset(dx + pad, pad), Size(44.dp.toPx(), 8.dp.toPx()), cr)
-            val cw = (dw - pad * 2).coerceAtLeast(0f)
-            drawRoundRect(cs.surfaceContainerLowest, Offset(dx + pad, pad * 2.5f), Size(cw, 54.dp.toPx()), cr)
-            repeat(3) { i ->
-                val c = if (i == 0) cs.secondaryContainer else cs.surfaceContainerHigh
-                drawRoundRect(c, Offset(dx + pad * 1.5f, pad * 3 + i * 16.dp.toPx()), Size((cw - pad).coerceAtLeast(0f), 11.dp.toPx()), cr)
+            if (pointer < 0) return false
+            val index = e.findPointerIndex(pointer)
+            if (action == MotionEvent.ACTION_CANCEL || action >= MotionEvent.ACTION_POINTER_DOWN || index < 0) {
+                cancel()
+                return true
             }
-            drawRoundRect(cs.surfaceContainerLowest, Offset(dx + pad, pad * 3.2f + 54.dp.toPx()), Size(cw, 36.dp.toPx()), cr)
+            if (action == MotionEvent.ACTION_MOVE) {
+                val x = e.getX(index)
+                val y = e.getY(index)
+                if (kotlin.math.abs(x - startX) > dp(9) && kotlin.math.abs(x - startX) > kotlin.math.abs(y - startY) * 1.3f) {
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                if (thumb && startX >= 0 && e.eventTime - e.downTime < 700) {
+                    if (hypot(x - startX, y - startY) <= dp(9)) return true
+                    startX = -1f
+                }
+                if (!thumb || startX >= 0) update(x, thumb)
+            } else if (action == MotionEvent.ACTION_UP) {
+                if (!thumb || startX >= 0) update(e.getX(index), thumb)
+                if (thumb && startX >= 0) {
+                    if (e.eventTime - e.downTime < 700) {
+                        cancel()
+                        return true
+                    }
+                    Prefs.setDrawerRatio(selected, value)
+                    thumbnails[selected.ordinal]?.show(selected, value, false)
+                    refresh()
+                }
+                pointer = -1
+                waterfall.resume()
+                performClick()
+            }
+            return true
+        }
+
+        fun cancel() {
+            if (pointer >= 0) {
+                value = Prefs.drawerRatio(selected)
+                preview.show(selected, value, false)
+                preview.seek(original)
+            }
+            pointer = -1
+        }
+
+        override fun performClick(): Boolean {
+            super.performClick()
+            return true
+        }
+
+        private fun saveAccessible(percent: Int) {
+            cancel()
+            value = percent.coerceIn(0, 100)
+            Prefs.setDrawerRatio(selected, value)
+            val progress = (preview.progress() * 100).roundToInt()
+            preview.show(selected, value, false)
+            preview.seek(progress)
+            thumbnails[selected.ordinal]?.show(selected, value, false)
+            refresh()
+        }
+
+        override fun onKeyDown(
+            key: Int,
+            event: KeyEvent,
+        ): Boolean {
+            val step =
+                if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    -1
+                } else if (key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_DPAD_UP) {
+                    1
+                } else if (key == KeyEvent.KEYCODE_PAGE_DOWN) {
+                    -10
+                } else if (key == KeyEvent.KEYCODE_PAGE_UP) {
+                    10
+                } else {
+                    0
+                }
+            if (step != 0 || key == KeyEvent.KEYCODE_MOVE_HOME || key == KeyEvent.KEYCODE_MOVE_END) {
+                saveAccessible(
+                    if (key == KeyEvent.KEYCODE_MOVE_HOME) {
+                        0
+                    } else if (key == KeyEvent.KEYCODE_MOVE_END) {
+                        100
+                    } else {
+                        value + step
+                    },
+                )
+                return true
+            }
+            return super.onKeyDown(key, event)
+        }
+
+        override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(info)
+            info.className = "android.widget.SeekBar"
+            info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0f, 100f, value.toFloat())
+            info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+            info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+            if (Build.VERSION.SDK_INT >= 24) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS)
+        }
+
+        override fun performAccessibilityAction(
+            action: Int,
+            arguments: Bundle?,
+        ): Boolean {
+            if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
+                saveAccessible(value + (if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) 1 else -1))
+                return true
+            }
+            if (Build.VERSION.SDK_INT >= 24 && action == android.R.id.accessibilityActionSetProgress && arguments != null) {
+                saveAccessible(arguments.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE).roundToInt())
+                return true
+            }
+            return super.performAccessibilityAction(action, arguments)
         }
     }
-    Text(stringResource(CommonR.string.drawer_live_preview_hint), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-}
 
-@Composable
-private fun ModeGlyph(
-    mode: DrawerMode,
-    sel: Boolean,
-) {
-    val c = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    val shape = RoundedCornerShape(6.dp)
-    Canvas(Modifier.size(32.dp, 22.dp).clip(shape).border(1.5.dp, c, shape)) {
-        when (mode) {
-            DrawerMode.PUSH -> {
-                val x = size.width * 0.55f
-                drawRect(c.copy(alpha = 0.28f), size = Size(x, size.height))
-                drawLine(c, Offset(x, 0f), Offset(x, size.height), 1.5.dp.toPx())
+    private class GradientPanel(
+        private val panelContext: Context,
+        private val selected: Boolean,
+        private val button: Boolean,
+    ) : Drawable() {
+        private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var gradient: Shader? = null
+        private var dark = false
+
+        private fun colors() {
+            dark = DrawerPalette.isDark(panelContext)
+            val from: Int
+            val to: Int
+            if (button) {
+                if (dark) {
+                    from = MaterialColors.getColor(panelContext, MaterialR.attr.colorPrimaryContainer, 0xffffce4b.toInt())
+                    to = MaterialColors.getColor(panelContext, MaterialR.attr.colorPrimary, 0xffffa500.toInt())
+                } else {
+                    from = 0xff408fff.toInt()
+                    to = 0xff006bff.toInt()
+                }
+            } else if (dark) {
+                if (selected) {
+                    from = MaterialColors.getColor(panelContext, MaterialR.attr.colorSurfaceContainerHigh, 0xff35455b.toInt())
+                    to = MaterialColors.getColor(panelContext, MaterialR.attr.colorSurfaceContainer, 0xff273449.toInt())
+                } else {
+                    from = MaterialColors.getColor(panelContext, MaterialR.attr.colorSurfaceContainer, 0xff2c3b52.toInt())
+                    to = MaterialColors.getColor(panelContext, MaterialR.attr.colorSurfaceContainerLow, 0xff253148.toInt())
+                }
+            } else {
+                from = if (selected) 0xffeaf3ff.toInt() else 0xffffffff.toInt()
+                to = if (selected) 0xfff5f9ff.toInt() else 0xfff3f7fc.toInt()
             }
-            DrawerMode.OVERLAY -> {
-                drawRect(c.copy(alpha = 0.1f))
-                drawRoundRect(c.copy(alpha = 0.36f), size = Size(size.width * 0.62f, size.height), cornerRadius = CornerRadius(4.dp.toPx()))
-            }
-            DrawerMode.FULL_PAGE -> drawRect(c.copy(alpha = 0.28f))
+            gradient =
+                android.graphics.LinearGradient(
+                    0f,
+                    0f,
+                    if (button) max(1, bounds.width()).toFloat() else 0f,
+                    max(1, bounds.height()).toFloat(),
+                    from,
+                    to,
+                    Shader.TileMode.CLAMP,
+                )
         }
+
+        override fun onBoundsChange(bounds: android.graphics.Rect) {
+            colors()
+        }
+
+        override fun getOutline(outline: Outline) {
+            outline.setRoundRect(bounds, dp(if (button) 20 else 22).toFloat())
+        }
+
+        override fun draw(canvas: Canvas) {
+            if (gradient == null || dark != DrawerPalette.isDark(panelContext)) colors()
+            val b = bounds
+            val inset = dp(1).toFloat()
+            val radius = dp(if (button) 20 else 22).toFloat()
+            brush.style = Paint.Style.FILL
+            brush.shader = gradient
+            canvas.drawRoundRect(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset, radius, radius, brush)
+            brush.shader = null
+            brush.style = Paint.Style.STROKE
+            brush.strokeWidth = dp(1).toFloat()
+            brush.color = DrawerPalette.color(panelContext, if (selected) DrawerPalette.BLUE else DrawerPalette.LINE)
+            if (selected && !button) {
+                brush.setShadowLayer(dp(3).toFloat(), 0f, 0f, (DrawerPalette.color(panelContext, DrawerPalette.BLUE) and 0xffffff) or 0x65000000)
+            }
+            canvas.drawRoundRect(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset, radius, radius, brush)
+            brush.clearShadowLayer()
+        }
+
+        override fun setAlpha(alpha: Int) {
+            brush.alpha = alpha
+            invalidateSelf()
+        }
+
+        override fun setColorFilter(filter: ColorFilter?) {
+            brush.colorFilter = filter
+            invalidateSelf()
+        }
+
+        @Deprecated("Deprecated in Drawable")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+
+        private fun dp(value: Int): Int = (value * panelContext.resources.displayMetrics.density).roundToInt()
+    }
+
+    private class ActionGlyph(
+        private val glyphContext: Context,
+    ) : Drawable() {
+        private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun draw(canvas: Canvas) {
+            brush.color = DrawerPalette.ink(glyphContext, DrawerPalette.ACCENT_INK)
+            brush.style = Paint.Style.STROKE
+            brush.strokeWidth = dp(1.5f).toFloat()
+            brush.strokeJoin = Paint.Join.ROUND
+            brush.strokeCap = Paint.Cap.ROUND
+            canvas.save()
+            canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
+            canvas.drawLine(dp(5).toFloat(), dp(3).toFloat(), dp(17).toFloat(), dp(10).toFloat(), brush)
+            canvas.drawLine(dp(17).toFloat(), dp(10).toFloat(), dp(5).toFloat(), dp(17).toFloat(), brush)
+            canvas.drawLine(dp(5).toFloat(), dp(17).toFloat(), dp(5).toFloat(), dp(3).toFloat(), brush)
+            canvas.restore()
+        }
+
+        override fun getIntrinsicWidth(): Int = dp(20)
+
+        override fun getIntrinsicHeight(): Int = dp(20)
+
+        override fun setAlpha(alpha: Int) {
+            brush.alpha = alpha
+        }
+
+        override fun setColorFilter(filter: ColorFilter?) {
+            brush.colorFilter = filter
+        }
+
+        @Deprecated("Deprecated in Drawable")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+
+        private fun dp(value: Float): Int = (value * glyphContext.resources.displayMetrics.density).roundToInt()
+
+        private fun dp(value: Int): Int = (value * glyphContext.resources.displayMetrics.density).roundToInt()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    private fun column(): LinearLayout {
+        val result = LinearLayout(requireContext())
+        result.orientation = LinearLayout.VERTICAL
+        return result
+    }
+
+    private fun text(
+        value: String,
+        size: Int,
+        colorLight: Int,
+        bold: Boolean,
+    ): TextView {
+        val result = TextView(requireContext())
+        result.text = value
+        result.setTextSize(size.toFloat())
+        result.setTextColor(DrawerPalette.ink(requireContext(), colorLight))
+        result.includeFontPadding = false
+        if (bold) result.typeface = Typeface.DEFAULT_BOLD
+        return result
+    }
+
+    private fun margins(
+        width: Int,
+        height: Int,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ): LinearLayout.LayoutParams {
+        val result = LinearLayout.LayoutParams(width, height)
+        result.setMargins(dp(left), dp(top), dp(right), dp(bottom))
+        return result
+    }
+
+    companion object {
+        /** jpdict shows each mode's English name as the card caption in every locale. */
+        private fun englishName(mode: DrawerMode): String =
+            when (mode) {
+                DrawerMode.FULL_PAGE -> "Full-page"
+                DrawerMode.OVERLAY -> "Overlay"
+                DrawerMode.PUSH -> "Push"
+            }
+
+        private fun titleRes(mode: DrawerMode): Int =
+            when (mode) {
+                DrawerMode.FULL_PAGE -> CommonR.string.drawer_mode_full_page_title
+                DrawerMode.OVERLAY -> CommonR.string.drawer_mode_overlay_title
+                DrawerMode.PUSH -> CommonR.string.drawer_mode_push_title
+            }
+
+        private fun summaryRes(mode: DrawerMode): Int =
+            when (mode) {
+                DrawerMode.FULL_PAGE -> CommonR.string.drawer_mode_full_page_summary
+                DrawerMode.OVERLAY -> CommonR.string.drawer_mode_overlay_summary
+                DrawerMode.PUSH -> CommonR.string.drawer_mode_push_summary
+            }
+
+        private fun tagFirstRes(mode: DrawerMode): Int =
+            when (mode) {
+                DrawerMode.FULL_PAGE -> CommonR.string.drawer_mode_full_page_tag_first
+                DrawerMode.OVERLAY -> CommonR.string.drawer_mode_overlay_tag_first
+                DrawerMode.PUSH -> CommonR.string.drawer_mode_push_tag_first
+            }
+
+        private fun tagSecondRes(mode: DrawerMode): Int =
+            when (mode) {
+                DrawerMode.FULL_PAGE -> CommonR.string.drawer_mode_full_page_tag_second
+                DrawerMode.OVERLAY -> CommonR.string.drawer_mode_overlay_tag_second
+                DrawerMode.PUSH -> CommonR.string.drawer_mode_push_tag_second
+            }
     }
 }
-
-private fun DrawerMode.labels(): Pair<Int, Int> =
-    when (this) {
-        DrawerMode.PUSH -> CommonR.string.drawer_mode_push_title to CommonR.string.drawer_mode_push_summary
-        DrawerMode.OVERLAY -> CommonR.string.drawer_mode_overlay_title to CommonR.string.drawer_mode_overlay_summary
-        DrawerMode.FULL_PAGE -> CommonR.string.drawer_mode_full_page_title to CommonR.string.drawer_mode_full_page_summary
-    }

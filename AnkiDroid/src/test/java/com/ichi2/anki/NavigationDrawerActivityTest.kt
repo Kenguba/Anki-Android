@@ -63,11 +63,11 @@ class NavigationDrawerActivityTest : RobolectricTest() {
     @Test
     fun `start system bar inset widens drawer container and pads content`() =
         deckPicker {
+            Prefs.drawerMode = DrawerMode.PUSH
             val container = findViewById<View>(R.id.navdrawer_items_container)
             val content = container.findViewById<View>(R.id.navdrawer_content)
             val viewport = drawerLayout.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-            val minW = 240.dp.toPx(targetContext).coerceAtMost(viewport)
-            val baseWidth = (viewport * DrawerMode.DEFAULT_PCT / 100).coerceIn(minW, viewport)
+            val baseWidth = viewport * Prefs.drawerRatio(DrawerMode.PUSH) / 100
             val navBarWidth = 48.dp
             val insets =
                 WindowInsetsCompat
@@ -82,10 +82,18 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         }
 
     @Test
-    fun `push mode defaults to 85 percent and shifts content on drawer slide`() =
+    fun `full page is the default mode and ratios default to jpdict values`() =
         deckPicker {
-            assertThat(Prefs.drawerMode, equalTo(DrawerMode.PUSH))
-            assertThat(Prefs.drawerWidthPercent, equalTo(DrawerMode.DEFAULT_PCT))
+            assertThat(Prefs.drawerMode, equalTo(DrawerMode.FULL_PAGE))
+            assertThat(Prefs.drawerRatio(DrawerMode.FULL_PAGE), equalTo(100))
+            assertThat(Prefs.drawerRatio(DrawerMode.OVERLAY), equalTo(90))
+            assertThat(Prefs.drawerRatio(DrawerMode.PUSH), equalTo(90))
+        }
+
+    @Test
+    fun `push mode shifts content on drawer slide`() =
+        deckPicker {
+            Prefs.drawerMode = DrawerMode.PUSH
             val container = findViewById<View>(R.id.navdrawer_items_container)
             val content = drawerLayout.getChildAt(0)
             drawerToggle.onDrawerSlide(container, 0.5f)

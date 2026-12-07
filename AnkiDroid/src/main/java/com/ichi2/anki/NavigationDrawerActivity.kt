@@ -78,6 +78,7 @@ abstract class NavigationDrawerActivity(
     private val drawerRows = linkedMapOf<Int, View>()
     private var selectedNavItemId = -1
     private var lastStartInset = 0
+    private var experienceDrawerOpened = false
     private var appliedDrawerMode: DrawerMode? = null
     lateinit var drawerToggle: ActionBarDrawerToggle
         private set
@@ -393,6 +394,12 @@ abstract class NavigationDrawerActivity(
         // Sync the toggle state after onRestoreInstanceState has occurred.
         drawerToggle.syncState()
         navigationDrawerContainer?.let(::applyDrawerConfig)
+        // "Try the current style now" from the drawer settings screen: land
+        // with the drawer already open; back returns to the settings screen
+        if (!experienceDrawerOpened && intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
+            experienceDrawerOpened = true
+            drawerLayout.post { if (!isFinishing && !isDestroyed) openDrawer() }
+        }
     }
 
     override fun onResume() {
@@ -599,6 +606,9 @@ abstract class NavigationDrawerActivity(
 
     companion object {
         private const val DEFAULT_SCRIM = 0x99000000.toInt()
+
+        /** Intent extra: open the drawer as soon as the activity is ready (drawer-settings "try it" flow). */
+        const val EXTRA_EXPERIENCE_DRAWER = "com.ichi2.anki.EXPERIENCE_DRAWER"
 
         // Intent request codes
         const val REQUEST_PREFERENCES_UPDATE = 100

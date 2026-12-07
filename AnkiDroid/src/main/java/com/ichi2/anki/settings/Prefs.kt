@@ -417,8 +417,36 @@ open class PrefsRepository protected constructor(
     var appTheme: AppTheme by enumPref(R.string.app_theme_key, AppTheme.FOLLOW_SYSTEM)
     var dayTheme: DayTheme by enumPref(R.string.day_theme_key, DayTheme.LIGHT)
     var nightTheme: NightTheme by enumPref(R.string.night_theme_key, NightTheme.BLACK)
-    var drawerMode: DrawerMode by enumPref(R.string.drawer_mode_key, DrawerMode.PUSH)
-    var drawerWidthPercent: Int by intPref(R.string.drawer_width_percent_key, DrawerMode.DEFAULT_PCT)
+    var drawerMode: DrawerMode by enumPref(R.string.drawer_mode_key, DrawerMode.FULL_PAGE)
+
+    /**
+     * Per-mode drawer width ratio (0-100), as in jpdict's DrawerStyleSettings.
+     * The legacy global width key is kept as PUSH's ratio key, so values stored
+     * by earlier versions migrate to PUSH unchanged; other modes start at their
+     * jpdict defaults until the user saves a ratio for them.
+     */
+    fun drawerRatio(mode: DrawerMode): Int {
+        val keyResId =
+            when (mode) {
+                DrawerMode.PUSH -> R.string.drawer_width_percent_key
+                DrawerMode.FULL_PAGE -> R.string.drawer_full_page_ratio_key
+                DrawerMode.OVERLAY -> R.string.drawer_overlay_ratio_key
+            }
+        return getInt(keyResId, DrawerMode.defaultRatio(mode)).coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT)
+    }
+
+    fun setDrawerRatio(
+        mode: DrawerMode,
+        ratio: Int,
+    ) {
+        val keyResId =
+            when (mode) {
+                DrawerMode.PUSH -> R.string.drawer_width_percent_key
+                DrawerMode.FULL_PAGE -> R.string.drawer_full_page_ratio_key
+                DrawerMode.OVERLAY -> R.string.drawer_overlay_ratio_key
+            }
+        putInt(keyResId, ratio.coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT))
+    }
 
     //endregion
 

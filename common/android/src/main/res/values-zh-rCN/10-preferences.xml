@@ -226,14 +226,27 @@
     <string name="drawer_settings_summary">抽屉样式与宽度</string>
     <string name="drawer_style_title" maxLength="41">抽屉样式</string>
     <string name="drawer_width_title" maxLength="41">抽屉宽度</string>
-    <string name="drawer_mode_push_title" maxLength="41">推开内容</string>
-    <string name="drawer_mode_push_summary">打开时将内容推到一旁</string>
-    <string name="drawer_mode_overlay_title" maxLength="41">悬浮抽屉</string>
-    <string name="drawer_mode_overlay_summary">浮于内容之上，带遮罩</string>
-    <string name="drawer_mode_full_page_title" maxLength="41">整页</string>
-    <string name="drawer_mode_full_page_summary">覆盖整个屏幕宽度</string>
-    <string name="drawer_live_preview_title" maxLength="41">实时预览</string>
-    <string name="drawer_live_preview_hint">拖动或点按以预览抽屉</string>
+    <string name="drawer_mode_push_title" maxLength="41">推动页面</string>
+    <string name="drawer_mode_push_summary">菜单推动主页右移，右侧在前且无遮罩</string>
+    <string name="drawer_mode_push_tag_first" maxLength="41">推动主页</string>
+    <string name="drawer_mode_push_tag_second" maxLength="41">右侧在前</string>
+    <string name="drawer_mode_overlay_title" maxLength="41">覆盖展开</string>
+    <string name="drawer_mode_overlay_summary">菜单覆盖主页，背景渐暗，轻触空白关闭</string>
+    <string name="drawer_mode_overlay_tag_first" maxLength="41">覆盖菜单</string>
+    <string name="drawer_mode_overlay_tag_second" maxLength="41">主页静止</string>
+    <string name="drawer_mode_full_page_title" maxLength="41">整页切换</string>
+    <string name="drawer_mode_full_page_summary">菜单整页滑入，主页同步右移，如同翻页</string>
+    <string name="drawer_mode_full_page_tag_first" maxLength="41">整页横滑</string>
+    <string name="drawer_mode_full_page_tag_second" maxLength="41">原版宽度</string>
+    <string name="drawer_live_preview_title" maxLength="41">动态交互预览</string>
+    <string name="drawer_live_preview_hint">左右滑动预览 · 长按滑块保存比例</string>
+    <string name="drawer_page_title" maxLength="41">侧边栏展开方式</string>
+    <string name="drawer_choose_style_title" maxLength="41">选择展开方式</string>
+    <string name="drawer_tap_card_hint">点击卡片即时切换</string>
+    <string name="drawer_experience_title" maxLength="41">立即体验当前方式</string>
+    <string name="drawer_autosave_note">展开方式与侧栏宽度自动保存 · 重启后仍然有效</string>
+    <string name="drawer_preview_description">动态抽屉预览，左右拖动，轻触展开或收起</string>
+    <string name="drawer_slider_description">%1$d%%，长按调整</string>
     <string name="media" maxLength="41">多媒体</string>
     <string name="misc" maxLength="41">杂项</string>
     <!-- #######################################################################################
