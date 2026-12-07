@@ -278,5 +278,15 @@
     <string name="drawer_width_percent_key">drawerWidthPercent</string>
     <string name="drawer_full_page_ratio_key">drawerFullPageRatio</string>
     <string name="drawer_overlay_ratio_key">drawerOverlayRatio</string>
+    <string-array name="drawer_mode_entries">
+        <item>@string/drawer_mode_full_page_title</item>
+        <item>@string/drawer_mode_overlay_title</item>
+        <item>@string/drawer_mode_push_title</item>
+    </string-array>
+    <string-array name="drawer_mode_values">
+        <item>@string/drawer_mode_value_full_page</item>
+        <item>@string/drawer_mode_value_overlay</item>
+        <item>@string/drawer_mode_value_push</item>
+    </string-array>
 
 </resources>

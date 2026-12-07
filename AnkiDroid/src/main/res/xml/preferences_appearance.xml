@@ -51,6 +51,16 @@
             android:summary="@string/drawer_settings_summary"
             android:fragment="com.ichi2.anki.preferences.DrawerSettingsFragment"
             search:ignore="true" />
+        <!-- DrawerMode's XML declaration (every PrefEnum has one); the mode is chosen on the
+             drawer settings page above, so this stays invisible. Order must match the enum. -->
+        <ListPreference
+            android:defaultValue="@string/drawer_mode_value_full_page"
+            android:entries="@array/drawer_mode_entries"
+            android:entryValues="@array/drawer_mode_values"
+            android:key="@string/drawer_mode_key"
+            android:title="@string/drawer_style_title"
+            app:isPreferenceVisible="false"
+            search:ignore="true" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/background_image_title" >
         <Preference
