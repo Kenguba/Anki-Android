@@ -7,21 +7,23 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
-import android.graphics.Outline
+import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.AttrRes
 import androidx.annotation.CallSuper
+import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.VisibleForTesting
-import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.app.ActivityCompat
@@ -29,14 +31,11 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.AccessibilityDelegateCompat
-import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.drawerlayout.widget.ClosableDrawerLayout
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.color.MaterialColors
@@ -51,13 +50,14 @@ import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.grantedStoragePermissions
-import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.dialogs.help.HelpDialog
-import com.ichi2.anki.drawer.DrawerMotionController
+import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.DrawerMode
+import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.utils.ext.showDialogFragment
-import com.ichi2.anki.workarounds.FullDraggableContainerFix
+import com.ichi2.themes.Themes
 import timber.log.Timber
 import com.google.android.material.R as MaterialR
 import com.ichi2.anki.common.android.R as CommonR
@@ -73,26 +73,86 @@ abstract class NavigationDrawerActivity(
     private var navButtonGoesBack = false
 
     // Navigation drawer list item entries
-    lateinit var drawerLayout: DrawerLayout
+    lateinit var drawerLayout: SpringDrawerLayout
     private var navigationDrawerContainer: View? = null
     private val drawerRows = linkedMapOf<Int, View>()
     private var selectedNavItemId = -1
     private var lastStartInset = 0
     private var experienceDrawerOpened = false
-    private val drawerGeometry = DrawerMotionController.Geometry()
-    private var contentCornerRadiusPx = 0f
-    private val contentOutlineProvider =
-        object : ViewOutlineProvider() {
-            override fun getOutline(
-                view: View,
-                outline: Outline,
-            ) {
-                outline.setRoundRect(0, 0, view.width, view.height, contentCornerRadiusPx)
-            }
-        }
+    private var restoreDrawerOpen = false
+    private var savedDrawerScrollY = 0
     private var appliedDrawerMode: DrawerMode? = null
-    lateinit var drawerToggle: ActionBarDrawerToggle
+    lateinit var drawerToggle: DrawerToggle
         private set
+
+    inner class DrawerToggle : SpringDrawerLayout.DrawerListener {
+        private val arrow = DrawerArrowDrawable(supportActionBar?.themedContext ?: this@NavigationDrawerActivity)
+        var isDrawerSlideAnimationEnabled = true
+        var isDrawerIndicatorEnabled = true
+            set(value) {
+                if (field == value) return
+                field = value
+                syncIndicator()
+            }
+
+        fun syncState() {
+            updateArrow(if (isDrawerOpen) 1f else 0f)
+            if (isDrawerIndicatorEnabled) syncIndicator()
+        }
+
+        fun onOptionsItemSelected(item: MenuItem?): Boolean {
+            if (item?.itemId != android.R.id.home || !isDrawerIndicatorEnabled) return false
+            toggleDrawer()
+            return true
+        }
+
+        override fun onDrawerSlide(
+            drawerView: View,
+            slideOffset: Float,
+        ) {
+            updateArrow(if (isDrawerSlideAnimationEnabled) slideOffset.coerceIn(0f, 1f) else 0f)
+            if (!drawerLayout.isUpdatingVisuals) drawerLayout.applyProgress(slideOffset, notify = false)
+        }
+
+        override fun onDrawerClosed(drawerView: View) = setSettled(false)
+
+        override fun onDrawerOpened(drawerView: View) = setSettled(true)
+
+        override fun onDrawerActiveChanged(active: Boolean) {
+            drawerBackCallback.isEnabled = active
+        }
+
+        private fun setSettled(open: Boolean) {
+            val pos = if (open) 1f else 0f
+            updateArrow(pos)
+            if (!drawerLayout.isUpdatingVisuals) drawerLayout.applyProgress(pos, notify = false)
+            if (isDrawerIndicatorEnabled) {
+                supportActionBar?.setHomeActionContentDescription(if (open) CommonString.drawer_close else CommonString.drawer_open)
+            }
+            invalidateOptionsMenu()
+            drawerBackCallback.isEnabled = open
+        }
+
+        private fun updateArrow(pos: Float) {
+            when (pos) {
+                1f -> arrow.setVerticalMirror(true)
+                0f -> arrow.setVerticalMirror(false)
+            }
+            arrow.progress = pos
+        }
+
+        private fun syncIndicator() {
+            val bar = supportActionBar ?: return
+            bar.setHomeAsUpIndicator(if (isDrawerIndicatorEnabled) arrow else null)
+            bar.setHomeActionContentDescription(
+                when {
+                    !isDrawerIndicatorEnabled -> 0
+                    isDrawerOpen -> CommonString.drawer_close
+                    else -> CommonString.drawer_open
+                },
+            )
+        }
+    }
 
     private val drawerBackCallback =
         object : OnBackPressedCallback(enabled = false) {
@@ -102,59 +162,38 @@ abstract class NavigationDrawerActivity(
             }
         }
 
-    override fun setViewBinding(binding: ViewBinding) {
-        val preferences = baseContext.sharedPrefs()
-
-        // Using ClosableDrawerLayout as a parent view.
-        val closableDrawerLayout =
-            LayoutInflater.from(this).inflate(
-                navigationDrawerLayout,
-                null,
-                false,
-            ) as ClosableDrawerLayout
-
-        val coordinatorLayout = binding.root
-        if (preferences.getBoolean(PREF_FULL_SCREEN_NAVIGATION_DRAWER, false)) {
-            // If full screen navigation drawer is needed, then add FullDraggableContainer as a child view of closableDrawerLayout.
-            // Then add coordinatorLayout as a child view of fullDraggableContainer.
-            val fullDraggableContainer = FullDraggableContainerFix(this)
-            fullDraggableContainer.addView(coordinatorLayout)
-            closableDrawerLayout.addView(fullDraggableContainer, 0)
-        } else {
-            // If full screen navigation drawer is not needed, then directly add coordinatorLayout as the child view.
-            closableDrawerLayout.addView(coordinatorLayout, 0)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        savedInstanceState?.let {
+            restoreDrawerOpen = it.getBoolean(STATE_DRAWER_OPEN, false)
+            savedDrawerScrollY = it.getInt(STATE_SCROLL_Y, 0)
+            experienceDrawerOpened = it.getBoolean(STATE_EXPERIENCE, false)
         }
-        setContentView(closableDrawerLayout)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val openNow = ::drawerLayout.isInitialized && isDrawerOpen
+        outState.putBoolean(STATE_DRAWER_OPEN, openNow)
+        outState.putInt(STATE_SCROLL_Y, drawerScroll()?.scrollY ?: savedDrawerScrollY)
+        outState.putBoolean(STATE_EXPERIENCE, experienceDrawerOpened)
+    }
+
+    private fun inflateDrawerHost(): SpringDrawerLayout =
+        (LayoutInflater.from(this).inflate(navigationDrawerLayout, null, false) as SpringDrawerLayout).apply {
+            fullScreenSwipe = baseContext.sharedPrefs().getBoolean(PREF_FULL_SCREEN_NAVIGATION_DRAWER, false)
+        }
+
+    override fun setViewBinding(binding: ViewBinding) {
+        setContentView(inflateDrawerHost().apply { addView(binding.root, 0) })
     }
 
     override fun setContentView(
         @LayoutRes layoutResID: Int,
     ) {
-        val preferences = baseContext.sharedPrefs()
-
-        // Using ClosableDrawerLayout as a parent view.
-        val closableDrawerLayout =
-            LayoutInflater.from(this).inflate(
-                navigationDrawerLayout,
-                null,
-                false,
-            ) as ClosableDrawerLayout
-        // Get CoordinatorLayout using resource ID
-        val coordinatorLayout =
-            LayoutInflater
-                .from(this)
-                .inflate(layoutResID, closableDrawerLayout, false) as CoordinatorLayout
-        if (preferences.getBoolean(PREF_FULL_SCREEN_NAVIGATION_DRAWER, false)) {
-            // If full screen navigation drawer is needed, then add FullDraggableContainer as a child view of closableDrawerLayout.
-            // Then add coordinatorLayout as a child view of fullDraggableContainer.
-            val fullDraggableContainer = FullDraggableContainerFix(this)
-            fullDraggableContainer.addView(coordinatorLayout)
-            closableDrawerLayout.addView(fullDraggableContainer, 0)
-        } else {
-            // If full screen navigation drawer is not needed, then directly add coordinatorLayout as the child view.
-            closableDrawerLayout.addView(coordinatorLayout, 0)
-        }
-        setContentView(closableDrawerLayout)
+        val host = inflateDrawerHost()
+        host.addView(LayoutInflater.from(this).inflate(layoutResID, host, false) as CoordinatorLayout, 0)
+        setContentView(host)
     }
 
     @get:LayoutRes
@@ -181,18 +220,20 @@ abstract class NavigationDrawerActivity(
     protected fun initNavigationDrawer(mainView: View = findViewById(android.R.id.content)) {
         // Create inherited navigation drawer layout here so that it can be used by parent class
         drawerLayout = mainView.findViewById(R.id.drawer_layout)
-        // Force transparent status bar with primary dark color underlaid so that the drawer displays under status bar
         window.statusBarColor = getColor(CommonR.color.transparent)
-        drawerLayout.setStatusBarBackgroundColor(
-            MaterialColors.getColor(
-                this,
-                CommonR.attr.appBarColor,
-                0,
-            ),
-        )
-        // Setup toolbar and hamburger
         navigationDrawerContainer =
             drawerLayout.findViewById<View>(R.id.navdrawer_items_container).apply {
+                drawerLayout.bindDrawer(this, { Prefs.drawerMode }) { applyDrawerConfig(this) }
+                val night = Themes.isNightTheme
+                val eink = Themes.currentTheme == DayTheme.EINK || Themes.currentTheme == NightTheme.EINK
+                drawerLayout.configureTheme(
+                    themeColor(MaterialR.attr.colorSurfaceDim, 0),
+                    themeColor(MaterialR.attr.colorSurface, Color.WHITE),
+                    themeColor(androidx.appcompat.R.attr.colorPrimary, Color.TRANSPARENT),
+                    themeColor(CommonR.attr.widgetStrokeColor, if (night) Color.WHITE else Color.BLACK),
+                    night,
+                    eink,
+                )
                 bindDrawerRows(this)
                 setupDrawerInsets(this)
                 applyDrawerConfig(this)
@@ -208,44 +249,10 @@ abstract class NavigationDrawerActivity(
             toolbar.setNavigationOnClickListener { onNavigationPressed() }
         }
         setupBackPressedCallbacks()
-        // ActionBarDrawerToggle ties together the the proper interactions
-        // between the sliding drawer and the action bar app icon
-        drawerToggle =
-            object : ActionBarDrawerToggle(
-                this,
-                drawerLayout,
-                CommonString.drawer_open,
-                CommonString.drawer_close,
-            ) {
-                override fun onDrawerSlide(
-                    drawerView: View,
-                    slideOffset: Float,
-                ) {
-                    super.onDrawerSlide(drawerView, slideOffset)
-                    syncContentShift(slideOffset)
-                }
-
-                override fun onDrawerClosed(drawerView: View) {
-                    super.onDrawerClosed(drawerView)
-                    syncContentShift(0f)
-                    invalidateOptionsMenu()
-                    drawerBackCallback.isEnabled = false
-                }
-
-                override fun onDrawerOpened(drawerView: View) {
-                    super.onDrawerOpened(drawerView)
-                    syncContentShift(1f)
-                    invalidateOptionsMenu()
-                    drawerBackCallback.isEnabled = true
-                }
-            }
-        if (drawerLayout is ClosableDrawerLayout) {
-            (drawerLayout as ClosableDrawerLayout).setAnimationEnabled(animationEnabled())
-        } else {
-            Timber.w("Unexpected Drawer layout - could not modify navigation animation")
-        }
+        drawerToggle = DrawerToggle()
+        drawerLayout.animationEnabled = animationEnabled()
         drawerToggle.isDrawerSlideAnimationEnabled = animationEnabled()
-        drawerLayout.addDrawerListener(drawerToggle)
+        drawerLayout.drawerListener = drawerToggle
 
         enablePostShortcut(this)
     }
@@ -325,76 +332,26 @@ abstract class NavigationDrawerActivity(
         }
     }
 
+    @ColorInt
+    private fun themeColor(
+        @AttrRes attr: Int,
+        @ColorInt fallback: Int,
+    ): Int = MaterialColors.getColor(this, attr, fallback)
+
     private fun applyDrawerConfig(container: View) {
         if (!::drawerLayout.isInitialized) return
         val mode = Prefs.drawerMode
-        val vp = drawerViewportPx()
-        val targetW = (resolveDrawerBaseWidthPx() + lastStartInset).coerceAtMost(vp)
+        val targetW = (resolveDrawerBaseWidthPx() + lastStartInset).coerceAtMost(drawerViewportPx())
         if (container.layoutParams.width != targetW) container.updateLayoutParams { width = targetW }
         if (appliedDrawerMode != mode) {
             appliedDrawerMode = mode
             if (mode == DrawerMode.OVERLAY) {
                 container.setBackgroundResource(R.drawable.bg_nav_drawer_surface)
-                drawerLayout.drawerElevation = 18.dp.toPx(this).toFloat()
             } else {
-                container.setBackgroundColor(MaterialColors.getColor(this, MaterialR.attr.colorSurfaceDim, 0))
-                drawerLayout.drawerElevation = 0f
+                container.setBackgroundColor(themeColor(MaterialR.attr.colorSurfaceDim, 0))
             }
-            drawerLayout.setScrimColor(DEFAULT_SCRIM)
         }
-        syncContentShift(if (isDrawerOpen) 1f else 0f)
-    }
-
-    /**
-     * Applies jpdict's drawer Geometry to the content view on every slide:
-     * content shift and scale for all modes, plus the sinking modes'
-     * corner radius (18dp at full open) and the PUSH menu parallax on the
-     * drawer's inner content. DrawerLayout still owns the drawer view's own
-     * motion, so the spring/fling feel is not jpdict's; only the geometry is.
-     */
-    private fun syncContentShift(offset: Float) {
-        val content = drawerLayout.getChildAt(0) ?: return
-        val drawer = navigationDrawerContainer ?: return
-        val mode = Prefs.drawerMode
-        val w = drawer.width.takeIf { it > 0 } ?: drawer.layoutParams.width.coerceAtLeast(0)
-        drawerGeometry.update(mode, offset, 1f, w.toFloat(), resources.displayMetrics.density)
-        val rtl = drawerLayout.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val sign = if (rtl) -1f else 1f
-        val gather = if (mode == DrawerMode.PUSH) (1f - drawerGeometry.pageScale) * content.width / 2f else 0f
-        content.translationX = (drawerGeometry.pageX - gather) * sign
-        content.pivotX =
-            if (mode != DrawerMode.FULL_PAGE) {
-                content.width / 2f
-            } else if (rtl) {
-                0f
-            } else {
-                content.width.toFloat()
-            }
-        content.pivotY = content.height / 2f
-        content.scaleX = drawerGeometry.pageScale
-        content.scaleY = drawerGeometry.pageScale
-        val fraction = drawerGeometry.fraction
-        val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 18.dp.toPx(this) * fraction
-        if (content.outlineProvider !== contentOutlineProvider || radius != contentCornerRadiusPx) {
-            contentCornerRadiusPx = radius
-            content.outlineProvider = contentOutlineProvider
-            content.clipToOutline = radius > 0f
-            content.invalidateOutline()
-        }
-        val inner = drawer.findViewById<View>(R.id.navdrawer_content)
-        if (mode == DrawerMode.PUSH && inner != null) {
-            inner.translationX = drawerGeometry.menuX * sign
-            inner.translationY = drawerGeometry.menuY
-            inner.pivotX = if (rtl) inner.width.toFloat() else 0f
-            inner.pivotY = inner.height / 2f
-            inner.scaleX = drawerGeometry.menuScale
-            inner.scaleY = drawerGeometry.menuScale
-        } else if (inner != null && (inner.translationX != 0f || inner.translationY != 0f || inner.scaleX != 1f || inner.scaleY != 1f)) {
-            inner.translationX = 0f
-            inner.translationY = 0f
-            inner.scaleX = 1f
-            inner.scaleY = 1f
-        }
+        drawerLayout.configureDrawer(targetW, Prefs.drawerRatio(mode))
     }
 
     /**
@@ -436,33 +393,48 @@ abstract class NavigationDrawerActivity(
      */
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        // Sync the toggle state after onRestoreInstanceState has occurred.
-        if (::drawerToggle.isInitialized) {
-            drawerToggle.syncState()
-        }
         navigationDrawerContainer?.let(::applyDrawerConfig)
-        // "Try the current style now" from the drawer settings screen: land
-        // with the drawer already open; back returns to the settings screen
-        if (!experienceDrawerOpened && ::drawerLayout.isInitialized && intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
+        if (!::drawerToggle.isInitialized || !::drawerLayout.isInitialized) return
+        if (restoreDrawerOpen) {
+            restoreDrawerOpen = false
+            if (drawerToggle.isDrawerIndicatorEnabled) {
+                val y = savedDrawerScrollY
+                drawerLayout.openDrawer(false)
+                drawerScroll()?.let { s ->
+                    s.scrollTo(0, y)
+                    s.post { if (!isFinishing && !isDestroyed) s.scrollTo(0, y) }
+                }
+            }
+        }
+        drawerToggle.syncState()
+        drawerBackCallback.isEnabled = isDrawerOpen
+        if (savedInstanceState == null && !experienceDrawerOpened && intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
             experienceDrawerOpened = true
-            drawerLayout.post { if (!isFinishing && !isDestroyed) openDrawer() }
+            if (drawerToggle.isDrawerIndicatorEnabled) drawerLayout.post { if (!isFinishing && !isDestroyed) openDrawer() }
         }
     }
 
     override fun onResume() {
         super.onResume()
         navigationDrawerContainer?.let(::applyDrawerConfig)
+        if (!::drawerToggle.isInitialized || !::drawerLayout.isInitialized) return
+        if (!drawerToggle.isDrawerIndicatorEnabled && isDrawerOpen) drawerLayout.closeDrawer(false)
+        drawerBackCallback.isEnabled = isDrawerOpen
     }
+
+    override fun onDestroy() {
+        if (::drawerLayout.isInitialized) drawerLayout.motion.stop()
+        super.onDestroy()
+    }
+
+    private fun drawerScroll(): View? = navigationDrawerContainer?.findViewById(R.id.navdrawer_scroll)
 
     private val preferences: SharedPreferences
         get() = this@NavigationDrawerActivity.sharedPrefs()
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Pass any configuration change to the drawer toggles
-        if (::drawerToggle.isInitialized) {
-            drawerToggle.onConfigurationChanged(newConfig)
-        }
+        if (::drawerToggle.isInitialized) drawerToggle.syncState()
         navigationDrawerContainer?.let(::applyDrawerConfig)
     }
 
@@ -472,15 +444,11 @@ abstract class NavigationDrawerActivity(
      * function in a noop if the drawer hasn't been initialized.
      */
     protected fun disableDrawerSwipe() {
-        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+        if (::drawerLayout.isInitialized) drawerLayout.swipeEnabled = false
     }
 
-    /**
-     * This function allows swipes to open the navigation drawer. This
-     * function in a noop if the drawer hasn't been initialized.
-     */
     protected fun enableDrawerSwipe() {
-        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
+        if (::drawerLayout.isInitialized) drawerLayout.swipeEnabled = true
     }
 
     private val preferencesLauncher =
@@ -616,25 +584,14 @@ abstract class NavigationDrawerActivity(
 
     @VisibleForTesting
     open val isDrawerOpen: Boolean
-        get() = drawerLayout.isDrawerOpen(GravityCompat.START)
+        get() = drawerLayout.isDrawerOpen
 
-    /** Opens the drawer if closed, closes it if open */
     @Suppress("unused")
-    fun toggleDrawer() {
-        if (!isDrawerOpen) {
-            openDrawer()
-        } else {
-            closeDrawer()
-        }
-    }
+    fun toggleDrawer() = if (isDrawerOpen) closeDrawer() else openDrawer()
 
-    private fun openDrawer() {
-        drawerLayout.openDrawer(GravityCompat.START, animationEnabled())
-    }
+    private fun openDrawer() = drawerLayout.openDrawer(animationEnabled())
 
-    private fun closeDrawer() {
-        drawerLayout.closeDrawer(GravityCompat.START, animationEnabled())
-    }
+    private fun closeDrawer() = drawerLayout.closeDrawer(animationEnabled())
 
     override fun onKeyDown(
         keyCode: Int,
@@ -651,8 +608,9 @@ abstract class NavigationDrawerActivity(
     }
 
     companion object {
-        // Ken's feel spec: the drawer shade caps at .56 of black in Overlay and Push
-        private const val DEFAULT_SCRIM = 0x8F000000.toInt()
+        private const val STATE_DRAWER_OPEN = "drawerOpen"
+        private const val STATE_SCROLL_Y = "drawerScrollY"
+        private const val STATE_EXPERIENCE = "expDrawer"
 
         /** Intent extra: open the drawer as soon as the activity is ready (drawer-settings "try it" flow). */
         const val EXTRA_EXPERIENCE_DRAWER = "com.ichi2.anki.EXPERIENCE_DRAWER"

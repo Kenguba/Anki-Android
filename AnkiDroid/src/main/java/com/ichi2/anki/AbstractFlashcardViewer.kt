@@ -69,7 +69,6 @@ import androidx.lifecycle.Lifecycle.State.RESUMED
 import androidx.lifecycle.lifecycleScope
 import anki.collection.OpChanges
 import anki.scheduler.CardAnswer.Rating
-import com.drakeet.drawer.FullDraggableContainer
 import com.google.android.material.snackbar.Snackbar
 import com.ichi2.anki.AbstractFlashcardViewer.Signal.Companion.toSignal
 import com.ichi2.anki.CollectionManager.TR
@@ -118,6 +117,7 @@ import com.ichi2.anki.dialogs.TtsPlaybackErrorDialog
 import com.ichi2.anki.dialogs.TtsVoicesDialogFragment
 import com.ichi2.anki.dialogs.tags.TagsDialogFactory
 import com.ichi2.anki.dialogs.tags.TagsDialogListener
+import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.libanki.Card
 import com.ichi2.anki.libanki.CardId
 import com.ichi2.anki.libanki.Collection
@@ -2068,7 +2068,7 @@ abstract class AbstractFlashcardViewer :
 
         private fun findScrollParent(current: View): ViewParent? {
             val parent = current.parent ?: return null
-            if (parent is FullDraggableContainer) {
+            if (parent is SpringDrawerLayout) {
                 return parent
             } else if (parent is View) {
                 return findScrollParent(parent as View)

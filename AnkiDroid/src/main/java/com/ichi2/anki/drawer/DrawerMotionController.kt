@@ -287,6 +287,7 @@ class DrawerMotionController(
         lastAction = action
         lastEventX = event.x
         consumed = false
+        val dir = if (!preview && view.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1f else 1f
         if (action == MotionEvent.ACTION_DOWN) {
             eligible = canStart && limit > 0
             pointer = event.getPointerId(0)
@@ -308,9 +309,10 @@ class DrawerMotionController(
             if (eligible) {
                 view.removeCallbacks(frameRunnable)
                 running = false
+                closingTime = -1f
                 after = null
             }
-            sample(event.eventTime, downX)
+            sample(event.eventTime, downX * dir)
             return false
         }
         if (pointer < 0) return preview
@@ -328,7 +330,7 @@ class DrawerMotionController(
             return consumed
         }
         val x = event.getX(index)
-        val dx = x - downX
+        val dx = (x - downX) * dir
         val dy = event.getY(index) - downY
         if (eligible && !dragging && abs(dy) > (if (preview) 10 * density else slop) &&
             abs(dy) > abs(dx) * (if (preview) 1.13f else 1.1f)
@@ -347,7 +349,7 @@ class DrawerMotionController(
         }
         if (dragging) {
             spring.position = rubber(rawStart + dx / width, limit, stretch, coefficient)
-            sample(event.eventTime, x)
+            sample(event.eventTime, x * dir)
             spring.velocity = velocity(if (preview) fingers else positions) / width
             listener.onProgress(spring.position)
             consumed = true
@@ -440,6 +442,7 @@ class DrawerMotionController(
             return edge + ((1 / (1 - distance / stretch) - 1) / coefficient).withSign(shown - edge)
         }
 
-        fun animationsEnabled(context: Context): Boolean = Animations.areSystemAnimationsEnabled(context)
+        fun animationsEnabled(context: Context): Boolean =
+            runCatching { Animations.areAnimationsEnabled(context) }.getOrElse { Animations.areSystemAnimationsEnabled(context) }
     }
 }
