@@ -430,11 +430,13 @@ abstract class NavigationDrawerActivity(
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         // Sync the toggle state after onRestoreInstanceState has occurred.
-        drawerToggle.syncState()
+        if (::drawerToggle.isInitialized) {
+            drawerToggle.syncState()
+        }
         navigationDrawerContainer?.let(::applyDrawerConfig)
         // "Try the current style now" from the drawer settings screen: land
         // with the drawer already open; back returns to the settings screen
-        if (!experienceDrawerOpened && intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
+        if (!experienceDrawerOpened && ::drawerLayout.isInitialized && intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
             experienceDrawerOpened = true
             drawerLayout.post { if (!isFinishing && !isDestroyed) openDrawer() }
         }
