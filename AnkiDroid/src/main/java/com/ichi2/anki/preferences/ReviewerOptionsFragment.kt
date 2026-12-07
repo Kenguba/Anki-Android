@@ -43,7 +43,7 @@ class ReviewerOptionsFragment :
                     setNewDefault(useNew)
                 }
             }
-            onEnterNow = ::openStudy
+            onEnterNow = ::openStudyScreen
         }
 
         // Show play buttons on cards with audio

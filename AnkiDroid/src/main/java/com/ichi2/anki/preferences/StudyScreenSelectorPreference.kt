@@ -69,7 +69,7 @@ class StudyScreenSelectorPreference : Preference {
         val active = useNew == isNewDefault
         card.isSelected = active
         card.strokeWidth = (if (active) 2 else 1).dp.toPx(context)
-        val strokeAttr = if (active) MaterialR.attr.colorPrimary else MaterialR.attr.colorOutlineVariant
+        val strokeAttr = if (active) androidx.appcompat.R.attr.colorPrimary else MaterialR.attr.colorOutlineVariant
         val bgAttr = if (active) MaterialR.attr.colorSecondaryContainer else MaterialR.attr.colorSurfaceContainerLow
         card.strokeColor = MaterialColors.getColor(card, strokeAttr, 0)
         card.setCardBackgroundColor(MaterialColors.getColor(card, bgAttr, 0))
