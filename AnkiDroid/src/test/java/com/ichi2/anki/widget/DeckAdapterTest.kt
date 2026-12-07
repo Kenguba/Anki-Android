@@ -3,6 +3,10 @@
 
 package com.ichi2.anki.widget
 
+import android.view.View
+import androidx.core.view.isGone
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.CommonString
@@ -19,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -112,6 +117,7 @@ class DeckAdapterTest : RobolectricTest() {
 
             repeat(2) {
                 val wasCollapsed = adapter.currentList.single { it.did == parentDeck }.collapsed
+                val previousDrawable = parent.binding.deckExpander.drawable
                 parent.binding.deckExpander.performClick()
                 advanceRobolectricLooperUntil {
                     adapter.currentList.single { it.did == parentDeck }.collapsed != wasCollapsed
@@ -120,12 +126,49 @@ class DeckAdapterTest : RobolectricTest() {
                 assertTrue(changePayloads.isNotEmpty())
                 assertTrue(changePayloads.all { it != null }, "A full row update interrupts the arrow ripple")
                 assertSame(parent, deckPicker.deckHolder(parentDeck))
+                assertNotSame(previousDrawable, parent.binding.deckExpander.drawable)
+                assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, parent.binding.deckExpander.importantForAccessibility)
                 assertEquals(
                     deckPicker.getString(if (wasCollapsed) CommonString.collapse else CommonString.expand),
                     parent.binding.deckExpander.contentDescription,
                 )
                 changePayloads.clear()
             }
+        }
+    }
+
+    @Test
+    fun `nested and flat decks bind expander visibility and indentation synchronously`() {
+        val parentDeck = addDeck("Parent")
+        val childDeck = addDeck("Parent::Child")
+        col.decks.select(parentDeck)
+
+        withDeckPicker(deckCount = 0) { deckPicker ->
+            val adapter = deckPicker.deckPickerBinding.decks.adapter as DeckAdapter
+            val parent = deckPicker.deckHolder(parentDeck)
+            val child = deckPicker.deckHolder(childDeck)
+
+            assertTrue(parent.binding.deckExpander.isVisible)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, parent.binding.deckExpander.importantForAccessibility)
+            assertEquals(0, parent.binding.indentView.minimumWidth)
+            assertEquals(0f, parent.binding.deckExpander.translationX)
+
+            assertTrue(child.binding.deckExpander.isInvisible)
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, child.binding.deckExpander.importantForAccessibility)
+            assertEquals(adapter.nestedIndent, child.binding.indentView.minimumWidth)
+            assertEquals(adapter.nestedExpanderOffset, child.binding.deckExpander.translationX)
+        }
+    }
+
+    @Test
+    fun `flat deck list hides expander and clears indentation`() {
+        val singleDeck = addDeck("Flat")
+        col.decks.select(singleDeck)
+
+        withDeckPicker(deckCount = 0) { deckPicker ->
+            val holder = deckPicker.deckHolder(singleDeck)
+            assertTrue(holder.binding.deckExpander.isGone)
+            assertEquals(0, holder.binding.indentView.minimumWidth)
         }
     }
 

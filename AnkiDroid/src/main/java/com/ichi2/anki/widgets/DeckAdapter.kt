@@ -24,7 +24,6 @@ import com.ichi2.anki.common.utils.ext.requireAutoMirroredDrawable
 import com.ichi2.anki.databinding.ItemDeckBinding
 import com.ichi2.anki.deckpicker.DisplayDeckNode
 import com.ichi2.anki.libanki.DeckId
-import kotlinx.coroutines.runBlocking
 import net.ankiweb.rsdroid.RustCleanup
 import com.ichi2.anki.common.android.R as CommonR
 
@@ -139,7 +138,7 @@ class DeckAdapter(
             binding.deckLayout.setPaddingRelative(startPaddingSmall, 0, endPadding, 0)
             binding.deckExpander.isVisible = true
             // Create the correct expander for this deck
-            runBlocking { setDeckExpander(binding.deckExpander, holder.binding.indentView, node) }
+            setDeckExpander(binding.deckExpander, holder.binding.indentView, node)
         } else {
             binding.deckExpander.isGone = true
             binding.indentView.minimumWidth = 0
