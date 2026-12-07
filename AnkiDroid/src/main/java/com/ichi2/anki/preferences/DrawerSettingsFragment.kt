@@ -35,6 +35,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.withTranslation
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isEmpty
 import androidx.fragment.app.Fragment
@@ -75,6 +78,7 @@ class DrawerSettingsFragment : Fragment() {
     private val checks = arrayOfNulls<TextView>(3)
     private val tagRows = arrayOfNulls<LinearLayout>(3)
     private val thumbnails = arrayOfNulls<DrawerPreviewView>(3)
+    private var statusBarWasVisible = true
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -321,16 +325,26 @@ class DrawerSettingsFragment : Fragment() {
         if (::slider.isInitialized) slider.cancel()
         if (::preview.isInitialized) preview.pause()
         if (::waterfall.isInitialized) waterfall.pause()
+        if (statusBarWasVisible) statusBarController().show(WindowInsetsCompat.Type.statusBars())
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        statusBarWasVisible =
+            ViewCompat.getRootWindowInsets(requireView())?.isVisible(WindowInsetsCompat.Type.statusBars()) != false
+        statusBarController().hide(WindowInsetsCompat.Type.statusBars())
         if (::preview.isInitialized) {
             select(Prefs.drawerMode, false)
             waterfall.resume()
         }
     }
+
+    /** The status bar is hidden only while this page is in front (immersive). */
+    private fun statusBarController() =
+        WindowInsetsControllerCompat(requireActivity().window, requireView()).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
 
     private inner class RatioSlider(
         context: Context,
