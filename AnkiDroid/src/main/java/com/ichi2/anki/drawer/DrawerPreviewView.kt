@@ -15,6 +15,9 @@ import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.ichi2.anki.settings.enums.DrawerMode
 import kotlin.math.max
@@ -360,25 +363,25 @@ class DrawerPreviewView(
         paint.color = DrawerPalette.color(context, DrawerPalette.RIM)
         canvas.drawRoundRect(phone.left - rim, phone.top - rim, phone.right + rim, phone.bottom + rim, rimRadius, rimRadius, paint)
         paint.clearShadowLayer()
-        canvas.save()
-        canvas.clipPath(clip)
-        canvas.translate(phone.left, phone.top)
-        geometry.update(
-            mode,
-            DrawerMotionController.clamp(motion.progress(), 0f, 100 / max(1f, ratio)),
-            limit,
-            travel,
-            density * scale,
-        )
-        canvas.drawColor(DrawerPalette.color(context, DrawerPalette.STAGE))
-        if (mode == DrawerMode.PUSH) drawMenu(canvas)
-        drawPage(canvas)
-        if (mode == DrawerMode.OVERLAY && geometry.shade > 0) {
-            paint.color = ((255 * geometry.shade).toInt() shl 24) or 0x020813
-            canvas.drawRect(0f, 0f, phone.width(), phone.height(), paint)
+        canvas.withClip {
+            canvas.clipPath(clip)
+            canvas.translate(phone.left, phone.top)
+            geometry.update(
+                mode,
+                DrawerMotionController.clamp(motion.progress(), 0f, 100 / max(1f, ratio)),
+                limit,
+                travel,
+                density * scale,
+            )
+            canvas.drawColor(DrawerPalette.color(context, DrawerPalette.STAGE))
+            if (mode == DrawerMode.PUSH) drawMenu(canvas)
+            drawPage(canvas)
+            if (mode == DrawerMode.OVERLAY && geometry.shade > 0) {
+                paint.color = ((255 * geometry.shade).toInt() shl 24) or 0x020813
+                canvas.drawRect(0f, 0f, phone.width(), phone.height(), paint)
+            }
+            if (mode != DrawerMode.PUSH) drawMenu(canvas)
         }
-        if (mode != DrawerMode.PUSH) drawMenu(canvas)
-        canvas.restore()
         drawAura(canvas, true)
     }
 
@@ -387,24 +390,23 @@ class DrawerPreviewView(
         front: Boolean,
     ) {
         if (aura <= 0) return
-        canvas.save()
-        canvas.translate(touchX, touchY)
-        paint.alpha = Math.round(255 * aura * (if (front) .85f else 1f))
-        if (front) {
-            val auraBitmap = touchAura!!
-            canvas.drawBitmap(auraBitmap, -auraBitmap.width / 2f, -auraBitmap.height / 2f, paint)
-        } else {
-            paint.shader = cardAura
-            canvas.drawCircle(0f, 0f, 105 * density, paint)
-            paint.shader = null
+        canvas.withTranslation(touchX, touchY) {
+            paint.alpha = Math.round(255 * aura * (if (front) .85f else 1f))
+            if (front) {
+                val auraBitmap = touchAura!!
+                canvas.drawBitmap(auraBitmap, -auraBitmap.width / 2f, -auraBitmap.height / 2f, paint)
+            } else {
+                paint.shader = cardAura
+                canvas.drawCircle(0f, 0f, 105 * density, paint)
+                paint.shader = null
+            }
+            paint.alpha = 255
         }
-        paint.alpha = 255
-        canvas.restore()
     }
 
     private fun createTouchAura(): Bitmap {
         val size = Math.round(122 * density)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.translate(size / 2f, size / 2f)
         canvas.scale(density, density)
@@ -503,109 +505,107 @@ class DrawerPreviewView(
     }
 
     private fun drawPage(canvas: Canvas) {
-        canvas.save()
-        canvas.translate(geometry.pageX, 0f)
-        canvas.scale(geometry.pageScale, geometry.pageScale, phone.width(), phone.height() / 2)
-        val radius = if (mode == DrawerMode.PUSH) 12 * density else 0f
-        paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
-        canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)
-        paint.color = DrawerPalette.color(context, DrawerPalette.PAPER)
-        canvas.drawRoundRect(0f, 0f, phone.width(), phone.height(), radius, radius, paint)
-        val wf = waterfall
-        if (interactive && wf != null) wf.draw(canvas, phone.width(), phone.height())
-        if (interactive) {
-            paint.color = 0xfff4f6fd.toInt()
-            paint.textSize = 9 * density
-            paint.typeface = Typeface.DEFAULT_BOLD
-            paint.setShadowLayer(4 * density, 0f, density, 0x990b2125.toInt())
-            val baseline = phone.height() * .42f + paint.textSize
-            canvas.drawText("光落林间", 10 * density, baseline, paint)
-            canvas.drawText("开启今日学习", 10 * density, baseline + paint.textSize * 1.3f, paint)
-            paint.clearShadowLayer()
-        } else {
-            for (i in 0 until 3) {
-                paint.color = if (DrawerPalette.isDark(context)) 0xffb0bed0.toInt() else 0xffb7cae4.toInt()
-                val y = phone.height() * (.28f + i * .2f)
-                canvas.drawRoundRect(
-                    phone.width() * .22f,
-                    y,
-                    phone.width() * (if (i == 1) .65f else .76f),
-                    y + 4 * density,
-                    2 * density,
-                    2 * density,
-                    paint,
-                )
+        canvas.withTranslation(geometry.pageX, 0f) {
+            canvas.scale(geometry.pageScale, geometry.pageScale, phone.width(), phone.height() / 2)
+            val radius = if (mode == DrawerMode.PUSH) 12 * density else 0f
+            paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
+            canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)
+            paint.color = DrawerPalette.color(context, DrawerPalette.PAPER)
+            canvas.drawRoundRect(0f, 0f, phone.width(), phone.height(), radius, radius, paint)
+            val wf = waterfall
+            if (interactive && wf != null) wf.draw(canvas, phone.width(), phone.height())
+            if (interactive) {
+                paint.color = 0xfff4f6fd.toInt()
+                paint.textSize = 9 * density
+                paint.typeface = Typeface.DEFAULT_BOLD
+                paint.setShadowLayer(4 * density, 0f, density, 0x990b2125.toInt())
+                val baseline = phone.height() * .42f + paint.textSize
+                canvas.drawText("光落林间", 10 * density, baseline, paint)
+                canvas.drawText("开启今日学习", 10 * density, baseline + paint.textSize * 1.3f, paint)
+                paint.clearShadowLayer()
+            } else {
+                for (i in 0 until 3) {
+                    paint.color = if (DrawerPalette.isDark(context)) 0xffb0bed0.toInt() else 0xffb7cae4.toInt()
+                    val y = phone.height() * (.28f + i * .2f)
+                    canvas.drawRoundRect(
+                        phone.width() * .22f,
+                        y,
+                        phone.width() * (if (i == 1) .65f else .76f),
+                        y + 4 * density,
+                        2 * density,
+                        2 * density,
+                        paint,
+                    )
+                }
             }
         }
-        canvas.restore()
     }
 
     private fun drawMenu(canvas: Canvas) {
         if (motion.progress() <= 0) return
-        canvas.save()
-        canvas.translate(geometry.menuX, geometry.menuY)
-        canvas.scale(geometry.menuScale, geometry.menuScale, 0f, phone.height() / 2)
-        canvas.clipRect(0f, 0f, travel, phone.height())
-        paint.color = 0xffffffff.toInt()
-        paint.shader = menuGradient
-        val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 8 * density
-        canvas.drawRoundRect(0f, 0f, travel, phone.height(), radius, radius, paint)
-        paint.shader = null
-        if (interactive) {
-            paint.color = DrawerPalette.ink(context, DrawerPalette.INK)
-            paint.textSize = 12 * density
-            paint.typeface = Typeface.DEFAULT_BOLD
-            canvas.drawText("JPDict", 12 * density, 25 * density, paint)
-        }
-        val count = if (interactive) 5 else 3
-        for (i in 0 until count) {
-            val y = phone.height() * (if (interactive) .23f + i * .135f else .22f + i * .22f)
-            val shift = -(1 - geometry.fraction) * (3 + i * 2.4f) * density * scale
-            val rowHeight = phone.height() * .105f
+        canvas.withTranslation(geometry.menuX, geometry.menuY) {
+            canvas.scale(geometry.menuScale, geometry.menuScale, 0f, phone.height() / 2)
+            canvas.clipRect(0f, 0f, travel, phone.height())
+            paint.color = 0xffffffff.toInt()
+            paint.shader = menuGradient
+            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 8 * density
+            canvas.drawRoundRect(0f, 0f, travel, phone.height(), radius, radius, paint)
+            paint.shader = null
             if (interactive) {
-                paint.color = if (DrawerPalette.isDark(context)) 0x143f5678 else 0x70ffffff
+                paint.color = DrawerPalette.ink(context, DrawerPalette.INK)
+                paint.textSize = 12 * density
+                paint.typeface = Typeface.DEFAULT_BOLD
+                canvas.drawText("JPDict", 12 * density, 25 * density, paint)
+            }
+            val count = if (interactive) 5 else 3
+            for (i in 0 until count) {
+                val y = phone.height() * (if (interactive) .23f + i * .135f else .22f + i * .22f)
+                val shift = -(1 - geometry.fraction) * (3 + i * 2.4f) * density * scale
+                val rowHeight = phone.height() * .105f
+                if (interactive) {
+                    paint.color = if (DrawerPalette.isDark(context)) 0x143f5678 else 0x70ffffff
+                    canvas.drawRoundRect(
+                        10 * density + shift,
+                        y,
+                        travel - 10 * density + shift,
+                        y + rowHeight,
+                        6 * density,
+                        6 * density,
+                        paint,
+                    )
+                    paint.color = if (DrawerPalette.isDark(context)) 0xffa4bad5.toInt() else 0xff8faacb.toInt()
+                    canvas.drawRoundRect(
+                        17 * density + shift,
+                        y + (rowHeight - 7 * density) / 2,
+                        24 * density + shift,
+                        y + (rowHeight + 7 * density) / 2,
+                        2 * density,
+                        2 * density,
+                        paint,
+                    )
+                }
+                paint.color = if (DrawerPalette.isDark(context)) 0xff91a9c6.toInt() else 0xff95b0d2.toInt()
+                val left = if (interactive) 31 * density else travel * .18f
+                val factor =
+                    if (i == 2) {
+                        .77f
+                    } else if (i == 4) {
+                        .66f
+                    } else {
+                        .60f
+                    }
+                val right = travel * factor
                 canvas.drawRoundRect(
-                    10 * density + shift,
-                    y,
-                    travel - 10 * density + shift,
-                    y + rowHeight,
-                    6 * density,
-                    6 * density,
-                    paint,
-                )
-                paint.color = if (DrawerPalette.isDark(context)) 0xffa4bad5.toInt() else 0xff8faacb.toInt()
-                canvas.drawRoundRect(
-                    17 * density + shift,
-                    y + (rowHeight - 7 * density) / 2,
-                    24 * density + shift,
-                    y + (rowHeight + 7 * density) / 2,
-                    2 * density,
-                    2 * density,
+                    left + shift,
+                    y + rowHeight * .4f,
+                    right + shift,
+                    y + rowHeight * .4f + (if (interactive) 4f else 4.5f) * density,
+                    3 * density,
+                    3 * density,
                     paint,
                 )
             }
-            paint.color = if (DrawerPalette.isDark(context)) 0xff91a9c6.toInt() else 0xff95b0d2.toInt()
-            val left = if (interactive) 31 * density else travel * .18f
-            val factor =
-                if (i == 2) {
-                    .77f
-                } else if (i == 4) {
-                    .66f
-                } else {
-                    .60f
-                }
-            val right = travel * factor
-            canvas.drawRoundRect(
-                left + shift,
-                y + rowHeight * .4f,
-                right + shift,
-                y + rowHeight * .4f + (if (interactive) 4f else 4.5f) * density,
-                3 * density,
-                3 * density,
-                paint,
-            )
         }
-        canvas.restore()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

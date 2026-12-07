@@ -33,7 +33,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.withTranslation
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isEmpty
 import androidx.fragment.app.Fragment
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.DeckPicker
@@ -269,7 +271,7 @@ class DrawerSettingsFragment : Fragment() {
             val tag = text(label, 9, DrawerPalette.MUTED, false)
             tag.isSingleLine = true
             tag.setPadding(dp(5), dp(3), dp(5), dp(3))
-            row.addView(tag, margins(-2, -2, if (row.childCount == 0) 0 else 3, 0, 0, 0))
+            row.addView(tag, margins(-2, -2, if (row.isEmpty()) 0 else 3, 0, 0, 0))
         }
         tags.addView(row)
         card.addView(tags)
@@ -508,13 +510,14 @@ class DrawerSettingsFragment : Fragment() {
             return super.onKeyDown(key, event)
         }
 
+        @Suppress("DEPRECATION")
         override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
             super.onInitializeAccessibilityNodeInfo(info)
             info.className = "android.widget.SeekBar"
-            info.rangeInfo = AccessibilityNodeInfo.RangeInfo(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0f, 100f, value.toFloat())
+            info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0f, 100f, value.toFloat())
             info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
             info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
-            if (Build.VERSION.SDK_INT >= 24) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS)
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS)
         }
 
         override fun performAccessibilityAction(
@@ -525,7 +528,7 @@ class DrawerSettingsFragment : Fragment() {
                 saveAccessible(value + (if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) 1 else -1))
                 return true
             }
-            if (Build.VERSION.SDK_INT >= 24 && action == android.R.id.accessibilityActionSetProgress && arguments != null) {
+            if (action == android.R.id.accessibilityActionSetProgress && arguments != null) {
                 saveAccessible(arguments.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE).roundToInt())
                 return true
             }
@@ -639,12 +642,11 @@ class DrawerSettingsFragment : Fragment() {
             brush.strokeWidth = dp(1.5f).toFloat()
             brush.strokeJoin = Paint.Join.ROUND
             brush.strokeCap = Paint.Cap.ROUND
-            canvas.save()
-            canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
-            canvas.drawLine(dp(5).toFloat(), dp(3).toFloat(), dp(17).toFloat(), dp(10).toFloat(), brush)
-            canvas.drawLine(dp(17).toFloat(), dp(10).toFloat(), dp(5).toFloat(), dp(17).toFloat(), brush)
-            canvas.drawLine(dp(5).toFloat(), dp(17).toFloat(), dp(5).toFloat(), dp(3).toFloat(), brush)
-            canvas.restore()
+            canvas.withTranslation(bounds.left.toFloat(), bounds.top.toFloat()) {
+                canvas.drawLine(dp(5).toFloat(), dp(3).toFloat(), dp(17).toFloat(), dp(10).toFloat(), brush)
+                canvas.drawLine(dp(17).toFloat(), dp(10).toFloat(), dp(5).toFloat(), dp(17).toFloat(), brush)
+                canvas.drawLine(dp(5).toFloat(), dp(17).toFloat(), dp(5).toFloat(), dp(3).toFloat(), brush)
+            }
         }
 
         override fun getIntrinsicWidth(): Int = dp(20)

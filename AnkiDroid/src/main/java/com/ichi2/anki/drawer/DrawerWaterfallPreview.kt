@@ -4,6 +4,9 @@ package com.ichi2.anki.drawer
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withSave
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -100,7 +103,7 @@ class DrawerWaterfallPreview(
         width: Float,
         height: Float,
     ) {
-        draw(canvas, width, height, System.currentTimeMillis())
+        draw(canvas, width, height, java.time.Instant.now().toEpochMilli())
     }
 
     fun draw(
@@ -115,7 +118,7 @@ class DrawerWaterfallPreview(
         var back = backdrop
         if (back == null || back.width != w || back.height != h) {
             back?.recycle()
-            back = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            back = createBitmap(w, h, Bitmap.Config.ARGB_8888)
             backdrop = back
             val background = Canvas(back)
             paint.color = 0xffffffff.toInt()
@@ -143,17 +146,17 @@ class DrawerWaterfallPreview(
         if (running) time = floor(time * 30) / 30
         paint.color = 0xffffffff.toInt()
         canvas.drawBitmap(back, 0f, 0f, paint)
-        canvas.save()
-        canvas.clipRect(0f, 0f, width, height)
-        canvas.translate(width / 2, height / 2)
-        canvas.scale(scale, scale)
-        pool.draw(canvas, time * .68f)
-        weather.update(wallTime)
-        canvas.drawColor(weather.tint, PorterDuff.Mode.MULTIPLY)
-        if (weather.rain > 0) canvas.drawColor(rgba(12f, 30f, 42f, weather.rain * 38))
-        drawFlies(canvas, time)
-        weather.draw(canvas, time, worldBottom)
-        canvas.restore()
+        canvas.withClip {
+            canvas.clipRect(0f, 0f, width, height)
+            canvas.translate(width / 2, height / 2)
+            canvas.scale(scale, scale)
+            pool.draw(canvas, time * .68f)
+            weather.update(wallTime)
+            canvas.drawColor(weather.tint, PorterDuff.Mode.MULTIPLY)
+            if (weather.rain > 0) canvas.drawColor(rgba(12f, 30f, 42f, weather.rain * 38))
+            drawFlies(canvas, time)
+            weather.draw(canvas, time, worldBottom)
+        }
     }
 
     private fun drawFlies(
@@ -238,7 +241,7 @@ class DrawerWaterfallPreview(
             width = maxOf(128, min(320, (556 * resolution).roundToInt()))
             height = maxOf(72, min(380, (width * span / 556 * .85f).roundToInt()))
             image?.recycle()
-            image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            image = createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val size = width * height
             pixels = IntArray(size)
             u = FloatArray(size)
@@ -342,43 +345,42 @@ class DrawerWaterfallPreview(
             t: Float,
         ) {
             val back = backdrop ?: return
-            canvas.save()
-            path.reset()
-            path.moveTo(-270f, worldBottom)
-            var x = -270
-            while (x <= 282) {
-                path.lineTo(x.toFloat(), bank(x.toFloat()) + 1)
-                x += 12
-            }
-            path.lineTo(270f, worldBottom)
-            path.close()
-            canvas.clipPath(path)
-            val step = maxOf(1.8f, 1.6f / scale)
-            var y = 92f
-            while (y < min(worldBottom, 270f)) {
-                val dist = y - 94
-                val sy = (92 - dist * 1.25f + worldBottom) * scale
-                if (sy >= 0 && sy < back.height - 2) {
-                    val drift =
-                        sin(y * .28f - t * 1.8f) * (1.5f + dist * .03f) +
-                            (NOISE.fast(y * .14 - t * .25, t * .18) - .5f) * 7
-                    val fade = (1 - smooth(124f, 264f, y)) * .18f
-                    source.set(0, sy.toInt(), back.width, min(back.height, sy.toInt() + 2))
-                    destination.set(-280 + drift, y, 280 + drift, y + step + .25f)
-                    paint.color = 0xffffffff.toInt()
-                    paint.alpha = (fade * 255).roundToInt()
-                    canvas.drawBitmap(back, source, destination, paint)
+            canvas.withSave {
+                path.reset()
+                path.moveTo(-270f, worldBottom)
+                var x = -270
+                while (x <= 282) {
+                    path.lineTo(x.toFloat(), bank(x.toFloat()) + 1)
+                    x += 12
                 }
-                y += step
+                path.lineTo(270f, worldBottom)
+                path.close()
+                canvas.clipPath(path)
+                val step = maxOf(1.8f, 1.6f / scale)
+                var y = 92f
+                while (y < min(worldBottom, 270f)) {
+                    val dist = y - 94
+                    val sy = (92 - dist * 1.25f + worldBottom) * scale
+                    if (sy >= 0 && sy < back.height - 2) {
+                        val drift =
+                            sin(y * .28f - t * 1.8f) * (1.5f + dist * .03f) +
+                                (NOISE.fast(y * .14 - t * .25, t * .18) - .5f) * 7
+                        val fade = (1 - smooth(124f, 264f, y)) * .18f
+                        source.set(0, sy.toInt(), back.width, min(back.height, sy.toInt() + 2))
+                        destination.set(-280 + drift, y, 280 + drift, y + step + .25f)
+                        paint.color = 0xffffffff.toInt()
+                        paint.alpha = (fade * 255).roundToInt()
+                        canvas.drawBitmap(back, source, destination, paint)
+                    }
+                    y += step
+                }
+                paint.color = 0xffffffff.toInt()
             }
-            paint.color = 0xffffffff.toInt()
-            canvas.restore()
         }
     }
 
     /** Local weather changes independently of the retained animation clock and app theme. */
     private class Weather {
-        private val clock = java.util.Calendar.getInstance()
         private val random = java.util.Random()
         private val drops = Array(96) { FloatArray(4) }
         private var next = 0L
@@ -404,12 +406,11 @@ class DrawerWaterfallPreview(
         fun update(now: Long) {
             if (sampled != now / 1000) {
                 sampled = now / 1000
-                clock.timeZone = java.util.TimeZone.getDefault()
-                clock.timeInMillis = now
+                val local = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
                 tint =
                     tintAt(
-                        clock.get(java.util.Calendar.HOUR_OF_DAY) + clock.get(java.util.Calendar.MINUTE) / 60f +
-                            clock.get(java.util.Calendar.SECOND) / 3600f,
+                        local.hour + local.minute / 60f +
+                            local.second / 3600f,
                     )
             }
             if (next == 0L || now >= next || now < changed) {
