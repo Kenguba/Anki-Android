@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.drawer
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Rect
@@ -407,6 +408,8 @@ class SpringDrawerLayout : FrameLayout {
         systemGestureExclusionRects = exclusionList
     }
 
+    // Mirrors DrawerLayout settle announcement; pane title would change TalkBack output
+    @SuppressLint("AccessibilityWindowStateChangedEvent")
     private fun setContentA11y(
         content: View,
         drawer: View,

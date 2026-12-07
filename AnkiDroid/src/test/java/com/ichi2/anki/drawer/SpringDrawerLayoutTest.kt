@@ -13,6 +13,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import androidx.annotation.RequiresApi
 import androidx.core.view.GravityCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -222,6 +223,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
 
     @Test
     @Config(sdk = [Build.VERSION_CODES.Q])
+    @RequiresApi(Build.VERSION_CODES.Q)
     fun `system gesture exclusion rect clears immediately when swipe locked`() {
         val (host, _, _) = createHost(mode = DrawerMode.FULL_PAGE)
         assertThat(host.systemGestureExclusionRects, hasSize(1))
