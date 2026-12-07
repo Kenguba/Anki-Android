@@ -117,8 +117,9 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.pivotX.toDouble(), closeTo(200.0, 0.01))
         // pageX = 360 * 0.5 = 180, gather = (1 - 0.93) * 400 / 2 = 14 -> left edge flush at 180
         assertThat(content.translationX.toDouble(), closeTo(166.0, 0.01))
-        val dp = host.resources.displayMetrics.density
-            .toDouble()
+        val dp =
+            host.resources.displayMetrics.density
+                .toDouble()
         assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(9.0 * dp, 0.1))
         assertThat(content.clipToOutline, equalTo(true))
         assertThat(drawer.clipBounds, notNullValue())
@@ -156,8 +157,9 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     @Test
     fun `overlay mode sinks strictly proportionally to 0_86 with 18dp corners and 56 percent black mask`() {
         val (host, content, _) = createHost(mode = DrawerMode.OVERLAY, ratioPercent = 90)
-        val dp = host.resources.displayMetrics.density
-            .toDouble()
+        val dp =
+            host.resources.displayMetrics.density
+                .toDouble()
         host.applyProgress(0.5f, notify = false)
         assertThat(content.scaleX.toDouble(), closeTo(0.93, 0.0001))
         assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(9.0 * dp, 0.1))
