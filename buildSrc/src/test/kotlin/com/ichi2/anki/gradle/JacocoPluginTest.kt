@@ -94,11 +94,6 @@ class JacocoPluginTest {
             "package com.ichi2.anki.coverage; public class CoveredApp { public static int value() { return 7; } }",
         )
         writeFile(
-            "app/src/main/java/androidx/drawerlayout/widget/ClosableDrawerLayout.java",
-            "package androidx.drawerlayout.widget; " +
-                "public class ClosableDrawerLayout { public static int value() { return 9; } }",
-        )
-        writeFile(
             "app/src/test/java/org/robolectric/coverage/Dependency.java",
             "package org.robolectric.coverage; public class Dependency { public static int value() { return 11; } }",
         )
@@ -126,7 +121,6 @@ class JacocoPluginTest {
             public class CoverageTest {
                 @org.junit.Test public void executesAppAndDependencies() {
                     org.junit.Assert.assertEquals(7, com.ichi2.anki.coverage.CoveredApp.value());
-                    org.junit.Assert.assertEquals(9, androidx.drawerlayout.widget.ClosableDrawerLayout.value());
                     org.junit.Assert.assertEquals(11, org.robolectric.coverage.Dependency.value());
                     org.junit.Assert.assertEquals(19, androidx.appcompat.widget.DialogTitleView.value());
                     org.junit.Assert.assertEquals(23, androidx.appcompat.widget.DialogTitleView.Nested.value());
@@ -162,11 +156,10 @@ class JacocoPluginTest {
                 .map { it.name }
         assertThat(
             coveredNames,
-            hasItems("com/ichi2/anki/coverage/CoveredApp", "androidx/drawerlayout/widget/ClosableDrawerLayout"),
+            hasItems("com/ichi2/anki/coverage/CoveredApp", "androidx/appcompat/widget/DialogTitleView"),
         )
         val preserved =
             listOf(
-                "androidx/drawerlayout/widget/ClosableDrawerLayout",
                 "androidx/appcompat/widget/DialogTitleView",
                 "androidx/appcompat/widget/DialogTitleView\$Nested",
                 "com/google/android/material/snackbar/SnackbarPackageWorkaroundKt",

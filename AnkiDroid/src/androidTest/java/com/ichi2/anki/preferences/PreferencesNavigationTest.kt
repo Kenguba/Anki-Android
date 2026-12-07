@@ -4,16 +4,18 @@
 package com.ichi2.anki.preferences
 
 import android.content.Context
+import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.DrawerActions
 import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.hasMinimumChildCount
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
@@ -26,11 +28,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.IntentHandler
 import com.ichi2.anki.R
+import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.testutil.GrantStoragePermission
 import com.ichi2.anki.testutil.awaitResumedActivity
 import com.ichi2.anki.testutil.closeGetStartedScreenIfExists
 import com.ichi2.anki.testutil.grantPermissions
 import com.ichi2.anki.utils.isWindowCompact
+import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.endsWith
 import org.junit.Assume.assumeTrue
@@ -92,7 +96,21 @@ class PreferencesNavigationTest {
 
     /** Opens [PreferencesActivity] via the navigation drawer. */
     private fun openSettings() {
-        onView(withId(R.id.drawer_layout)).perform(DrawerActions.open())
+        onView(withId(R.id.drawer_layout)).perform(
+            object : ViewAction {
+                override fun getConstraints(): Matcher<View> = isAssignableFrom(SpringDrawerLayout::class.java)
+
+                override fun getDescription(): String = "open navigation drawer"
+
+                override fun perform(
+                    uiController: UiController,
+                    view: View,
+                ) {
+                    (view as SpringDrawerLayout).openDrawer(animate = false)
+                    uiController.loopMainThreadUntilIdle()
+                }
+            },
+        )
         onView(withId(R.id.nav_settings)).perform(click())
         awaitResumedActivity<PreferencesActivity>()
     }

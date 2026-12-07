@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.drawer
+
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
+import androidx.core.view.GravityCompat
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ichi2.anki.DeckPicker
+import com.ichi2.anki.R
+import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.setIntroductionSlidesShown
+import com.ichi2.anki.settings.enums.DrawerMode
+import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.closeTo
+import org.hamcrest.Matchers.empty
+import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.greaterThan
+import org.hamcrest.Matchers.hasSize
+import org.hamcrest.Matchers.instanceOf
+import org.hamcrest.Matchers.notNullValue
+import org.hamcrest.Matchers.nullValue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+class SpringDrawerLayoutTest : RobolectricTest() {
+    private fun createHost(
+        mode: DrawerMode = DrawerMode.OVERLAY,
+        widthPx: Int = 400,
+        heightPx: Int = 800,
+        ratioPercent: Int = 90,
+        rtl: Boolean = false,
+    ): Triple<SpringDrawerLayout, View, View> {
+        val host = SpringDrawerLayout(targetContext)
+        host.layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        val content = View(targetContext)
+        val drawer = View(targetContext)
+        val drawerW = widthPx * ratioPercent / 100
+        host.addView(content, FrameLayout.LayoutParams(widthPx, heightPx))
+        host.addView(drawer, FrameLayout.LayoutParams(drawerW, heightPx, Gravity.START))
+        host.bindDrawer(drawer, modeProvider = { mode }, onViewportChanged = {})
+        host.animationEnabled = false
+        host.configureDrawer(drawerW, ratioPercent)
+        host.measure(
+            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY),
+        )
+        host.layout(0, 0, widthPx, heightPx)
+        return Triple(host, content, drawer)
+    }
+
+    @Test
+    fun `open and close snap toggles visibility, callbacks, and TalkBack hiding`() {
+        val (host, content, drawer) = createHost(mode = DrawerMode.OVERLAY)
+        var opened = 0
+        var closed = 0
+        host.drawerListener =
+            object : SpringDrawerLayout.DrawerListener {
+                override fun onDrawerSlide(
+                    drawerView: View,
+                    slideOffset: Float,
+                ) {}
+
+                override fun onDrawerOpened(drawerView: View) {
+                    opened++
+                }
+
+                override fun onDrawerClosed(drawerView: View) {
+                    closed++
+                }
+            }
+        host.openDrawer(GravityCompat.START, false)
+        assertThat(host.isDrawerOpen, equalTo(true))
+        assertThat(drawer.isInvisible, equalTo(false))
+        assertThat(host.getChildAt(1).isVisible, equalTo(true))
+        assertThat(host.getChildAt(2).isVisible, equalTo(false))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
+        assertThat(drawer.elevation.toDouble(), closeTo(18.dp.toPx(targetContext).toDouble(), 0.1))
+        assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS))
+        assertThat(opened, equalTo(1))
+
+        host.getChildAt(1).performClick()
+        assertThat(host.isDrawerOpen, equalTo(false))
+        assertThat(drawer.isInvisible, equalTo(true))
+        assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO))
+        assertThat(closed, equalTo(1))
+    }
+
+    @Test
+    fun `push mode tucks drawer behind zero-elevation content with backdrop and soft seam`() {
+        val (host, content, drawer) = createHost(mode = DrawerMode.PUSH, ratioPercent = 90)
+        val dim = 0xFFF4F5F9.toInt()
+        host.configureTheme(dim, Color.WHITE, 0xFF0077CC.toInt(), Color.BLACK, isNight = false, isEink = false)
+        assertThat(host.background, nullValue())
+
+        host.applyProgress(0.5f, notify = false)
+        assertThat((host.background as ColorDrawable).color, equalTo(dim))
+        assertThat(content.background, instanceOf(GradientDrawable::class.java))
+        assertThat(content.elevation, equalTo(0f))
+        assertThat(drawer.elevation, equalTo(0f))
+        assertThat(drawer.translationZ, equalTo(-1f))
+        assertThat(content.scaleX.toDouble(), closeTo(0.93, 0.0001))
+        assertThat(content.pivotX.toDouble(), closeTo(200.0, 0.01))
+        // pageX = 360 * 0.5 = 180, gather = (1 - 0.93) * 400 / 2 = 14 -> left edge flush at 180
+        assertThat(content.translationX.toDouble(), closeTo(166.0, 0.01))
+        val dp = host.resources.displayMetrics.density.toDouble()
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(9.0 * dp, 0.1))
+        assertThat(content.clipToOutline, equalTo(true))
+        assertThat(drawer.clipBounds, notNullValue())
+        val scrim = host.getChildAt(1)
+        assertThat((scrim.background as ColorDrawable).color, equalTo(0x47000000))
+        assertThat(scrim.translationX.toDouble(), closeTo(180.0, 0.01))
+
+        val seam = host.getChildAt(2)
+        assertThat(seam.isVisible, equalTo(true))
+        assertThat(seam.alpha.toDouble(), closeTo(0.5, 0.001))
+        assertThat(seam.translationX.toDouble(), closeTo(180.0, 0.5))
+        val grad = seam.background as GradientDrawable
+        assertThat(grad.orientation, equalTo(GradientDrawable.Orientation.LEFT_RIGHT))
+        assertThat(grad.colors, equalTo(intArrayOf(0x24020813, 0x0B020813, 0x00020813)))
+
+        host.applyProgress(1f, notify = false)
+        assertThat(content.scaleX.toDouble(), closeTo(0.86, 0.0001))
+        assertThat(content.translationX.toDouble(), closeTo(360.0 - 28.0, 0.01))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(18.0 * dp, 0.1))
+        assertThat((scrim.background as ColorDrawable).color, equalTo(0x8F000000.toInt()))
+        assertThat(drawer.clipBounds, nullValue())
+
+        // Overshoot strictly clamps scale at 0.86 and mask at 56% (never deeper than full open).
+        host.applyProgress(1.3f, notify = false)
+        assertThat(content.scaleX.toDouble(), closeTo(0.86, 0.0001))
+        assertThat((scrim.background as ColorDrawable).color, equalTo(0x8F000000.toInt()))
+
+        host.applyProgress(0f, notify = false)
+        assertThat(host.background, nullValue())
+        assertThat(content.background, nullValue())
+        assertThat(seam.isVisible, equalTo(false))
+        assertThat(drawer.clipBounds, nullValue())
+    }
+
+    @Test
+    fun `overlay mode sinks strictly proportionally to 0_86 with 18dp corners and 56 percent black mask`() {
+        val (host, content, _) = createHost(mode = DrawerMode.OVERLAY, ratioPercent = 90)
+        val dp = host.resources.displayMetrics.density.toDouble()
+        host.applyProgress(0.5f, notify = false)
+        assertThat(content.scaleX.toDouble(), closeTo(0.93, 0.0001))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(9.0 * dp, 0.1))
+        assertThat(content.clipToOutline, equalTo(true))
+        host.applyProgress(1f, notify = false)
+        assertThat(content.scaleX.toDouble(), closeTo(0.86, 0.0001))
+        assertThat(content.scaleY.toDouble(), closeTo(0.86, 0.0001))
+        assertThat(content.pivotX.toDouble(), closeTo(200.0, 0.01))
+        assertThat(content.translationX, equalTo(0f))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(18.0 * dp, 0.1))
+        val scrim = host.getChildAt(1)
+        assertThat((scrim.background as ColorDrawable).color, equalTo(0x8F000000.toInt()))
+        assertThat(scrim.translationX, equalTo(0f))
+    }
+
+    @Test
+    fun `full page mode scales whole page with square corners and unified 56 percent black mask`() {
+        val (host, content, drawer) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
+        host.applyProgress(0.5f, notify = false)
+        assertThat(content.scaleX.toDouble(), closeTo(1.0 - 0.028 * 0.5, 0.0001))
+        assertThat(content.pivotX.toDouble(), closeTo(400.0, 0.01))
+        assertThat(content.clipToOutline, equalTo(false))
+        assertThat(content.elevation, equalTo(0f))
+        assertThat(drawer.elevation, equalTo(0f))
+        assertThat(drawer.translationZ, equalTo(0f))
+        assertThat((host.getChildAt(1).background as ColorDrawable).color, equalTo(0x47000000))
+        assertThat(host.getChildAt(2).isVisible, equalTo(true))
+    }
+
+    @Test
+    fun `pull glow lights only while dragging open from closed, not when closing`() {
+        val (host, _, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
+        host.configureTheme(0xFFF4F5F9.toInt(), Color.WHITE, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
+        val t0 = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 16f, 300f, 0)
+        val move = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        try {
+            host.onInterceptTouchEvent(down)
+            assertThat(host.onInterceptTouchEvent(move), equalTo(true))
+            assertThat(host.getChildAt(3).isVisible, equalTo(true))
+            assertThat(host.getChildAt(3).alpha.toDouble(), greaterThan(0.0))
+        } finally {
+            down.recycle()
+            move.recycle()
+        }
+
+        // Open snap then drag toward close: glow must stay off.
+        host.openDrawer(false)
+        val down2 = MotionEvent.obtain(t0 + 100, t0 + 100, MotionEvent.ACTION_DOWN, 300f, 300f, 0)
+        val move2 = MotionEvent.obtain(t0 + 100, t0 + 116, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        try {
+            host.onInterceptTouchEvent(down2)
+            host.onInterceptTouchEvent(move2)
+            assertThat(host.getChildAt(3).isVisible, equalTo(false))
+        } finally {
+            down2.recycle()
+            move2.recycle()
+        }
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun `system gesture exclusion rect clears immediately when swipe locked`() {
+        val (host, _, _) = createHost(mode = DrawerMode.FULL_PAGE)
+        assertThat(host.systemGestureExclusionRects, hasSize(1))
+        host.swipeEnabled = false
+        assertThat(host.systemGestureExclusionRects, empty())
+        host.swipeEnabled = true
+        assertThat(host.systemGestureExclusionRects, hasSize(1))
+    }
+
+    @Test
+    fun `dark, black, rtl radii flip, and eink themes configure seam correctly`() {
+        val (host, content, drawer) = createHost(mode = DrawerMode.PUSH, ratioPercent = 90, rtl = false)
+        host.configureTheme(0xFF0C0C0C.toInt(), Color.BLACK, Color.BLUE, Color.WHITE, isNight = true, isEink = false)
+        host.applyProgress(1f, notify = false)
+        val grad = host.getChildAt(2).background as GradientDrawable
+        assertThat(grad.colors, equalTo(intArrayOf(0xD80C0C0C.toInt(), 0x480C0C0C, 0x000C0C0C)))
+        assertThat(grad.cornerRadii?.get(0)?.toDouble() ?: 0.0, greaterThan(0.0))
+
+        host.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        host.applyProgress(1f, notify = false)
+        assertThat(grad.orientation, equalTo(GradientDrawable.Orientation.RIGHT_LEFT))
+        assertThat(grad.cornerRadii?.get(0), equalTo(0f))
+        assertThat(grad.cornerRadii?.get(2)?.toDouble() ?: 0.0, greaterThan(0.0))
+        assertThat(content.translationX.toDouble(), closeTo(-(360.0 - 28.0), 0.01))
+        assertThat(host.getChildAt(2).translationX.toDouble(), closeTo(-360.0, 0.5))
+
+        host.configureTheme(Color.WHITE, Color.WHITE, Color.BLACK, Color.BLACK, isNight = false, isEink = true)
+        host.applyProgress(0.5f, notify = false)
+        assertThat(drawer.elevation, equalTo(0f))
+        assertThat(content.clipToOutline, equalTo(false))
+        assertThat(host.getChildAt(2).alpha, equalTo(1f))
+        assertThat(host.getChildAt(2).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
+        assertThat((host.getChildAt(1).background as ColorDrawable).color, equalTo(Color.TRANSPARENT))
+    }
+
+    @Test
+    fun `rule 3 clicking help keeps drawer open and onSaveInstanceState persists open state`() {
+        setIntroductionSlidesShown(true)
+        val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
+        val activity = controller.get()
+        activity.drawerLayout.openDrawer(GravityCompat.START, false)
+        activity.findViewById<View>(R.id.nav_help).performClick()
+        assertThat(activity.isDrawerOpen, equalTo(true))
+        val out = Bundle()
+        controller.saveInstanceState(out)
+        assertThat(out.getBoolean("drawerOpen"), equalTo(true))
+    }
+}
