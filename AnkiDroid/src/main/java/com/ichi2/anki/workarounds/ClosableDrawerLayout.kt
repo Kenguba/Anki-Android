@@ -18,6 +18,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.GravityCompat
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.common.annotations.CoverageOptIn
 
@@ -82,7 +83,7 @@ class ClosableDrawerLayout : DrawerLayout {
             val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
             val top = (height - 200 * resources.displayMetrics.density).toInt()
             if (rtl) zone.set(width - pullZonePx, top, width, height) else zone.set(0, top, pullZonePx, height)
-            systemGestureExclusionRects = if (getDrawerLockMode(Gravity.START) == LOCK_MODE_LOCKED_CLOSED) emptyList() else listOf(zone)
+            systemGestureExclusionRects = if (getDrawerLockMode(GravityCompat.START) == LOCK_MODE_LOCKED_CLOSED) emptyList() else listOf(zone)
         }
     }
 
