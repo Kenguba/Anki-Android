@@ -349,6 +349,7 @@ class TranslationTest : JvmTest() {
                 //                       // TR.mediaCheckWindowTitle()
                 "Answer buttons", // CommonString.answer_buttons | TR.statisticsAnswerButtonsTitle()
                 "Select all", // CommonString.card_browser_select_all | TR.editingImageOcclusionSelectAll()
+                "Study now", // CommonString.study_screen_study_now | TR.studyingStudyNow()
                 "Show answer", // CommonString.show_answer
                 // TR.studyingShowAnswer()
                 // TR.deckConfigQuestionActionShowAnswer()
