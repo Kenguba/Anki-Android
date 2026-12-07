@@ -76,8 +76,6 @@
         <!-- FAB -->
         <item name="fabNormalColor">#ff303030</item>
         <item name="fabPressedColor">#c8303030</item> <!-- 55 less opacity than fabNormalColor -->
-        <!-- Images -->
-        <item name="navDrawerImage">@drawable/nav_drawer_logo_black_theme</item>
         <!-- Dialog styles -->
         <item name="android:listPreferredItemHeight">56dip</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.AnkiDroid.AlertDialog.Black</item>

@@ -16,9 +16,6 @@
     <!-- Deck list colors and expander -->
     <attr name="selectedRowBackgroundColor" format="color"/> <!-- Selected deck, note type, browser row and settings header -->
     <attr name="dynDeckColor" format="color"/>
-    <!-- Navigation drawer -->
-    <attr name="navDrawerItemColor" format="color"/>
-    <attr name="navDrawerItemBackground" format="reference"/>
     <!-- Card count colors -->
     <attr name="newCountColor" format="color"/>
     <attr name="learnCountColor" format="color"/>
@@ -70,9 +67,6 @@
     <attr name="buttonShadowColor" format="color"/>
     <attr name="buttonRippleColor" format="color"/>
     <attr name="buttonForegroundColor" format="color"/>
-    <!-- Images -->
-    <attr name="navDrawerImage" format="reference"/>
-
     <!-- Introduction -->
     <attr name="introductionLogoTransparent" format="color"/>
 

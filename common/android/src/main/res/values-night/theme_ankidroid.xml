@@ -29,9 +29,6 @@
         <item name="colorSurfaceContainerHigh">#424C54</item>
         <item name="colorSurfaceContainer">#31373C</item>
         <item name="preferenceCategoryTitleTextColor">?attr/colorSecondary</item>
-        <!-- Navigation drawer -->
-        <item name="navDrawerItemColor">@color/drawer_item_text</item>
-        <item name="navDrawerItemBackground">@drawable/drawer_item_background_dark</item>
         <!-- Action bar styles -->
         <item name="appBarColor">#3d3d3d</item>
         <item name="bottomNavActiveIconColor">@color/material_blue_500</item>
@@ -77,8 +74,6 @@
         <item name="buttonShadowColor">#bdbdbd</item>
         <item name="buttonRippleColor">#BABABA</item>
         <item name="buttonForegroundColor">#757575</item>
-        <!-- Images -->
-        <item name="navDrawerImage">@drawable/nav_drawer_logo_dark_theme</item>
         <item name="clozeColor">#1976D2</item>
         <item name="popupBackgroundColor">#434343</item>
         <item name="android:windowLightStatusBar">false</item>
