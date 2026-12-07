@@ -260,7 +260,7 @@ class DrawerWaterfallPreview(
                     u[i] = (wx + 8) / (165 * (.52f + z * .58f))
                     radial[i] = (hypot((wx + 4) * .15f, maxOf(0f, wy - 92) * .95f) * .14f).toFloat()
                     val dx = (wx - (-4 + z * 14)) / (158 + z * 130)
-                    plume[i] = min(1.1f, exp(-dx * dx * 1.04) * exp(-z * 1.6)).toFloat()
+                    plume[i] = min(1.1f, (exp(-dx * dx * 1.04) * exp(-z * 1.6)).toFloat())
                 }
             }
             lastTime = -1f
@@ -299,7 +299,7 @@ class DrawerWaterfallPreview(
                         val py = y + refract * .75f
                         val ca = 1 - abs2(2 * NOISE.fast(pu * 5.2 + 13, py * 1.75 + 7) - 1)
                         val cb = 1 - abs2(2 * NOISE.fast(pu * 11.2 - 29, py * 3.6 + 19) - 1)
-                        val pebble = NOISE.fast(pu * 22 + 5, py * 6.8 - 11)
+                        val pebble = NOISE.fast((pu * 22 + 5).toDouble(), py * 6.8 - 11)
                         val shape = smooth(.22f, .78f, ca * .54f + cb * .32f + pebble * .14f)
                         val hue = NOISE.fast(pu * 3.4 + 41, py * 1.1 - 17)
                         val visibility = shallow * (.8f - ridge * .48f)
@@ -506,7 +506,7 @@ class DrawerWaterfallPreview(
             val pixels = IntArray(64 * 64)
             for (y in 0 until 64) {
                 for (x in 0 until 64) {
-                    val dist = hypot(x + .5f - 32, y + .5f - 32) / 32
+                    val dist = hypot((x + .5f - 32).toDouble(), (y + .5f - 32).toDouble()).toFloat() / 32
                     if (dist >= 1) continue
                     val core = exp(-dist * dist * 24) * .74f
                     val corona = exp(-dist * dist * 7.8) * .56f
@@ -546,7 +546,11 @@ class DrawerWaterfallPreview(
 
         private fun sin(x: Float): Float = kotlin.math.sin(x)
 
+        private fun sin(x: Double): Float = kotlin.math.sin(x).toFloat()
+
         private fun cos(x: Float): Float = kotlin.math.cos(x)
+
+        private fun cos(x: Double): Float = kotlin.math.cos(x).toFloat()
 
         private fun pow(
             x: Float,

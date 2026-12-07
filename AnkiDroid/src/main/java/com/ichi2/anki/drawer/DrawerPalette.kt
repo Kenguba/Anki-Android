@@ -49,7 +49,7 @@ object DrawerPalette {
         return when (light) {
             INK -> MaterialColors.getColor(context, MaterialR.attr.colorOnSurface, light)
             MUTED, FAINT -> MaterialColors.getColor(context, MaterialR.attr.colorOnSurfaceVariant, light)
-            BLUE, ACCENT -> MaterialColors.getColor(context, MaterialR.attr.colorPrimary, light)
+            BLUE, ACCENT -> MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, light)
             PALE -> MaterialColors.getColor(context, MaterialR.attr.colorPrimaryContainer, light)
             LINE -> MaterialColors.getColor(context, MaterialR.attr.colorOutlineVariant, light)
             STAGE -> MaterialColors.getColor(context, MaterialR.attr.colorSurfaceContainer, light)

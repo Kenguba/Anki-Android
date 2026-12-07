@@ -139,7 +139,7 @@ class DrawerSettingsFragment : Fragment() {
             choices.addView(card, params)
         }
         content.addView(choices, LinearLayout.LayoutParams(-1, -2))
-        scroll.addView(content, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val experience = text(getString(CommonR.string.drawer_experience_title), 15, DrawerPalette.ACCENT_INK, true)
         experience.gravity = Gravity.CENTER
@@ -529,7 +529,7 @@ class DrawerSettingsFragment : Fragment() {
             if (button) {
                 if (dark) {
                     from = MaterialColors.getColor(panelContext, MaterialR.attr.colorPrimaryContainer, 0xffffce4b.toInt())
-                    to = MaterialColors.getColor(panelContext, MaterialR.attr.colorPrimary, 0xffffa500.toInt())
+                    to = MaterialColors.getColor(panelContext, androidx.appcompat.R.attr.colorPrimary, 0xffffa500.toInt())
                 } else {
                     from = 0xff408fff.toInt()
                     to = 0xff006bff.toInt()

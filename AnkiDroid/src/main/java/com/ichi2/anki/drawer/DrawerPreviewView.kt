@@ -314,7 +314,7 @@ class DrawerPreviewView(
             val alpha = if (inner) Math.round(baseAlpha + (0x48 - baseAlpha) * glow) else baseAlpha
             paint.color = (alpha shl 24) or (if (inner && glow > 0) 0xffd187 else 0xc8d2e4)
             if (inner && glow > 0) paint.setShadowLayer(12 * density * glow, 0f, 0f, 0x44ffb947)
-            val radius = density * (if (inner) 112 else 157.5f) * (if (inner) 1 + .015f * glow else 1f)
+            val radius = density * (if (inner) 112f else 157.5f) * (if (inner) 1 + .015f * glow else 1f)
             canvas.drawCircle(centerX, centerY, radius, paint)
             paint.clearShadowLayer()
         }
@@ -558,7 +558,7 @@ class DrawerPreviewView(
                 left + shift,
                 y + rowHeight * .4f,
                 right + shift,
-                y + rowHeight * .4f + (if (interactive) 4 else 4.5f) * density,
+                y + rowHeight * .4f + (if (interactive) 4f else 4.5f) * density,
                 3 * density,
                 3 * density,
                 paint,
