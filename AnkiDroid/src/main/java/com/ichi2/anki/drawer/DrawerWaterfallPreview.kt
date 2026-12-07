@@ -509,7 +509,7 @@ class DrawerWaterfallPreview(
                     val dist = hypot((x + .5f - 32).toDouble(), (y + .5f - 32).toDouble()).toFloat() / 32
                     if (dist >= 1) continue
                     val core = exp(-dist * dist * 24) * .74f
-                    val corona = exp(-dist * dist * 7.8) * .56f
+                    val corona = exp(-dist * dist * 7.8).toFloat() * .56f
                     val halo = pow(1 - dist, 2.2) * .38f
                     val tc = clamp(core * 1.25f)
                     val tm = clamp(corona * 1.3f)
