@@ -35,8 +35,10 @@ import com.ichi2.testutils.publicCollectionPath
 import com.ichi2.testutils.rules.BackendOverrideRule
 import com.ichi2.testutils.withAllFilesAccess
 import com.ichi2.testutils.withManageExternalStorageInManifest
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -59,11 +61,15 @@ import timber.log.Timber
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
@@ -603,6 +609,70 @@ class DeckPickerViewModelTest : JvmTest() {
             // Default is the nearest previous row, but deleting its last child hides it.
             assertEquals(expected, col.decks.selected())
             assertEquals(expected, viewModel.focusedDeck)
+        }
+
+    @Test
+    fun `reloadDeckCounts and updateDeckList each use a single collection queue round-trip`() =
+        runTest {
+            val deckId = addDeck("SingleRoundTrip")
+            col.decks.select(deckId)
+            val dispatches = AtomicInteger(0)
+            val delegate = Dispatchers.IO.limitedParallelism(1)
+            val countingDispatcher =
+                object : CoroutineDispatcher() {
+                    override fun dispatch(
+                        context: CoroutineContext,
+                        block: Runnable,
+                    ) {
+                        dispatches.incrementAndGet()
+                        delegate.dispatch(context, block)
+                    }
+                }
+            val previousQueue = CollectionManager.setTestDispatcher(countingDispatcher, useReentrantLock = false)
+            try {
+                viewModel.reloadDeckCounts().join()
+                assertEquals(1, dispatches.get())
+                assertEquals(deckId, viewModel.focusedDeck)
+                assertTrue(viewModel.flowOfStudiedTodayStats.value.isNotEmpty())
+                assertFalse(viewModel.flowOfStudiedTodayStats.value.contains("\n"))
+
+                dispatches.set(0)
+                viewModel.updateDeckList().join()
+                assertEquals(1, dispatches.get())
+            } finally {
+                CollectionManager.setTestDispatcher(previousQueue)
+            }
+        }
+
+    @Test
+    fun `updateDeckList does not reopen a closed collection or emit reload`() =
+        runTest {
+            CollectionManager.ensureClosed()
+            viewModel.flowOfDecksReloaded.test {
+                viewModel.updateDeckList().join()
+                expectNoEvents()
+            }
+            assertFalse(CollectionManager.isOpenUnsafe())
+        }
+
+    @Test
+    fun `cancelled reloadDeckCounts does not overwrite newer state`() =
+        runTest {
+            val firstDeck = addDeck("First")
+            val secondDeck = addDeck("Second")
+            col.decks.select(firstDeck)
+
+            withQueuedCollectionAccess {
+                val firstReload = viewModel.reloadDeckCounts()
+                col.decks.select(secondDeck)
+                val secondReload = viewModel.reloadDeckCounts()
+                runCurrent()
+                firstReload.join()
+                secondReload.join()
+            }
+
+            assertEquals(secondDeck, viewModel.focusedDeck)
+            assertTrue(viewModel.dueTree?.find(secondDeck) != null)
         }
 }
 

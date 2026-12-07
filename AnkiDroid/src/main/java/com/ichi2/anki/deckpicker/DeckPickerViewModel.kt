@@ -30,6 +30,7 @@ import com.ichi2.anki.isLoggedIn
 import com.ichi2.anki.launchCatching
 import com.ichi2.anki.launchCatchingIO
 import com.ichi2.anki.libanki.CardId
+import com.ichi2.anki.libanki.Collection
 import com.ichi2.anki.libanki.Consts.DEFAULT_DECK_ID
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.libanki.Decks
@@ -52,6 +53,7 @@ import com.ichi2.anki.utils.Destination
 import com.ichi2.utils.NetworkUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -479,57 +481,51 @@ class DeckPickerViewModel :
     }
 
     private suspend fun loadDeckList() {
-        // WARN: On a regular sync, this blocks until the sync completes
-        // On a full sync, the collection is closed
-        if (!CollectionManager.isOpenUnsafe()) {
-            return
-        }
-        if (Build.FINGERPRINT != "robolectric") {
-            // uses user's desktop settings to determine whether a backup
-            // actually happens
-            launchCatchingIO { performBackupInBackground() }
-        }
         Timber.d("updateDeckList")
-        reloadDeckCounts().join()
+        reloadDeckCounts(openIfClosed = false, triggerBackup = true).join()
     }
 
-    fun reloadDeckCounts(): Job {
+    fun reloadDeckCounts(): Job = reloadDeckCounts(openIfClosed = true, triggerBackup = false)
+
+    private fun reloadDeckCounts(
+        openIfClosed: Boolean,
+        triggerBackup: Boolean,
+    ): Job {
         loadDeckCounts?.cancel()
         val loadDeckCounts =
             viewModelScope.launch(Dispatchers.IO) {
                 Timber.d("Refreshing deck list")
-                withCol {
-                    dueTree = sched.deckDueTree()
-                    flowOfCollectionHasNoCards.value = isEmpty
+                val snapshot =
+                    if (openIfClosed) {
+                        withCol { readDeckListSnapshot() }
+                    } else {
+                        withOpenColOrNull { readDeckListSnapshot() } ?: return@launch
+                    }
+                ensureActive()
+
+                if (triggerBackup && Build.FINGERPRINT != "robolectric") {
+                    launchCatchingIO { performBackupInBackground() }
                 }
 
-                // TODO: This is in the wrong place
-                // Backend returns studiedToday() with newlines for HTML formatting,so we replace them with spaces.
-                withCol { flowOfStudiedTodayStats.value = sched.studiedToday().replace("\n", " ") }
+                dueTree = snapshot.dueTree
+                flowOfCollectionHasNoCards.value = snapshot.isEmpty
+                flowOfStudiedTodayStats.value = snapshot.studiedToday
 
-                /**
-                 * Checks the current scheduler version and prompts the upgrade dialog if using the legacy version.
-                 * Ensures the dialog is only shown once per collection load, even if [updateDeckList()] is called multiple times.
-                 */
-                val currentSchedulerVersion = withCol { config.schedulerVersion }
-
-                if (currentSchedulerVersion == 1L && schedulerUpgradeDialogShownForVersion != 1L) {
+                if (snapshot.schedulerVersion == 1L && schedulerUpgradeDialogShownForVersion != 1L) {
                     schedulerUpgradeDialogShownForVersion = 1L
                     flowOfPromptUserToUpdateScheduler.emit(Unit)
                 } else {
-                    schedulerUpgradeDialogShownForVersion = currentSchedulerVersion
+                    schedulerUpgradeDialogShownForVersion = snapshot.schedulerVersion
                 }
 
-                // TODO: This is in the wrong place
-                // current deck may have changed
-                val focusedDeckChanged =
-                    withCol {
-                        val currentDeckId = decks.current().id
-                        val changed = focusedDeck != currentDeckId
-                        focusedDeck = currentDeckId
-                        changed
-                    }
-                refreshUndoMenuState()
+                val focusedDeckChanged = focusedDeck != snapshot.currentDeckId
+                focusedDeck = snapshot.currentDeckId
+                flowOfOptionsMenuState.update { current ->
+                    current?.copy(
+                        undoLabel = snapshot.undoLabel,
+                        undoAvailable = snapshot.undoAvailable,
+                    )
+                }
 
                 // Reopening can leave the counts and selection unchanged after a skipped display refresh.
                 flowOfRefreshDeckList.emit(Unit)
@@ -538,6 +534,17 @@ class DeckPickerViewModel :
         this.loadDeckCounts = loadDeckCounts
         return loadDeckCounts
     }
+
+    private fun Collection.readDeckListSnapshot() =
+        DeckListSnapshot(
+            dueTree = sched.deckDueTree(),
+            isEmpty = isEmpty,
+            studiedToday = sched.studiedToday().replace("\n", " "),
+            schedulerVersion = config.schedulerVersion,
+            currentDeckId = decks.current().id,
+            undoLabel = undoLabel(),
+            undoAvailable = undoAvailable(),
+        )
 
     fun updateDeckFilter(filterText: String) {
         Timber.d("filter: %s", filterText)
@@ -807,7 +814,7 @@ class DeckPickerViewModel :
     /**
      * Current state of the options menu, or `null` if the collection is inaccessible.
      *
-     * Updated by [refreshMenuState] and [refreshUndoMenuState].
+     * Updated by [refreshMenuState] and [reloadDeckCounts].
      */
     val optionsMenuState: OptionsMenuState? get() = flowOfOptionsMenuState.value
 
@@ -828,21 +835,6 @@ class DeckPickerViewModel :
             }?.let { state ->
                 state.copy(syncIcon = fetchSyncIconState())
             }
-    }
-
-    /**
-     * Refreshes only the undo-related fields of the menu state, leaving the rest untouched.
-     *
-     * @see refreshMenuState
-     */
-    private suspend fun refreshUndoMenuState() {
-        withOpenColOrNull {
-            val newUndoLabel = undoLabel()
-            val newUndoAvailable = undoAvailable()
-            flowOfOptionsMenuState.update { current ->
-                current?.copy(undoLabel = newUndoLabel, undoAvailable = newUndoAvailable)
-            }
-        }
     }
 
     @SuppressLint("UseKtx")
@@ -950,4 +942,14 @@ data class OptionsMenuState(
     val syncIcon: SyncIconState,
     val undoAvailable: Boolean,
     val showDeckActions: Boolean,
+)
+
+private data class DeckListSnapshot(
+    val dueTree: DeckNode,
+    val isEmpty: Boolean,
+    val studiedToday: String,
+    val schedulerVersion: Long,
+    val currentDeckId: DeckId,
+    val undoLabel: String?,
+    val undoAvailable: Boolean,
 )
