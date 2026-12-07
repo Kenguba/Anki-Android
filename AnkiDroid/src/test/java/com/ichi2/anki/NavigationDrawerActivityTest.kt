@@ -3,6 +3,7 @@
 package com.ichi2.anki
 
 import android.content.Intent
+import android.os.Bundle
 import android.view.View
 import android.widget.ScrollView
 import androidx.core.view.GravityCompat
@@ -12,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat.Type.navigationBars
 import androidx.core.view.WindowInsetsCompat.Type.statusBars
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.testutils.insetsOf
@@ -60,6 +62,35 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         activity.findViewById<View>(R.id.nav_help).performClick()
         assertThat(activity.isDrawerOpen, equalTo(true))
         controller.pause().stop().destroy()
+        advanceRobolectricLooper()
+        assertThat(activity.isDestroyed, equalTo(true))
+    }
+
+    @Test
+    fun `help dialog show listener does not install first page after state is saved`() {
+        setIntroductionSlidesShown(true)
+        val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
+        val activity = controller.get()
+        activity.drawerLayout.openDrawer(GravityCompat.START, false)
+        activity.findViewById<View>(R.id.nav_help).performClick()
+        // the show transaction executes synchronously, but under the PAUSED looper the
+        // dialog's MSG_SHOW is still queued, so its first page is not installed yet
+        val helpDialog =
+            activity.supportFragmentManager.fragments.filterIsInstance<HelpDialog>().singleOrNull()
+        assertThat(helpDialog, notNullValue())
+        val dialog = helpDialog!!
+        assertThat(dialog.isAdded, equalTo(true))
+        assertThat(dialog.childFragmentManager.fragments.isEmpty(), equalTo(true))
+        controller.pause().saveInstanceState(Bundle()).stop()
+        // the dialog is still added, but its child manager's state has now been saved
+        assertThat(dialog.isAdded, equalTo(true))
+        assertThat(dialog.childFragmentManager.isStateSaved, equalTo(true))
+        assertThat(dialog.childFragmentManager.fragments.isEmpty(), equalTo(true))
+        // MSG_SHOW finally dispatches: the listener must bail out instead of committing
+        // the first page into a state-saved child fragment manager
+        advanceRobolectricLooper()
+        assertThat(dialog.childFragmentManager.fragments.isEmpty(), equalTo(true))
+        controller.destroy()
         advanceRobolectricLooper()
         assertThat(activity.isDestroyed, equalTo(true))
     }
