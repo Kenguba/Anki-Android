@@ -13,6 +13,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.destinations.DeckOptionsEntry
 import com.ichi2.anki.common.preferences.sharedPrefs
+import com.ichi2.anki.setIntroductionSlidesShown
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.Test
