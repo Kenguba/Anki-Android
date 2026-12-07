@@ -347,8 +347,8 @@ abstract class NavigationDrawerActivity(
 
     /**
      * Applies jpdict's drawer Geometry to the content view on every slide:
-     * content shift and scale for all modes, plus the PUSH depth treatment
-     * (content corner radius) and the PUSH menu parallax on the
+     * content shift and scale for all modes, plus the sinking modes'
+     * corner radius (18dp at full open) and the PUSH menu parallax on the
      * drawer's inner content. DrawerLayout still owns the drawer view's own
      * motion, so the spring/fling feel is not jpdict's; only the geometry is.
      */
@@ -367,7 +367,7 @@ abstract class NavigationDrawerActivity(
         content.scaleX = drawerGeometry.pageScale
         content.scaleY = drawerGeometry.pageScale
         val fraction = drawerGeometry.fraction
-        val radius = if (mode == DrawerMode.PUSH) 18.dp.toPx(this) * fraction else 0f
+        val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 18.dp.toPx(this) * fraction
         if (content.outlineProvider !== contentOutlineProvider || radius != contentCornerRadiusPx) {
             contentCornerRadiusPx = radius
             content.outlineProvider = contentOutlineProvider

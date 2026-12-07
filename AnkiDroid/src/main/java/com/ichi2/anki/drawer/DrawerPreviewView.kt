@@ -509,7 +509,7 @@ class DrawerPreviewView(
             val density = this@DrawerPreviewView.density
             val pivotX = if (mode == DrawerMode.FULL_PAGE) phone.width() else phone.width() / 2
             canvas.scale(geometry.pageScale, geometry.pageScale, pivotX, phone.height() / 2)
-            val radius = if (mode == DrawerMode.PUSH) 12 * density else 0f
+            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 18 * density * geometry.fraction
             paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
             canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)
             paint.color = DrawerPalette.color(context, DrawerPalette.PAPER)
