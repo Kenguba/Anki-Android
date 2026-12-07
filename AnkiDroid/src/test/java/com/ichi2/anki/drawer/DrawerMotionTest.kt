@@ -107,8 +107,7 @@ class DrawerMotionTest {
                     near(real.pageX / 2, miniature.pageX, .0001f, "Preview has the same displacement")
                     near(real.menuX / 2, miniature.menuX, .0001f, "Preview has the same menu displacement")
                     near(real.pageScale, miniature.pageScale, 0f, "Preview depth matches")
-                    assertTrue("Only Full-page stays clear", mode != DrawerMode.FULL_PAGE || real.shade == 0f)
-                    if (mode != DrawerMode.FULL_PAGE) near(real.shade, .56f * real.fraction, .0001f, "Shade caps at .56 of black")
+                    near(real.shade, .56f * real.fraction, .0001f, "Shade caps at .56 of black in every mode")
                     if (mode == DrawerMode.OVERLAY) {
                         near(real.pageX, 0f, 0f, "Overlay home stays horizontally fixed")
                     } else {
@@ -116,6 +115,23 @@ class DrawerMotionTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun `geometry clamps overshoot to the full-open values`() {
+        for (mode in DrawerMode.entries) {
+            val over = Geometry()
+            over.update(mode, 1.3f, 1f, 320f, 1f)
+            near(over.fraction, 1f, 0f, "Overshoot fraction clamps to 1")
+            near(over.shade, .56f, .0001f, "Overshoot shade stays at the cap")
+            val depth = if (mode == DrawerMode.FULL_PAGE) .028f else .14f
+            near(over.pageScale, 1 - depth, .0001f, "Overshoot scale stays at the full-open value")
+            val under = Geometry()
+            under.update(mode, -.2f, 1f, 320f, 1f)
+            near(under.fraction, 0f, 0f, "Undershoot fraction clamps to 0")
+            near(under.pageScale, 1f, 0f, "Undershoot scale stays at rest")
+            near(under.shade, 0f, 0f, "Undershoot shade stays clear")
         }
     }
 }

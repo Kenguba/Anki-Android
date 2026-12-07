@@ -24,8 +24,9 @@ import kotlin.math.withSign
  * [DrawerMode], and the system animator-scale check reuses
  * [Animations.areSystemAnimationsEnabled] instead of a local copy. Geometry
  * gives FULL_PAGE a .028 scale depth (jpdict has 0 there) so every mode
- * scales the page as a whole; OVERLAY and PUSH sink the page to .78 around
- * its centre under a shade capped at .56 of black (ken's rules, 2026-12-07).
+ * scales the page as a whole; OVERLAY and PUSH sink the page to .86 around
+ * its centre, and every mode shades the page up to .56 of black, strictly
+ * in proportion to the clamped open fraction (ken's rules, 2026-12-07).
  */
 class DrawerMotionController(
     private val view: View,
@@ -89,13 +90,13 @@ class DrawerMotionController(
                     if (mode == DrawerMode.FULL_PAGE) {
                         .028f
                     } else {
-                        .22f
+                        .14f
                     }
                 )
             menuX = -width * (1 - progress)
             menuY = 0f
             menuScale = 1f
-            shade = if (mode == DrawerMode.FULL_PAGE) 0f else .56f * fraction
+            shade = .56f * fraction
             if (mode == DrawerMode.PUSH) {
                 menuX = -12 * density * (1 - fraction)
                 menuY = 10 * density * (1 - fraction)

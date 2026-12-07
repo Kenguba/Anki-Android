@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.Outline
 import android.os.Bundle
 import android.view.KeyEvent
@@ -341,7 +340,7 @@ abstract class NavigationDrawerActivity(
                 container.setBackgroundColor(MaterialColors.getColor(this, MaterialR.attr.colorSurfaceDim, 0))
                 drawerLayout.drawerElevation = 0f
             }
-            drawerLayout.setScrimColor(if (mode == DrawerMode.FULL_PAGE) Color.TRANSPARENT else DEFAULT_SCRIM)
+            drawerLayout.setScrimColor(DEFAULT_SCRIM)
         }
         syncContentShift(if (isDrawerOpen) 1f else 0f)
     }
