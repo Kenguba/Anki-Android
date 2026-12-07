@@ -317,7 +317,7 @@ class ManageNoteTypesViewModelTest : JvmTest() {
     @Test
     fun `renaming note type updates displayed flag under active filter`() =
         runTest {
-            addStandardNoteType(TEST_NAME_1, arrayOf("front", "back"), "", "")
+            addStandardNoteType(TEST_NAME_1, arrayOf("front", "back"), "{{front}}", "{{back}}")
             val viewModel = ManageNoteTypesViewModel()
             val targetId = viewModel.noteTypeForName(TEST_NAME_1).id
             viewModel.filter(TEST_NAME_1)
