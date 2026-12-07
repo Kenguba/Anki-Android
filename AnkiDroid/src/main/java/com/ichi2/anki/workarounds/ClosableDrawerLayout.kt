@@ -6,18 +6,108 @@
 package androidx.drawerlayout.widget
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Shader
+import android.os.Build
 import android.util.AttributeSet
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.common.annotations.CoverageOptIn
 
 @CoverageOptIn
 class ClosableDrawerLayout : DrawerLayout {
     private var animationEnabled = true
 
+    // Start-edge pull zone (36dp): feathered glow lights it while dragged.
+    private val pullZonePx = (36 * resources.displayMetrics.density).toInt()
+    private val glowBand = pullZonePx * 1.8f
+    private val glowPaint = Paint()
+    private var glowShader: Shader? = null
+    private var pullGlow = 0f
+    private var pullDragging = false
+
     constructor(context: Context) : super(context)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
     constructor(context: Context, attrs: AttributeSet?, defStyle: Int) : super(context, attrs, defStyle)
+
+    init {
+        widenPullZone()
+        addDrawerListener(
+            object : SimpleDrawerListener() {
+                override fun onDrawerStateChanged(newState: Int) {
+                    pullDragging = newState == STATE_DRAGGING
+                    if (!pullDragging) setPullGlow(0f)
+                }
+
+                override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                    if (pullDragging) setPullGlow((slideOffset * 3f).coerceAtMost(1f) * (1f - slideOffset))
+                }
+            },
+        )
+    }
+
+    private fun setPullGlow(value: Float) {
+        if (pullGlow == value) return
+        pullGlow = value
+        invalidate()
+    }
+
+    // Drag helpers are private; widen their edge size reflectively.
+    private fun widenPullZone() {
+        for (name in listOf("mLeftDragger", "mRightDragger")) {
+            runCatching {
+                val field = DrawerLayout::class.java.getDeclaredField(name).apply { isAccessible = true }
+                val dragger = field.get(this) ?: return@runCatching
+                val edge = dragger.javaClass.getDeclaredField("mEdgeSize").apply { isAccessible = true }
+                edge.setInt(dragger, pullZonePx)
+            }
+        }
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        // Claim the pull zone back from the system back gesture.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val zone = if (rtl) Rect(width - pullZonePx, 0, width, height) else Rect(0, 0, pullZonePx, height)
+            systemGestureExclusionRects = listOf(zone)
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val base = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, Color.TRANSPARENT)
+        val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val x0 = if (rtl) w.toFloat() else 0f
+        glowShader =
+            LinearGradient(
+                x0,
+                0f,
+                if (rtl) x0 - glowBand else glowBand,
+                0f,
+                ColorUtils.setAlphaComponent(base, 128),
+                ColorUtils.setAlphaComponent(base, 0),
+                Shader.TileMode.CLAMP,
+            )
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        val shader = glowShader
+        if (pullGlow > 0f && shader != null) {
+            glowPaint.shader = shader
+            glowPaint.alpha = (pullGlow * 255).toInt()
+            val x0 = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) width - glowBand else 0f
+            canvas.drawRect(x0, 0f, x0 + glowBand, height.toFloat(), glowPaint)
+        }
+    }
 
     fun setAnimationEnabled(useAnimation: Boolean) {
         animationEnabled = useAnimation
