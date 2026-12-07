@@ -222,6 +222,18 @@
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Card</string>
     <string name="note" maxLength="41">Note</string>
     <string name="navigation" maxLength="41">Navigation</string>
+    <string name="drawer_settings_title" maxLength="41">Navigation drawer</string>
+    <string name="drawer_settings_summary">Drawer style and width</string>
+    <string name="drawer_style_title" maxLength="41">Drawer style</string>
+    <string name="drawer_width_title" maxLength="41">Drawer width</string>
+    <string name="drawer_mode_push_title" maxLength="41">Push content</string>
+    <string name="drawer_mode_push_summary">Slides content aside when opened</string>
+    <string name="drawer_mode_overlay_title" maxLength="41">Overlay drawer</string>
+    <string name="drawer_mode_overlay_summary">Floats above content with scrim</string>
+    <string name="drawer_mode_full_page_title" maxLength="41">Full page</string>
+    <string name="drawer_mode_full_page_summary">Covers the full screen width</string>
+    <string name="drawer_live_preview_title" maxLength="41">Live preview</string>
+    <string name="drawer_live_preview_hint">Drag or tap to preview drawer</string>
     <string name="media" maxLength="41">Media</string>
     <string name="misc" maxLength="41">Misc</string>
 

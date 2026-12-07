@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
@@ -51,10 +52,14 @@ import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.grantedStoragePermissions
 import com.ichi2.anki.common.utils.android.HandlerUtils
+import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.dialogs.help.HelpDialog
+import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.anki.workarounds.FullDraggableContainerFix
 import timber.log.Timber
+import com.google.android.material.R as MaterialR
 import com.ichi2.anki.common.android.R as CommonR
 
 abstract class NavigationDrawerActivity(
@@ -72,6 +77,8 @@ abstract class NavigationDrawerActivity(
     private var navigationDrawerContainer: View? = null
     private val drawerRows = linkedMapOf<Int, View>()
     private var selectedNavItemId = -1
+    private var lastStartInset = 0
+    private var appliedDrawerMode: DrawerMode? = null
     lateinit var drawerToggle: ActionBarDrawerToggle
         private set
 
@@ -153,8 +160,17 @@ abstract class NavigationDrawerActivity(
 
     fun navDrawerIsReady(): Boolean = navigationDrawerContainer != null
 
-    /** Base usable drawer width before system-bar start insets; overridden by drawer mode settings (4B). */
-    protected open fun resolveDrawerBaseWidthPx(): Int = resources.getDimensionPixelSize(R.dimen.nav_drawer_width)
+    private fun drawerViewportPx(): Int =
+        drawerLayout.width.takeIf { ::drawerLayout.isInitialized && it > 0 } ?: resources.displayMetrics.widthPixels
+
+    protected open fun resolveDrawerBaseWidthPx(): Int {
+        val vp = drawerViewportPx()
+        if (Prefs.drawerMode == DrawerMode.FULL_PAGE) return vp
+        val pct = Prefs.drawerWidthPercent.coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT)
+        val minW = 240.dp.toPx(this).coerceAtMost(vp)
+        val maxW = if (resources.configuration.smallestScreenWidthDp >= 600) 420.dp.toPx(this).coerceAtMost(vp) else vp
+        return (vp * pct / 100).coerceIn(minW, maxW)
+    }
 
     // Navigation drawer initialisation
     @Suppress("DEPRECATION", "API35 properly handle edge-to-edge")
@@ -175,6 +191,7 @@ abstract class NavigationDrawerActivity(
             drawerLayout.findViewById<View>(R.id.navdrawer_items_container).apply {
                 bindDrawerRows(this)
                 setupDrawerInsets(this)
+                applyDrawerConfig(this)
             }
         val toolbar: Toolbar? = mainView.findViewById(R.id.toolbar)
         if (toolbar != null) {
@@ -196,8 +213,17 @@ abstract class NavigationDrawerActivity(
                 CommonString.drawer_open,
                 CommonString.drawer_close,
             ) {
+                override fun onDrawerSlide(
+                    drawerView: View,
+                    slideOffset: Float,
+                ) {
+                    super.onDrawerSlide(drawerView, slideOffset)
+                    syncContentShift(slideOffset)
+                }
+
                 override fun onDrawerClosed(drawerView: View) {
                     super.onDrawerClosed(drawerView)
+                    syncContentShift(0f)
                     invalidateOptionsMenu()
                     drawerBackCallback.isEnabled = false
                     // If animations are disabled, this is executed before onNavigationItemSelected is called
@@ -214,6 +240,7 @@ abstract class NavigationDrawerActivity(
 
                 override fun onDrawerOpened(drawerView: View) {
                     super.onDrawerOpened(drawerView)
+                    syncContentShift(1f)
                     invalidateOptionsMenu()
                     drawerBackCallback.isEnabled = true
                 }
@@ -276,7 +303,6 @@ abstract class NavigationDrawerActivity(
         if (fitsSystemWindows()) return
         val content = container.findViewById<View>(R.id.navdrawer_content)
         val cardMargin = resources.getDimensionPixelSize(R.dimen.nav_drawer_card_margin)
-        var appliedStartInset = -1
         ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val isRtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -287,12 +313,42 @@ abstract class NavigationDrawerActivity(
                 right = cardMargin + if (isRtl) startInset else 0,
                 bottom = cardMargin + bars.bottom,
             )
-            if (startInset != appliedStartInset) {
-                appliedStartInset = startInset
-                view.updateLayoutParams { width = resolveDrawerBaseWidthPx() + startInset }
-            }
+            lastStartInset = startInset
+            applyDrawerConfig(view)
             insets
         }
+    }
+
+    private fun applyDrawerConfig(container: View) {
+        if (!::drawerLayout.isInitialized) return
+        val mode = Prefs.drawerMode
+        val vp = drawerViewportPx()
+        val targetW = if (mode == DrawerMode.FULL_PAGE) vp else (resolveDrawerBaseWidthPx() + lastStartInset).coerceAtMost(vp)
+        if (container.layoutParams.width != targetW) container.updateLayoutParams { width = targetW }
+        if (appliedDrawerMode != mode) {
+            appliedDrawerMode = mode
+            if (mode == DrawerMode.OVERLAY) {
+                container.setBackgroundResource(R.drawable.bg_nav_drawer_surface)
+                drawerLayout.drawerElevation = 10.dp.toPx(this).toFloat()
+                drawerLayout.setScrimColor(DEFAULT_SCRIM)
+            } else {
+                container.setBackgroundColor(MaterialColors.getColor(this, MaterialR.attr.colorSurfaceDim, 0))
+                drawerLayout.drawerElevation = 0f
+                drawerLayout.setScrimColor(Color.TRANSPARENT)
+            }
+        }
+        syncContentShift(if (isDrawerOpen) 1f else 0f)
+    }
+
+    private fun syncContentShift(offset: Float) {
+        val content = drawerLayout.getChildAt(0) ?: return
+        val drawer = navigationDrawerContainer
+        if (Prefs.drawerMode == DrawerMode.OVERLAY || drawer == null) {
+            content.translationX = 0f
+            return
+        }
+        val w = drawer.width.takeIf { it > 0 } ?: drawer.layoutParams.width.coerceAtLeast(0)
+        content.translationX = w * offset * if (drawerLayout.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1f else 1f
     }
 
     /**
@@ -336,6 +392,12 @@ abstract class NavigationDrawerActivity(
         super.onPostCreate(savedInstanceState)
         // Sync the toggle state after onRestoreInstanceState has occurred.
         drawerToggle.syncState()
+        navigationDrawerContainer?.let(::applyDrawerConfig)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        navigationDrawerContainer?.let(::applyDrawerConfig)
     }
 
     override fun onDestroy() {
@@ -354,6 +416,7 @@ abstract class NavigationDrawerActivity(
         if (::drawerToggle.isInitialized) {
             drawerToggle.onConfigurationChanged(newConfig)
         }
+        navigationDrawerContainer?.let(::applyDrawerConfig)
     }
 
     /**
@@ -535,6 +598,8 @@ abstract class NavigationDrawerActivity(
     }
 
     companion object {
+        private const val DEFAULT_SCRIM = 0x99000000.toInt()
+
         // Intent request codes
         const val REQUEST_PREFERENCES_UPDATE = 100
         const val PREF_FULL_SCREEN_NAVIGATION_DRAWER = "gestureFullScreenNavigationDrawer"

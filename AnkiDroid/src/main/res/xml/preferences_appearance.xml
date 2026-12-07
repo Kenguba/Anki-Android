@@ -44,6 +44,14 @@
             app:useSimpleSummaryProvider="true"
             />
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/navigation">
+        <Preference
+            android:key="@string/drawer_settings_key"
+            android:title="@string/drawer_settings_title"
+            android:summary="@string/drawer_settings_summary"
+            android:fragment="com.ichi2.anki.preferences.DrawerSettingsFragment"
+            search:ignore="true" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/background_image_title" >
         <Preference
             android:defaultValue="false"

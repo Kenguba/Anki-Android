@@ -134,6 +134,12 @@ class PreferencesFragment :
             return
         }
 
+        val drawerKeys = listOf(R.string.drawer_settings_key, R.string.drawer_mode_key, R.string.drawer_width_percent_key)
+        if (drawerKeys.any { getString(it) == result.key }) {
+            openPreferencesFragmentFromSearch(DrawerSettingsFragment())
+            return
+        }
+
         val answerButtonsKeys =
             listOf(
                 R.string.show_answer_buttons_key,

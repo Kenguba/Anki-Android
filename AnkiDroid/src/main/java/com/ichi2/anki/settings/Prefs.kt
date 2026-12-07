@@ -22,6 +22,7 @@ import com.ichi2.anki.preferences.SharedPreferencesProvider
 import com.ichi2.anki.preferences.TimeboxTimeLimit
 import com.ichi2.anki.settings.enums.AppTheme
 import com.ichi2.anki.settings.enums.DayTheme
+import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.anki.settings.enums.FrameStyle
 import com.ichi2.anki.settings.enums.HideSystemBars
 import com.ichi2.anki.settings.enums.NightTheme
@@ -416,6 +417,8 @@ open class PrefsRepository protected constructor(
     var appTheme: AppTheme by enumPref(R.string.app_theme_key, AppTheme.FOLLOW_SYSTEM)
     var dayTheme: DayTheme by enumPref(R.string.day_theme_key, DayTheme.LIGHT)
     var nightTheme: NightTheme by enumPref(R.string.night_theme_key, NightTheme.BLACK)
+    var drawerMode: DrawerMode by enumPref(R.string.drawer_mode_key, DrawerMode.PUSH)
+    var drawerWidthPercent: Int by intPref(R.string.drawer_width_percent_key, DrawerMode.DEFAULT_PCT)
 
     //endregion
 

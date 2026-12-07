@@ -113,6 +113,19 @@ class HeaderFragment : SettingsFragment() {
                 }
 
                 index(R.xml.preferences_appearance)
+                val drawerItems =
+                    listOf(
+                        R.string.drawer_settings_key to CommonString.drawer_settings_title,
+                        R.string.drawer_mode_key to CommonString.drawer_style_title,
+                        R.string.drawer_width_percent_key to CommonString.drawer_width_title,
+                    )
+                for ((key, title) in drawerItems) {
+                    indexItem()
+                        .withKey(activity.getString(key))
+                        .withTitle(activity.getString(title))
+                        .withResId(R.xml.preferences_appearance)
+                        .addBreadcrumb(TR.preferencesAppearance())
+                }
                 if (!Prefs.isNewStudyScreenEnabled) {
                     index(R.xml.preferences_custom_buttons)
                         .addBreadcrumb(TR.preferencesAppearance())
@@ -266,7 +279,8 @@ class HeaderFragment : SettingsFragment() {
                 is SyncSettingsFragment, is CustomSyncServerSettingsFragment -> R.string.pref_sync_screen_key
                 is NotificationsSettingsFragment -> R.string.pref_notifications_screen_key
                 is ScheduleRemindersFragment -> R.string.pref_review_reminders_screen_key
-                is AppearanceSettingsFragment, is CustomButtonsSettingsFragment -> R.string.pref_appearance_screen_key
+                is AppearanceSettingsFragment, is CustomButtonsSettingsFragment, is DrawerSettingsFragment ->
+                    R.string.pref_appearance_screen_key
                 is ControlsSettingsFragment -> R.string.pref_controls_screen_key
                 is AccessibilitySettingsFragment -> R.string.pref_accessibility_screen_key
                 is BackupLimitsSettingsFragment -> R.string.pref_backup_limits_screen_key
