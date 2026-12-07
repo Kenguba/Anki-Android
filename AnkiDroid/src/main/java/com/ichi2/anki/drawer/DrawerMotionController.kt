@@ -82,15 +82,15 @@ class DrawerMotionController(
             pageX = if (mode == DrawerMode.OVERLAY) 0f else width * progress
             pageScale =
                 1 - fraction *
-                    (
-                        if (mode == DrawerMode.OVERLAY) {
-                            .022f
-                        } else if (mode == DrawerMode.PUSH) {
-                            .028f
-                        } else {
-                            0f
-                        }
-                    )
+                (
+                    if (mode == DrawerMode.OVERLAY) {
+                        .022f
+                    } else if (mode == DrawerMode.PUSH) {
+                        .028f
+                    } else {
+                        0f
+                    }
+                )
             menuX = -width * (1 - progress)
             menuY = 0f
             menuScale = 1f
@@ -193,7 +193,14 @@ class DrawerMotionController(
         open: Boolean,
         completion: Runnable?,
     ) {
-        val velocity = if (running) spring.velocity else if (open) .8f else -.8f
+        val velocity =
+            if (running) {
+                spring.velocity
+            } else if (open) {
+                .8f
+            } else {
+                -.8f
+            }
         settle(if (open) limit else 0f, velocity, completion)
     }
 
@@ -285,7 +292,14 @@ class DrawerMotionController(
             samples = 0
             downX = event.x
             downY = event.y
-            downTarget = if (preview) spring.position else if (open) limit else 0f
+            downTarget =
+                if (preview) {
+                    spring.position
+                } else if (open) {
+                    limit
+                } else {
+                    0f
+                }
             rawStart = unRubber(spring.position, limit, stretch, coefficient)
             downVelocity = spring.velocity
             heldAnimation = running && eligible
@@ -354,7 +368,7 @@ class DrawerMotionController(
                 listener.onRelease(target)
                 settle(if (target) limit else 0f, velocity, null)
             } else {
-                consumed = preview && !eligible || eligible && event.eventTime < suppressClickUntil
+                consumed = (preview && !eligible) || (eligible && event.eventTime < suppressClickUntil)
                 if (heldAnimation) settle(downTarget, downVelocity, null)
             }
             pointer = -1

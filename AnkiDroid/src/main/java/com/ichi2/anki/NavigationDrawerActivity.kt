@@ -275,7 +275,14 @@ abstract class NavigationDrawerActivity(
         val browserLabel = getString(CommonString.card_browser)
         bindRow(container, R.id.drawer_item_browser, R.id.nav_browser, R.drawable.ic_flashcard_black, browserLabel, true)
         bindRow(container, R.id.drawer_item_stats, R.id.nav_stats, R.drawable.ic_bar_chart_black, TR.statisticsTitle(), true)
-        bindRow(container, R.id.nav_drawer_settings, R.id.nav_drawer_settings, R.drawable.ic_tune_white, getString(CommonR.string.drawer_settings_title), false)
+        bindRow(
+            container,
+            R.id.nav_drawer_settings,
+            R.id.nav_drawer_settings,
+            R.drawable.ic_tune_white,
+            getString(CommonR.string.drawer_settings_title),
+            false,
+        )
         bindRow(container, R.id.nav_settings, R.id.nav_settings, R.drawable.ic_settings_black, getString(CommonString.settings), false)
         bindRow(container, R.id.nav_help, R.id.nav_help, R.drawable.ic_help_black, getString(CommonString.help), false)
     }
@@ -303,7 +310,11 @@ abstract class NavigationDrawerActivity(
                         super.onInitializeAccessibilityNodeInfo(host, info)
                         info.isCheckable = true
                         info.setChecked(
-                            if (host.isSelected) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE,
+                            if (host.isSelected) {
+                                AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
+                            } else {
+                                AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
+                            },
                         )
                     }
                 },

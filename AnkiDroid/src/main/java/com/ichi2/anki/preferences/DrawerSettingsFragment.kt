@@ -27,13 +27,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.DeckPicker
@@ -109,7 +109,21 @@ class DrawerSettingsFragment : Fragment() {
         slider = RatioSlider(context)
         stage.addView(slider, FrameLayout.LayoutParams(-1, dp(48), Gravity.BOTTOM))
         preview.setProgressListener { slider.invalidate() }
-        content.addView(stage, LinearLayout.LayoutParams(-1, dp(if (sh <= 740) 242 else if (narrow) 250 else 258)))
+        content.addView(
+            stage,
+            LinearLayout.LayoutParams(
+                -1,
+                dp(
+                    if (sh <= 740) {
+                        242
+                    } else if (narrow) {
+                        250
+                    } else {
+                        258
+                    },
+                ),
+            ),
+        )
         val hint = text("↔ " + getString(CommonR.string.drawer_live_preview_hint), 12, DrawerPalette.MUTED, false)
         val hintText = SpannableString(hint.text)
         hintText.setSpan(RelativeSizeSpan(19f / 12), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -216,9 +230,13 @@ class DrawerSettingsFragment : Fragment() {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = "android.widget.RadioButton"
                     info.isCheckable = true
-                    AccessibilityNodeInfoCompat.wrap(info).setChecked(
-                        if (selected == mode) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE,
-                    )
+                    val checkedState =
+                        if (selected == mode) {
+                            AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
+                        } else {
+                            AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
+                        }
+                    AccessibilityNodeInfoCompat.wrap(info).setChecked(checkedState)
                 }
             }
         val miniature = DrawerPreviewView(context, false)
@@ -339,8 +357,7 @@ class DrawerSettingsFragment : Fragment() {
 
         private fun thumbX(): Float = left() + (right() - left()) * value / 100f
 
-        private fun percent(x: Float): Int =
-            (DrawerMotionController.clamp((x - left()) / (right() - left()), 0f, 1f) * 100).roundToInt()
+        private fun percent(x: Float): Int = (DrawerMotionController.clamp((x - left()) / (right() - left()), 0f, 1f) * 100).roundToInt()
 
         override fun onDraw(canvas: Canvas) {
             val y = height / 2f
@@ -582,7 +599,14 @@ class DrawerSettingsFragment : Fragment() {
             brush.strokeWidth = dp(1).toFloat()
             brush.color = DrawerPalette.color(panelContext, if (selected) DrawerPalette.BLUE else DrawerPalette.LINE)
             if (selected && !button) {
-                brush.setShadowLayer(dp(3).toFloat(), 0f, 0f, (DrawerPalette.color(panelContext, DrawerPalette.BLUE) and 0xffffff) or 0x65000000)
+                brush
+                    .setShadowLayer(
+                        dp(3).toFloat(),
+                        0f,
+                        0f,
+                        (DrawerPalette.color(panelContext, DrawerPalette.BLUE) and 0xffffff) or
+                            0x65000000,
+                    )
             }
             canvas.drawRoundRect(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset, radius, radius, brush)
             brush.clearShadowLayer()

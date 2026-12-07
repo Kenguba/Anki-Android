@@ -16,9 +16,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.settings.enums.DrawerMode
 import kotlin.math.max
+import com.ichi2.anki.common.android.R as CommonR
 
 /**
  * Lightweight native scene: no query, clipboard, WebView, or second physics engine.
@@ -255,13 +255,29 @@ class DrawerPreviewView(
         val inset = if (c.screenWidthDp <= 365) 12f else 14f
         val width =
             if (interactive) {
-                (if (c.screenHeightDp <= 740) 153 else if (c.screenWidthDp <= 365) 162 else 174) * density
+                val base =
+                    if (c.screenHeightDp <= 740) {
+                        153
+                    } else if (c.screenWidthDp <= 365) {
+                        162
+                    } else {
+                        174
+                    }
+                base * density
             } else {
                 w - inset * density
             }
         val height =
             if (interactive) {
-                (if (c.screenHeightDp <= 740) 154 else if (c.screenWidthDp <= 365) 164 else 173) * density
+                val base =
+                    if (c.screenHeightDp <= 740) {
+                        154
+                    } else if (c.screenWidthDp <= 365) {
+                        164
+                    } else {
+                        173
+                    }
+                base * density
             } else {
                 h - inset * density
             }
@@ -424,7 +440,16 @@ class DrawerPreviewView(
         paint.color = if (DrawerPalette.isDark(context)) 0x18bdd3ef else 0x408aa3c4
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = density
-        canvas.drawRoundRect(density / 2, density / 2, getWidth() - density / 2, getHeight() - density / 2, 11 * density, 11 * density, paint)
+        canvas
+            .drawRoundRect(
+                density / 2,
+                density / 2,
+                getWidth() - density / 2,
+                getHeight() - density / 2,
+                11 * density,
+                11 * density,
+                paint,
+            )
         paint.style = Paint.Style.FILL
         canvas.save()
         canvas.clipPath(clip)
@@ -451,7 +476,14 @@ class DrawerPreviewView(
         paint.shader = thumbnailLines
         for (i in 0 until 3) {
             val y = (height - 27 * density) / 2 + i * 11 * density
-            val fraction = if (i == 0) .64f else if (i == 1) .55f else .47f
+            val fraction =
+                if (i == 0) {
+                    .64f
+                } else if (i == 1) {
+                    .55f
+                } else {
+                    .47f
+                }
             canvas.drawRoundRect(left, y, left + available * fraction, y + 5 * density, 10 * density, 10 * density, paint)
         }
         canvas.restore()
@@ -554,7 +586,15 @@ class DrawerPreviewView(
             }
             paint.color = if (DrawerPalette.isDark(context)) 0xff91a9c6.toInt() else 0xff95b0d2.toInt()
             val left = if (interactive) 31 * density else travel * .18f
-            val right = travel * (if (i == 2) .77f else if (i == 4) .66f else .60f)
+            val factor =
+                if (i == 2) {
+                    .77f
+                } else if (i == 4) {
+                    .66f
+                } else {
+                    .60f
+                }
+            val right = travel * factor
             canvas.drawRoundRect(
                 left + shift,
                 y + rowHeight * .4f,

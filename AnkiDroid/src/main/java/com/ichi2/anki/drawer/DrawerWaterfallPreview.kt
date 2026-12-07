@@ -359,8 +359,9 @@ class DrawerWaterfallPreview(
                 val dist = y - 94
                 val sy = (92 - dist * 1.25f + worldBottom) * scale
                 if (sy >= 0 && sy < back.height - 2) {
-                    val drift = sin(y * .28f - t * 1.8f) * (1.5f + dist * .03f) +
-                        (NOISE.fast(y * .14 - t * .25, t * .18) - .5f) * 7
+                    val drift =
+                        sin(y * .28f - t * 1.8f) * (1.5f + dist * .03f) +
+                            (NOISE.fast(y * .14 - t * .25, t * .18) - .5f) * 7
                     val fade = (1 - smooth(124f, 264f, y)) * .18f
                     source.set(0, sy.toInt(), back.width, min(back.height, sy.toInt() + 2))
                     destination.set(-280 + drift, y, 280 + drift, y + step + .25f)
@@ -460,8 +461,16 @@ class DrawerWaterfallPreview(
             // Opaque multiply filters preserve the forest's colors and alpha.
             private val FILTERS =
                 intArrayOf(
-                    0xff515b73.toInt(), 0xff454d63.toInt(), 0xff8a95a4.toInt(), 0xfffff9f0.toInt(), 0xfff7f7f7.toInt(),
-                    0xffffffff.toInt(), 0xfffffcf8.toInt(), 0xffd5cdc9.toInt(), 0xff66718b.toInt(), 0xff515b73.toInt(),
+                    0xff515b73.toInt(),
+                    0xff454d63.toInt(),
+                    0xff8a95a4.toInt(),
+                    0xfffff9f0.toInt(),
+                    0xfff7f7f7.toInt(),
+                    0xffffffff.toInt(),
+                    0xfffffcf8.toInt(),
+                    0xffd5cdc9.toInt(),
+                    0xff66718b.toInt(),
+                    0xff515b73.toInt(),
                 )
 
             fun tintAt(hourIn: Float): Int {
