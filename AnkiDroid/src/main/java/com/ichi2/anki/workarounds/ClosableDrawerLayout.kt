@@ -32,6 +32,7 @@ class ClosableDrawerLayout : DrawerLayout {
     private var glowShader: Shader? = null
     private var pullGlow = 0f
     private var pullDragging = false
+    private var prevOffset = 0f
     private val zone = Rect()
 
     constructor(context: Context) : super(context)
@@ -39,7 +40,6 @@ class ClosableDrawerLayout : DrawerLayout {
     constructor(context: Context, attrs: AttributeSet?, defStyle: Int) : super(context, attrs, defStyle)
 
     init {
-        widenPullZone()
         addDrawerListener(
             object : SimpleDrawerListener() {
                 override fun onDrawerStateChanged(newState: Int) {
@@ -48,7 +48,9 @@ class ClosableDrawerLayout : DrawerLayout {
                 }
 
                 override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
-                    if (pullDragging) setPullGlow((slideOffset * 3f).coerceAtMost(1f) * (1f - slideOffset))
+                    val glow = if (slideOffset >= prevOffset) (slideOffset * 3f).coerceAtMost(1f) * (1f - slideOffset) else 0f
+                    if (pullDragging) setPullGlow(glow)
+                    prevOffset = slideOffset
                 }
             },
         )
@@ -74,24 +76,24 @@ class ClosableDrawerLayout : DrawerLayout {
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
+        widenPullZone()
         // Claim the pull zone back from the system back gesture.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-            if (rtl) zone.set(width - pullZonePx, 0, width, height) else zone.set(0, 0, pullZonePx, height)
-            systemGestureExclusionRects = listOf(zone)
+            val top = (height - 200 * resources.displayMetrics.density).toInt()
+            if (rtl) zone.set(width - pullZonePx, top, width, height) else zone.set(0, top, pullZonePx, height)
+            systemGestureExclusionRects = if (getDrawerLockMode(Gravity.START) == LOCK_MODE_LOCKED_CLOSED) emptyList() else listOf(zone)
         }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         val base = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, Color.TRANSPARENT)
-        val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val x0 = if (rtl) w.toFloat() else 0f
         glowShader =
             LinearGradient(
-                x0,
                 0f,
-                if (rtl) x0 - glowBand else glowBand,
+                0f,
+                glowBand,
                 0f,
                 ColorUtils.setAlphaComponent(base, 128),
                 ColorUtils.setAlphaComponent(base, 0),
@@ -99,14 +101,20 @@ class ClosableDrawerLayout : DrawerLayout {
             )
     }
 
-    override fun dispatchDraw(canvas: Canvas) {
-        super.dispatchDraw(canvas)
-        val shader = glowShader
-        if (pullGlow > 0f && shader != null) {
-            glowPaint.shader = shader
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean =
+        super.drawChild(canvas, child, drawingTime).also { if (!isDrawerView(child)) drawGlow(canvas) }
+
+    private fun drawGlow(canvas: Canvas) {
+        if (pullGlow > 0f) {
+            glowPaint.shader = glowShader ?: return
             glowPaint.alpha = (pullGlow * 255).toInt()
-            val x0 = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) width - glowBand else 0f
-            canvas.drawRect(x0, 0f, x0 + glowBand, height.toFloat(), glowPaint)
+            canvas.save()
+            if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                canvas.translate(width.toFloat(), 0f)
+                canvas.scale(-1f, 1f)
+            }
+            canvas.drawRect(0f, 0f, glowBand, height.toFloat(), glowPaint)
+            canvas.restore()
         }
     }
 
