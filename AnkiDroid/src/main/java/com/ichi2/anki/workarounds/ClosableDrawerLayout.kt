@@ -32,6 +32,7 @@ class ClosableDrawerLayout : DrawerLayout {
     private var glowShader: Shader? = null
     private var pullGlow = 0f
     private var pullDragging = false
+    private val zone = Rect()
 
     constructor(context: Context) : super(context)
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
@@ -76,7 +77,7 @@ class ClosableDrawerLayout : DrawerLayout {
         // Claim the pull zone back from the system back gesture.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-            val zone = if (rtl) Rect(width - pullZonePx, 0, width, height) else Rect(0, 0, pullZonePx, height)
+            if (rtl) zone.set(width - pullZonePx, 0, width, height) else zone.set(0, 0, pullZonePx, height)
             systemGestureExclusionRects = listOf(zone)
         }
     }
