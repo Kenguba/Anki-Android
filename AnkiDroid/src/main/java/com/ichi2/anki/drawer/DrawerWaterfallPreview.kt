@@ -142,7 +142,7 @@ class DrawerWaterfallPreview(
         var time = (elapsed + (if (running && animated) SystemClock.uptimeMillis() - started else 0)) / 1000f
         if (running) time = floor(time * 30) / 30
         paint.color = 0xffffffff.toInt()
-        canvas.drawBitmap(back!!, 0f, 0f, paint)
+        canvas.drawBitmap(back, 0f, 0f, paint)
         canvas.save()
         canvas.clipRect(0f, 0f, width, height)
         canvas.translate(width / 2, height / 2)
@@ -258,7 +258,7 @@ class DrawerWaterfallPreview(
                     y3d[i] = pow(z, .52) * 26
                     depth[i] = clamp((wy - 92) / 310)
                     u[i] = (wx + 8) / (165 * (.52f + z * .58f))
-                    radial[i] = (hypot((wx + 4) * .15f, maxOf(0f, wy - 92) * .95f) * .14f).toFloat()
+                    radial[i] = hypot((wx + 4) * .15f, maxOf(0f, wy - 92) * .95f) * .14f
                     val dx = (wx - (-4 + z * 14)) / (158 + z * 130)
                     plume[i] = min(1.1f, (exp(-dx * dx * 1.04) * exp(-z * 1.6)).toFloat())
                 }

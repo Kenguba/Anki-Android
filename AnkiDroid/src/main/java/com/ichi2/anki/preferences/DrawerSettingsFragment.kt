@@ -27,6 +27,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -215,7 +216,9 @@ class DrawerSettingsFragment : Fragment() {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = "android.widget.RadioButton"
                     info.isCheckable = true
-                    info.isChecked = selected == mode
+                    AccessibilityNodeInfoCompat.wrap(info).setChecked(
+                        if (selected == mode) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE,
+                    )
                 }
             }
         val miniature = DrawerPreviewView(context, false)
@@ -491,9 +494,9 @@ class DrawerSettingsFragment : Fragment() {
         override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
             super.onInitializeAccessibilityNodeInfo(info)
             info.className = "android.widget.SeekBar"
-            info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0f, 100f, value.toFloat())
-            info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+            info.rangeInfo = AccessibilityNodeInfo.RangeInfo(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, 0f, 100f, value.toFloat())
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
             if (Build.VERSION.SDK_INT >= 24) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS)
         }
 

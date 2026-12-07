@@ -15,6 +15,7 @@ import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.settings.enums.DrawerMode
 import kotlin.math.max
@@ -87,19 +88,19 @@ class DrawerPreviewView(
             DrawerMotionController(
                 this,
                 object : DrawerMotionController.Listener {
-                    override fun onProgress(value: Float) {
+                    override fun onProgress(progress: Float) {
                         val wf = waterfall
                         if (wf != null && !touching) {
                             if (motion.isRunning()) wf.pause() else wf.resume()
                         }
                         invalidate()
-                        progressListener?.changed(progress())
+                        progressListener?.changed(this@DrawerPreviewView.progress())
                     }
 
                     override fun onDragStart() {}
 
-                    override fun onRelease(expanded: Boolean) {
-                        open = expanded
+                    override fun onRelease(open: Boolean) {
+                        this@DrawerPreviewView.open = open
                     }
                 },
             )
@@ -603,7 +604,9 @@ class DrawerPreviewView(
         if (interactive) {
             info.className = "android.widget.Button"
             info.isCheckable = true
-            info.isChecked = open
+            AccessibilityNodeInfoCompat.wrap(info).setChecked(
+                if (open) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE,
+            )
         }
     }
 
