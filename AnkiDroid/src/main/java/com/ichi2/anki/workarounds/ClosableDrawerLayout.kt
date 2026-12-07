@@ -121,8 +121,7 @@ class ClosableDrawerLayout : DrawerLayout {
         canvas: Canvas,
         child: View,
         drawingTime: Long,
-    ): Boolean =
-        super.drawChild(canvas, child, drawingTime).also { if (!isDrawerView(child)) drawGlow(canvas) }
+    ): Boolean = super.drawChild(canvas, child, drawingTime).also { if (!isDrawerView(child)) drawGlow(canvas) }
 
     private fun drawGlow(canvas: Canvas) {
         if (pullGlow > 0f) {
