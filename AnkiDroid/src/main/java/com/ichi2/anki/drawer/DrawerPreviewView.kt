@@ -44,6 +44,7 @@ class DrawerPreviewView(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val phone = RectF()
     private val clip = Path()
+    private val pageClip = Path()
     private val geometry = DrawerMotionController.Geometry()
     private val motion: DrawerMotionController
     private var mode = DrawerMode.FULL_PAGE
@@ -507,15 +508,23 @@ class DrawerPreviewView(
         val shift = geometry.pageX - if (mode == DrawerMode.PUSH) (1 - geometry.pageScale) * phone.width() / 2 else 0f
         canvas.withTranslation(shift, 0f) {
             val density = this@DrawerPreviewView.density
-            val pivotX = if (mode == DrawerMode.FULL_PAGE) phone.width() else phone.width() / 2
+            val pivotX = if (mode == DrawerMode.FULL_PAGE) 0f else phone.width() / 2
             canvas.scale(geometry.pageScale, geometry.pageScale, pivotX, phone.height() / 2)
-            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 18 * density * geometry.fraction
+            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 18 * density * scale * geometry.fraction
             paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
             canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)
             paint.color = DrawerPalette.color(context, DrawerPalette.PAPER)
             canvas.drawRoundRect(0f, 0f, phone.width(), phone.height(), radius, radius, paint)
             val wf = waterfall
-            if (interactive && wf != null) wf.draw(canvas, phone.width(), phone.height())
+            if (interactive && wf != null) {
+                if (radius > 0f) {
+                    pageClip.reset()
+                    pageClip.addRoundRect(0f, 0f, phone.width(), phone.height(), radius, radius, Path.Direction.CW)
+                    canvas.withClip(pageClip) { wf.draw(canvas, phone.width(), phone.height()) }
+                } else {
+                    wf.draw(canvas, phone.width(), phone.height())
+                }
+            }
             if (interactive) {
                 paint.color = 0xfff4f6fd.toInt()
                 paint.textSize = 9 * density
@@ -551,7 +560,7 @@ class DrawerPreviewView(
             canvas.clipRect(0f, 0f, travel, phone.height())
             paint.color = 0xffffffff.toInt()
             paint.shader = menuGradient
-            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 8 * density
+            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 8 * density * scale
             canvas.drawRoundRect(0f, 0f, travel, phone.height(), radius, radius, paint)
             paint.shader = null
             if (interactive) {
