@@ -35,12 +35,12 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.R
 import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.themes.Themes
@@ -96,7 +96,7 @@ class NestedOverflowPopup(
             outlineProvider = ViewOutlineProvider.BACKGROUND
             clipToOutline = true
             isFocusableInTouchMode = true
-            addView(scroller, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(scroller, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
 
     @VisibleForTesting
@@ -178,7 +178,7 @@ class NestedOverflowPopup(
         scroller.scrollTo(0, 0)
         var restored: View? = null
         if (stack.size > 1) {
-            val back = row(page.title.orEmpty(), res(R.drawable.ic_baseline_chevron_left_24), null, true)
+            val back = row(page.title ?: "", res(R.drawable.ic_baseline_chevron_left_24), null, true)
             back.contentDescription = if (page.title.isNullOrEmpty()) upDesc else "$upDesc, ${page.title}"
             back.setOnClickListener { handleBack() }
             list.addView(back)
@@ -295,7 +295,7 @@ class NestedOverflowPopup(
         fun attach(
             activity: ComponentActivity,
             toolbar: Toolbar,
-            drawerLayout: DrawerLayout? = null,
+            drawerLayout: SpringDrawerLayout? = null,
             onBeforeShow: (() -> Unit)? = null,
         ): NestedOverflowPopup {
             val popup = NestedOverflowPopup(activity, onBeforeShow = onBeforeShow)
@@ -317,10 +317,27 @@ class NestedOverflowPopup(
             }
 
             val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }
+            val previousListener = drawerLayout?.drawerListener
             val dl =
-                object : DrawerLayout.SimpleDrawerListener() {
-                    override fun onDrawerStateChanged(newState: Int) {
-                        if (newState != DrawerLayout.STATE_IDLE) popup.dismiss()
+                object : SpringDrawerLayout.DrawerListener {
+                    override fun onDrawerSlide(
+                        drawerView: View,
+                        slideOffset: Float,
+                    ) {
+                        previousListener?.onDrawerSlide(drawerView, slideOffset)
+                    }
+
+                    override fun onDrawerOpened(drawerView: View) {
+                        previousListener?.onDrawerOpened(drawerView)
+                    }
+
+                    override fun onDrawerClosed(drawerView: View) {
+                        previousListener?.onDrawerClosed(drawerView)
+                    }
+
+                    override fun onDrawerActiveChanged(active: Boolean) {
+                        previousListener?.onDrawerActiveChanged(active)
+                        if (active) popup.dismiss()
                     }
                 }
             val lo =
@@ -329,12 +346,12 @@ class NestedOverflowPopup(
                     if (e == Lifecycle.Event.ON_DESTROY) popup.detach()
                 }
             toolbar.addOnLayoutChangeListener(ll)
-            drawerLayout?.addDrawerListener(dl)
+            if (drawerLayout != null) drawerLayout.drawerListener = dl
             activity.lifecycle.addObserver(lo)
             popup.onDetach = {
                 bound = null
                 toolbar.removeOnLayoutChangeListener(ll)
-                drawerLayout?.removeDrawerListener(dl)
+                if (drawerLayout?.drawerListener === dl) drawerLayout.drawerListener = previousListener
                 activity.lifecycle.removeObserver(lo)
             }
             rebind()
