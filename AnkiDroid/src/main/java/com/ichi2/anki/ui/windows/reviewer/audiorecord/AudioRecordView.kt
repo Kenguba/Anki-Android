@@ -25,12 +25,13 @@ import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.animation.AnimationUtils
-import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.TypedValueCompat
 import androidx.core.view.isVisible
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.ichi2.anki.R
+import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.compat.CompatHelper
 import com.ichi2.anki.compat.USAGE_TOUCH
 import com.ichi2.anki.databinding.ViewAudioRecordBinding
@@ -146,7 +147,8 @@ class AudioRecordView : ConstraintLayout {
                             .animate()
                             .scaleX(1.25f)
                             .scaleY(1.25f)
-                            .setDuration(150)
+                            .setDuration(if (Animations.areAnimationsEnabled(context)) 150 else 0)
+                            .setInterpolator(FastOutSlowInInterpolator())
                             .start()
                         return true
                     }
@@ -276,18 +278,21 @@ class AudioRecordView : ConstraintLayout {
     }
 
     private fun showCancelAndLockSliders() {
+        val anim = Animations.areAnimationsEnabled(context)
         binding.recordButton
             .animate()
             .scaleX(1.8f)
             .scaleY(1.8f)
-            .setDuration(200)
+            .setDuration(if (anim) 200 else 0)
             .setInterpolator(OvershootInterpolator())
             .start()
 
         binding.layoutLock.visibility = VISIBLE
         binding.layoutSlideCancel.visibility = VISIBLE
-        binding.lockArrowIcon.startAnimation(animJumpFast)
-        binding.lockIcon.startAnimation(animJump)
+        if (anim) {
+            binding.lockArrowIcon.startAnimation(animJumpFast)
+            binding.lockIcon.startAnimation(animJump)
+        }
     }
 
     /**
@@ -308,7 +313,7 @@ class AudioRecordView : ConstraintLayout {
         setRecordDisplayVisibility(true)
 
         binding.recordingDisplayIcon.setColorFilter(recordEnabledColor)
-        binding.recordingDisplayIcon.startAnimation(animBlink)
+        if (Animations.areAnimationsEnabled(context)) binding.recordingDisplayIcon.startAnimation(animBlink)
 
         binding.chronometer.base = if (chronometerBase > 0) chronometerBase else SystemClock.elapsedRealtime()
         binding.chronometer.isEnabled = true
@@ -367,7 +372,7 @@ class AudioRecordView : ConstraintLayout {
         binding.recordButton.setOnClickListener(null)
         binding.recordButton.setOnTouchListener(gestureListener)
 
-        if (animate) {
+        if (animate && Animations.areAnimationsEnabled(context)) {
             binding.recordButton
                 .animate()
                 .scaleX(1f)
@@ -375,7 +380,7 @@ class AudioRecordView : ConstraintLayout {
                 .translationX(0f)
                 .translationY(0f)
                 .setDuration(100)
-                .setInterpolator(LinearInterpolator())
+                .setInterpolator(FastOutSlowInInterpolator())
                 .start()
         } else {
             binding.recordButton.animate().cancel()

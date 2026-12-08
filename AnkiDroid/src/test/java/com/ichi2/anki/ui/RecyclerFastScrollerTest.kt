@@ -56,6 +56,15 @@ class RecyclerFastScrollerTest {
 
         assertThat(list.isScrollerHidden, equalTo(true))
     }
+
+    @Test
+    fun `show while laid out updates handle without requesting layout`() {
+        val list = FastScrollerTestList(evenRows(200))
+        list.triggerScrollShow()
+
+        assertThat(list.isLayoutRequested, equalTo(false))
+        assertThat(list.isScrollerHidden, equalTo(false))
+    }
 }
 
 private const val ROW_HEIGHT = 150
@@ -87,6 +96,8 @@ private class FastScrollerTestList(
 
     val isScrollerHidden: Boolean get() = scroller.translationX == scroller.hiddenTranslationX.toFloat()
 
+    val isLayoutRequested: Boolean get() = scroller.isLayoutRequested
+
     init {
         scroller.attachRecyclerView(recyclerView)
         activity.setContentView(root, ViewGroup.LayoutParams(WIDTH, HEIGHT))
@@ -101,6 +112,11 @@ private class FastScrollerTestList(
     }
 
     fun release() = touch(MotionEvent.ACTION_UP, fingerY)
+
+    fun triggerScrollShow() {
+        scroller.show(true)
+        showNextFrame()
+    }
 
     fun waitPastAutoHide() = shadowOf(Looper.getMainLooper()).idleFor(AUTO_HIDE_WAIT)
 

@@ -160,7 +160,7 @@ class DeckHierarchyLinesDecoration(
         val isAnimating = parent.itemAnimator?.isRunning ?: false
 
         // Create a layer to prevent alpha compounding of overlapping lines during animations
-        val saveCount = c.saveLayer(0f, 0f, parent.width.toFloat(), parent.height.toFloat(), layerPaint)
+        val saveCount = if (isAnimating) c.saveLayer(0f, 0f, parent.width.toFloat(), parent.height.toFloat(), layerPaint) else -1
 
         // Loop to draw the lines
         for (j in visibleViews.indices) {
@@ -179,7 +179,7 @@ class DeckHierarchyLinesDecoration(
             )
         }
 
-        c.restoreToCount(saveCount)
+        if (saveCount >= 0) c.restoreToCount(saveCount)
     }
 
     private fun drawLinesForView(
@@ -202,7 +202,7 @@ class DeckHierarchyLinesDecoration(
             } else {
                 1f
             }
-        paint.alpha = (255 * viewAlpha * heightRatio).toInt().coerceIn(0, 255)
+        paint.alpha = ((if (isAnimating) 255 else targetAlpha) * viewAlpha * heightRatio).toInt().coerceIn(0, 255)
 
         val depth = node.depth
 

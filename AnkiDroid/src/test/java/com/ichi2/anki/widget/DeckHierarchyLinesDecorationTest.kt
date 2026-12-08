@@ -61,6 +61,29 @@ class DeckHierarchyLinesDecorationTest : RobolectricTest() {
         }
     }
 
+    @Test
+    fun `stationary draw skips saveLayer and folds targetAlpha into paint`() {
+        val math = addDeck("Math")
+        addDeck("Math::Algebra")
+
+        withDeckPicker(deckCount = 0) { deckPicker ->
+            val list = deckPicker.deckPickerBinding.decks
+            list.itemAnimator = null
+            val deckAdapter = deckPicker.deckAdapter
+            deckPicker.viewModel.toggleDeckExpand(math)
+            advanceRobolectricLooperUntil(lazyMessage = { "Math was not expanded" }) {
+                deckAdapter.currentList.any { it.depth == 1 } && list.childCount == deckAdapter.itemCount
+            }
+            val decoration = DeckHierarchyLinesDecoration(deckPicker, deckAdapter)
+            val canvas = RecordingCanvas(createBitmap(list.width, list.height))
+            decoration.onDrawOver(canvas, list, RecyclerView.State())
+
+            assertEquals(0, canvas.saveLayerCalls)
+            assertTrue(canvas.drawnAlphas.isNotEmpty())
+            assertTrue(canvas.drawnAlphas.all { it in 1..60 })
+        }
+    }
+
     /** The lines and the bounds of the paths [this] draws over [list]. */
     private fun DeckHierarchyLinesDecoration.recordDrawing(list: RecyclerView): List<Segment> {
         val canvas = RecordingCanvas(createBitmap(list.width, list.height))
@@ -81,6 +104,19 @@ class DeckHierarchyLinesDecorationTest : RobolectricTest() {
         bitmap: Bitmap,
     ) : Canvas(bitmap) {
         val segments = mutableListOf<Segment>()
+        var saveLayerCalls = 0
+        val drawnAlphas = mutableListOf<Int>()
+
+        override fun saveLayer(
+            left: Float,
+            top: Float,
+            right: Float,
+            bottom: Float,
+            paint: Paint?,
+        ): Int {
+            saveLayerCalls++
+            return super.saveLayer(left, top, right, bottom, paint)
+        }
 
         override fun drawLine(
             startX: Float,
@@ -89,6 +125,7 @@ class DeckHierarchyLinesDecorationTest : RobolectricTest() {
             stopY: Float,
             paint: Paint,
         ) {
+            drawnAlphas += paint.alpha
             segments += Segment(startX, startY, stopX, stopY)
         }
 
@@ -96,6 +133,7 @@ class DeckHierarchyLinesDecorationTest : RobolectricTest() {
             path: Path,
             paint: Paint,
         ) {
+            drawnAlphas += paint.alpha
             val bounds = RectF().also { path.computeBounds(it, true) }
             segments += Segment(bounds.left, bounds.top, bounds.right, bounds.bottom)
         }

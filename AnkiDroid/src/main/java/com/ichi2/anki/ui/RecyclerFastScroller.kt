@@ -62,6 +62,7 @@ import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
+import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.utils.ext.wholeAndFraction
 import com.ichi2.anki.utils.postDelayed
@@ -195,7 +196,7 @@ class RecyclerFastScroller
                                 hiddenTranslationX.toFloat(),
                             )
                         animator2.interpolator = FastOutLinearInInterpolator()
-                        animator2.setDuration(150)
+                        animator2.setDuration(if (animationsEnabled()) 150 else 0)
                         handle.isEnabled = false
                         animator!!.play(animator2)
                         animator!!.start()
@@ -280,43 +281,46 @@ class RecyclerFastScroller
          *
          * @param animate whether to animate showing the scroller
          */
-        fun show(animate: Boolean) {
-            requestLayout()
+        private var pendingShowAnimate = false
+        private val showRunnable =
+            Runnable {
+                if (hideOverride) return@Runnable
+                handle.isEnabled = true
+                if (pendingShowAnimate && animationsEnabled()) {
+                    if (!animatingIn && translationX != 0f) {
+                        if (animator != null && animator!!.isStarted) animator!!.cancel()
+                        animator = AnimatorSet()
+                        val animator =
+                            ObjectAnimator.ofFloat(this@RecyclerFastScroller, TRANSLATION_X, 0f)
+                        animator.interpolator = LinearOutSlowInInterpolator()
+                        animator.setDuration(100)
+                        animator.addListener(
+                            object : AnimatorListenerAdapter() {
+                                override fun onAnimationEnd(animation: Animator) {
+                                    super.onAnimationEnd(animation)
+                                    animatingIn = false
+                                }
+                            },
+                        )
+                        animatingIn = true
+                        this.animator!!.play(animator)
+                        this.animator!!.start()
+                    }
+                } else {
+                    translationX = 0f
+                }
+                postAutoHide()
+            }
 
-            post(
-                Runnable {
-                    if (hideOverride) {
-                        return@Runnable
-                    }
-                    handle.isEnabled = true
-                    if (animate) {
-                        if (!animatingIn && translationX != 0f) {
-                            if (animator != null && animator!!.isStarted) {
-                                animator!!.cancel()
-                            }
-                            animator = AnimatorSet()
-                            val animator =
-                                ObjectAnimator.ofFloat(this@RecyclerFastScroller, TRANSLATION_X, 0f)
-                            animator.interpolator = LinearOutSlowInInterpolator()
-                            animator.setDuration(100)
-                            animator.addListener(
-                                object : AnimatorListenerAdapter() {
-                                    override fun onAnimationEnd(animation: Animator) {
-                                        super.onAnimationEnd(animation)
-                                        animatingIn = false
-                                    }
-                                },
-                            )
-                            animatingIn = true
-                            this.animator!!.play(animator)
-                            this.animator!!.start()
-                        }
-                    } else {
-                        translationX = 0f
-                    }
-                    postAutoHide()
-                },
-            )
+        private fun animationsEnabled(): Boolean =
+            runCatching { Animations.areAnimationsEnabled(context) }
+                .getOrElse { Animations.areSystemAnimationsEnabled(context) }
+
+        fun show(animate: Boolean) {
+            if (isLaidOut) updateHandlePosition() else requestLayout()
+            pendingShowAnimate = animate
+            removeCallbacks(showRunnable)
+            post(showRunnable)
         }
 
         fun postAutoHide() {
@@ -416,20 +420,24 @@ class RecyclerFastScroller
             bottom: Int,
         ) {
             super.onLayout(changed, left, top, right, bottom)
-            if (recyclerView == null) return
-            attachAdapter(recyclerView!!.adapter)
+            updateHandlePosition()
+        }
 
-            val scrollOffset = recyclerView!!.computeVerticalScrollOffset() + appBarLayoutOffset
+        private fun updateHandlePosition() {
+            val rv = recyclerView ?: return
+            attachAdapter(rv.adapter)
+
+            val scrollOffset = rv.computeVerticalScrollOffset() + appBarLayoutOffset
             // The content range and the visible viewport come from the RecyclerView itself.
             // Sizing & positioning the handle against the viewport (rather than the track height)
             // keeps it proportional even when the track is shortened to clear the navigation bar,
             // so the handle reaches the bottom of the track exactly when the list reaches its end.
-            val verticalScrollRange = recyclerView!!.computeVerticalScrollRange()
-            val verticalScrollExtent = recyclerView!!.computeVerticalScrollExtent()
+            val verticalScrollRange = rv.computeVerticalScrollRange()
+            val verticalScrollExtent = rv.computeVerticalScrollExtent()
 
             // The track (bar) spans the full height, but the handle travels only the area above
             // handleBottomInset so it stays clear of the navigation bar / rounded corner.
-            val fullBarHeight = bar.height
+            val fullBarHeight = (height - paddingTop - paddingBottom).coerceAtLeast(0)
             val trackHeight = (fullBarHeight - handleBottomInset).coerceAtLeast(0)
             val maxScrollOffset = (verticalScrollRange - verticalScrollExtent).coerceAtLeast(1)
             val ratio = (scrollOffset.toFloat() / maxScrollOffset).coerceIn(0f, 1f)
