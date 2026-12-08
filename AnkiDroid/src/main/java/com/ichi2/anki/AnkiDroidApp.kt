@@ -15,6 +15,7 @@ import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
 import android.system.Os
 import android.webkit.CookieManager
 import androidx.annotation.VisibleForTesting
@@ -219,7 +220,6 @@ open class AnkiDroidApp :
             return
         }
         setupMainProcessMaintenance()
-        setupContextMenus()
 
         setup("makeBackendUsable") { makeBackendUsable(this) }
         setupNotifications()
@@ -235,7 +235,11 @@ open class AnkiDroidApp :
         val anki = AnkiContext.apply { setupAnkiBackend() }
         with(anki) { initializeAnkiDroidDirectory() }
         with(anki) { setupDayRollover() }
-        setupRecurringAlarms()
+        Looper.myQueue().addIdleHandler {
+            setupContextMenus()
+            setupRecurringAlarms()
+            false
+        }
 
         setupLifecycleLogging()
         setupActivityAgnosticDialogs()
@@ -378,7 +382,7 @@ open class AnkiDroidApp :
     private fun setupUsageAnalytics() {
         setup("setupUsageAnalytics") {
             // Analytics chains UncaughtExceptionHandlers, while ACRA does not, so initialize ACRA first.
-            initializeAnalytics()
+            initializeAnalytics(deferConfigure = true)
             // Install the filter last so it sanitizes exceptions before either reporting handler sees them.
             ThrowableFilterService.initialize()
         }

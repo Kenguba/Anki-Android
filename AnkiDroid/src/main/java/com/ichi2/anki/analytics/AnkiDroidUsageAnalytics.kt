@@ -6,6 +6,7 @@ package com.ichi2.anki.analytics
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Looper
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import com.criticalay.GoogleAnalytics
@@ -106,12 +107,24 @@ internal object AnkiDroidUsageAnalytics : UsageAnalytics {
      * reported to analytics. Populated during [initialize] from
      * [AnalyticsConstants.reportablePrefKeys].
      */
-    lateinit var reportablePreferences: Set<String>
+    @Volatile var reportablePreferences: Set<String> = emptySet()
         private set
 
-    fun initialize(context: Context) {
+    fun initialize(
+        context: Context,
+        deferConfigure: Boolean = false,
+    ) {
         Timber.i("AnkiDroidUsageAnalytics:: initialize()")
-        configure(context)
+        if (deferConfigure) {
+            val app = context.applicationContext as Application
+            analyticsContext = app
+            Looper.myQueue().addIdleHandler {
+                configure(app)
+                false
+            }
+        } else {
+            configure(context)
+        }
         AnalyticsExceptionHandler.install(this::sendAnalyticsException)
     }
 
@@ -285,7 +298,7 @@ internal object AnkiDroidUsageAnalytics : UsageAnalytics {
  * Initializes GA4 analytics and wires it up as the global [Analytics] implementation.
  */
 context(application: Application)
-fun initializeAnalytics() {
-    AnkiDroidUsageAnalytics.initialize(application)
+fun initializeAnalytics(deferConfigure: Boolean = false) {
+    AnkiDroidUsageAnalytics.initialize(application, deferConfigure)
     Analytics.setAnalytics(AnkiDroidUsageAnalytics)
 }
