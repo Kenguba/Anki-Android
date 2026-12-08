@@ -78,13 +78,14 @@ class DrawerSettingsFragment : Fragment() {
     private val checks = arrayOfNulls<TextView>(3)
     private val tagRows = arrayOfNulls<LinearLayout>(3)
     private val thumbnails = arrayOfNulls<DrawerPreviewView>(3)
-    private var statusBarWasVisible = true
+    private var statusBarWasVisible: Boolean? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
+        if (savedInstanceState?.containsKey(KEY_STATUS_BAR) == true) statusBarWasVisible = savedInstanceState.getBoolean(KEY_STATUS_BAR)
         val context = requireContext()
         selected = Prefs.drawerMode
         val config = resources.configuration
@@ -321,18 +322,25 @@ class DrawerSettingsFragment : Fragment() {
         slider.refresh()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        statusBarWasVisible?.let { outState.putBoolean(KEY_STATUS_BAR, it) }
+    }
+
     override fun onPause() {
         if (::slider.isInitialized) slider.cancel()
         if (::preview.isInitialized) preview.pause()
         if (::waterfall.isInitialized) waterfall.pause()
-        if (statusBarWasVisible) statusBarController().show(WindowInsetsCompat.Type.statusBars())
+        if (statusBarWasVisible == true) statusBarController().show(WindowInsetsCompat.Type.statusBars())
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
-        statusBarWasVisible =
-            ViewCompat.getRootWindowInsets(requireView())?.isVisible(WindowInsetsCompat.Type.statusBars()) != false
+        if (statusBarWasVisible == null) {
+            statusBarWasVisible =
+                ViewCompat.getRootWindowInsets(requireView())?.isVisible(WindowInsetsCompat.Type.statusBars()) != false
+        }
         statusBarController().hide(WindowInsetsCompat.Type.statusBars())
         if (::preview.isInitialized) {
             select(Prefs.drawerMode, false)
@@ -723,6 +731,8 @@ class DrawerSettingsFragment : Fragment() {
     }
 
     companion object {
+        private const val KEY_STATUS_BAR = "statusBarWasVisible"
+
         /** jpdict shows each mode's English name as the card caption in every locale. */
         private fun englishName(mode: DrawerMode): String =
             when (mode) {
