@@ -21,40 +21,9 @@ var resizeDone = false;
   image resizing and try again after we know the window has fully
   loaded with a method call initiated from Java (onPageFinished).
 */
+/* Add the "chrome" class so flashcard.css handles image sizing via pure CSS (minSdk 24 is always Chromium). */
 var resizeImages = function () {
-    if (navigator.userAgent.indexOf("Chrome") > -1) {
-        document.body.className = document.body.className + " chrome";
-    } else {
-        if (window.innerWidth === 0 || window.innerHeight === 0) {
-            return;
-        }
-        var maxWidth = window.innerWidth * 0.9;
-        var maxHeight = window.innerHeight * 0.9;
-        var ratio = 0;
-        var images = document.getElementsByTagName("img");
-        for (var i = 0; i < images.length; i++) {
-            var img = images[i];
-            var scale = 1;
-            var zoom = window.getComputedStyle(img).getPropertyValue("zoom");
-            if (!isNaN(zoom)) {
-                scale = zoom;
-            }
-            var width = img.width * scale;
-            var height = img.height * scale;
-            if (width > maxWidth) {
-                img.width = maxWidth;
-                img.height = height * (maxWidth / width);
-                width = img.width;
-                height = img.height;
-                img.style.zoom = 1;
-            }
-            if (height > maxHeight) {
-                img.width = width * (maxHeight / height);
-                img.height = maxHeight;
-                img.style.zoom = 1;
-            }
-        }
-    }
+    document.body.classList.add("chrome");
     resizeDone = true;
 };
 
@@ -157,7 +126,9 @@ var onPageFinished = function () {
     if (!resizeDone) {
         resizeImages();
         /* Re-anchor to answer after image resize since the point changes */
-        window.location.href = "#answer";
+        if (document.getElementById("answer")) {
+            window.location.href = "#answer";
+        }
     }
 
     var card = document.querySelector(".card");
@@ -192,7 +163,7 @@ var onPageFinished = function () {
                 typedElement.focus();
             }
         })
-        .then(_runHook(onShownHook));
+        .then(() => _runHook(onShownHook));
 };
 
 /* Add function 2 hook to function 1.

@@ -168,7 +168,6 @@ import com.ichi2.utils.title
 import com.ichi2.utils.usesDangerousScheme
 import com.squareup.seismic.ShakeDetector
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import java.io.File
 import java.io.UnsupportedEncodingException
@@ -1463,15 +1462,21 @@ abstract class AbstractFlashcardViewer :
     internal val isInNightMode: Boolean
         get() = Themes.isNightTheme
 
+    private var loadCardMediaJob: Job? = null
+
     private fun updateCard(content: RenderedCard) {
         Timber.d("updateCard()")
-        // TODO: This doesn't need to be blocking
-        runBlocking {
-            cardMediaPlayer.loadCardAvTags(currentCard!!)
-        }
+        val card = currentCard!!
         cardContent = content.html
         fillFlashcard()
-        playMedia(false) // Play media if appropriate
+        loadCardMediaJob?.cancel()
+        loadCardMediaJob =
+            launchCatchingTask {
+                cardMediaPlayer.loadCardAvTags(card)
+                if (currentCard?.id != card.id) return@launchCatchingTask
+                webView?.settings?.mediaPlaybackRequiresUserGesture = cardMediaPlayer.config?.autoplay != true
+                playMedia(false) // Play media if appropriate
+            }
     }
 
     /**
@@ -2674,7 +2679,7 @@ abstract class AbstractFlashcardViewer :
             Timber.d("Java onPageFinished triggered: %s", url)
             // onPageFinished will be called multiple times if the WebView redirects by setting window.location.href
             onPageFinishedCallback?.onPageFinished(view)
-            view.loadUrl("javascript:onPageFinished();")
+            view.evaluateJavascript("onPageFinished();", null)
             // focus keyboard automatically only when if it has inputTag and focus set to true
             val autoFocus = typeAnswer!!.useInputTag && typeAnswer!!.autoFocus
             if (autoFocus) {
