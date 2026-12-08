@@ -4,7 +4,8 @@
   ~ SPDX-FileCopyrightText: Copyright (C) 2008 The Android Open Source Project
   -->
 
-<set xmlns:android="http://schemas.android.com/apk/res/android" >
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
 
     <translate
         android:duration="300"
