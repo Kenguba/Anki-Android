@@ -85,7 +85,7 @@ class DrawerSettingsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        if (savedInstanceState?.containsKey(KEY_STATUS_BAR) == true) statusBarWasVisible = savedInstanceState.getBoolean(KEY_STATUS_BAR)
+        if (savedInstanceState?.containsKey(STATE_STATUS_BAR) == true) statusBarWasVisible = savedInstanceState.getBoolean(STATE_STATUS_BAR)
         val context = requireContext()
         selected = Prefs.drawerMode
         val config = resources.configuration
@@ -324,7 +324,7 @@ class DrawerSettingsFragment : Fragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        statusBarWasVisible?.let { outState.putBoolean(KEY_STATUS_BAR, it) }
+        statusBarWasVisible?.let { outState.putBoolean(STATE_STATUS_BAR, it) }
     }
 
     override fun onPause() {
@@ -731,7 +731,7 @@ class DrawerSettingsFragment : Fragment() {
     }
 
     companion object {
-        private const val KEY_STATUS_BAR = "statusBarWasVisible"
+        private const val STATE_STATUS_BAR = "statusBarWasVisible"
 
         /** jpdict shows each mode's English name as the card caption in every locale. */
         private fun englishName(mode: DrawerMode): String =
