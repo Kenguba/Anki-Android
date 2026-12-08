@@ -24,6 +24,18 @@ private fun Menu.itemsRecursive(): Sequence<MenuItem> =
         }
     }
 
+/** Returns visible non-action items at this [Menu] level without recursing into submenus. */
+fun Menu.visibleOverflowItems(): List<MenuItem> {
+    (this as? MenuBuilder)?.flagActionItems()
+    return buildList {
+        forEach { item ->
+            if (item.isVisible && (item as? MenuItemImpl)?.isActionButton != true) {
+                add(item)
+            }
+        }
+    }
+}
+
 private fun Menu.overflowItemsRecursive(): Sequence<MenuItem> =
     sequence {
         (this@overflowItemsRecursive as? MenuBuilder)?.flagActionItems()

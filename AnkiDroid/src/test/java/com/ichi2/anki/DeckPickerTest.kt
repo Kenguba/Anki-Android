@@ -101,6 +101,7 @@ import com.ichi2.testutils.revokeWritePermissions
 import com.ichi2.testutils.withPref
 import com.ichi2.testutils.withWritePermissions
 import com.ichi2.ui.AccessibleSearchView
+import com.ichi2.utils.visibleOverflowItems
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -2043,6 +2044,16 @@ class DeckPickerTest : RobolectricTest() {
 
         fun isCollection(col: com.ichi2.anki.libanki.Collection): Boolean = col.decks.byName(deckName) != null
     }
+
+    @Test
+    fun `overflow menu exposes checks submenu`() =
+        deckPicker {
+            val menu = findViewById<Toolbar>(R.id.toolbar).menu
+            val ids = menu.visibleOverflowItems().map { it.itemId }
+            assertThat(R.id.checks in ids, equalTo(true))
+            assertThat(R.id.action_undo in ids, equalTo(false))
+            assertThat(menu.findItem(R.id.checks).subMenu?.size(), equalTo(3))
+        }
 
     internal class DeckPickerEx : DeckPicker() {
         var databaseErrorDialog: DatabaseErrorDialogType? = null

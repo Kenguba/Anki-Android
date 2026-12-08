@@ -221,6 +221,7 @@ import com.ichi2.anki.worker.UniqueWorkNames
 import com.ichi2.themes.Themes
 import com.ichi2.ui.AccessibleSearchView
 import com.ichi2.ui.BadgeDrawableBuilder
+import com.ichi2.ui.NestedOverflowPopup
 import com.ichi2.utils.ClipboardUtil.IMPORT_MIME_TYPES
 import com.ichi2.utils.NetworkUtils
 import com.ichi2.utils.Permissions
@@ -317,6 +318,7 @@ open class DeckPicker :
 
     @VisibleForTesting
     lateinit var floatingActionMenu: DeckPickerFloatingActionMenu
+    private var overflowPopup: NestedOverflowPopup? = null
 
     var activeSnackBar: Snackbar? = null
     private val activeSnackbarCallback =
@@ -564,6 +566,12 @@ open class DeckPicker :
 
         // create inherited navigation drawer layout here so that it can be used by parent class
         initNavigationDrawer()
+        overflowPopup =
+            NestedOverflowPopup.attach(this, findViewById(R.id.toolbar), drawerLayout) {
+                if (::floatingActionMenu.isInitialized && floatingActionMenu.isFABOpen) {
+                    floatingActionMenu.closeFloatingActionMenu(style = CloseAnimation.SHORT)
+                }
+            }
         if (bottomNavigationEnabled) {
             disableDrawerSwipe()
             disableDrawerIndicator()
@@ -1375,6 +1383,7 @@ open class DeckPicker :
                 // When SearchItem is expanded
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                     Timber.i("DeckPicker:: SearchItem opened")
+                    overflowPopup?.dismiss()
                     viewModel.updateDeckSearchExpanded(true)
                     // Hide the floating action button if it is visible
                     floatingActionMenu.hideFloatingActionButton()
