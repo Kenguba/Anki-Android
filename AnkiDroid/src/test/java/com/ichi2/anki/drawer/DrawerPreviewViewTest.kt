@@ -37,14 +37,22 @@ class DrawerPreviewViewTest : RobolectricTest() {
             super.drawRoundRect(left, top, right, bottom, rx, ry, paint)
         }
 
+        private var lastTranslateX = Float.NaN
+
+        override fun translate(
+            dx: Float,
+            dy: Float,
+        ) {
+            lastTranslateX = dx
+            super.translate(dx, dy)
+        }
+
         override fun scale(
             sx: Float,
             sy: Float,
-            px: Float,
-            py: Float,
         ) {
-            scalePivotsX += px
-            super.scale(sx, sy, px, py)
+            scalePivotsX += lastTranslateX
+            super.scale(sx, sy)
         }
 
         @Suppress("DEPRECATION")

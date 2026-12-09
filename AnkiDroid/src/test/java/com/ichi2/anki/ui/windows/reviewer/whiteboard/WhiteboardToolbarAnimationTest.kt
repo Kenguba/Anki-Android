@@ -11,7 +11,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.utils.dp
-import com.ichi2.anki.preferences.sharedPrefs
+import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.withCardTemplateEditor
 import com.ichi2.utils.positiveButton
 import org.hamcrest.MatcherAssert.assertThat
