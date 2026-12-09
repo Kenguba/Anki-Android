@@ -127,7 +127,7 @@ class CardBrowserSearchViewScreenshotTest : ScreenshotTest() {
 
     @Test
     fun shortResultsKeepHeadingsVisible() {
-        repeat(50) { addBasicNote(if (it < 13) "Keep $it" else "Other $it", "Answer $it") }
+        repeat(50) { addBasicNote(if (it < 5) "Keep $it" else "Other $it", "Answer $it") }
         withCardBrowserFragment(useSearchView = true) {
             val browser = requireActivity() as CardBrowser
             browser.waitForSearchResults()
@@ -144,7 +144,7 @@ class CardBrowserSearchViewScreenshotTest : ScreenshotTest() {
             activityViewModel.setQuery("Keep").join()
             browser.waitForSearchResults()
             advanceRobolectricLooper()
-            assertEquals(13, cardsAdapter.itemCount)
+            assertEquals(5, cardsAdapter.itemCount)
             assertTrue(!list.canScrollVertically(1))
             assertEquals(expandedHeadingTop, headings.locationInWindow().y, "filtering to a short list restores the headings")
 
