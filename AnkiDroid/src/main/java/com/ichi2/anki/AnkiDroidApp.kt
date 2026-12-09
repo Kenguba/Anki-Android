@@ -215,7 +215,7 @@ open class AnkiDroidApp :
                 throwable.printStackTrace(java.io.PrintWriter(diagWriter))
                 getSharedPreferences("diagnostic_crash", Context.MODE_PRIVATE)
                     .edit()
-                    .putString("last_crash", "${System.currentTimeMillis()}\n$diagWriter")
+                    .putString("last_crash", diagWriter.toString())
                     .commit()
             } catch (_: Throwable) {
                 // DIAGNOSTIC: the capture net must never break the original handler chain
