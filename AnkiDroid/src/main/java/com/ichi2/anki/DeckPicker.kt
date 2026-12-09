@@ -224,7 +224,6 @@ import com.ichi2.anki.widgets.DeckHierarchyLinesDecoration
 import com.ichi2.anki.worker.SyncMediaWorker
 import com.ichi2.anki.worker.SyncWorker
 import com.ichi2.anki.worker.UniqueWorkNames
-import com.ichi2.themes.NightTheme
 import com.ichi2.themes.Themes
 import com.ichi2.ui.AccessibleSearchView
 import com.ichi2.ui.BadgeDrawableBuilder
@@ -757,7 +756,7 @@ open class DeckPicker :
 
     private fun setupBookshelf() {
         val b = deckPickerBinding
-        val night = Themes.currentTheme is NightTheme
+        val night = Themes.isNightTheme
         shelfLayoutManager = LinearLayoutManager(this)
         bookOverlay = BookExpandOverlayController(
             b.bookExpandOverlayHost,
@@ -795,7 +794,7 @@ open class DeckPicker :
         val b = deckPickerBinding
         viewMode = mode
         Prefs.deckPickerViewMode = mode.prefValue
-        val night = Themes.currentTheme is NightTheme
+        val night = Themes.isNightTheme
         val shelf = mode == DeckPickerViewMode.SHELF
         val activeBg = pillBg(if (night) 0xFF636366.toInt() else -1, 6f)
         val fg = if (night) -1 else 0xFF1C1C1E.toInt()
