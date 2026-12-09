@@ -2,3 +2,4 @@
 - Keep changes focused on the requested task. Avoid unrelated refactors, formatting, and settings changes.
 - Keep branch history linear. Do not create merge commits.
 - For bug fixes, write a regression test that fails for the expected reason before the fix, then confirm it passes with the fix.
+- Follow the unified style spec in [shareStyle/readme.md](shareStyle/readme.md): all style values and style rules are governed by it.
