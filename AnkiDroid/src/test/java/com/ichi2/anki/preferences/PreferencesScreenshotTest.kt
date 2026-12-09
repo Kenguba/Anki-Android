@@ -7,7 +7,6 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
-import com.google.android.material.appbar.AppBarLayout
 import com.google.testing.junit.testparameterinjector.TestParameter
 import com.ichi2.anki.R
 import com.ichi2.anki.ScreenshotTest
@@ -56,47 +55,22 @@ class PreferencesScreenshotTest : ScreenshotTest() {
     }
 
     @Test
-    fun headerFragmentToolbarCollapseAndExpand() =
-        withPreferencesActivity(HeaderFragment::class) { activity ->
-            activity.simulateSystemBars()
-            val appbar = activity.findViewById<AppBarLayout>(R.id.appbar)
-            appbar.setExpanded(false, false)
-            advanceRobolectricLooper()
-            captureScreen("HeaderFragment_toolbar_collapsed")
-
-            appbar.setExpanded(true, false)
-            advanceRobolectricLooper()
-            captureScreen("HeaderFragment_toolbar_expanded")
-        }
-
-    @Test
     fun settingsPanelSystemBarsChange() =
         withWritePermissions {
             withPreferencesActivity(GeneralSettingsFragment::class) { activity ->
                 val name = "GeneralSettingsFragment_sdk${Build.VERSION.SDK_INT}"
-                val appbar = activity.settingsFragment!!.requireView().findViewById<AppBarLayout>(R.id.appbar)
                 activity.dispatchInsets(navBarBottom = 24.dp)
-                appbar.setExpanded(false, false)
                 advanceRobolectricLooper()
-                captureScreen("${name}_collapsed")
+                captureScreen("${name}_default")
 
                 activity.dispatchInsets(barsVisible = false, navBarStableBottom = 24.dp)
                 advanceRobolectricLooper()
-                captureScreen("${name}_fullscreen_collapsed")
-
-                appbar.setExpanded(true, false)
-                advanceRobolectricLooper()
-                captureScreen("${name}_fullscreen_expanded")
+                captureScreen("${name}_fullscreen")
 
                 activity.dispatchInsets(barsVisible = false, cutoutTop = 48.dp, navBarStableBottom = 24.dp)
                 advanceRobolectricLooper()
                 captureScreen("${name}_fullscreen_cutout")
 
-                appbar.setExpanded(false, false)
-                advanceRobolectricLooper()
-                captureScreen("${name}_fullscreen_cutout_collapsed")
-
-                appbar.setExpanded(true, false)
                 activity.dispatchInsets(navBarBottom = 24.dp)
                 advanceRobolectricLooper()
                 captureScreen("${name}_system_bars_restored")
@@ -156,12 +130,8 @@ class PreferencesScreenshotTest : ScreenshotTest() {
 
     /**
      * Scrolls the displayed settings list to its end, where its bottom padding is visible.
-     *
-     * The app bar is collapsed first, as a user's scroll would: while it is expanded, the list
-     * extends below the screen by the app bar's scroll range, which hides the padding.
      */
     private fun PreferencesActivity.scrollSettingsToBottom() {
-        findViewById<AppBarLayout>(R.id.appbar).setExpanded(false, false)
         advanceRobolectricLooper()
         val mainFragment = fragment as PreferencesFragment
         val settingsFragment = mainFragment.childFragmentManager.findFragmentById(R.id.settings_container) as SettingsFragment
