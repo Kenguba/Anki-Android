@@ -30,7 +30,7 @@ class BookCoverDrawable(
     private val isNight: Boolean,
 ) : Drawable() {
     private val d = ctx.resources.displayMetrics.density
-    private val sd = ctx.resources.displayMetrics.scaledDensity
+    private val sd = ctx.resources.displayMetrics.density * ctx.resources.configuration.fontScale
     private val pal = paletteFor(deckId, title)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clipPath = Path()
