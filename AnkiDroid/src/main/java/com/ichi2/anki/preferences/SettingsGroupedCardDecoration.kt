@@ -61,7 +61,7 @@ class SettingsGroupedCardDecoration(
                     }
             }
             is AccountHeaderPreference -> {
-                outRect.set(0, 0, 0, 0)
+                outRect.set(sideMarginPx, 8.dp.toPx(context), sideMarginPx, 12.dp.toPx(context))
             }
             is PreferenceCategory -> {
                 outRect.set(sideMarginPx, groupTopGapPx, sideMarginPx, 0)

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
-import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -35,7 +34,7 @@ class AccountHeaderPreference @JvmOverloads constructor(
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
-        val container = holder.findViewById(R.id.account_card_container)
+        val container = holder.itemView
         val avatarBg = holder.findViewById(R.id.account_avatar_bg)
         val avatarIcon = holder.findViewById(R.id.account_avatar_icon) as ImageView
         val titleView = holder.findViewById(R.id.account_card_title) as TextView

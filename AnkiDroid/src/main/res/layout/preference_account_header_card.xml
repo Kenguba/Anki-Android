@@ -3,15 +3,12 @@
   ~ SPDX-License-Identifier: GPL-3.0-or-later
   -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/account_card_container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="100dp"
+    android:minHeight="80dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="32dp"
-    android:paddingTop="24dp"
-    android:paddingBottom="28dp">
+    android:padding="16dp">
 
     <FrameLayout
         android:id="@+id/account_avatar_bg"
