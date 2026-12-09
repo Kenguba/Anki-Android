@@ -624,7 +624,6 @@ open class DeckPicker :
         // The first list may arrive after RecyclerView restores its view hierarchy.
         deckListAdapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         deckPickerBinding.decks.adapter = deckListAdapter
-        setupBookshelf()
         if (bottomNavigationEnabled) {
             deckPickerBinding.decks.addItemDecoration(
                 DeckHierarchyLinesDecoration(this, deckListAdapter),
@@ -643,6 +642,7 @@ open class DeckPicker :
         }
 
         setupPullToSync()
+        setupBookshelf()
         // Setup the FloatingActionButtons
         floatingActionMenu =
             DeckPickerFloatingActionMenu(
