@@ -223,9 +223,7 @@
     <string name="note" maxLength="41">备注</string>
     <string name="navigation" maxLength="41">导航</string>
     <string name="drawer_settings_title" maxLength="41">导航抽屉</string>
-    <string name="drawer_settings_summary">抽屉样式与宽度</string>
     <string name="drawer_style_title" maxLength="41">抽屉样式</string>
-    <string name="drawer_width_title" maxLength="41">抽屉宽度</string>
     <string name="drawer_mode_push_title" maxLength="41">推动页面</string>
     <string name="drawer_mode_push_summary">菜单推动主页右移，右侧在前且无遮罩</string>
     <string name="drawer_mode_push_tag_first" maxLength="41">推动主页</string>

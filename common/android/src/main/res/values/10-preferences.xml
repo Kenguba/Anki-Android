@@ -223,9 +223,7 @@
     <string name="note" maxLength="41">Note</string>
     <string name="navigation" maxLength="41">Navigation</string>
     <string name="drawer_settings_title" maxLength="41">Navigation drawer</string>
-    <string name="drawer_settings_summary">Drawer style and width</string>
     <string name="drawer_style_title" maxLength="41">Drawer style</string>
-    <string name="drawer_width_title" maxLength="41">Drawer width</string>
     <string name="drawer_mode_push_title" maxLength="41">Push</string>
     <string name="drawer_mode_push_summary">Menu pushes the home page right, content stays in front with no scrim</string>
     <string name="drawer_mode_push_tag_first" maxLength="41">Pushes home</string>
