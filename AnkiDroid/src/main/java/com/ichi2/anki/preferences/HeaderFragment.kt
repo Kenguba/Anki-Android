@@ -15,6 +15,8 @@ import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.account.AccountActivity
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.common.android.AdaptionUtil
 import com.ichi2.anki.compat.CompatHelper
 import com.ichi2.anki.preferences.profiles.SwitchProfilesFragment
@@ -70,14 +72,31 @@ class HeaderFragment : SettingsFragment() {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        binding.toolbar.setNavigationOnClickListener {
-            requireActivity().finish()
+        binding.myTopAppBar.apply {
+            setNavigationMode(MyTopAppBarTokens.NavMode.CLOSE)
+            setOnNavigationClickListener { requireActivity().finish() }
+        }
+        setDivider(null)
+        setDividerHeight(0)
+        listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext()))
+        findAccountHeaderPreference()?.setOnPreferenceClickListener {
+            startActivity(AccountActivity.getIntent(requireContext()))
+            true
         }
     }
 
     override fun onResume() {
         super.onResume()
         updateStudyScreenSummary()
+        findAccountHeaderPreference()?.let { listView.adapter?.notifyDataSetChanged() }
+    }
+
+    private fun findAccountHeaderPreference(): AccountHeaderPreference? {
+        for (i in 0 until preferenceScreen.preferenceCount) {
+            val pref = preferenceScreen.getPreference(i)
+            if (pref is AccountHeaderPreference) return pref
+        }
+        return null
     }
 
     private fun updateStudyScreenSummary() {
@@ -125,19 +144,6 @@ class HeaderFragment : SettingsFragment() {
                 }
 
                 index(R.xml.preferences_appearance)
-                val drawerItems =
-                    listOf(
-                        R.string.drawer_settings_key to CommonString.drawer_settings_title,
-                        R.string.drawer_mode_key to CommonString.drawer_style_title,
-                        R.string.drawer_width_percent_key to CommonString.drawer_width_title,
-                    )
-                for ((key, title) in drawerItems) {
-                    indexItem()
-                        .withKey(activity.getString(key))
-                        .withTitle(activity.getString(title))
-                        .withResId(R.xml.preferences_appearance)
-                        .addBreadcrumb(TR.preferencesAppearance())
-                }
                 if (!Prefs.isNewStudyScreenEnabled) {
                     index(R.xml.preferences_custom_buttons)
                         .addBreadcrumb(TR.preferencesAppearance())

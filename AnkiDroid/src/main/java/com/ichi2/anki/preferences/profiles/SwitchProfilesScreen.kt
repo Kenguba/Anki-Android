@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.multiprofile.ProfileId
 import com.ichi2.anki.multiprofile.ProfileName
 import com.ichi2.compose.theme.AnkiDroidTheme
@@ -74,16 +75,9 @@ fun SwitchProfilesScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(CommonString.switch_profile)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            painterResource(R.drawable.ic_baseline_arrow_back_24),
-                            contentDescription = stringResource(AppCompatR.string.abc_action_bar_up_description),
-                        )
-                    }
-                },
+            MyTopAppBar(
+                title = stringResource(CommonString.switch_profile),
+                onNavigate = onNavigateUp,
             )
         },
         floatingActionButton = {

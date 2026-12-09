@@ -33,7 +33,7 @@ class ReviewerMenuSettingsFragment :
         super.onViewCreated(view, savedInstanceState)
         repository = ReviewerMenuRepository(sharedPrefs())
         setupRecyclerView()
-        binding.toolbar.setNavigationOnClickListener {
+        binding.myTopAppBar.setOnNavigationClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
         binding.reviewerMenuView.setOnMenuItemClickListener(this@ReviewerMenuSettingsFragment)

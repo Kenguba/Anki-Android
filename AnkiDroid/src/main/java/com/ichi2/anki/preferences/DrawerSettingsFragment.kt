@@ -45,6 +45,8 @@ import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.drawer.DrawerMotionController
 import com.ichi2.anki.drawer.DrawerPalette
 import com.ichi2.anki.drawer.DrawerPreviewView
@@ -94,7 +96,15 @@ class DrawerSettingsFragment : Fragment() {
         val narrow = sw <= 365
         val root = column()
         root.setBackgroundColor(DrawerPalette.color(context, DrawerPalette.PAGE))
-        root.addView(createTitleBar(context), LinearLayout.LayoutParams(-1, dp(56)))
+        val topBar =
+            MyTopAppBarView(context).apply {
+                id = R.id.my_top_app_bar
+                applyStatusBarInsets = false
+                title = getString(CommonR.string.drawer_page_title)
+                setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
+                setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+            }
+        root.addView(topBar, LinearLayout.LayoutParams(-1, -2))
         val scroll = ScrollView(context)
         scroll.isVerticalScrollBarEnabled = false
         scroll.isFillViewport = true
@@ -199,23 +209,6 @@ class DrawerSettingsFragment : Fragment() {
         root.addView(saved, margins(-1, -2, 12, 0, 12, 12))
         select(selected, false)
         return root
-    }
-
-    /** Title bar replacing jpdict's FloatingSearchPageActivity.createPage header. */
-    private fun createTitleBar(context: Context): View {
-        val bar = LinearLayout(context)
-        bar.gravity = Gravity.CENTER_VERTICAL
-        bar.setPadding(dp(4), 0, dp(16), 0)
-        val back = ImageView(context)
-        back.setImageResource(R.drawable.ic_baseline_arrow_back_24)
-        back.setColorFilter(DrawerPalette.ink(context, DrawerPalette.INK))
-        back.setPadding(dp(12), dp(12), dp(12), dp(12))
-        back.isClickable = true
-        back.isFocusable = true
-        back.setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
-        bar.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
-        bar.addView(text(getString(CommonR.string.drawer_page_title), 18, DrawerPalette.INK, true))
-        return bar
     }
 
     private fun makeCard(

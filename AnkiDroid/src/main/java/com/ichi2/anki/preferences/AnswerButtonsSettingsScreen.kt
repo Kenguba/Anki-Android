@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.R
+import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.ui.internationalization.tr
 import com.ichi2.anki.ui.windows.reviewer.AnswerArea
@@ -83,16 +84,9 @@ fun AnswerButtonsSettingsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(CommonR.string.answer_buttons)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
-                            contentDescription = stringResource(AppCompatR.string.abc_action_bar_up_description),
-                        )
-                    }
-                },
+            MyTopAppBar(
+                title = stringResource(CommonR.string.answer_buttons),
+                onNavigate = onNavigateUp,
             )
         },
     ) { contentPadding ->

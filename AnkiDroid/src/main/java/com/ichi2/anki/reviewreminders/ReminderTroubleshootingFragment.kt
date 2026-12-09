@@ -149,7 +149,7 @@ class ReminderTroubleshootingFragment : Fragment(R.layout.fragment_reminder_trou
 
     private fun setupInternalFragmentToolbar() {
         binding.troubleshootingToolbar.title = TR.errorsTroubleshootingButton()
-        binding.troubleshootingToolbar.setNavigationOnClickListener {
+        binding.troubleshootingToolbar.setOnNavigationClickListener {
             parentFragmentManager.popBackStack()
         }
     }

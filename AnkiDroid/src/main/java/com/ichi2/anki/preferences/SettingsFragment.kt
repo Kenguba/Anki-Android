@@ -13,7 +13,6 @@ import androidx.core.view.ViewGroupCompat
 import androidx.core.view.WindowInsetsCompat.Type.displayCutout
 import androidx.core.view.WindowInsetsCompat.Type.ime
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -24,6 +23,7 @@ import com.ichi2.anki.common.analytics.Analytics
 import com.ichi2.anki.common.analytics.AnalyticsEvent
 import com.ichi2.anki.common.analytics.getPreferenceReportableValue
 import com.ichi2.anki.databinding.FragmentSettingsBinding
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.DialogFragmentProvider
 import dev.androidbroadcast.vbpd.viewBinding
 import timber.log.Timber
@@ -76,30 +76,21 @@ abstract class SettingsFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        view.setBackgroundColor(MyTopAppBarTokens.pageBg())
         val title = preferenceManager?.preferenceScreen?.title ?: ""
-        binding.toolbar.apply {
-            setTitle(title)
-            setNavigationOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+        binding.myTopAppBar.apply {
+            this.title = title
+            setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
+            setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         }
 
         ViewGroupCompat.installCompatInsetsDispatch(binding.root)
-        val initialScrimVisibleHeightTrigger = binding.collapsingToolbarLayout.scrimVisibleHeightTrigger
-        var previousTopInset = 0
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
             view.updatePadding(
                 left = bars.left,
                 right = bars.right,
             )
-            val topInsetChange = bars.top - previousTopInset
-            if (topInsetChange != 0) {
-                binding.toolbar.updatePadding(top = bars.top)
-                binding.toolbar.updateLayoutParams { height += topInsetChange }
-                binding.collapsingToolbarLayout.updateLayoutParams { height += topInsetChange }
-                // The scrim must still appear at the same scroll offset, even with a tall cutout.
-                binding.collapsingToolbarLayout.scrimVisibleHeightTrigger = initialScrimVisibleHeightTrigger + bars.top
-                previousTopInset = bars.top
-            }
             listView.updatePadding(bottom = bars.bottom)
             insets
         }

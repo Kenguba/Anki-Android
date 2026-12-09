@@ -183,9 +183,8 @@ class ReviewRemindersInsetsTest : RobolectricTest() {
         }
 
     @Test
-    fun `settings host - collapsible toolbar clears the status bar`() =
+    fun `settings host - toolbar clears the status bar and cutout`() =
         withSettingsScheduleReminders { activity, binding ->
-            val styleExpandedTitleMarginStart = binding.collapsingToolbarLayout.expandedTitleMarginStart
             activity.dispatchInsets(navBarBottom = navigationBarSize, cutoutLeft = 32.dp)
 
             assertThat(
@@ -194,27 +193,19 @@ class ReviewRemindersInsetsTest : RobolectricTest() {
                 equalTo(0),
             )
             assertThat(
-                "the collapsible toolbar is pushed clear of the status bar",
-                binding.toolbar.top,
+                "the app bar pushes toolbar content clear of the status bar",
+                binding.appbar.paddingTop,
                 equalTo(statusBarHeight.toPx(targetContext)),
             )
-            // the padding sits inside the collapsing layout, not on the app bar: the
-            // collapsed content scrim covers the collapsing layout's bounds, and must
-            // extend behind the cutout to match the rest of the toolbar
             assertThat(
                 "toolbar content clears the cutout",
-                binding.collapsingToolbarLayout.paddingLeft,
+                binding.appbar.paddingLeft,
                 equalTo(32.dp.toPx(targetContext)),
             )
             assertThat(
-                "the app bar is not padded: it would push the scrim off the cutout",
-                binding.appbar.paddingLeft,
-                equalTo(0),
-            )
-            assertThat(
-                "the expanded title clears the cutout: it ignores the layout's padding",
-                binding.collapsingToolbarLayout.expandedTitleMarginStart,
-                equalTo(styleExpandedTitleMarginStart + 32.dp.toPx(targetContext)),
+                "the top app bar rests below the status bar",
+                binding.myTopAppBar.top,
+                equalTo(statusBarHeight.toPx(targetContext)),
             )
             assertThat(
                 "the root's layout does not offset the list again: its padding handles the cutout",

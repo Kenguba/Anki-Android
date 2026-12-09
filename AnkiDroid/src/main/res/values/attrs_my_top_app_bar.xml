@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<resources>
+    <declare-styleable name="MyTopAppBarView">
+        <attr name="myTopBarTitle" format="string" />
+        <attr name="myTopBarSubtitle" format="string" />
+        <attr name="myTopBarNavMode" format="enum">
+            <enum name="close" value="0" />
+            <enum name="back" value="1" />
+            <enum name="none" value="2" />
+        </attr>
+        <attr name="myTopBarApplyStatusBarInsets" format="boolean" />
+    </declare-styleable>
+</resources>

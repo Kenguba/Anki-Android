@@ -29,10 +29,9 @@ import com.bytehamster.lib.preferencesearch.SearchConfiguration
 import com.bytehamster.lib.preferencesearch.SearchPreferenceFragment
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResult
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener
-import com.google.android.material.appbar.AppBarLayout
-import com.google.android.material.appbar.CollapsingToolbarLayout
-import com.google.android.material.appbar.MaterialToolbar
 import com.ichi2.anki.R
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.SingleFragmentActivity
 import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.common.annotations.LegacyNotifications
@@ -134,12 +133,6 @@ class PreferencesFragment :
             return
         }
 
-        val drawerKeys = listOf(R.string.drawer_settings_key, R.string.drawer_mode_key, R.string.drawer_width_percent_key)
-        if (drawerKeys.any { getString(it) == result.key }) {
-            openPreferencesFragmentFromSearch(DrawerSettingsFragment())
-            return
-        }
-
         val answerButtonsKeys =
             listOf(
                 R.string.show_answer_buttons_key,
@@ -191,20 +184,15 @@ class PreferencesFragment :
                     view: View,
                     savedInstanceState: Bundle?,
                 ) {
-                    // Make the collapsing toolbar look like a normal toolbar
-                    view.findViewById<CollapsingToolbarLayout>(R.id.collapsingToolbarLayout)?.apply {
-                        updateLayoutParams<AppBarLayout.LayoutParams> {
-                            scrollFlags = 0
-                            val resId = getResFromAttr(requireContext(), android.R.attr.actionBarSize)
-                            height = resources.getDimensionPixelSize(resId)
-                        }
-                        isTitleEnabled = false
-                        setContentScrimResource(android.R.color.transparent) // removes the collapsed scrim
-                    }
-
-                    // remove `Back` button from the toolbar of other fragments
+                    // In split-screen mode, keep Back on nested subscreens and NONE on top-level detail pane
                     if (fragment !is HeaderFragment) {
-                        view.findViewById<MaterialToolbar>(R.id.toolbar)?.navigationIcon = null
+                        val navMode =
+                            if (childFragmentManager.backStackEntryCount > 0) {
+                                MyTopAppBarTokens.NavMode.BACK
+                            } else {
+                                MyTopAppBarTokens.NavMode.NONE
+                            }
+                        view.findViewById<MyTopAppBarView>(R.id.my_top_app_bar)?.setNavigationMode(navMode)
                     }
                 }
 

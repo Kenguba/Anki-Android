@@ -21,6 +21,7 @@ class BackupLimitsSettingsFragment : SettingsFragment() {
         get() = "prefs.backup_limits"
 
     override fun initSubscreen() {
+        preferenceScreen.title = CollectionManager.TR.preferencesBackups()
         // initialization handled by BackupLimitsPresenter
     }
 

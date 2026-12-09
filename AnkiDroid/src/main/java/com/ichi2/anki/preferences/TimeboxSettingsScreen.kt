@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.ichi2.anki.CommonPlurals
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.preferences.components.PreferenceHelpSection
 import com.ichi2.anki.preferences.components.PreferenceStepperCard
 import com.ichi2.anki.preferences.components.PreferenceSwitchCard
@@ -94,16 +95,9 @@ fun TimeboxSettingsScreen(
                     )
                 },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(CommonString.timeboxing)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
-                            contentDescription = stringResource(AppCompatR.string.abc_action_bar_up_description),
-                        )
-                    }
-                },
+            MyTopAppBar(
+                title = stringResource(CommonString.timeboxing),
+                onNavigate = onNavigateUp,
             )
         },
     ) { contentPadding ->

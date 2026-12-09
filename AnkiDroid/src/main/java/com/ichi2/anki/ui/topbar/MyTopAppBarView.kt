@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.ui.topbar
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.text.TextUtils
+import android.util.AttributeSet
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.core.content.withStyledAttributes
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import com.ichi2.anki.R
+import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
+import androidx.appcompat.R as AppCompatR
+
+/**
+ * Shared custom top app bar for all View-based settings and account screens.
+ * Matches the clean flat Emerald Sage specification (56dp content height,
+ * zero elevation, seamless page background, 48dp touch targets).
+ */
+class MyTopAppBarView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0,
+) : FrameLayout(context, attrs, defStyleAttr) {
+    private val row: LinearLayout
+    private val navButton: ImageView
+    private val titleColumn: LinearLayout
+    private val titleView: TextView
+    private val subtitleView: TextView
+    val trailingSlot: LinearLayout
+
+    var applyStatusBarInsets: Boolean = true
+        set(value) {
+            field = value
+            if (!value) {
+                updatePadding(top = 0)
+            } else {
+                ViewCompat.requestApplyInsets(this)
+            }
+        }
+
+    var navMode: NavMode = NavMode.BACK
+        private set
+
+    var title: CharSequence
+        get() = titleView.text
+        set(value) {
+            titleView.text = value
+        }
+
+    var subtitle: CharSequence?
+        get() = subtitleView.text
+        set(value) {
+            subtitleView.text = value
+            subtitleView.isVisible = !value.isNullOrBlank()
+        }
+
+    init {
+        setBackgroundColor(MyTopAppBarTokens.pageBg())
+        elevation = 0f
+
+        row =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPaddingRelative(4.dp.toPx(context), 0, 12.dp.toPx(context), 0)
+            }
+
+        navButton =
+            ImageView(context).apply {
+                val pad = 12.dp.toPx(context)
+                setPadding(pad, pad, pad, pad)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                isClickable = true
+                isFocusable = true
+                background = resolveBorderlessRipple(context)
+                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary())
+            }
+        val btnSize = 48.dp.toPx(context)
+        row.addView(navButton, LinearLayout.LayoutParams(btnSize, btnSize))
+
+        titleColumn =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+
+        titleView =
+            TextView(context).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.TITLE_TEXT_SIZE_SP)
+                setTextColor(MyTopAppBarTokens.inkPrimary())
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+        subtitleView =
+            TextView(context).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.SUBTITLE_TEXT_SIZE_SP)
+                setTextColor(MyTopAppBarTokens.inkSecondary())
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                isVisible = false
+            }
+        titleColumn.addView(titleView)
+        titleColumn.addView(subtitleView)
+        row.addView(
+            titleColumn,
+            LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = 4.dp.toPx(context)
+            },
+        )
+
+        trailingSlot =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        row.addView(trailingSlot, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, MyTopAppBarTokens.CONTENT_HEIGHT_DP.dp.toPx(context)))
+
+        if (attrs != null) {
+            context.withStyledAttributes(attrs, R.styleable.MyTopAppBarView) {
+                getText(R.styleable.MyTopAppBarView_myTopBarTitle)?.let { title = it }
+                getText(R.styleable.MyTopAppBarView_myTopBarSubtitle)?.let { subtitle = it }
+                val modeOrdinal = getInt(R.styleable.MyTopAppBarView_myTopBarNavMode, 1)
+                navMode = NavMode.entries.getOrElse(modeOrdinal) { NavMode.BACK }
+                applyStatusBarInsets = getBoolean(R.styleable.MyTopAppBarView_myTopBarApplyStatusBarInsets, true)
+            }
+        }
+        applyNavMode()
+
+        ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+            if (applyStatusBarInsets) {
+                val top =
+                    insets.getInsets(
+                        WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout(),
+                    ).top
+                view.updatePadding(top = top)
+            }
+            insets
+        }
+    }
+
+    fun setNavigationMode(mode: NavMode) {
+        navMode = mode
+        applyNavMode()
+    }
+
+    fun setOnNavigationClickListener(listener: OnClickListener?) {
+        navButton.setOnClickListener(listener)
+    }
+
+    fun clearActions() {
+        trailingSlot.removeAllViews()
+    }
+
+    fun setTrailingView(view: View) {
+        trailingSlot.removeAllViews()
+        trailingSlot.addView(view)
+    }
+
+    fun addActionIcon(
+        @DrawableRes iconRes: Int,
+        contentDescription: CharSequence?,
+        onClick: () -> Unit,
+    ): ImageView {
+        val actionView =
+            ImageView(context).apply {
+                setImageResource(iconRes)
+                this.contentDescription = contentDescription
+                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary())
+                val pad = 12.dp.toPx(context)
+                setPadding(pad, pad, pad, pad)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                isClickable = true
+                isFocusable = true
+                background = resolveBorderlessRipple(context)
+                setOnClickListener { onClick() }
+            }
+        val size = 48.dp.toPx(context)
+        trailingSlot.addView(actionView, LinearLayout.LayoutParams(size, size))
+        return actionView
+    }
+
+    private fun applyNavMode() {
+        val lp = titleColumn.layoutParams as LinearLayout.LayoutParams
+        when (navMode) {
+            NavMode.CLOSE -> {
+                navButton.isVisible = true
+                navButton.setImageResource(R.drawable.close_icon)
+                navButton.contentDescription = context.getString(R.string.close)
+                lp.marginStart = 4.dp.toPx(context)
+            }
+            NavMode.BACK -> {
+                navButton.isVisible = true
+                navButton.setImageResource(R.drawable.ic_baseline_arrow_back_24)
+                navButton.contentDescription = context.getString(AppCompatR.string.abc_action_bar_up_description)
+                lp.marginStart = 4.dp.toPx(context)
+            }
+            NavMode.NONE -> {
+                navButton.isVisible = false
+                lp.marginStart = 12.dp.toPx(context)
+            }
+        }
+        titleColumn.layoutParams = lp
+    }
+
+    private fun resolveBorderlessRipple(context: Context) =
+        TypedValue().let { out ->
+            if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, out, true)) {
+                context.getDrawable(out.resourceId)
+            } else {
+                null
+            }
+        }
+}

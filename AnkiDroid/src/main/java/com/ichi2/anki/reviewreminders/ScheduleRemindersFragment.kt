@@ -297,30 +297,25 @@ class ScheduleRemindersFragment :
         }
     }
 
-    private fun setupInternalFragmentToolbar(isCollapsible: Boolean) {
+    private fun setupInternalFragmentToolbar(@Suppress("UNUSED_PARAMETER") isCollapsible: Boolean) {
         binding.appbar.isVisible = true
-        val toolbar =
-            if (isCollapsible) {
-                binding.collapsingToolbarLayout.isVisible = true
-                binding.nonCollapsibleToolbar.isVisible = false
-                binding.toolbar // Use collapsible toolbar
-            } else {
-                binding.collapsingToolbarLayout.isVisible = false
-                binding.nonCollapsibleToolbar.isVisible = true
-                binding.nonCollapsibleToolbar // Use non-collapsible toolbar
-            }
-
-        toolbar.apply {
-            addMenuProvider(
-                menuProvider,
-                viewLifecycleOwner,
-                Lifecycle.State.RESUMED,
-            )
-
+        binding.myTopAppBar.apply {
             title = getString(CommonString.review_reminders_title)
             retrieveSubtitle { subtitle = it }
-
-            setNavigationOnClickListener {
+            clearActions()
+            addActionIcon(
+                iconRes = R.drawable.ic_outline_troubleshoot,
+                contentDescription = getString(CommonString.schedule_reminders_troubleshoot_menu),
+            ) {
+                openTroubleshootingScreen()
+            }
+            addActionIcon(
+                iconRes = R.drawable.ic_settings_black,
+                contentDescription = getString(CommonString.schedule_reminders_notification_settings_menu),
+            ) {
+                openAppNotificationsSettingsScreen()
+            }
+            setOnNavigationClickListener {
                 if (parentFragmentManager.backStackEntryCount > 0) {
                     parentFragmentManager.popBackStack()
                 } else {
@@ -330,27 +325,10 @@ class ScheduleRemindersFragment :
         }
     }
 
-    private fun setCollapsibleToolbarInsets() {
-        val styleExpandedTitleMarginStart = binding.collapsingToolbarLayout.expandedTitleMarginStart
-        val styleExpandedTitleMarginEnd = binding.collapsingToolbarLayout.expandedTitleMarginEnd
-        setRootInsetsListener { bars ->
-            // the top inset is left to the appbar's fitsSystemWindows attribute. The padding
-            // goes on the collapsing layout, not the app bar, so the collapsed content scrim
-            // extends behind the cutout
-            binding.collapsingToolbarLayout.updatePadding(left = bars.left, right = bars.right)
-            // the expanded title ignores the padding: its margins are from the layout's edges
-            val isRtl = binding.collapsingToolbarLayout.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            binding.collapsingToolbarLayout.expandedTitleMarginStart =
-                styleExpandedTitleMarginStart + if (isRtl) bars.right else bars.left
-            binding.collapsingToolbarLayout.expandedTitleMarginEnd =
-                styleExpandedTitleMarginEnd + if (isRtl) bars.left else bars.right
-        }
-    }
+    private fun setCollapsibleToolbarInsets() = setNonCollapsibleToolbarInsets()
 
     private fun setNonCollapsibleToolbarInsets() {
         setRootInsetsListener { bars ->
-            // the collapsible toolbar (first in the shared appbar) consumes the insets
-            // so apply them manually
             binding.appbar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
         }
     }

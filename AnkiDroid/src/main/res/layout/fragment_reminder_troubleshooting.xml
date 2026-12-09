@@ -8,13 +8,12 @@
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
+    <com.ichi2.anki.ui.topbar.MyTopAppBarView
         android:id="@+id/troubleshooting_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:navigationIcon="?attr/homeAsUpIndicator"
-        app:navigationContentDescription="@string/abc_action_bar_up_description"
-        tools:title="Troubleshooting" />
+        app:myTopBarApplyStatusBarInsets="false"
+        app:myTopBarNavMode="back" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll_view"

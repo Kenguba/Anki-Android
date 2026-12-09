@@ -60,17 +60,11 @@ class LoginFragment : Fragment(R.layout.fragment_my_account) {
         super.onViewCreated(view, savedInstanceState)
         setupEdgeToEdge(view)
 
-        val activity = requireActivity() as AppCompatActivity
-        activity.setSupportActionBar(binding.toolbar)
-
-        activity.supportActionBar?.apply {
+        binding.myTopAppBar.apply {
             title = TR.sentenceCase.ankiWebAccount
-            setDisplayHomeAsUpEnabled(true)
-            setDisplayShowHomeEnabled(true)
-        }
-
-        binding.toolbar.setNavigationOnClickListener {
-            requireActivity().onBackPressedDispatcher.onBackPressed()
+            setOnNavigationClickListener {
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
         }
 
         binding.loginButton.text = TR.sentenceCase.logIn

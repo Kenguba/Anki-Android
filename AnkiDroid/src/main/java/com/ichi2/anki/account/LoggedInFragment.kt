@@ -19,7 +19,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.fragment.app.viewModels
-import com.google.android.material.appbar.MaterialToolbar
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.R
 import com.ichi2.anki.dialogs.help.HelpDialog
@@ -52,18 +52,13 @@ class LoggedInFragment : Fragment(R.layout.fragment_my_account_logged_in) {
         super.onViewCreated(view, savedInstanceState)
         setupEdgeToEdge(view)
 
-        val toolbar: MaterialToolbar = view.findViewById(R.id.toolbar)
-        val activity = requireActivity() as AppCompatActivity
-        activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, onRemoveAccountBackCallback)
-        activity.setSupportActionBar(toolbar)
-
-        activity.supportActionBar?.apply {
+        val topBar: MyTopAppBarView = view.findViewById(R.id.my_top_app_bar)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, onRemoveAccountBackCallback)
+        topBar.apply {
             title = TR.sentenceCase.ankiWebAccount
-            setDisplayHomeAsUpEnabled(true)
-            setDisplayShowHomeEnabled(true)
-        }
-        toolbar.setNavigationOnClickListener {
-            requireActivity().onBackPressedDispatcher.onBackPressed()
+            setOnNavigationClickListener {
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
         }
 
         view.findViewById<TextView>(R.id.username_logged_in).text = Prefs.username

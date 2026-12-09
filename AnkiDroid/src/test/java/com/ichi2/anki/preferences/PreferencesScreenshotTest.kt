@@ -8,7 +8,6 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import com.google.android.material.appbar.AppBarLayout
-import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.testing.junit.testparameterinjector.TestParameter
 import com.ichi2.anki.R
 import com.ichi2.anki.ScreenshotTest
@@ -76,7 +75,6 @@ class PreferencesScreenshotTest : ScreenshotTest() {
             withPreferencesActivity(GeneralSettingsFragment::class) { activity ->
                 val name = "GeneralSettingsFragment_sdk${Build.VERSION.SDK_INT}"
                 val appbar = activity.settingsFragment!!.requireView().findViewById<AppBarLayout>(R.id.appbar)
-                appbar.findViewById<CollapsingToolbarLayout>(R.id.collapsingToolbarLayout).scrimAnimationDuration = 0
                 activity.dispatchInsets(navBarBottom = 24.dp)
                 appbar.setExpanded(false, false)
                 advanceRobolectricLooper()

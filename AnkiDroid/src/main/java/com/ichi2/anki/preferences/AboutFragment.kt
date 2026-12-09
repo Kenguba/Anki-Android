@@ -64,7 +64,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         view: View,
         savedInstanceState: Bundle?,
     ) {
-        binding.toolbar.setNavigationOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+        binding.myTopAppBar.setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
 
         binding.buildDate.text =
             SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "d MMM yyyy"))
