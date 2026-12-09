@@ -170,6 +170,64 @@ class AppearanceSettingsFragment : SettingsFragment() {
                 ActivityCompat.recreate(requireActivity())
             }
         }
+
+        findThemeSegmentedPreference()?.apply {
+            onAppThemeSelected = { selected ->
+                val newValue = getString(selected.entryResId)
+                if (newValue != appThemePref.value) {
+                    val previousTheme = Themes.currentTheme
+                    appThemePref.value = newValue
+                    updateCurrentTheme(requireContext())
+                    if (previousTheme != Themes.currentTheme) {
+                        ActivityCompat.recreate(requireActivity())
+                    } else {
+                        dayThemePref.isEnabled = selected != AppTheme.NIGHT
+                        nightThemePref.isEnabled = selected != AppTheme.DAY
+                        refresh()
+                    }
+                }
+            }
+            onDayThemeSelected = { selected ->
+                val newValue = getString(selected.entryResId)
+                if (newValue != dayThemePref.value) {
+                    dayThemePref.value = newValue
+                    updateCurrentTheme(requireContext())
+                    val curAppTheme = Prefs.appTheme
+                    if (curAppTheme == AppTheme.DAY || (curAppTheme == AppTheme.FOLLOW_SYSTEM && !systemIsInNightMode(requireContext()))) {
+                        ActivityCompat.recreate(requireActivity())
+                    } else {
+                        refresh()
+                    }
+                }
+            }
+            onNightThemeSelected = { selected ->
+                val newValue = getString(selected.entryResId)
+                if (newValue != nightThemePref.value) {
+                    nightThemePref.value = newValue
+                    updateCurrentTheme(requireContext())
+                    val curAppTheme = Prefs.appTheme
+                    if (curAppTheme == AppTheme.NIGHT || (curAppTheme == AppTheme.FOLLOW_SYSTEM && systemIsInNightMode(requireContext()))) {
+                        ActivityCompat.recreate(requireActivity())
+                    } else {
+                        refresh()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun findThemeSegmentedPreference(): ThemeSegmentedPreference? {
+        for (i in 0 until preferenceScreen.preferenceCount) {
+            val top = preferenceScreen.getPreference(i)
+            if (top is ThemeSegmentedPreference) return top
+            if (top is androidx.preference.PreferenceGroup) {
+                for (j in 0 until top.preferenceCount) {
+                    val child = top.getPreference(j)
+                    if (child is ThemeSegmentedPreference) return child
+                }
+            }
+        }
+        return null
     }
 
     private val backgroundImageResultLauncher =

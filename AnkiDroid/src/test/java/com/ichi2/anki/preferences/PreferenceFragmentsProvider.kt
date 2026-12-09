@@ -32,7 +32,6 @@ class PreferenceFragmentsProvider : TestParameterValuesProvider() {
                 ScheduleRemindersFragment::class,
                 AppearanceSettingsFragment::class,
                 CustomButtonsSettingsFragment::class,
-                DrawerSettingsFragment::class,
                 ControlsSettingsFragment::class,
                 AccessibilitySettingsFragment::class,
                 ReviewerOptionsFragment::class,

@@ -273,7 +273,6 @@
     <string name="reviewer_menu_settings_key">reviewerMenuSettings</string>
     <string name="reviewer_frame_style_key">reviewerFrameStyle</string>
     <string name="reviewer_toolbar_position_key">reviewerToolbarPosition</string>
-    <string name="drawer_settings_key">drawerSettings</string>
     <string name="drawer_mode_key">drawerMode</string>
     <string name="drawer_width_percent_key">drawerWidthPercent</string>
     <string name="drawer_full_page_ratio_key">drawerFullPageRatio</string>

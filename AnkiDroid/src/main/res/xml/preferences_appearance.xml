@@ -15,6 +15,7 @@
     xmlns:tools="http://schemas.android.com/tools"
         android:key="@string/pref_appearance_screen_key">
     <PreferenceCategory android:title="@string/pref_cat_themes" >
+        <com.ichi2.anki.preferences.ThemeSegmentedPreference />
         <ListPreference
             android:defaultValue="@string/theme_follow_system_value"
             android:entries="@array/app_theme_labels"
@@ -22,6 +23,7 @@
             android:key="@string/app_theme_key"
             android:title="@string/app_theme"
             android:icon="@drawable/ic_color_lens_white_24dp"
+            app:isPreferenceVisible="false"
             app:useSimpleSummaryProvider="true"/>
         <ListPreference
             android:defaultValue="@string/theme_light_value"
@@ -31,6 +33,7 @@
             android:shouldDisableView="true"
             android:title="@string/day_theme"
             android:icon="@drawable/ic_light_mode_24"
+            app:isPreferenceVisible="false"
             app:useSimpleSummaryProvider="true"
             />
         <ListPreference
@@ -41,27 +44,19 @@
             android:shouldDisableView="true"
             android:title="@string/night_theme"
             android:icon="@drawable/ic_dark_mode_24"
+            app:isPreferenceVisible="false"
             app:useSimpleSummaryProvider="true"
             />
     </PreferenceCategory>
-    <PreferenceCategory android:title="@string/navigation">
-        <Preference
-            android:key="@string/drawer_settings_key"
-            android:title="@string/drawer_settings_title"
-            android:summary="@string/drawer_settings_summary"
-            android:fragment="com.ichi2.anki.preferences.DrawerSettingsFragment"
-            search:ignore="true" />
-        <!-- DrawerMode's XML declaration (every PrefEnum has one); the mode is chosen on the
-             drawer settings page above, so this stays invisible. Order must match the enum. -->
-        <ListPreference
-            android:defaultValue="@string/drawer_mode_value_full_page"
-            android:entries="@array/drawer_mode_entries"
-            android:entryValues="@array/drawer_mode_values"
-            android:key="@string/drawer_mode_key"
-            android:title="@string/drawer_style_title"
-            app:isPreferenceVisible="false"
-            search:ignore="true" />
-    </PreferenceCategory>
+    <!-- DrawerMode's XML declaration (every PrefEnum has one); stays invisible for PrefsRobolectricTest compatibility. -->
+    <ListPreference
+        android:defaultValue="@string/drawer_mode_value_full_page"
+        android:entries="@array/drawer_mode_entries"
+        android:entryValues="@array/drawer_mode_values"
+        android:key="@string/drawer_mode_key"
+        android:title="@string/drawer_style_title"
+        app:isPreferenceVisible="false"
+        search:ignore="true" />
     <PreferenceCategory android:title="@string/background_image_title" >
         <Preference
             android:defaultValue="false"
