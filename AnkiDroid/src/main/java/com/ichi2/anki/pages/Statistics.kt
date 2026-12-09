@@ -2,11 +2,13 @@
 
 package com.ichi2.anki.pages
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintJob
 import android.print.PrintManager
 import android.view.View
+import android.webkit.WebView
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat.getSystemService
 import com.ichi2.anki.CollectionManager
@@ -23,6 +25,7 @@ import com.ichi2.anki.model.SelectableDeck
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.updateBottomNavOnScroll
 import com.ichi2.anki.withProgress
+import com.ichi2.themes.Themes
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.JSONObject
 import timber.log.Timber
@@ -35,6 +38,9 @@ class Statistics : PageFragment(R.layout.page_statistics) {
     // After killing the app, printManager.printJobs can still list active jobs
     private var pendingPrintJob: PrintJob? = null
     private var currentDeckName: String? = null
+
+    override fun onCreateWebViewClient(savedInstanceState: Bundle?): PageWebViewClient =
+        StatisticsWebViewClient(isNightTheme = Themes.isNightTheme)
 
     override fun onViewCreated(
         view: View,
@@ -157,3 +163,56 @@ private val PrintJob.isActive: Boolean
  */
 @VisibleForTesting
 internal fun View.scrolledUpToBottom(dy: Int) = dy < 0 && canScrollVertically(-1) && !canScrollVertically(1)
+
+internal class StatisticsWebViewClient(
+    private val isNightTheme: Boolean,
+) : PageWebViewClient() {
+    override fun onPageStarted(
+        view: WebView?,
+        url: String?,
+        favicon: Bitmap?,
+    ) {
+        super.onPageStarted(view, url, favicon)
+        val webView = view ?: return
+        val css = loadThemeCss(webView) ?: return
+        val script = buildInjectThemeCssScript(css, isNightTheme)
+        webView.evaluateAfterDOMContentLoaded(script)
+    }
+
+    private fun loadThemeCss(webView: WebView): String? =
+        try {
+            webView.context.assets.open(STATS_THEME_CSS_ASSET).bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to read %s", STATS_THEME_CSS_ASSET)
+            null
+        }
+
+    companion object {
+        const val STATS_THEME_CSS_ASSET = "styles/statistics_theme.css"
+        const val STYLE_ELEMENT_ID = "ankidroid-stats-theme"
+
+        @VisibleForTesting
+        internal fun buildInjectThemeCssScript(
+            css: String,
+            isNightTheme: Boolean,
+        ): String {
+            val quotedCss = JSONObject.quote(css)
+            val nightToggle =
+                if (isNightTheme) {
+                    """document.documentElement.classList.add("night-mode");"""
+                } else {
+                    """document.documentElement.classList.remove("night-mode");"""
+                }
+            return """
+                $nightToggle
+                var existing = document.getElementById("$STYLE_ELEMENT_ID");
+                if (!existing) {
+                    existing = document.createElement("style");
+                    existing.id = "$STYLE_ELEMENT_ID";
+                    (document.head || document.documentElement).appendChild(existing);
+                }
+                existing.textContent = $quotedCss;
+                """.trimIndent()
+        }
+    }
+}

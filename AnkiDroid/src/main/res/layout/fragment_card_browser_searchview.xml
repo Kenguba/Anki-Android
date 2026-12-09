@@ -32,9 +32,11 @@
                 android:id="@+id/card_browser_list"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:overScrollFooter="@color/transparent"
-                android:dividerHeight="0.5dp"
-                android:drawSelectorOnTop="true"
+                android:clipToPadding="false"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="12dp"
                 tools:listitem="@layout/item_card_browser"
                 />
 

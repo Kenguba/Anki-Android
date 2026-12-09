@@ -1,46 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card_item_browser"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:background="@drawable/bg_browser_card_item"
+    android:clipChildren="true"
+    android:clipToPadding="false"
+    android:minHeight="64dp"
+    android:orientation="horizontal">
+
+    <View
+        android:id="@+id/row_semantic_strip"
+        android:layout_width="3dp"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
 
     <CheckBox
         android:id="@+id/row_selected_check_box"
-        android:focusable="false"
-        android:focusableInTouchMode="false"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:visibility="gone"
-        android:gravity= "center_vertical"/>
+        android:focusable="false"
+        android:focusableInTouchMode="false"
+        android:gravity="center_vertical"
+        android:paddingStart="6dp"
+        android:visibility="gone" />
 
-    <!--
-        These views are designer-only. When the screen is running,
-        BrowserMultiColumnAdapter is responsible for dynamically adding
-        a variable number of columns
-     -->
+    <LinearLayout
+        android:id="@+id/row_content_container"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp">
+
+        <LinearLayout
+            android:id="@+id/row_primary_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/row_secondary_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/row_footer_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </LinearLayout>
 
     <com.ichi2.ui.FixedTextView
         android:id="@+id/card_sfld"
-        android:layout_width="0dip"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:visibility="gone"
-        tools:text="Question"
-        tools:visibility="visible"
-        />
-
-    <View
-        android:layout_width="0.5dp"
-        android:layout_height="match_parent"
-        android:background="?attr/cardBrowserDivider" />
-
-    <com.ichi2.ui.FixedTextView
-        android:layout_width="0dip"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:visibility="gone"
-        tools:text="Answer"
-        tools:visibility="visible" />
+        tools:text="Question" />
 
 </LinearLayout>

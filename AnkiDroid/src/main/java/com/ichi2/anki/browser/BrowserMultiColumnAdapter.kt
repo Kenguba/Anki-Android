@@ -5,20 +5,23 @@ package com.ichi2.anki.browser
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.text.TextUtils
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.widget.ThemeUtils
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import anki.search.BrowserRow.Color
@@ -34,7 +37,6 @@ import com.ichi2.anki.common.utils.ext.setBitFlag
 import com.ichi2.anki.databinding.ItemCardBrowserBinding
 import com.ichi2.anki.databinding.ViewBrowserColumnCellBinding
 import com.ichi2.themes.Themes
-import com.ichi2.utils.removeChildren
 import net.ankiweb.rsdroid.BackendException
 import timber.log.Timber
 import kotlin.math.abs
@@ -45,7 +47,9 @@ typealias RowIsSelected = Boolean
 /**
  * An adapter over a list of [CardOrNoteId].
  *
- * This has two states: regular and multi-select
+ * This has two states: regular and multi-select.
+ * Renders each record as a modern 16dp rounded card with semantic hierarchy,
+ * single-line deck pill, and a 3dp left semantic color strip.
  *
  * @see R.layout.item_card_browser
  */
@@ -76,25 +80,107 @@ class BrowserMultiColumnAdapter(
         var id: CardOrNoteId? = null
 
         val columnViews = mutableListOf<TextView>()
+        private var columnKeys: List<String> = emptyList()
+        private var currentRowSelected: Boolean = false
+        private var currentPaneHighlighted: Boolean = false
 
         var numberOfColumns: Int = 0
             set(value) {
-                if (field == value) return
+                val activeKeys = viewModel.activeColumns.map { it.ankiColumnKey }
+                if (field == value && columnKeys == activeKeys) return
                 field = value
-                // remove the past set of columns
-                binding.root.removeChildren { it !is CheckBox }
+                columnKeys = activeKeys
+                binding.rowPrimaryLine.removeAllViews()
+                binding.rowSecondaryLine.removeAllViews()
+                binding.rowFooterLine.removeAllViews()
 
                 val layoutInflater = LayoutInflater.from(context)
-
-                // recreate the columns and the dividers
-                columnViews.replaceWith(
-                    (1..value).map { index ->
-                        ViewBrowserColumnCellBinding.inflate(layoutInflater, binding.root, true).root
-                    },
-                )
-
-                columnViews.forEach { it.setupTextSize() }
+                val deckIndex = activeKeys.indexOf("deck")
+                val dueIndex = activeKeys.indexOf("cardDue").takeIf { it >= 0 }
+                val views = mutableListOf<TextView>()
+                for (index in 0 until value) {
+                    val tv = ViewBrowserColumnCellBinding.inflate(layoutInflater, null, false).root
+                    tv.setPaddingRelative(0, 0, 0, 0)
+                    when {
+                        index == 0 -> {
+                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                            tv.setTypeface(tv.typeface, Typeface.BOLD)
+                            tv.setTextColor(primaryInkColor())
+                            tv.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                            binding.rowPrimaryLine.addView(tv)
+                        }
+                        index == dueIndex && index != 1 -> {
+                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                            tv.fontFeatureSettings = "tnum"
+                            tv.setTextColor(secondaryInkColor())
+                            tv.gravity = Gravity.END
+                            tv.layoutParams =
+                                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                                    marginStart = 8.dp.toPx(context)
+                                }
+                            binding.rowPrimaryLine.addView(tv)
+                        }
+                        index == deckIndex -> {
+                            styleAsDeckChip(tv)
+                            binding.rowFooterLine.addView(tv)
+                        }
+                        index == 1 -> {
+                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                            tv.setTextColor(secondaryInkColor())
+                            tv.layoutParams =
+                                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                            binding.rowSecondaryLine.addView(tv)
+                        }
+                        else -> {
+                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                            tv.setTextColor(secondaryInkColor())
+                            tv.maxLines = 1
+                            tv.ellipsize = TextUtils.TruncateAt.END
+                            tv.layoutParams =
+                                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                                    if (binding.rowFooterLine.childCount > 0) {
+                                        marginStart = 8.dp.toPx(context)
+                                    }
+                                }
+                            binding.rowFooterLine.addView(tv)
+                        }
+                    }
+                    tv.setupTextSize()
+                    views += tv
+                }
+                columnViews.replaceWith(views)
+                binding.rowSecondaryLine.isVisible = binding.rowSecondaryLine.childCount > 0
+                binding.rowFooterLine.isVisible = binding.rowFooterLine.childCount > 0
             }
+
+        private fun styleAsDeckChip(tv: TextView) {
+            val isDark = Themes.isNightTheme
+            val chipBg =
+                GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 6.dp.toPx(context).toFloat()
+                    setColor(if (isDark) 0xFF242E2B.toInt() else 0xFFE8F0ED.toInt())
+                }
+            tv.background = chipBg
+            tv.setTextColor(if (isDark) 0xFFB4C8C0.toInt() else 0xFF2D453D.toInt())
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            tv.maxLines = 1
+            tv.isSingleLine = true
+            tv.ellipsize = TextUtils.TruncateAt.MIDDLE
+            val padH = 8.dp.toPx(context)
+            val padV = 3.dp.toPx(context)
+            tv.setPaddingRelative(padH, padV, padH, padV)
+            tv.layoutParams =
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    if (binding.rowFooterLine.childCount > 0) {
+                        marginStart = 8.dp.toPx(context)
+                    }
+                }
+        }
+
+        private fun primaryInkColor(): Int = if (Themes.isNightTheme) 0xFFE6EEEB.toInt() else 0xFF141D1A.toInt()
+
+        private fun secondaryInkColor(): Int = if (Themes.isNightTheme) 0xFF9EADA8.toInt() else 0xFF4E5D58.toInt()
 
         init {
             this.itemView.setOnClickListener {
@@ -126,10 +212,6 @@ class BrowserMultiColumnAdapter(
             }
         }
 
-        /**
-         * Handle right-click event by delegating to onRightClick handler from constructor
-         * @return true if the event was handled, false otherwise
-         */
         private fun onRightClick(): Boolean =
             id?.let {
                 Timber.d("Right Click: %s", it)
@@ -142,47 +224,99 @@ class BrowserMultiColumnAdapter(
         }
 
         fun setIsSelected(value: RowIsSelected) {
+            currentRowSelected = value
             binding.rowSelectedCheckBox.isChecked = value
+            updateCardSurface()
+        }
+
+        fun setPaneHighlighted(highlighted: Boolean) {
+            currentPaneHighlighted = highlighted
+            updateCardSurface()
+        }
+
+        fun setSemanticColor(
+            @ColorInt semanticColor: Int?,
+        ) {
+            if (semanticColor == null) {
+                binding.rowSemanticStrip.visibility = View.INVISIBLE
+            } else {
+                binding.rowSemanticStrip.visibility = View.VISIBLE
+                binding.rowSemanticStrip.setBackgroundColor(semanticColor)
+            }
+        }
+
+        private fun updateCardSurface() {
+            val isDark = Themes.isNightTheme
+            val highlighted = currentRowSelected || currentPaneHighlighted
+            val surfaceColor =
+                when {
+                    highlighted && isDark -> 0xFF1D2B27.toInt()
+                    highlighted -> 0xFFF2F9F6.toInt()
+                    isDark -> 0xFF1A201E.toInt()
+                    else -> 0xFFFFFFFF.toInt()
+                }
+            val strokeColor =
+                when {
+                    highlighted && isDark -> 0xFF8CD5BF.toInt()
+                    highlighted -> 0xFF0B6B53.toInt()
+                    isDark -> 0xFF27312E.toInt()
+                    else -> 0xFFE1E8E5.toInt()
+                }
+            val strokeWidth = if (highlighted) (1.5f * context.resources.displayMetrics.density).toInt() else 1.dp.toPx(context)
+            setColorWithCardShape(surfaceColor, strokeColor, strokeWidth)
+        }
+
+        private fun setColorWithCardShape(
+            @ColorInt fillColor: Int,
+            @ColorInt strokeColor: Int,
+            strokeWidthPx: Int,
+        ) {
+            val nightMode = Themes.isNightTheme
+            val pressedColor = if (nightMode) lightenColorAbsolute(fillColor, 0.25f) else darkenColor(fillColor, 0.92f)
+            val focusedColor = if (nightMode) lightenColorAbsolute(fillColor, 0.25f) else darkenColor(fillColor, 0.85f)
+            val radiusPx = CARD_CORNER_RADIUS_DP.dp.toPx(context).toFloat()
+
+            fun roundedRect(color: Int) =
+                GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = radiusPx
+                    setColor(color)
+                    setStroke(strokeWidthPx, strokeColor)
+                }
+
+            val rippleDrawable =
+                RippleDrawable(
+                    ColorStateList.valueOf(pressedColor),
+                    roundedRect(fillColor),
+                    roundedRect(0xFFFFFFFF.toInt()),
+                )
+            val background =
+                StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_focused), roundedRect(focusedColor))
+                    addState(intArrayOf(), rippleDrawable)
+                }
+            itemView.background = background
         }
 
         @NeedsTest("17731 - maybe check all activities load in dark mode, at least check this code")
         fun setColor(
             @ColorInt color: Int,
         ) {
-            val nightMode = Themes.isNightTheme
-            val pressedColor: Int
-            val focusedColor: Int
-
-            if (nightMode) {
-                // 25% was determined by visual inspection
-                pressedColor = lightenColorAbsolute(color, 0.25f)
-                focusedColor = pressedColor
-            } else {
-                pressedColor = darkenColor(color, 0.85f)
-                focusedColor = darkenColor(color, 0.4f)
-            }
-
-            require(pressedColor != color)
-            val rippleDrawable =
-                RippleDrawable(
-                    ColorStateList.valueOf(pressedColor),
-                    color.toDrawable(),
-                    null,
-                )
-
-            // When a row gains keyboard focus, apply a static background color instead of RippleDrawable
-            // to avoid the brief dark flicker caused by Ripple's focus exit animation.
-            // For the other states (pressed/normal), apply the RippleDrawable.
-            val background =
-                StateListDrawable().apply {
-                    addState(intArrayOf(android.R.attr.state_focused), focusedColor.toDrawable())
-                    addState(intArrayOf(), rippleDrawable)
-                }
-            itemView.background = background
+            val isDark = Themes.isNightTheme
+            val strokeColor = if (isDark) 0xFF27312E.toInt() else 0xFFE1E8E5.toInt()
+            setColorWithCardShape(color, strokeColor, 1.dp.toPx(context))
         }
 
         fun setIsTruncated(truncated: Boolean) {
-            columnViews.forEach { it.setIsTruncated(truncated) }
+            val deckIndex = columnKeys.indexOf("deck")
+            columnViews.forEachIndexed { index, textView ->
+                if (index == deckIndex) {
+                    textView.maxLines = 1
+                    textView.ellipsize = TextUtils.TruncateAt.MIDDLE
+                } else {
+                    textView.setIsTruncated(truncated)
+                }
+            }
         }
 
         fun setIsDeleted(isDeleted: Boolean) {
@@ -204,14 +338,11 @@ class BrowserMultiColumnAdapter(
         }
 
         private fun TextView.setupTextSize() {
-            // Set the font and font size for a TextView v
             val currentSize = textSize
             if (originalTextSize < 0) {
                 originalTextSize = currentSize
             }
-            // do nothing when pref is 100% and apply scaling only once
             if (fontSizeScalePercent != 100 && abs(originalTextSize - currentSize) < 0.1) {
-                // getTextSize returns value in absolute PX so use that in the setter
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, originalTextSize * (fontSizeScalePercent / 100.0f))
             }
         }
@@ -236,42 +367,31 @@ class BrowserMultiColumnAdapter(
 
         try {
             val (row, isSelected) = viewModel.transformBrowserRow(id)
+            val activeKeys = viewModel.activeColumns.map { it.ankiColumnKey }
+            val deckIndex = activeKeys.indexOf("deck")
 
-            // PERF: removeSounds only needs to be performed on QUESTION/ANSWER columns
-            fun renderColumn(columnIndex: Int): String =
-                removeSounds(
-                    input = row.getCells(columnIndex).text,
-                    showMediaFilenames = viewModel.showMediaFilenames,
-                )
+            fun renderColumn(columnIndex: Int): String {
+                val cleaned =
+                    removeSounds(
+                        input = row.getCells(columnIndex).text,
+                        showMediaFilenames = viewModel.showMediaFilenames,
+                    )
+                return if (columnIndex == deckIndex) formatDeckDisplayName(cleaned) else cleaned
+            }
             holder.numberOfColumns = row.cellsCount
 
-            val edgePadding = 8.dp.toPx(context)
-            val innerPadding = 4.dp.toPx(context)
-
             for (i in 0 until row.cellsCount) {
-                holder.columnViews[i].apply {
-                    text = renderColumn(i)
-                    val startPadding = if (i == 0) edgePadding else innerPadding
-                    val endPadding = if (i == row.cellsCount - 1) edgePadding else innerPadding
-                    setPaddingRelative(startPadding, paddingTop, endPadding, paddingBottom)
-                }
+                holder.columnViews[i].text = renderColumn(i)
             }
+            holder.setPaneHighlighted(viewModel.paneRow == id)
             holder.setIsSelected(isSelected)
-            val rowColor =
-                // This only highlights in fragmented mode
-                if (viewModel.paneRow == id) {
-                    ThemeUtils.getThemeAttrColor(context, CommonR.attr.selectedRowBackgroundColor)
-                } else {
-                    backendColorToColor(row.color)
-                }
-            holder.setColor(rowColor)
+            holder.setSemanticColor(backendColorToSemanticStripColor(row.color))
             holder.setIsDeleted(false)
         } catch (e: BackendException) {
             holder.columnViews.forEach { it.text = e.localizedMessage }
-            // deleted rows cannot be selected
-            holder.setColor(backendColorToColor(Color.UNRECOGNIZED))
-            // deleted rows may not be selected
+            holder.setPaneHighlighted(false)
             holder.setIsSelected(false)
+            holder.setSemanticColor(null)
             holder.setIsDeleted(true)
         }
 
@@ -280,7 +400,8 @@ class BrowserMultiColumnAdapter(
         holder.id = id
     }
 
-    private fun backendColorToColor(color: Color): Int =
+    @ColorInt
+    private fun backendColorToSemanticStripColor(color: Color): Int? =
         when (color) {
             Color.COLOR_FLAG_RED -> context.getColor(Flag.RED.browserColorRes!!)
             Color.COLOR_FLAG_ORANGE -> context.getColor(Flag.ORANGE.browserColorRes!!)
@@ -289,17 +410,18 @@ class BrowserMultiColumnAdapter(
             Color.COLOR_FLAG_PINK -> context.getColor(Flag.PINK.browserColorRes!!)
             Color.COLOR_FLAG_TURQUOISE -> context.getColor(Flag.TURQUOISE.browserColorRes!!)
             Color.COLOR_FLAG_PURPLE -> context.getColor(Flag.PURPLE.browserColorRes!!)
-
             Color.COLOR_SUSPENDED -> ThemeUtils.getThemeAttrColor(context, CommonR.attr.suspendedColor)
             Color.COLOR_MARKED -> ThemeUtils.getThemeAttrColor(context, CommonR.attr.markedColor)
             Color.COLOR_BURIED -> ThemeUtils.getThemeAttrColor(context, CommonR.attr.buriedColor)
-
-            Color.COLOR_DEFAULT, Color.UNRECOGNIZED ->
-                ThemeUtils.getThemeAttrColor(context, android.R.attr.colorBackground)
+            Color.COLOR_DEFAULT, Color.UNRECOGNIZED -> null
         }
 
     companion object {
         private val mediaFilenameRegex = Regex("\uD83D\uDD09(.*?)\uD83D\uDD09") // 🔉(.*?)🔉
+        private const val CARD_CORNER_RADIUS_DP = 16
+
+        @VisibleForTesting
+        fun formatDeckDisplayName(rawDeck: String): String = rawDeck.replace("::", " \u203A ")
 
         /**
          * Strips instances of '🔉filename.mp3🔉' if [showMediaFilenames] is not set

@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Emerald Sage shell & CSS-variable override for Anki Statistics WebView.
+   Strictly styles container cards, typography, radio pills, and root CSS tokens
+   without altering SvelteKit index.html, CSP, or core 4-state chart semantics. */
+
+:root {
+  --anki-bg: #EEF3F1;
+  --anki-surface: #FFFFFF;
+  --anki-surface-sub: #F5F8F7;
+  --anki-track: #E3ECE8;
+  --anki-border: #D5DFDB;
+  --anki-divider: #E6ECEA;
+  --anki-fg: #141D1A;
+  --anki-fg-muted: #5B6B65;
+  --anki-accent: #0B6B53;
+  --canvas: #EEF3F1;
+  --canvas-elevated: #FFFFFF;
+  --fg: #141D1A;
+  --fg-subtle: #5B6B65;
+  --border: #D5DFDB;
+  --accent: #0B6B53;
+  --bs-body-bg: #EEF3F1;
+  --bs-card-bg: #FFFFFF;
+  --bs-body-color: #141D1A;
+  --bs-primary: #0B6B53;
+}
+
+:root.night-mode,
+body.night-mode,
+body.nightMode,
+html.night-mode {
+  --anki-bg: #111514;
+  --anki-surface: #1A201E;
+  --anki-surface-sub: #202725;
+  --anki-track: #232B28;
+  --anki-border: #2B3532;
+  --anki-divider: #26302D;
+  --anki-fg: #E6EEEB;
+  --anki-fg-muted: #95A59F;
+  --anki-accent: #8CD5BF;
+  --canvas: #111514;
+  --canvas-elevated: #1A201E;
+  --fg: #E6EEEB;
+  --fg-subtle: #95A59F;
+  --border: #2B3532;
+  --accent: #8CD5BF;
+  --bs-body-bg: #111514;
+  --bs-card-bg: #1A201E;
+  --bs-body-color: #E6EEEB;
+  --bs-primary: #8CD5BF;
+}
+
+html, body {
+  background-color: var(--anki-bg) !important;
+  color: var(--anki-fg) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+main, .container, .container-fluid {
+  background-color: transparent !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  padding-top: 12px !important;
+  padding-bottom: 24px !important;
+}
+
+.card, section[class*="card"], div[class*="graph-container"] {
+  background-color: var(--anki-surface) !important;
+  border: 1px solid var(--anki-border) !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  padding: 16px !important;
+  margin-bottom: 12px !important;
+}
+
+.card h1, .card h2, section h1, section h2 {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--anki-fg) !important;
+  margin-bottom: 8px !important;
+}
+
+.card h3, section h3, .card p, .card small, .legend {
+  color: var(--anki-fg-muted) !important;
+  font-size: 12px !important;
+}
+
+.btn-group, div[role="radiogroup"] {
+  background-color: var(--anki-track) !important;
+  border-radius: 16px !important;
+  padding: 4px !important;
+  border: none !important;
+  display: inline-flex !important;
+  gap: 2px !important;
+}
+
+.btn-group .btn, div[role="radiogroup"] label {
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--anki-fg-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 6px 12px !important;
+  background: transparent !important;
+}
+
+.btn-group .btn-check:checked + .btn,
+.btn-group .btn.active,
+div[role="radiogroup"] input:checked + label {
+  background-color: var(--anki-surface) !important;
+  color: var(--anki-accent) !important;
+  font-weight: 600 !important;
+}
+
+input[type="text"], input[type="search"], #statisticsSearchText {
+  background-color: var(--anki-surface) !important;
+  color: var(--anki-fg) !important;
+  border: 1px solid var(--anki-border) !important;
+  border-radius: 16px !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  box-shadow: none !important;
+}
+
+input[type="text"]:focus, input[type="search"]:focus, #statisticsSearchText:focus {
+  border-color: var(--anki-accent) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+
+table th, table td {
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: 1px solid var(--anki-divider) !important;
+  padding: 8px 6px !important;
+  font-size: 13px !important;
+  font-variant-numeric: tabular-nums !important;
+}

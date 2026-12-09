@@ -53,7 +53,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import anki.collection.OpChanges
@@ -74,6 +73,7 @@ import com.ichi2.anki.CommonPlurals
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.Flag
 import com.ichi2.anki.R
+import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.android.input.ShortcutGroup
 import com.ichi2.anki.android.input.shortcut
 import com.ichi2.anki.android.menu.SearchBarMenuHost
@@ -375,10 +375,19 @@ class CardBrowserFragment :
                 )
             }
         applyContentInsets(view)
-        DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL).apply {
-            setDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.browser_divider)!!)
-            cardsListView.addItemDecoration(this)
-        }
+        val cardVerticalSpacingPx = 8.dp.toPx(requireContext())
+        cardsListView.addItemDecoration(
+            object : RecyclerView.ItemDecoration() {
+                override fun getItemOffsets(
+                    outRect: android.graphics.Rect,
+                    view: View,
+                    parent: RecyclerView,
+                    state: RecyclerView.State,
+                ) {
+                    outRect.bottom = cardVerticalSpacingPx
+                }
+            },
+        )
         cardsAdapter =
             BrowserMultiColumnAdapter(
                 requireContext(),
@@ -398,7 +407,6 @@ class CardBrowserFragment :
         val layoutManager = StableScrollbarLayoutManager(requireContext())
         cardsListView.layoutManager = layoutManager
         setupAppBarScrolling(view)
-        cardsListView.addItemDecoration(DividerItemDecoration(requireContext(), layoutManager.orientation))
 
         browserColumnHeadings = view.findViewById(R.id.browser_column_headings)
         toggleRowSelections =
