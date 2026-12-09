@@ -30,6 +30,7 @@ import androidx.core.view.ContentInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.descendants
 import androidx.core.view.size
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -83,6 +84,7 @@ import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.RecyclerFastScroller
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.Destination
 import com.ichi2.anki.utils.ext.defaultConfig
 import com.ichi2.anki.utils.ext.dismissAllDialogFragments
@@ -144,6 +146,7 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import androidx.appcompat.R as AppCompatR
 import com.ichi2.anki.common.android.R as CommonR
 
 typealias ContextMenuOption = DeckPickerContextMenuOption
@@ -1228,8 +1231,9 @@ class DeckPickerTest : RobolectricTest() {
     }
 
     private fun ScheduleRemindersFragment.navigateUp() {
-        val toolbar = requireView().findViewById<Toolbar>(R.id.non_collapsible_toolbar)
-        toolbar.children.first { it.contentDescription == toolbar.navigationContentDescription }.performClick()
+        val topBar = requireView().findViewById<MyTopAppBarView>(R.id.my_top_app_bar)
+        val upDescription = topBar.context.getString(AppCompatR.string.abc_action_bar_up_description)
+        topBar.descendants.first { it.contentDescription == upDescription }.performClick()
         advanceRobolectricLooper()
     }
 
