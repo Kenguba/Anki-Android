@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.color.MaterialColors
+import com.ichi2.anki.common.android.animationEnabled
 import com.ichi2.anki.BottomNavController.NavigationItem
 import com.ichi2.anki.browser.CardBrowserFragment
 import com.ichi2.anki.browser.CardBrowserViewModel
@@ -86,7 +87,7 @@ fun setupBottomNavigation() {
         // so redraw it on every step, or it stays at the summary's old position.
         val fadeWrapper = deckPicker.deckPickerBinding.decksFadeWrapper
         studiedSummary.animate().cancel()
-        if (animate) {
+        if (animate && deckPicker.animationEnabled()) {
             studiedSummary
                 .animate()
                 .translationY(translation)

@@ -76,6 +76,7 @@ import com.ichi2.anki.Whiteboard.Companion.createInstance
 import com.ichi2.anki.Whiteboard.OnPaintColorChangeListener
 import com.ichi2.anki.cardviewer.Gesture
 import com.ichi2.anki.cardviewer.ViewerCommand
+import com.ichi2.anki.common.android.animationDisabled
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.crashreporting.CrashReportService
 import com.ichi2.anki.common.destinations.CardInfoDestination
@@ -1913,6 +1914,12 @@ open class Reviewer :
     }
 
     private fun showViewWithAnimation(view: View) {
+        view.animate().cancel()
+        if (animationDisabled()) {
+            view.alpha = 1f
+            view.visibility = View.VISIBLE
+            return
+        }
         view.alpha = 0.0f
         view.visibility = View.VISIBLE
         view
@@ -1923,6 +1930,11 @@ open class Reviewer :
     }
 
     private fun hideViewWithAnimation(view: View) {
+        view.animate().cancel()
+        if (animationDisabled()) {
+            view.visibility = View.GONE
+            return
+        }
         view
             .animate()
             .alpha(0f)

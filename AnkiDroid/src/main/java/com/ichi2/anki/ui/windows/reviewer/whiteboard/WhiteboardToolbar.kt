@@ -16,6 +16,7 @@ import androidx.core.view.marginLeft
 import androidx.core.view.marginRight
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.ViewWhiteboardToolbarBinding
 import com.ichi2.anki.utils.ext.setDuration
@@ -281,39 +282,30 @@ class WhiteboardToolbar : LinearLayout {
             }
         }
 
+        private fun animateTo(target: Float) {
+            animate().cancel()
+            if (!Animations.areAnimationsEnabled(context)) {
+                if (currentAlignment == ToolbarAlignment.BOTTOM) translationY = target else translationX = target
+                return
+            }
+            val animator = animate().setDuration(200.milliseconds).setInterpolator(DecelerateInterpolator())
+            if (currentAlignment == ToolbarAlignment.BOTTOM) animator.translationY(target) else animator.translationX(target)
+            animator.start()
+        }
+
         fun show() {
             isHidden = false
-            val animator = animate().setDuration(200.milliseconds).setInterpolator(DecelerateInterpolator())
-
-            when (currentAlignment) {
-                ToolbarAlignment.BOTTOM -> animator.translationY(0f)
-                ToolbarAlignment.LEFT, ToolbarAlignment.RIGHT -> animator.translationX(0f)
-            }
-
-            animator.start()
+            animateTo(0f)
             onToolbarVisibilityChanged?.invoke(true)
         }
 
         fun hide() {
             isHidden = true
-            val animator = animate().setDuration(200.milliseconds).setInterpolator(DecelerateInterpolator())
             val maxTrans = maxTranslation
-
-            when (currentAlignment) {
-                ToolbarAlignment.BOTTOM -> animator.translationY(maxTrans)
-                ToolbarAlignment.LEFT -> animator.translationX(-maxTrans)
-                ToolbarAlignment.RIGHT -> animator.translationX(maxTrans)
-            }
-
-            animator.start()
+            animateTo(if (currentAlignment == ToolbarAlignment.LEFT) -maxTrans else maxTrans)
             onToolbarVisibilityChanged?.invoke(false)
         }
 
-        /**
-         * Hides the toolbar if nearer the edge of the layout than the toolbar original position,
-         * which is determined by moving more than >50% of the total distance between the toolbar
-         * farthest limit and the layout's edge.
-         */
         private fun snapToNearestState() {
             val maxTrans = maxTranslation
             val shouldShow =

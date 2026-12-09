@@ -10,6 +10,7 @@ import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.databinding.ViewAudioPlayBinding
 
 /**
@@ -51,6 +52,7 @@ class AudioPlayView : ConstraintLayout {
      * Rotates the play icon 360º
      */
     fun rotateReplayIcon() {
+        if (!Animations.areAnimationsEnabled(context)) return
         binding.playIconView.rotation = 0F
         binding.playIconView
             .animate()
@@ -69,6 +71,12 @@ class AudioPlayView : ConstraintLayout {
     ) {
         binding.playButton.contentDescription =
             context.getString(if (iconRes == R.drawable.ic_replay) CommonString.replay_voice else CommonString.play_recording)
+        if (!Animations.areAnimationsEnabled(context)) {
+            binding.playIconView.animate().cancel()
+            binding.playIconView.alpha = 1f
+            binding.playIconView.setImageResource(iconRes)
+            return
+        }
         binding.playIconView
             .animate()
             .alpha(0f)
@@ -87,7 +95,7 @@ class AudioPlayView : ConstraintLayout {
         if (progress == 0) {
             binding.progressBar.progress = 0 // `animate = false` wasn't working for some reason
         } else {
-            binding.progressBar.setProgress(progress, true)
+            binding.progressBar.setProgress(progress, Animations.areAnimationsEnabled(context))
         }
     }
 

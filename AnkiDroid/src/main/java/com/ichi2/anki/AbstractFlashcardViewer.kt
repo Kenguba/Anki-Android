@@ -1155,6 +1155,7 @@ abstract class AbstractFlashcardViewer :
         val after = Runnable { flipCardLayout!!.visibility = View.GONE }
 
         // hide "Show Answer" button
+        flipCardLayout?.animate()?.cancel()
         if (animationDisabled()) {
             after.run()
         } else {
@@ -1172,7 +1173,9 @@ abstract class AbstractFlashcardViewer :
         val easeButtonsVisible = easeButtonsLayout?.visibility == View.VISIBLE
         flipCardLayout?.isClickable = true
         flipCardLayout?.visibility = View.VISIBLE
+        flipCardLayout?.animate()?.cancel()
         if (animationDisabled() || !easeButtonsVisible) {
+            flipCardLayout?.alpha = 1f
             after.run()
         } else {
             flipCardLayout?.alpha = 0f

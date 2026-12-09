@@ -64,7 +64,7 @@ import com.ichi2.anki.android.input.ShortcutGroup
 import com.ichi2.anki.android.input.shortcut
 import com.ichi2.anki.cardviewer.SingleCardSide
 import com.ichi2.anki.common.analytics.Analytics
-import com.ichi2.anki.common.android.animationDisabled
+import com.ichi2.anki.common.android.animationEnabled
 import com.ichi2.anki.common.android.appContext
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.utils.android.getColorFromAttr
@@ -460,7 +460,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
         // Set the tab to the current template if an ord id was provided
         Timber.d("Setting starting tab to %d", startingOrdId)
         if (startingOrdId != -1) {
-            mainBinding.cardTemplateEditorPager.setCurrentItem(startingOrdId, animationDisabled())
+            mainBinding.cardTemplateEditorPager.setCurrentItem(startingOrdId, animationEnabled())
         }
         updateDiscardChangesCallback()
     }
@@ -1661,7 +1661,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
                 .notifyDataSetChanged()
             templateEditor.mainBinding.cardTemplateEditorPager.setCurrentItem(
                 newTemplates.length() - 1,
-                templateEditor.animationDisabled(),
+                templateEditor.animationEnabled(),
             )
         }
 
@@ -1680,7 +1680,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
                 .notifyDataSetChanged()
             templateEditor.mainBinding.cardTemplateEditorPager.setCurrentItem(
                 templates.length() - 1,
-                templateEditor.animationDisabled(),
+                templateEditor.animationEnabled(),
             )
         }
 
