@@ -222,7 +222,9 @@ class MyTopAppBarView @JvmOverloads constructor(
 
     private fun resolveBorderlessRipple(context: Context) =
         TypedValue().let { out ->
-            if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, out, true)) {
+            if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, out, true) &&
+                out.resourceId != 0
+            ) {
                 context.getDrawable(out.resourceId)
             } else {
                 null
