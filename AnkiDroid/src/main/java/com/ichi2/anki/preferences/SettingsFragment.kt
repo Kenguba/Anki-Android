@@ -22,6 +22,7 @@ import com.ichi2.anki.analytics.AnkiDroidUsageAnalytics
 import com.ichi2.anki.common.analytics.Analytics
 import com.ichi2.anki.common.analytics.AnalyticsEvent
 import com.ichi2.anki.common.analytics.getPreferenceReportableValue
+import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.FragmentSettingsBinding
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.DialogFragmentProvider
@@ -84,6 +85,14 @@ abstract class SettingsFragment :
             setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         }
 
+        val bottomSafePaddingPx = BOTTOM_SAFE_PADDING_DP.dp.toPx(requireContext())
+        listView.apply {
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            updatePadding(bottom = bottomSafePaddingPx)
+        }
+
         ViewGroupCompat.installCompatInsetsDispatch(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
@@ -91,7 +100,7 @@ abstract class SettingsFragment :
                 left = bars.left,
                 right = bars.right,
             )
-            listView.updatePadding(bottom = bars.bottom)
+            listView.updatePadding(bottom = bottomSafePaddingPx + bars.bottom)
             insets
         }
     }
@@ -137,6 +146,7 @@ abstract class SettingsFragment :
 
     companion object {
         const val ARG_PREFERENCE_KEY = "key"
+        const val BOTTOM_SAFE_PADDING_DP = 48
     }
 }
 
