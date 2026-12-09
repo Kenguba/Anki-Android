@@ -288,4 +288,5 @@
         <item>@string/drawer_mode_value_push</item>
     </string-array>
 
+    <string name="deck_picker_view_mode_key">deckPickerViewMode</string>
 </resources>

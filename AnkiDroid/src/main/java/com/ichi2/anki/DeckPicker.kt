@@ -17,6 +17,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.database.SQLException
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
@@ -59,6 +60,7 @@ import androidx.core.view.WindowInsetsCompat.Type.navigationBars
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.updatePadding
 import androidx.draganddrop.DropHelper
 import androidx.fragment.app.FragmentContainerView
@@ -136,6 +138,10 @@ import com.ichi2.anki.deckpicker.EmptyCardsResult
 import com.ichi2.anki.deckpicker.OptionsMenuState
 import com.ichi2.anki.deckpicker.ShortcutData
 import com.ichi2.anki.deckpicker.SyncIconState
+import com.ichi2.anki.deckpicker.bookshelf.BookCoverDrawable
+import com.ichi2.anki.deckpicker.bookshelf.BookExpandOverlayController
+import com.ichi2.anki.deckpicker.bookshelf.BookshelfAdapter
+import com.ichi2.anki.deckpicker.bookshelf.DeckPickerViewMode
 import com.ichi2.anki.dialogs.AsyncDialogFragment
 import com.ichi2.anki.dialogs.BackupPromptDialog
 import com.ichi2.anki.dialogs.CreateDeckDialog
@@ -218,6 +224,7 @@ import com.ichi2.anki.widgets.DeckHierarchyLinesDecoration
 import com.ichi2.anki.worker.SyncMediaWorker
 import com.ichi2.anki.worker.SyncWorker
 import com.ichi2.anki.worker.UniqueWorkNames
+import com.ichi2.themes.NightTheme
 import com.ichi2.themes.Themes
 import com.ichi2.ui.AccessibleSearchView
 import com.ichi2.ui.BadgeDrawableBuilder
@@ -242,6 +249,7 @@ import kotlinx.coroutines.launch
 import net.ankiweb.rsdroid.Translations
 import timber.log.Timber
 import java.io.File
+import java.text.NumberFormat
 import com.ichi2.anki.common.android.R as CommonR
 
 /**
@@ -311,6 +319,18 @@ open class DeckPicker :
     private var shortAnimDuration = 0
 
     private lateinit var decksLayoutManager: LinearLayoutManager
+    private lateinit var shelfAdapter: BookshelfAdapter
+    private lateinit var shelfLayoutManager: LinearLayoutManager
+    private lateinit var bookOverlay: BookExpandOverlayController
+    private var viewMode = DeckPickerViewMode.SHELF
+    private var bookCount = 0
+    private var dueCount = 0
+    private val overlayBackCallback =
+        object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                bookOverlay.handleBack()
+            }
+        }
     private lateinit var deckListAdapter: DeckAdapter
     private var lastFocusedDeck: DeckId? = null
     private var backgroundImageErrorShown = false
@@ -605,6 +625,7 @@ open class DeckPicker :
         // The first list may arrive after RecyclerView restores its view hierarchy.
         deckListAdapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         deckPickerBinding.decks.adapter = deckListAdapter
+        setupBookshelf()
         if (bottomNavigationEnabled) {
             deckPickerBinding.decks.addItemDecoration(
                 DeckHierarchyLinesDecoration(this, deckListAdapter),
@@ -724,7 +745,91 @@ open class DeckPicker :
             onBackPressedDispatcher.addCallback(this, exitViaDoubleTapBackCallback())
         }
         onBackPressedDispatcher.addCallback(this, closeFloatingActionBarBackPressCallback)
+        onBackPressedDispatcher.addCallback(this, overlayBackCallback)
         super.setupBackPressedCallbacks()
+    }
+
+    private fun pillBg(color: Int, radiusDp: Float) =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radiusDp * resources.displayMetrics.density
+        }
+
+    private fun setupBookshelf() {
+        val b = deckPickerBinding
+        val night = Themes.currentTheme is NightTheme
+        shelfLayoutManager = LinearLayoutManager(this)
+        bookOverlay = BookExpandOverlayController(
+            b.bookExpandOverlayHost,
+            night,
+            { !animationDisabled() },
+            { onDeckClick(it, DeckSelectionType.DEFAULT) },
+            { viewModel.requestContextMenu(it) },
+            { overlayBackCallback.isEnabled = it },
+        )
+        shelfAdapter = BookshelfAdapter(
+            this,
+            night,
+            { n, a -> bookOverlay.showFloatingCard(n.deckNode, a) },
+            { n, a -> bookOverlay.showFullPage(n.deckNode, a) },
+            { viewModel.requestContextMenu(it) },
+        )
+        b.bookshelfRecyclerView.apply {
+            layoutManager = shelfLayoutManager
+            adapter = shelfAdapter
+            setHasFixedSize(true)
+        }
+        b.bookshelfSearchInput.apply {
+            background = pillBg(if (night) 0xFF2C2C2E.toInt() else 0x14767680, 10f)
+            setTextColor(if (night) -1 else 0xFF1C1C1E.toInt())
+            setHintTextColor(BookshelfAdapter.COLOR_MUTED)
+            doAfterTextChanged { viewModel.updateDeckFilter(it?.toString().orEmpty()) }
+        }
+        b.viewModeSwitch.background = pillBg(if (night) 0xFF2C2C2E.toInt() else 0x1F767680, 8f)
+        b.modeShelfBtn.setOnClickListener { setViewMode(DeckPickerViewMode.SHELF, true) }
+        b.modeListBtn.setOnClickListener { setViewMode(DeckPickerViewMode.LIST, true) }
+        setViewMode(DeckPickerViewMode.fromPref(Prefs.deckPickerViewMode), false)
+    }
+
+    private fun setViewMode(mode: DeckPickerViewMode, animate: Boolean) {
+        val b = deckPickerBinding
+        viewMode = mode
+        Prefs.deckPickerViewMode = mode.prefValue
+        val night = Themes.currentTheme is NightTheme
+        val shelf = mode == DeckPickerViewMode.SHELF
+        val activeBg = pillBg(if (night) 0xFF636366.toInt() else -1, 6f)
+        val fg = if (night) -1 else 0xFF1C1C1E.toInt()
+        b.modeShelfBtn.background = if (shelf) activeBg else null
+        b.modeShelfBtn.setTextColor(if (shelf) fg else BookshelfAdapter.COLOR_MUTED)
+        b.modeListBtn.background = if (!shelf) activeBg else null
+        b.modeListBtn.setTextColor(if (!shelf) fg else BookshelfAdapter.COLOR_MUTED)
+        val show = if (shelf) b.bookshelfRecyclerView else b.decks
+        val hide = if (shelf) b.decks else b.bookshelfRecyclerView
+        if (!animate || animationDisabled()) {
+            show.alpha = 1f
+            show.isVisible = true
+            hide.isVisible = false
+        } else {
+            show.alpha = 0f
+            show.isVisible = true
+            show.animate().alpha(1f).setDuration(180L).start()
+            hide.animate().alpha(0f).setDuration(150L).withEndAction {
+                hide.isVisible = false
+                hide.alpha = 1f
+            }.start()
+        }
+        val lm = if (shelf) shelfLayoutManager else decksLayoutManager
+        pullToSyncWrapper.isEnabled = lm.findFirstCompletelyVisibleItemPosition() == 0
+    }
+
+    private fun updateOverview() {
+        val formattedDue = NumberFormat.getIntegerInstance().format(dueCount)
+        deckPickerBinding.bookshelfOverviewText.text = "$bookCount 本书 · 今日待复习 $formattedDue 张"
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        BookCoverDrawable.clearCache()
     }
 
     override fun fitsSystemWindows(): Boolean = false
@@ -845,7 +950,14 @@ open class DeckPicker :
             }
         // Only allow pull-to-sync when the deck list is scrolled to the top.
         deckPickerBinding.decks.doOnScrolled { _, _ ->
-            pullToSyncWrapper.isEnabled = decksLayoutManager.findFirstCompletelyVisibleItemPosition() == 0
+            if (viewMode == DeckPickerViewMode.LIST) {
+                pullToSyncWrapper.isEnabled = decksLayoutManager.findFirstCompletelyVisibleItemPosition() == 0
+            }
+        }
+        deckPickerBinding.bookshelfRecyclerView.doOnScrolled { _, _ ->
+            if (viewMode == DeckPickerViewMode.SHELF) {
+                pullToSyncWrapper.isEnabled = shelfLayoutManager.findFirstCompletelyVisibleItemPosition() == 0
+            }
         }
     }
 
@@ -937,6 +1049,8 @@ open class DeckPicker :
                 return
             }
 
+            this@DeckPicker.dueCount = dueCount
+            updateOverview()
             supportActionBar?.apply {
                 subtitle = if (dueCount == 0) null else resources.getQuantityString(CommonPlurals.widget_cards_due, dueCount, dueCount)
                 val toolbar = findViewById<Toolbar>(R.id.toolbar)
@@ -977,6 +1091,9 @@ open class DeckPicker :
 
         fun onDeckListChanged(deckList: FlattenedDeckList) {
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
+            shelfAdapter.submitDecks(deckList.data)
+            bookCount = deckList.data.count { it.depth == 0 }
+            updateOverview()
             deckListAdapter.submit(
                 data = deckList.data,
                 hasSubDecks = deckList.hasSubDecks,

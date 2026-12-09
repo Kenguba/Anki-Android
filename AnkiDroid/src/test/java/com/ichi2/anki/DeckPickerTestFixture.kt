@@ -15,6 +15,8 @@ import com.ichi2.anki.dialogs.DeckPickerContextMenu.DeckPickerContextMenuOption
 import com.ichi2.anki.dialogs.DeckPickerContextMenuResult
 import com.ichi2.anki.dialogs.setDeckPickerContextMenuResult
 import com.ichi2.anki.libanki.DeckId
+import com.ichi2.anki.deckpicker.bookshelf.DeckPickerViewMode
+import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.widgets.DeckAdapter
 import com.ichi2.testutils.BackupManagerTestUtilities
 
@@ -32,6 +34,7 @@ fun withDeckPicker(
     BackupManagerTestUtilities.setupSpaceForBackup(test.targetContext)
     // suppress the periodic 'backup your collection' prompt so the screenshot is just the deck list
     test.targetContext.sharedPrefs().edit { putBoolean("backupPromptDisabled", true) }
+    Prefs.deckPickerViewMode = DeckPickerViewMode.LIST.prefValue
     if (withCards) test.ensureNonEmptyCollection()
     for (i in 0 until deckCount) {
         // 'Deck' is before 'Default' alphabetically

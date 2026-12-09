@@ -14,6 +14,7 @@ import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.snackbar.showSnackbar
+import com.ichi2.anki.deckpicker.bookshelf.DeckPickerViewMode
 import com.ichi2.anki.widgets.DeckAdapter
 import com.ichi2.testutils.BackupManagerTestUtilities
 import com.ichi2.testutils.dispatchInsets
@@ -41,6 +42,7 @@ class DeckPickerScreenshotTest : ScreenshotTest() {
         BackupManagerTestUtilities.setupSpaceForBackup(targetContext)
         // suppress the periodic 'backup your collection' prompt so the screenshot is just the activity
         targetContext.sharedPrefs().edit { putBoolean("backupPromptDisabled", true) }
+        Prefs.deckPickerViewMode = DeckPickerViewMode.LIST.prefValue
     }
 
     @After

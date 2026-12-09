@@ -528,4 +528,6 @@ open class PrefsRepository protected constructor(
      * TODO: This should differentiate cards & notes mode
      */
     var cardBrowserNoSorting by booleanPref(R.string.pref_browser_no_sorting, false)
+
+    var deckPickerViewMode by stringPref(R.string.deck_picker_view_mode_key, "shelf")
 }

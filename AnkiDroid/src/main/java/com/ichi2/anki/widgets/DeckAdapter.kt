@@ -4,6 +4,8 @@
 package com.ichi2.anki.widgets
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.util.SparseArray
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
@@ -23,6 +25,8 @@ import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.common.utils.ext.requireAutoMirroredDrawable
 import com.ichi2.anki.databinding.ItemDeckBinding
 import com.ichi2.anki.deckpicker.DisplayDeckNode
+import com.ichi2.anki.deckpicker.bookshelf.BookCoverDrawable
+import com.ichi2.anki.deckpicker.bookshelf.BookshelfAdapter
 import com.ichi2.anki.libanki.DeckId
 import net.ankiweb.rsdroid.RustCleanup
 import com.ichi2.anki.common.android.R as CommonR
@@ -78,6 +82,10 @@ class DeckAdapter(
 
     // Flags
     private var hasSubdecks = false
+    private val iconCache = SparseArray<GradientDrawable>()
+    private val iconSizePx = 30.dp.toPx(context)
+    private val iconGapPx = 10.dp.toPx(context)
+    private val iconCornerPx = 7.dp.toPx(context).toFloat()
 
     /**
      * Flag to indicate if the activity has a background set. If true the adapter will make the rows
@@ -165,17 +173,33 @@ class DeckAdapter(
         } else {
             holder.binding.deckLayout.setBackgroundResource(selectableItemBackground)
         }
-        // Set deck name and colour. Filtered decks have their own colour
+        // Set deck name, 30dp color-matched rounded square icon, and semantic counts
         binding.deckName.text = node.lastDeckNameComponent
         binding.deckName.setTextColor(if (node.filtered) deckNameDynColor else deckNameDefaultColor)
+        val accent = BookCoverDrawable.accentColorFor(node.did, node.lastDeckNameComponent)
+        val icon =
+            iconCache.get(accent)
+                ?: GradientDrawable()
+                    .apply {
+                        setColor(accent)
+                        cornerRadius = iconCornerPx
+                        setBounds(0, 0, iconSizePx, iconSizePx)
+                    }.also { iconCache.put(accent, it) }
+        binding.deckName.compoundDrawablePadding = iconGapPx
+        binding.deckName.setCompoundDrawablesRelative(icon, null, null, null)
 
-        // Set the card counts and their colors
+        val allZero = node.newCount == 0 && node.lrnCount == 0 && node.revCount == 0
+        binding.deckNew.isGone = node.newCount == 0
         binding.deckNew.text = node.newCount.toString()
-        binding.deckNew.setTextColor(if (node.newCount == 0) zeroCountColor else newCountColor)
+        binding.deckNew.setTextColor(BookshelfAdapter.COLOR_NEW)
+        binding.deckLearn.isGone = node.lrnCount == 0
         binding.deckLearn.text = node.lrnCount.toString()
-        binding.deckLearn.setTextColor(if (node.lrnCount == 0) zeroCountColor else learnCountColor)
-        binding.deckReview.text = node.revCount.toString()
-        binding.deckReview.setTextColor(if (node.revCount == 0) zeroCountColor else reviewCountColor)
+        binding.deckLearn.setTextColor(BookshelfAdapter.COLOR_LEARN)
+        binding.deckReview.isGone = !allZero && node.revCount == 0
+        binding.deckReview.text = if (allZero) "已完成" else node.revCount.toString()
+        binding.deckReview.setTextColor(
+            if (allZero) BookshelfAdapter.COLOR_MUTED else BookshelfAdapter.COLOR_REVIEW,
+        )
 
         holder.binding.deckLayout.setOnClickListener { onDeckSelected(node.did) }
         holder.binding.deckLayout.setOnLongClickListener {

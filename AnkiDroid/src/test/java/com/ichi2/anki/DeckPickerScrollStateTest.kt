@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.deckpicker.DeckPickerViewModel
 import com.ichi2.anki.deckpicker.DeckPickerViewModel.FlattenedDeckList
+import com.ichi2.anki.deckpicker.bookshelf.DeckPickerViewMode
+import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.widgets.DeckAdapter
 import com.ichi2.testutils.BackupManagerTestUtilities
 import io.mockk.every
@@ -47,6 +49,7 @@ class DeckPickerScrollStateTest : RobolectricTest() {
         BackupManagerTestUtilities.setupSpaceForBackup(targetContext)
         InitialActivity.setUpgradedToLatestVersion(targetContext.sharedPrefs())
         getPreferences().edit { putBoolean("backupPromptDisabled", true) }
+        Prefs.deckPickerViewMode = DeckPickerViewMode.LIST.prefValue
     }
 
     @After
