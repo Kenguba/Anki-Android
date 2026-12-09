@@ -207,6 +207,21 @@ open class AnkiDroidApp :
         }
 
         val crashReporting = CrashReportingContext.apply { setupCrashReporting() }
+        // DIAGNOSTIC: temporary crash-capture net; wraps the current handler, ACRA stays in the chain
+        val diagPreviousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val diagWriter = java.io.StringWriter()
+                throwable.printStackTrace(java.io.PrintWriter(diagWriter))
+                getSharedPreferences("diagnostic_crash", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("last_crash", "${System.currentTimeMillis()}\n$diagWriter")
+                    .commit()
+            } catch (_: Throwable) {
+                // DIAGNOSTIC: the capture net must never break the original handler chain
+            }
+            diagPreviousHandler?.uncaughtException(thread, throwable)
+        }
         setupApplicationDependencies()
         with(crashReporting) {
             setupLogging()

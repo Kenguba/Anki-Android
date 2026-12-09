@@ -515,6 +515,18 @@ open class DeckPicker :
         }
 
         super.onCreate(savedInstanceState)
+        // DIAGNOSTIC: surface the stack captured by the temporary net in AnkiDroidApp
+        val diagPrefs = getSharedPreferences("diagnostic_crash", Context.MODE_PRIVATE)
+        val diagCrash = diagPrefs.getString("last_crash", null)
+        if (!diagCrash.isNullOrEmpty()) {
+            val diagText = TextView(this).apply { text = diagCrash }
+            AlertDialog
+                .Builder(this)
+                .setTitle("DIAGNOSTIC - last crash")
+                .setView(android.widget.ScrollView(this).apply { addView(diagText) })
+                .setPositiveButton("OK") { _, _ -> diagPrefs.edit().remove("last_crash").commit() }
+                .show()
+        }
         lastFocusedDeck = savedInstanceState?.getLong(STATE_LAST_FOCUSED_DECK)?.takeIf { it != 0L }
         enableEdgeToEdge(
             statusBarStyle =
