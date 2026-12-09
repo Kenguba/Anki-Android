@@ -5,7 +5,6 @@ package com.ichi2.anki
 import android.app.Activity
 import android.util.TypedValue
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.settings.PrefsRepository
 import com.ichi2.anki.settings.enums.AppTheme
@@ -17,7 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import kotlin.test.assertEquals
-import com.ichi2.anki.common.android.R as CommonR
 
 /** The code [IntentHandler] and [IntentHandler2] run: a plain [Activity], not AppCompat. */
 class TestIntentHandler : AbstractIntentHandler()
@@ -25,8 +23,8 @@ class TestIntentHandler : AbstractIntentHandler()
 /** The user's theme must not depend on the system's dark mode. */
 @RunWith(AndroidJUnit4::class)
 class ThemeNightModeMismatchTest : RobolectricTest() {
-    private val darkBackground get() = ContextCompat.getColor(targetContext, CommonR.color.material_theme_grey)
-    private val lightBackground get() = ContextCompat.getColor(targetContext, android.R.color.white)
+    private val darkBackground get() = 0xFF000000.toInt()
+    private val lightBackground get() = 0xFFEEF3F1.toInt()
 
     @After
     fun resetNightMode() = AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)

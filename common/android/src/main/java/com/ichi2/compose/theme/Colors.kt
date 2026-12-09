@@ -31,6 +31,7 @@ data class AnkiDroidColors(
     val onGoodButton: Color,
     val easyButton: Color,
     val onEasyButton: Color,
+    val textTertiary: Color,
 )
 
 /** Provided by [AnkiDroidTheme]; the default only shows up in previews and tests. */
@@ -50,6 +51,7 @@ internal fun ColorScheme.toDefaultAnkiDroidColors() =
         onGoodButton = onSurface,
         easyButton = surfaceContainerLow,
         onEasyButton = onSurface,
+        textTertiary = onSurfaceVariant,
     )
 
 /** Access like [MaterialTheme.colorScheme]: `MaterialTheme.ankiColors.fabContainer`. */

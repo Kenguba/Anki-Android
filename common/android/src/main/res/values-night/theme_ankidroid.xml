@@ -2,20 +2,22 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
     <style name="Base.Theme.AnkiDroid" parent="@style/Theme.Material3.DayNight.NoActionBar">
-        <!-- Android colors -->
-        <item name="colorPrimary">@color/material_blue_400</item>
-        <item name="colorSurface">?android:colorBackground</item>
+        <!-- Android colors (shareStyle default dark pack: iOS neutral ladder + sage primary) -->
+        <item name="colorPrimary">#8CD5BF</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorSurface">#1C1C1E</item>
         <item name="colorSecondary">@color/material_blue_400</item>
         <item name="colorOnSurface">@color/white</item>
         <item name="colorOnBackground">@color/white</item>
-        <item name="colorPrimaryContainer">@color/material_light_blue_900</item>
-        <item name="colorOnPrimaryContainer">@color/material_light_blue_100</item>
-        <item name="android:colorBackground">@color/material_theme_grey</item>
-        <item name="android:windowBackground">@color/material_theme_grey</item>
+        <item name="colorPrimaryContainer">#192F29</item>
+        <item name="colorOnPrimaryContainer">#8CD5BF</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:windowBackground">#000000</item>
         <item name="colorSecondaryContainer">#3C5A6E</item>
         <item name="colorSurfaceVariant">#263E50</item>
-        <item name="colorOnSurfaceVariant">#D4D4D4</item>
-        <item name="colorOutlineVariant">#5B819B</item>
+        <item name="colorOnSurfaceVariant">#8D8D93</item>
+        <item name="shareStyleTextTertiary">#71717A</item>
+        <item name="colorOutlineVariant">#38383A</item>
         <item name="colorOutline">@color/material_grey_500</item>
         <item name="colorError">@color/material_red_100</item>
         <item name="colorOnError">@color/black</item>
@@ -26,8 +28,8 @@
         <item name="colorTertiaryContainer">@color/material_blue_900</item>
         <item name="colorOnTertiaryContainer">@color/material_blue_100</item>
         <item name="colorOnSecondaryContainer">@color/white</item>
-        <item name="colorSurfaceContainerHigh">#424C54</item>
-        <item name="colorSurfaceContainer">#31373C</item>
+        <item name="colorSurfaceContainerHigh">#3A3A3C</item>
+        <item name="colorSurfaceContainer">#2C2C2E</item>
         <item name="preferenceCategoryTitleTextColor">?attr/colorSecondary</item>
         <!-- Action bar styles -->
         <item name="appBarColor">#3d3d3d</item>
@@ -79,7 +81,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <!-- Navbar -->
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
-        <item name="android:navigationBarColor">@color/material_theme_grey</item>
+        <item name="android:navigationBarColor">#000000</item>
         <!-- Inverse colors, used by snackbars -->
         <item name="colorSurfaceInverse">#cfcfcf</item>
         <item name="colorOnSurfaceInverse">@color/material_theme_grey</item>

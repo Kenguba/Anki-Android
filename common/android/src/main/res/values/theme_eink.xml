@@ -36,6 +36,7 @@
         <item name="colorOnSurface">@color/black</item>
         <item name="colorSurfaceVariant">#EEEEEE</item>
         <item name="colorOnSurfaceVariant">#444444</item>
+        <item name="shareStyleTextTertiary">#444444</item>
         <item name="colorSurfaceInverse">@color/white</item>
         <item name="colorOnSurfaceInverse">@color/black</item>
         <item name="colorSurfaceDim">@color/white</item>

@@ -29,6 +29,7 @@ import com.ichi2.anki.AnkiDroidApp.Companion.sharedPrefs
 import com.ichi2.anki.Flag
 import com.ichi2.anki.R
 import com.ichi2.anki.common.annotations.NeedsTest
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.android.darkenColor
 import com.ichi2.anki.common.utils.android.lightenColorAbsolute
 import com.ichi2.anki.common.utils.dp
@@ -111,7 +112,7 @@ class BrowserMultiColumnAdapter(
                         }
                         index == dueIndex && index != 1 -> {
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                            tv.fontFeatureSettings = "tnum"
+                            tv.fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM
                             tv.setTextColor(secondaryInkColor())
                             tv.gravity = Gravity.END
                             tv.layoutParams =
@@ -154,15 +155,14 @@ class BrowserMultiColumnAdapter(
             }
 
         private fun styleAsDeckChip(tv: TextView) {
-            val isDark = Themes.isNightTheme
             val chipBg =
                 GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 6.dp.toPx(context).toFloat()
-                    setColor(if (isDark) 0xFF242E2B.toInt() else 0xFFE8F0ED.toInt())
+                    cornerRadius = ShareStyleTokens.RD_6.dp.toPx(context).toFloat()
+                    setColor(ShareStyleTokens.clCard2(context))
                 }
             tv.background = chipBg
-            tv.setTextColor(if (isDark) 0xFFB4C8C0.toInt() else 0xFF2D453D.toInt())
+            tv.setTextColor(ShareStyleTokens.clTx2(context))
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             tv.maxLines = 1
             tv.isSingleLine = true
@@ -178,9 +178,9 @@ class BrowserMultiColumnAdapter(
                 }
         }
 
-        private fun primaryInkColor(): Int = if (Themes.isNightTheme) 0xFFE6EEEB.toInt() else 0xFF141D1A.toInt()
+        private fun primaryInkColor(): Int = ShareStyleTokens.clTx(context)
 
-        private fun secondaryInkColor(): Int = if (Themes.isNightTheme) 0xFF9EADA8.toInt() else 0xFF4E5D58.toInt()
+        private fun secondaryInkColor(): Int = ShareStyleTokens.clTx2(context)
 
         init {
             this.itemView.setOnClickListener {
@@ -246,23 +246,22 @@ class BrowserMultiColumnAdapter(
         }
 
         private fun updateCardSurface() {
-            val isDark = Themes.isNightTheme
             val highlighted = currentRowSelected || currentPaneHighlighted
+            val einkStrokeWidth = ShareStyleTokens.widgetStrokeWidthPx(context)
             val surfaceColor =
-                when {
-                    highlighted && isDark -> 0xFF1D2B27.toInt()
-                    highlighted -> 0xFFF2F9F6.toInt()
-                    isDark -> 0xFF1A201E.toInt()
-                    else -> 0xFFFFFFFF.toInt()
-                }
+                if (highlighted) ShareStyleTokens.clPriSoft(context) else ShareStyleTokens.clCard(context)
             val strokeColor =
                 when {
-                    highlighted && isDark -> 0xFF8CD5BF.toInt()
-                    highlighted -> 0xFF0B6B53.toInt()
-                    isDark -> 0xFF27312E.toInt()
-                    else -> 0xFFE1E8E5.toInt()
+                    highlighted -> ShareStyleTokens.clPri(context)
+                    einkStrokeWidth > 0 -> ShareStyleTokens.widgetStrokeColor(context)
+                    else -> ShareStyleTokens.clLn(context)
                 }
-            val strokeWidth = if (highlighted) (1.5f * context.resources.displayMetrics.density).toInt() else 1.dp.toPx(context)
+            val strokeWidth =
+                when {
+                    highlighted -> (1.5f * context.resources.displayMetrics.density).toInt()
+                    einkStrokeWidth > 0 -> einkStrokeWidth
+                    else -> ShareStyleTokens.bd05Px(context)
+                }
             setColorWithCardShape(surfaceColor, strokeColor, strokeWidth)
         }
 
@@ -302,9 +301,11 @@ class BrowserMultiColumnAdapter(
         fun setColor(
             @ColorInt color: Int,
         ) {
-            val isDark = Themes.isNightTheme
-            val strokeColor = if (isDark) 0xFF27312E.toInt() else 0xFFE1E8E5.toInt()
-            setColorWithCardShape(color, strokeColor, 1.dp.toPx(context))
+            val einkStrokeWidth = ShareStyleTokens.widgetStrokeWidthPx(context)
+            val strokeColor =
+                if (einkStrokeWidth > 0) ShareStyleTokens.widgetStrokeColor(context) else ShareStyleTokens.clLn(context)
+            val strokeWidth = if (einkStrokeWidth > 0) einkStrokeWidth else ShareStyleTokens.bd05Px(context)
+            setColorWithCardShape(color, strokeColor, strokeWidth)
         }
 
         fun setIsTruncated(truncated: Boolean) {
@@ -418,7 +419,7 @@ class BrowserMultiColumnAdapter(
 
     companion object {
         private val mediaFilenameRegex = Regex("\uD83D\uDD09(.*?)\uD83D\uDD09") // 🔉(.*?)🔉
-        private const val CARD_CORNER_RADIUS_DP = 16
+        private const val CARD_CORNER_RADIUS_DP = ShareStyleTokens.RD_16
 
         @VisibleForTesting
         fun formatDeckDisplayName(rawDeck: String): String = rawDeck.replace("::", " \u203A ")

@@ -107,6 +107,7 @@ import com.ichi2.anki.browser.search.toTagScopeSearch
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.destinations.NoteEditorDestination
 import com.ichi2.anki.common.destinations.navigate
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.ext.ifNotZero
 import com.ichi2.anki.common.utils.ext.savedFilters
 import com.ichi2.anki.dialogs.BrowserOptionsDialog
@@ -375,7 +376,7 @@ class CardBrowserFragment :
                 )
             }
         applyContentInsets(view)
-        val cardVerticalSpacingPx = 8.dp.toPx(requireContext())
+        val cardVerticalSpacingPx = ShareStyleTokens.SP_6.dp.toPx(requireContext())
         cardsListView.addItemDecoration(
             object : RecyclerView.ItemDecoration() {
                 override fun getItemOffsets(

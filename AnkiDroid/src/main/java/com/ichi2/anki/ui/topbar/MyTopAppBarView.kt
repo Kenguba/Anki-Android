@@ -4,7 +4,6 @@ package com.ichi2.anki.ui.topbar
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -21,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
 import androidx.appcompat.R as AppCompatR
@@ -70,7 +70,7 @@ class MyTopAppBarView @JvmOverloads constructor(
         }
 
     init {
-        setBackgroundColor(MyTopAppBarTokens.pageBg())
+        setBackgroundColor(MyTopAppBarTokens.pageBg(context))
         elevation = 0f
 
         row =
@@ -88,9 +88,9 @@ class MyTopAppBarView @JvmOverloads constructor(
                 isClickable = true
                 isFocusable = true
                 background = resolveBorderlessRipple(context)
-                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary())
+                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary(context))
             }
-        val btnSize = 48.dp.toPx(context)
+        val btnSize = ShareStyleTokens.TP_48.dp.toPx(context)
         row.addView(navButton, LinearLayout.LayoutParams(btnSize, btnSize))
 
         titleColumn =
@@ -102,15 +102,15 @@ class MyTopAppBarView @JvmOverloads constructor(
         titleView =
             TextView(context).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.TITLE_TEXT_SIZE_SP)
-                setTextColor(MyTopAppBarTokens.inkPrimary())
-                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(MyTopAppBarTokens.inkPrimary(context))
+                typeface = ShareStyleTokens.semiboldTypeface()
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
         subtitleView =
             TextView(context).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.SUBTITLE_TEXT_SIZE_SP)
-                setTextColor(MyTopAppBarTokens.inkSecondary())
+                setTextColor(MyTopAppBarTokens.inkSecondary(context))
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 isVisible = false
@@ -183,7 +183,7 @@ class MyTopAppBarView @JvmOverloads constructor(
             ImageView(context).apply {
                 setImageResource(iconRes)
                 this.contentDescription = contentDescription
-                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary())
+                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary(context))
                 val pad = 12.dp.toPx(context)
                 setPadding(pad, pad, pad, pad)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
@@ -192,7 +192,7 @@ class MyTopAppBarView @JvmOverloads constructor(
                 background = resolveBorderlessRipple(context)
                 setOnClickListener { onClick() }
             }
-        val size = 48.dp.toPx(context)
+        val size = ShareStyleTokens.TP_48.dp.toPx(context)
         trailingSlot.addView(actionView, LinearLayout.LayoutParams(size, size))
         return actionView
     }

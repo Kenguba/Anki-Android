@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.compose.theme.widgetBorder
 
 /** The rounded frame a recorder sits in. With [animated] false, for E-ink, ripples are off. */
@@ -58,7 +59,7 @@ internal fun RecorderCard(
 ) {
     Surface(
         modifier = modifier.padding(contentPadding).padding(horizontal = 8.dp, vertical = 6.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(ShareStyleTokens.RD_24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = MaterialTheme.widgetBorder,
     ) {
@@ -97,7 +98,7 @@ internal fun RecorderBar(
                 text = DateUtils.formatElapsedTime(state.elapsedSeconds),
                 modifier = Modifier.padding(start = 8.dp),
                 style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
             )
             RecordingWaveform(
                 history = waveform,

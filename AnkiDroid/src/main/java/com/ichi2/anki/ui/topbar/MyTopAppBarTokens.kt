@@ -2,13 +2,13 @@
 
 package com.ichi2.anki.ui.topbar
 
+import android.content.Context
 import androidx.annotation.ColorInt
-import com.ichi2.themes.Themes
+import com.ichi2.anki.common.style.ShareStyleTokens
 
 /**
- * Single source of truth for Emerald Sage visual tokens shared by both
- * View ([MyTopAppBarView]) and Compose ([MyTopAppBar]) settings headers
- * and grouped settings cards.
+ * Top app bar & grouped settings card facade over [ShareStyleTokens].
+ * Resolves colors from the active Android XML theme (all 6 themes, including E-Ink).
  */
 object MyTopAppBarTokens {
     enum class NavMode {
@@ -17,21 +17,21 @@ object MyTopAppBarTokens {
         NONE,
     }
 
-    const val CONTENT_HEIGHT_DP = 56
-    const val TITLE_TEXT_SIZE_SP = 20f
-    const val SUBTITLE_TEXT_SIZE_SP = 12f
+    const val CONTENT_HEIGHT_DP = ShareStyleTokens.HT_56
+    const val TITLE_TEXT_SIZE_SP = ShareStyleTokens.FS_20
+    const val SUBTITLE_TEXT_SIZE_SP = ShareStyleTokens.FS_CAP
 
-    @ColorInt fun pageBg(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0xFF111514.toInt() else 0xFFEEF3F1.toInt()
+    @ColorInt fun pageBg(context: Context): Int = ShareStyleTokens.clBg(context)
 
-    @ColorInt fun cardSurface(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0xFF1A201E.toInt() else 0xFFFFFFFF.toInt()
+    @ColorInt fun cardSurface(context: Context): Int = ShareStyleTokens.clCard(context)
 
-    @ColorInt fun inkPrimary(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0xFFE8F0ED.toInt() else 0xFF151D1B.toInt()
+    @ColorInt fun inkPrimary(context: Context): Int = ShareStyleTokens.clTx(context)
 
-    @ColorInt fun inkSecondary(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0xFF99AAA5.toInt() else 0xFF52605C.toInt()
+    @ColorInt fun inkSecondary(context: Context): Int = ShareStyleTokens.clTx2(context)
 
-    @ColorInt fun accent(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0xFF8CD5BF.toInt() else 0xFF0B6B53.toInt()
+    @ColorInt fun accentContainer(context: Context): Int = ShareStyleTokens.clPriSoft(context)
 
-    @ColorInt fun accentContainer(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0x248CD5BF else 0x1A0B6B53
+    @ColorInt fun onAccentContainer(context: Context): Int = ShareStyleTokens.clOnPriContainer(context)
 
-    @ColorInt fun divider(isDark: Boolean = Themes.isNightTheme): Int = if (isDark) 0x1FFFFFFF else 0x140B6B53
+    @ColorInt fun divider(context: Context): Int = ShareStyleTokens.clLn(context)
 }

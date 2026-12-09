@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.pages
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.print.PrintAttributes
@@ -15,6 +16,7 @@ import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.common.time.getTimestamp
 import com.ichi2.anki.databinding.PageStatisticsBinding
@@ -29,6 +31,7 @@ import com.ichi2.themes.Themes
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.JSONObject
 import timber.log.Timber
+import java.util.Locale
 
 class Statistics : PageFragment(R.layout.page_statistics) {
     override val pagePath: String = "graphs"
@@ -40,7 +43,10 @@ class Statistics : PageFragment(R.layout.page_statistics) {
     private var currentDeckName: String? = null
 
     override fun onCreateWebViewClient(savedInstanceState: Bundle?): PageWebViewClient =
-        StatisticsWebViewClient(isNightTheme = Themes.isNightTheme)
+        StatisticsWebViewClient(
+            isNightTheme = Themes.isNightTheme,
+            themeCssVariables = StatisticsWebViewClient.buildThemeCssVariables(requireContext()),
+        )
 
     override fun onViewCreated(
         view: View,
@@ -77,6 +83,8 @@ class Statistics : PageFragment(R.layout.page_statistics) {
 
     override fun onWebViewCreated() {
         // Also called when the WebView is recreated after a renderer crash, so the listener is re-attached.
+        webViewLayout.isVerticalScrollBarEnabled = false
+        webViewLayout.isHorizontalScrollBarEnabled = false
         webViewLayout.setOnScrollChangeListener { webView, _, scrollY, _, oldScrollY ->
             val dy = scrollY - oldScrollY
             // Hiding the bar makes the page taller, which pulls a scroll at the bottom back up.
@@ -166,6 +174,7 @@ internal fun View.scrolledUpToBottom(dy: Int) = dy < 0 && canScrollVertically(-1
 
 internal class StatisticsWebViewClient(
     private val isNightTheme: Boolean,
+    private val themeCssVariables: String = "",
 ) : PageWebViewClient() {
     override fun onPageStarted(
         view: WebView?,
@@ -174,7 +183,8 @@ internal class StatisticsWebViewClient(
     ) {
         super.onPageStarted(view, url, favicon)
         val webView = view ?: return
-        val css = loadThemeCss(webView) ?: return
+        val baseCss = loadThemeCss(webView) ?: return
+        val css = if (themeCssVariables.isNotEmpty()) "$baseCss\n$themeCssVariables" else baseCss
         val script = buildInjectThemeCssScript(css, isNightTheme)
         webView.evaluateAfterDOMContentLoaded(script)
     }
@@ -190,6 +200,21 @@ internal class StatisticsWebViewClient(
     companion object {
         const val STATS_THEME_CSS_ASSET = "styles/statistics_theme.css"
         const val STYLE_ELEMENT_ID = "ankidroid-stats-theme"
+
+        @VisibleForTesting
+        internal fun buildThemeCssVariables(context: Context): String {
+            fun hex(c: Int) = String.format(Locale.ROOT, "#%06X", c and 0xFFFFFF)
+            val bd = hex(ShareStyleTokens.clLn(context))
+            return ":root,:root.night-mode,body.night-mode,body.nightMode,html.night-mode{" +
+                "--anki-bg:${hex(ShareStyleTokens.clBg(context))};" +
+                "--anki-surface:${hex(ShareStyleTokens.clCard(context))};" +
+                "--anki-surface-sub:${hex(ShareStyleTokens.clCard2(context))};" +
+                "--anki-track:${hex(ShareStyleTokens.clCard3(context))};" +
+                "--anki-border:$bd;--anki-divider:$bd;" +
+                "--anki-fg:${hex(ShareStyleTokens.clTx(context))};" +
+                "--anki-fg-muted:${hex(ShareStyleTokens.clTx2(context))};" +
+                "--anki-accent:${hex(ShareStyleTokens.clPri(context))};}"
+        }
 
         @VisibleForTesting
         internal fun buildInjectThemeCssScript(

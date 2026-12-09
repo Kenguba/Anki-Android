@@ -2,10 +2,15 @@
 
 package com.ichi2.anki.ui.topbar
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.widget.ImageView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.settings.enums.DayTheme
+import com.ichi2.anki.settings.enums.NightTheme
+import com.ichi2.anki.settings.enums.themedContext
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
@@ -41,5 +46,17 @@ class MyTopAppBarViewTest : RobolectricTest() {
         assertThat(clicked, equalTo(true))
         bar.clearActions()
         assertThat(bar.trailingSlot.childCount, equalTo(0))
+    }
+
+    @Test
+    fun `top bar resolves background from active theme including E-Ink`() {
+        val lightBar = MyTopAppBarView(DayTheme.LIGHT.themedContext(targetContext))
+        assertThat((lightBar.background as ColorDrawable).color, equalTo(0xFFEEF3F1.toInt()))
+
+        val darkBar = MyTopAppBarView(NightTheme.DARK.themedContext(targetContext))
+        assertThat((darkBar.background as ColorDrawable).color, equalTo(0xFF000000.toInt()))
+
+        val einkBar = MyTopAppBarView(DayTheme.EINK.themedContext(targetContext))
+        assertThat((einkBar.background as ColorDrawable).color, equalTo(Color.WHITE))
     }
 }

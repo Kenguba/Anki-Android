@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
 import androidx.appcompat.R as AppCompatR
 import com.ichi2.anki.common.android.R as CommonR
@@ -44,9 +46,10 @@ fun MyTopAppBar(
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val bg = Color(MyTopAppBarTokens.pageBg())
-    val ink = Color(MyTopAppBarTokens.inkPrimary())
-    val subInk = Color(MyTopAppBarTokens.inkSecondary())
+    val context = LocalContext.current
+    val bg = Color(MyTopAppBarTokens.pageBg(context))
+    val ink = Color(MyTopAppBarTokens.inkPrimary(context))
+    val subInk = Color(MyTopAppBarTokens.inkSecondary(context))
 
     Row(
         modifier =
@@ -60,7 +63,7 @@ fun MyTopAppBar(
     ) {
         when (navMode) {
             NavMode.CLOSE -> {
-                IconButton(onClick = onNavigate, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = onNavigate, modifier = Modifier.size(ShareStyleTokens.TP_48.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.close_icon),
                         contentDescription = stringResource(CommonR.string.close),
@@ -70,7 +73,7 @@ fun MyTopAppBar(
                 Spacer(Modifier.width(4.dp))
             }
             NavMode.BACK -> {
-                IconButton(onClick = onNavigate, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = onNavigate, modifier = Modifier.size(ShareStyleTokens.TP_48.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
                         contentDescription = stringResource(AppCompatR.string.abc_action_bar_up_description),
@@ -88,7 +91,7 @@ fun MyTopAppBar(
                 text = title,
                 color = ink,
                 fontSize = MyTopAppBarTokens.TITLE_TEXT_SIZE_SP.sp,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -22,6 +22,7 @@ import com.ichi2.anki.analytics.AnkiDroidUsageAnalytics
 import com.ichi2.anki.common.analytics.Analytics
 import com.ichi2.anki.common.analytics.AnalyticsEvent
 import com.ichi2.anki.common.analytics.getPreferenceReportableValue
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.FragmentSettingsBinding
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
@@ -77,7 +78,7 @@ abstract class SettingsFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        view.setBackgroundColor(MyTopAppBarTokens.pageBg())
+        view.setBackgroundColor(MyTopAppBarTokens.pageBg(requireContext()))
         val title = preferenceManager?.preferenceScreen?.title ?: ""
         binding.myTopAppBar.apply {
             this.title = title
@@ -146,7 +147,7 @@ abstract class SettingsFragment :
 
     companion object {
         const val ARG_PREFERENCE_KEY = "key"
-        const val BOTTOM_SAFE_PADDING_DP = 48
+        const val BOTTOM_SAFE_PADDING_DP = ShareStyleTokens.PD_48
     }
 }
 

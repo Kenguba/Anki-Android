@@ -3,19 +3,24 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="DuplicateCrowdInStrings">
     <style name="Base.Theme.AnkiDroid.Black" parent="Theme.AnkiDroid">
         <!-- Android colors -->
-        <item name="colorPrimary">@color/material_blue_400</item>
+        <item name="colorPrimary">#8CD5BF</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorPrimaryContainer">#162420</item>
+        <item name="colorOnPrimaryContainer">#8CD5BF</item>
+        <item name="colorSurface">#151515</item>
         <item name="colorSecondary">@color/material_blue_500</item>
         <item name="colorSecondaryContainer">#252525</item>
         <item name="colorSurfaceVariant">#252525</item>
         <item name="colorOnSurfaceVariant">#CCCCCC</item>
-        <item name="colorOutlineVariant">#555555</item>
+        <item name="shareStyleTextTertiary">#8D8D93</item>
+        <item name="colorOutlineVariant">#38383A</item>
         <item name="colorErrorContainer">#4E1517</item>
         <item name="colorTertiary">#CCCCCC</item>
         <item name="colorOnTertiary">#000000</item>
         <item name="colorTertiaryContainer">@color/material_blue_900</item>
         <item name="colorOnTertiaryContainer">@color/material_blue_100</item>
-        <item name="colorSurfaceContainerHigh">#151515</item>
-        <item name="colorSurfaceContainer">#040A0E</item>
+        <item name="colorSurfaceContainerHigh">#252525</item>
+        <item name="colorSurfaceContainer">#1C1C1E</item>
         <item name="android:colorBackground">@color/black</item>
         <item name="android:windowBackground">@color/black</item>
         <item name="preferenceCategoryTitleTextColor">?attr/colorSecondary</item>

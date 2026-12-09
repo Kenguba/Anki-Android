@@ -73,6 +73,7 @@ internal fun Context.toAnkiDroidColors(scheme: ColorScheme): AnkiDroidColors {
                 onGoodButton = color(R.styleable.ComposeTheme_goodTextColor, defaults.onGoodButton),
                 easyButton = color(R.styleable.ComposeTheme_easyBackgroundColor, defaults.easyButton),
                 onEasyButton = color(R.styleable.ComposeTheme_easyTextColor, defaults.onEasyButton),
+                textTertiary = color(R.styleable.ComposeTheme_shareStyleTextTertiary, defaults.textTertiary),
             )
     }
     return colors

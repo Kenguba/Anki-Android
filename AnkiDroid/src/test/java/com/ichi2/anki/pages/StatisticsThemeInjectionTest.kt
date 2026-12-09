@@ -4,6 +4,9 @@ package com.ichi2.anki.pages
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.settings.enums.DayTheme
+import com.ichi2.anki.settings.enums.NightTheme
+import com.ichi2.anki.settings.enums.themedContext
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.containsString
 import org.junit.Test
@@ -21,10 +24,11 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(css, containsString("#0B6B53"))
         assertThat(css, containsString("#8CD5BF"))
         assertThat(css, containsString("#EEF3F1"))
-        assertThat(css, containsString("#111514"))
+        assertThat(css, containsString("#000000"))
         assertThat(css, containsString("#FFFFFF"))
-        assertThat(css, containsString("#1A201E"))
+        assertThat(css, containsString("#1C1C1E"))
         assertThat(css, containsString("border-radius: 24px"))
+        assertThat(css, containsString("scrollbar-width: none"))
     }
 
     @Test
@@ -35,5 +39,17 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
 
         val darkScript = StatisticsWebViewClient.buildInjectThemeCssScript("body{}", isNightTheme = true)
         assertThat(darkScript, containsString("""classList.add("night-mode")"""))
+    }
+
+    @Test
+    fun `buildThemeCssVariables resolves dynamic colors from active XML theme`() {
+        val darkVars = StatisticsWebViewClient.buildThemeCssVariables(NightTheme.DARK.themedContext(targetContext))
+        assertThat(darkVars, containsString("--anki-bg:#000000"))
+        assertThat(darkVars, containsString("--anki-surface:#1C1C1E"))
+        assertThat(darkVars, containsString("--anki-accent:#8CD5BF"))
+
+        val einkVars = StatisticsWebViewClient.buildThemeCssVariables(DayTheme.EINK.themedContext(targetContext))
+        assertThat(einkVars, containsString("--anki-bg:#FFFFFF"))
+        assertThat(einkVars, containsString("--anki-accent:#000000"))
     }
 }

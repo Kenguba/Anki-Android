@@ -17,6 +17,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.common.android.animationEnabled
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.databinding.ActivityHomescreenBinding
 import com.ichi2.anki.databinding.IncludeFloatingAddButtonBinding
 import com.ichi2.anki.ui.DoubleTapListener
@@ -63,8 +64,9 @@ class DeckPickerFloatingActionMenu(
         if (pendingMenuReset) return
         toggleListener.onBeginToggle(isOpening = true)
         deckPicker.activeSnackBar?.dismiss()
-        linearLayout.alpha = 0.5f
-        studyOptionsFrame?.let { it.alpha = 0.5f }
+        val dimmedAlpha = 1f - ShareStyleTokens.OP_56
+        linearLayout.alpha = dimmedAlpha
+        studyOptionsFrame?.let { it.alpha = dimmedAlpha }
         isFABOpen = true
 
         setCreateDeckButtonLabel()
@@ -83,12 +85,10 @@ class DeckPickerFloatingActionMenu(
                 // Dismissal listeners must not run when these opening animations finish.
                 addDeckButton.animate().setListener(null)
                 addFilteredDeckButton.animate().setListener(null)
-                addSharedButton.animate().translationY(0f).duration = 100
-                addDeckButton.animate().translationY(0f).duration = 70
-                addFilteredDeckButton.animate().translationY(0f).duration = 100
-                addSharedButton.animate().alpha(1f).duration = 100
-                addDeckButton.animate().alpha(1f).duration = 70
-                addFilteredDeckButton.animate().alpha(1f).duration = 100
+                val interpolator = ShareStyleTokens.ezMain()
+                addSharedButton.animate().translationY(0f).alpha(1f).setDuration(ShareStyleTokens.DU_150).interpolator = interpolator
+                addDeckButton.animate().translationY(0f).alpha(1f).setDuration(ShareStyleTokens.DU_150).interpolator = interpolator
+                addFilteredDeckButton.animate().translationY(0f).alpha(1f).setDuration(ShareStyleTokens.DU_150).interpolator = interpolator
             }
         } else {
             // Show without animation
@@ -168,9 +168,9 @@ class DeckPickerFloatingActionMenu(
                         }
                     }
                 }
-            addSharedButton.animateClose(style.otherOffset, 100)
-            addDeckButton.animateClose(style.deckOffset, 50).setListener(hideButtons)
-            addFilteredDeckButton.animateClose(style.otherOffset, 100).setListener(hideButtons)
+            addSharedButton.animateClose(style.otherOffset, ShareStyleTokens.DU_150)
+            addDeckButton.animateClose(style.deckOffset, ShareStyleTokens.DU_150).setListener(hideButtons)
+            addFilteredDeckButton.animateClose(style.otherOffset, ShareStyleTokens.DU_150).setListener(hideButtons)
         }
     }
 
@@ -188,6 +188,7 @@ class DeckPickerFloatingActionMenu(
         .alpha(0f)
         .translationY(offset)
         .setDuration(duration)
+        .setInterpolator(ShareStyleTokens.ezMain())
 
     fun showFloatingActionButton() {
         if (!binding.fabMain.isShown) {

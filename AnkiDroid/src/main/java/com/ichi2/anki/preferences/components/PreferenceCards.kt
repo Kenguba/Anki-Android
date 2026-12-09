@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.settings.enums.Theme
 import com.ichi2.compose.theme.widgetBorder
 import com.ichi2.compose.ui.preview.AnkiDroidPreview
@@ -88,7 +89,7 @@ fun PreferenceSwitchCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(ShareStyleTokens.RD_24.dp))
                 .toggleable(
                     value = isChecked,
                     role = Role.Switch,
@@ -98,7 +99,7 @@ fun PreferenceSwitchCard(
                         onCheckedChange(checked)
                     },
                 ),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(ShareStyleTokens.RD_24.dp),
         color = containerColor,
     ) {
         Row(

@@ -57,15 +57,14 @@ class ThemeTest {
     @Test
     fun `light theme bridges colorPrimary to scheme primary`() {
         val scheme = themed(DayTheme.LIGHT).toMaterial3ColorScheme()
-        val expected = ContextCompat.getColor(appContext, R.color.material_light_blue_500)
-        assertEquals(expected, scheme.primary.toArgb())
+        assertEquals(0xFF0B6B53.toInt(), scheme.primary.toArgb())
     }
 
     @Test
     fun `dark theme bridges colorPrimary to scheme primary`() {
         val scheme = themed(NightTheme.DARK).toMaterial3ColorScheme()
-        val expected = ContextCompat.getColor(appContext, R.color.material_blue_400)
-        assertEquals(expected, scheme.primary.toArgb())
+        assertEquals(0xFF8CD5BF.toInt(), scheme.primary.toArgb())
+        assertEquals(0xFF000000.toInt(), scheme.onPrimary.toArgb())
     }
 
     @Test
@@ -147,7 +146,7 @@ class ThemeTest {
 
     @Test
     fun `study screen elevation follows the theme`() {
-        assertEquals(0.8f, themed(DayTheme.LIGHT).toAnkiDroidDimensions().studyScreenElevation.value, absoluteTolerance = 0.001f)
+        assertEquals(0.dp, themed(DayTheme.LIGHT).toAnkiDroidDimensions().studyScreenElevation)
         assertEquals(0.dp, themed(DayTheme.EINK).toAnkiDroidDimensions().studyScreenElevation)
     }
 }

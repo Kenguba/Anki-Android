@@ -56,9 +56,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingStart="12dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="16dp"
+                android:paddingStart="@dimen/share_style_pd16"
+                android:paddingTop="@dimen/share_style_sp6"
+                android:paddingEnd="@dimen/share_style_pd16"
                 android:paddingBottom="12dp"
                 tools:listitem="@layout/item_card_browser" />
 

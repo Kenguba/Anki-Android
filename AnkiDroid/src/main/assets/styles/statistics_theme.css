@@ -7,53 +7,48 @@
   --anki-bg: #EEF3F1;
   --anki-surface: #FFFFFF;
   --anki-surface-sub: #F5F8F7;
-  --anki-track: #E3ECE8;
-  --anki-border: #D5DFDB;
-  --anki-divider: #E6ECEA;
-  --anki-fg: #141D1A;
-  --anki-fg-muted: #5B6B65;
+  --anki-track: #E6EEEC;
+  --anki-border: #E2DED6;
+  --anki-divider: #E2DED6;
+  --anki-fg: #0F172A;
+  --anki-fg-muted: #475569;
   --anki-accent: #0B6B53;
-  --canvas: #EEF3F1;
-  --canvas-elevated: #FFFFFF;
-  --fg: #141D1A;
-  --fg-subtle: #5B6B65;
-  --border: #D5DFDB;
-  --accent: #0B6B53;
-  --bs-body-bg: #EEF3F1;
-  --bs-card-bg: #FFFFFF;
-  --bs-body-color: #141D1A;
-  --bs-primary: #0B6B53;
+  --canvas: var(--anki-bg);
+  --canvas-elevated: var(--anki-surface);
+  --fg: var(--anki-fg);
+  --fg-subtle: var(--anki-fg-muted);
+  --border: var(--anki-border);
+  --accent: var(--anki-accent);
+  --bs-body-bg: var(--anki-bg);
+  --bs-card-bg: var(--anki-surface);
+  --bs-body-color: var(--anki-fg);
+  --bs-primary: var(--anki-accent);
 }
 
 :root.night-mode,
 body.night-mode,
 body.nightMode,
 html.night-mode {
-  --anki-bg: #111514;
-  --anki-surface: #1A201E;
-  --anki-surface-sub: #202725;
-  --anki-track: #232B28;
-  --anki-border: #2B3532;
-  --anki-divider: #26302D;
-  --anki-fg: #E6EEEB;
-  --anki-fg-muted: #95A59F;
+  --anki-bg: #000000;
+  --anki-surface: #1C1C1E;
+  --anki-surface-sub: #2C2C2E;
+  --anki-track: #3A3A3C;
+  --anki-border: #38383A;
+  --anki-divider: #38383A;
+  --anki-fg: #FFFFFF;
+  --anki-fg-muted: #8D8D93;
   --anki-accent: #8CD5BF;
-  --canvas: #111514;
-  --canvas-elevated: #1A201E;
-  --fg: #E6EEEB;
-  --fg-subtle: #95A59F;
-  --border: #2B3532;
-  --accent: #8CD5BF;
-  --bs-body-bg: #111514;
-  --bs-card-bg: #1A201E;
-  --bs-body-color: #E6EEEB;
-  --bs-primary: #8CD5BF;
 }
 
 html, body {
   background-color: var(--anki-bg) !important;
   color: var(--anki-fg) !important;
   font-variant-numeric: tabular-nums;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
 }
 
 main, .container, .container-fluid {
@@ -66,11 +61,11 @@ main, .container, .container-fluid {
 
 .card, section[class*="card"], div[class*="graph-container"] {
   background-color: var(--anki-surface) !important;
-  border: 1px solid var(--anki-border) !important;
+  border: 0.5px solid var(--anki-border) !important;
   border-radius: 24px !important;
   box-shadow: none !important;
   padding: 16px !important;
-  margin-bottom: 12px !important;
+  margin-bottom: 24px !important;
 }
 
 .card h1, .card h2, section h1, section h2 {
@@ -102,7 +97,7 @@ main, .container, .container-fluid {
   box-shadow: none !important;
   color: var(--anki-fg-muted) !important;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   padding: 6px 12px !important;
   background: transparent !important;
 }
@@ -118,7 +113,7 @@ div[role="radiogroup"] input:checked + label {
 input[type="text"], input[type="search"], #statisticsSearchText {
   background-color: var(--anki-surface) !important;
   color: var(--anki-fg) !important;
-  border: 1px solid var(--anki-border) !important;
+  border: 0.5px solid var(--anki-border) !important;
   border-radius: 16px !important;
   min-height: 40px !important;
   padding: 0 14px !important;
@@ -140,7 +135,7 @@ table th, table td {
   border-left: none !important;
   border-right: none !important;
   border-top: none !important;
-  border-bottom: 1px solid var(--anki-divider) !important;
+  border-bottom: 0.5px solid var(--anki-divider) !important;
   padding: 8px 6px !important;
   font-size: 13px !important;
   font-variant-numeric: tabular-nums !important;

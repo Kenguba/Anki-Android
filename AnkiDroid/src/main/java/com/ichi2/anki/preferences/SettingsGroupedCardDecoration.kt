@@ -12,6 +12,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bytehamster.lib.preferencesearch.SearchPreference
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 
@@ -23,15 +24,18 @@ import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 class SettingsGroupedCardDecoration(
     private val context: Context,
 ) : RecyclerView.ItemDecoration() {
-    private val sideMarginPx = 16.dp.toPx(context)
-    private val groupTopGapPx = 12.dp.toPx(context)
-    private val cardRadiusPx = 24.dp.toPx(context).toFloat()
-    private val searchPillRadiusPx = 24.dp.toPx(context).toFloat()
-    private val dividerInsetStartPx = 56.dp.toPx(context)
-    private val dividerInsetEndPx = 16.dp.toPx(context)
+    private val sideMarginPx = ShareStyleTokens.PD_16.dp.toPx(context)
+    // Net sp24 visual group gap = 24dp minus PreferenceCategory built-in ~16dp top padding
+    private val groupTopGapPx = ShareStyleTokens.SP_8.dp.toPx(context)
+    private val cardRadiusPx = ShareStyleTokens.RD_24.dp.toPx(context).toFloat()
+    private val searchPillRadiusPx = ShareStyleTokens.RD_24.dp.toPx(context).toFloat()
+    private val dividerInsetStartPx = ShareStyleTokens.HT_56.dp.toPx(context)
+    private val dividerInsetEndPx = ShareStyleTokens.PD_16.dp.toPx(context)
+    private val widgetStrokeWidthPx = ShareStyleTokens.widgetStrokeWidthPx(context)
+    private val widgetStrokeColor = ShareStyleTokens.widgetStrokeColor(context)
     private val dividerPaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            strokeWidth = (0.5f * context.resources.displayMetrics.density).coerceAtLeast(1f)
+            strokeWidth = ShareStyleTokens.bd05Px(context).toFloat()
         }
 
     private fun isCardRow(adapter: PreferenceGroupAdapter, pos: Int): Boolean {
@@ -52,16 +56,17 @@ class SettingsGroupedCardDecoration(
         val pref = adapter.getItem(pos) ?: return
         when (pref) {
             is SearchPreference -> {
-                outRect.set(sideMarginPx, 8.dp.toPx(context), sideMarginPx, 4.dp.toPx(context))
+                outRect.set(sideMarginPx, ShareStyleTokens.SP_8.dp.toPx(context), sideMarginPx, ShareStyleTokens.SP_4.dp.toPx(context))
                 view.background =
                     GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
                         cornerRadius = searchPillRadiusPx
-                        setColor(MyTopAppBarTokens.cardSurface())
+                        setColor(MyTopAppBarTokens.cardSurface(context))
+                        if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
                     }
             }
             is AccountHeaderPreference -> {
-                outRect.set(sideMarginPx, 8.dp.toPx(context), sideMarginPx, 12.dp.toPx(context))
+                outRect.set(sideMarginPx, ShareStyleTokens.SP_8.dp.toPx(context), sideMarginPx, ShareStyleTokens.SP_8.dp.toPx(context))
             }
             is PreferenceCategory -> {
                 outRect.set(sideMarginPx, groupTopGapPx, sideMarginPx, 0)
@@ -76,7 +81,8 @@ class SettingsGroupedCardDecoration(
                     GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
                         cornerRadii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
-                        setColor(MyTopAppBarTokens.cardSurface())
+                        setColor(MyTopAppBarTokens.cardSurface(context))
+                        if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
                     }
             }
         }
@@ -88,7 +94,7 @@ class SettingsGroupedCardDecoration(
         state: RecyclerView.State,
     ) {
         val adapter = parent.adapter as? PreferenceGroupAdapter ?: return
-        dividerPaint.color = MyTopAppBarTokens.divider()
+        dividerPaint.color = MyTopAppBarTokens.divider(context)
         for (i in 0 until parent.childCount) {
             val child = parent.getChildAt(i)
             val pos = parent.getChildAdapterPosition(child)
