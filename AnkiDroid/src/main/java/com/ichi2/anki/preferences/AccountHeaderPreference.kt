@@ -64,13 +64,13 @@ class AccountHeaderPreference @JvmOverloads constructor(
                 if (Prefs.isCustomSyncEnabled && !Prefs.customSyncUri.isNullOrBlank()) {
                     Prefs.customSyncUri
                 } else {
-                    TR.sentenceCase.ankiWebAccount
+                    with(context) { TR.sentenceCase.ankiWebAccount }
                 }
             badgeView.isVisible = false
         } else {
-            titleView.text = TR.sentenceCase.ankiWebAccount
+            titleView.text = with(context) { TR.sentenceCase.ankiWebAccount }
             subtitleView.text = context.getString(CommonString.sync_account_summ_logged_out)
-            badgeView.text = TR.sentenceCase.logIn
+            badgeView.text = with(context) { TR.sentenceCase.logIn }
             badgeView.setTextColor(MyTopAppBarTokens.accent())
             badgeView.background =
                 GradientDrawable().apply {

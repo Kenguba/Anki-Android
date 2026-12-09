@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.ichi2.anki.R
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
 import androidx.appcompat.R as AppCompatR
+import com.ichi2.anki.common.android.R as CommonR
 
 /**
  * Shared custom top app bar for all Compose settings screens.
@@ -62,7 +63,7 @@ fun MyTopAppBar(
                 IconButton(onClick = onNavigate, modifier = Modifier.size(48.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.close_icon),
-                        contentDescription = stringResource(R.string.close),
+                        contentDescription = stringResource(CommonR.string.close),
                         tint = ink,
                     )
                 }

@@ -24,6 +24,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
 import androidx.appcompat.R as AppCompatR
+import com.ichi2.anki.common.android.R as CommonR
 
 /**
  * Shared custom top app bar for all View-based settings and account screens.
@@ -202,7 +203,7 @@ class MyTopAppBarView @JvmOverloads constructor(
             NavMode.CLOSE -> {
                 navButton.isVisible = true
                 navButton.setImageResource(R.drawable.close_icon)
-                navButton.contentDescription = context.getString(R.string.close)
+                navButton.contentDescription = context.getString(CommonR.string.close)
                 lp.marginStart = 4.dp.toPx(context)
             }
             NavMode.BACK -> {

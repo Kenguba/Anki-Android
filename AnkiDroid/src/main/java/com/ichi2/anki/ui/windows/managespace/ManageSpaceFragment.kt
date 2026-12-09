@@ -241,9 +241,7 @@ class ManageSpaceFragment : SettingsFragment() {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        binding.toolbar.apply {
-            title = getString(CommonString.pref__manage_space__screen_title)
-        }
+        binding.myTopAppBar.title = getString(CommonString.pref__manage_space__screen_title)
 
         listOf(
             viewModel.flowOfDeleteUnusedMediaSize to R.string.pref_delete_media_key,
