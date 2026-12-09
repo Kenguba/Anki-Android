@@ -317,16 +317,41 @@ class NestedOverflowPopup(
             }
 
             val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }
+            val previousListener = drawerLayout?.drawerListener
+            val dl =
+                object : SpringDrawerLayout.DrawerListener {
+                    override fun onDrawerSlide(
+                        drawerView: View,
+                        slideOffset: Float,
+                    ) {
+                        previousListener?.onDrawerSlide(drawerView, slideOffset)
+                    }
+
+                    override fun onDrawerOpened(drawerView: View) {
+                        previousListener?.onDrawerOpened(drawerView)
+                    }
+
+                    override fun onDrawerClosed(drawerView: View) {
+                        previousListener?.onDrawerClosed(drawerView)
+                    }
+
+                    override fun onDrawerActiveChanged(active: Boolean) {
+                        previousListener?.onDrawerActiveChanged(active)
+                        if (active) popup.dismiss()
+                    }
+                }
             val lo =
                 LifecycleEventObserver { _, e ->
                     if (e == Lifecycle.Event.ON_PAUSE || e == Lifecycle.Event.ON_STOP) popup.dismiss()
                     if (e == Lifecycle.Event.ON_DESTROY) popup.detach()
                 }
             toolbar.addOnLayoutChangeListener(ll)
+            if (drawerLayout != null) drawerLayout.drawerListener = dl
             activity.lifecycle.addObserver(lo)
             popup.onDetach = {
                 bound = null
                 toolbar.removeOnLayoutChangeListener(ll)
+                if (drawerLayout?.drawerListener === dl) drawerLayout.drawerListener = previousListener
                 activity.lifecycle.removeObserver(lo)
             }
             rebind()
