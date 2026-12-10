@@ -2,28 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <dimen name="share_style_pd16">16dp</dimen>
-    <dimen name="share_style_pd48">48dp</dimen>
     <dimen name="share_style_sp6">6dp</dimen>
-    <dimen name="share_style_sp24">24dp</dimen>
-    <dimen name="share_style_rd6">6dp</dimen>
-    <dimen name="share_style_rd10">10dp</dimen>
     <dimen name="share_style_rd16">16dp</dimen>
-    <dimen name="share_style_rd24">24dp</dimen>
-    <dimen name="share_style_rd28">28dp</dimen>
-    <dimen name="share_style_rd30">30dp</dimen>
-    <dimen name="share_style_rd_full">999dp</dimen>
-    <dimen name="share_style_ht56">56dp</dimen>
-    <dimen name="share_style_ht48">48dp</dimen>
-    <dimen name="share_style_ht32">32dp</dimen>
-    <dimen name="share_style_tp48">48dp</dimen>
-    <dimen name="share_style_ic16">16dp</dimen>
-    <dimen name="share_style_ic24">24dp</dimen>
-    <dimen name="share_style_ic32">32dp</dimen>
-    <dimen name="share_style_fs20">20sp</dimen>
-    <dimen name="share_style_fs16">16sp</dimen>
-    <dimen name="share_style_fs_cap">12sp</dimen>
-    <dimen name="share_style_fs_head">24sp</dimen>
     <dimen name="share_style_bd05">0.5dp</dimen>
-    <dimen name="share_style_bd1">1dp</dimen>
-    <dimen name="share_style_bd2">2dp</dimen>
 </resources>

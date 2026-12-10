@@ -81,7 +81,6 @@ class BookshelfAdapter(
             rv.layoutManager = LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply {
                 initialPrefetchItemCount = 4
             }
-            rv.setHasFixedSize(true)
             rv.setRecycledViewPool(pool)
             rv.adapter = rowAdapter
             rv.addOnItemTouchListener(TouchDisambiguator(v.context))

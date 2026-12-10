@@ -384,4 +384,7 @@
     <string name="profile_load_failed_title" comment="Title of the dialog shown when the selected profile could not be opened at startup. %1$s is the name of that profile">无法打开配置文件“%1$s”</string>
     <string name="profile_load_failed_message" comment="Message of the dialog shown when the selected profile could not be opened at startup. %1$s is the name of the profile that was opened instead, %2$s is the name of the profile that could not be opened">打开了\"%1$s\" 配置文件。将下次再尝试\"%2$s\" 。</string>
     <string name="profile_load_failed_use_default" comment="Button in the dialog shown when the selected profile could not be opened. It makes AnkiDroid open the other profile from the next start. %1$s is the name of that other profile">使用“%1$s”</string>
+    <!-- Deck picker view mode switch -->
+    <string name="deck_picker_view_mode_shelf" comment="Label for the bookshelf view mode toggle in the deck picker">书架</string>
+    <string name="deck_picker_view_mode_list" comment="Label for the list view mode toggle in the deck picker">列表</string>
 </resources>
