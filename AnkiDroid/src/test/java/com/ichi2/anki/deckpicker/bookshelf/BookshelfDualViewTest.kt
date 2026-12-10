@@ -15,6 +15,7 @@ import org.junit.Test
  * - 5-book acceptance benchmark count integrity (backend daily-cap only, never summing children)
  * - Overlay animation geometry pixel-exact anchor return (center, edge, and off-shell anchors)
  * - Overlay layer alpha curves (zero-flash t=0f and full-opacity t=1f endpoints)
+ * - 4-stage floating card open (600ms) & reverse close (500ms) timelines
  * - TOC depth-to-badge mapping
  */
 class BookshelfDualViewTest {
@@ -111,6 +112,78 @@ class BookshelfDualViewTest {
         assertEquals(1f, end.maskAlpha, 0.0001f)
         assertEquals(1f, end.shadowAlpha, 0.0001f)
         assertEquals(1f, end.shellAlpha, 0.0001f)
+    }
+
+    @Test
+    fun `4-stage floating card open and reverse close timelines match approved windows`() {
+        assertEquals(116, BookExpandOverlayController.CARD_COVER_W_DP)
+        assertEquals(165, BookExpandOverlayController.CARD_COVER_H_DP)
+        assertEquals(600L, BookExpandOverlayController.OPEN_DURATION_MS)
+        assertEquals(500L, BookExpandOverlayController.CLOSE_DURATION_MS)
+
+        // Open timeline (0..600ms)
+        val o0 = BookExpandOverlayController.computeStageState(0L, true)
+        assertEquals(0f, o0.fly, 0.0001f)
+        assertEquals(0f, o0.panel, 0.0001f)
+        assertEquals(0f, o0.mask, 0.0001f)
+        assertEquals(0f, o0.info, 0.0001f)
+        assertEquals(0f, o0.toc, 0.0001f)
+
+        val o100 = BookExpandOverlayController.computeStageState(100L, true)
+        assertEquals(0.5f, o100.fly, 0.0001f)
+        assertEquals(0f, o100.panel, 0.0001f)
+
+        // 30ms overlap between fly (0..200) and panel (170..440)
+        val o185 = BookExpandOverlayController.computeStageState(185L, true)
+        assertTrue(o185.fly > 0.9f && o185.fly < 1f)
+        assertTrue(o185.panel > 0f && o185.panel < 0.1f)
+        assertEquals(0f, o185.mask, 0.0001f)
+
+        // 70ms stagger between info (360..530) and toc (430..600)
+        val o430 = BookExpandOverlayController.computeStageState(430L, true)
+        assertEquals(1f, o430.fly, 0.0001f)
+        assertTrue(o430.info > 0.4f && o430.info < 0.5f)
+        assertEquals(0f, o430.toc, 0.0001f)
+
+        val o600 = BookExpandOverlayController.computeStageState(600L, true)
+        assertEquals(1f, o600.fly, 0.0001f)
+        assertEquals(1f, o600.panel, 0.0001f)
+        assertEquals(1f, o600.mask, 0.0001f)
+        assertEquals(1f, o600.info, 0.0001f)
+        assertEquals(1f, o600.toc, 0.0001f)
+
+        // Strict reverse close timeline (0..500ms)
+        val c0 = BookExpandOverlayController.computeStageState(0L, false)
+        assertEquals(1f, c0.fly, 0.0001f)
+        assertEquals(1f, c0.panel, 0.0001f)
+        assertEquals(1f, c0.mask, 0.0001f)
+        assertEquals(1f, c0.info, 0.0001f)
+        assertEquals(1f, c0.toc, 0.0001f)
+
+        val c55 = BookExpandOverlayController.computeStageState(55L, false)
+        assertEquals(0.5f, c55.info, 0.0001f)
+        assertEquals(0.5f, c55.toc, 0.0001f)
+        assertEquals(1f, c55.mask, 0.0001f)
+        assertEquals(1f, c55.panel, 0.0001f)
+        assertEquals(1f, c55.fly, 0.0001f)
+
+        val c110 = BookExpandOverlayController.computeStageState(110L, false)
+        assertEquals(0f, c110.info, 0.0001f)
+        assertEquals(0f, c110.toc, 0.0001f)
+        assertTrue(c110.mask > 0f && c110.mask < 1f)
+        assertEquals(1f, c110.panel, 0.0001f)
+
+        val c320 = BookExpandOverlayController.computeStageState(320L, false)
+        assertEquals(0f, c320.mask, 0.0001f)
+        assertTrue(c320.panel > 0f && c320.panel < 0.1f)
+        assertTrue(c320.fly > 0.9f && c320.fly < 1f)
+
+        val c500 = BookExpandOverlayController.computeStageState(500L, false)
+        assertEquals(0f, c500.fly, 0.0001f)
+        assertEquals(0f, c500.panel, 0.0001f)
+        assertEquals(0f, c500.mask, 0.0001f)
+        assertEquals(0f, c500.info, 0.0001f)
+        assertEquals(0f, c500.toc, 0.0001f)
     }
 
     @Test
