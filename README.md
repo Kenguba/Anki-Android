@@ -120,6 +120,3 @@ License
 * [LGPL-3.0 License](https://github.com/ankidroid/Anki-Android/blob/main/api/COPYING.LESSER) for the AnkiDroid API
 
 
-## 网盘同步冲突规范
-
-**网盘同步冲突**：GitHub 仓库是正本、网盘是副本，两边成对同步，仓库独有的补进网盘，网盘独有的列清单待定、不擅自删；冲突比内容不比时间，时间只作线索：逐个比对两边实际内容，并查 git 历史谱系判定谁是后继版本；网盘时间较新不等于内容较新，旧内容重传、删除后恢复、换行符差异都是假新，以仓库版为准；只有网盘内容确为后继真新才以网盘版为准并同步回仓库；同步后逐文件回读核对一致
