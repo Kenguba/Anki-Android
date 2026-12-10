@@ -28,7 +28,7 @@ class SettingsGroupedCardDecoration(
     // Net sp24 visual group gap = 24dp minus PreferenceCategory built-in ~16dp top padding
     private val groupTopGapPx = ShareStyleTokens.SP_8.dp.toPx(context)
     private val cardRadiusPx = ShareStyleTokens.RD_24.dp.toPx(context).toFloat()
-    private val searchPillRadiusPx = ShareStyleTokens.RD_24.dp.toPx(context).toFloat()
+    // Named special #7: 56dp inset aligned to settings text start
     private val dividerInsetStartPx = 56.dp.toPx(context)
     private val dividerInsetEndPx = ShareStyleTokens.PD_16.dp.toPx(context)
     private val widgetStrokeWidthPx = ShareStyleTokens.widgetStrokeWidthPx(context)
@@ -57,13 +57,7 @@ class SettingsGroupedCardDecoration(
         when (pref) {
             is SearchPreference -> {
                 outRect.set(sideMarginPx, ShareStyleTokens.SP_BAR.dp.toPx(context), sideMarginPx, ShareStyleTokens.SP_4.dp.toPx(context))
-                view.background =
-                    GradientDrawable().apply {
-                        shape = GradientDrawable.RECTANGLE
-                        cornerRadius = searchPillRadiusPx
-                        setColor(MyTopAppBarTokens.cardSurface(context))
-                        if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
-                    }
+                view.background = null
             }
             is AccountHeaderPreference -> {
                 outRect.set(sideMarginPx, ShareStyleTokens.SP_8.dp.toPx(context), sideMarginPx, ShareStyleTokens.SP_8.dp.toPx(context))

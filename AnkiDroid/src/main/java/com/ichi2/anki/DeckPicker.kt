@@ -248,7 +248,6 @@ import kotlinx.coroutines.launch
 import net.ankiweb.rsdroid.Translations
 import timber.log.Timber
 import java.io.File
-import java.text.NumberFormat
 import com.ichi2.anki.common.android.R as CommonR
 
 /**
@@ -321,8 +320,6 @@ open class DeckPicker :
     private lateinit var shelfAdapter: BookshelfAdapter
     private lateinit var bookOverlay: BookExpandOverlayController
     private var viewMode = DeckPickerViewMode.SHELF
-    private var bookCount = 0
-    private var dueCount = 0
     private val overlayBackCallback =
         object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() {
@@ -820,11 +817,6 @@ open class DeckPicker :
         pullToSyncWrapper.isEnabled = !show.canScrollVertically(-1)
     }
 
-    private fun updateOverview() {
-        val formattedDue = NumberFormat.getIntegerInstance().format(dueCount)
-        deckPickerBinding.bookshelfOverviewText.text = "$bookCount 本书 · 今日待复习 $formattedDue 张"
-    }
-
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         BookCoverDrawable.clearCache()
@@ -1047,8 +1039,6 @@ open class DeckPicker :
                 return
             }
 
-            this@DeckPicker.dueCount = dueCount
-            updateOverview()
             supportActionBar?.apply {
                 subtitle = if (dueCount == 0) null else resources.getQuantityString(CommonPlurals.widget_cards_due, dueCount, dueCount)
                 val toolbar = findViewById<Toolbar>(R.id.toolbar)
@@ -1091,8 +1081,6 @@ open class DeckPicker :
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
             shelfAdapter.submitDecks(deckList.data)
             bookOverlay.refresh(dueTree)
-            bookCount = deckList.data.count { it.depth == 0 }
-            updateOverview()
             deckListAdapter.submit(
                 data = deckList.data,
                 hasSubDecks = deckList.hasSubDecks,

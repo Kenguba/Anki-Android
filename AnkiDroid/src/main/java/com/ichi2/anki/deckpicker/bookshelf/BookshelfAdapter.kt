@@ -36,6 +36,7 @@ class BookshelfAdapter(
     data class ShelfRow(
         val index: Int,
         val books: List<DisplayDeckNode>,
+        val isLast: Boolean = false,
     )
 
     private val pool = RecyclerView.RecycledViewPool().apply { setMaxRecycledViews(0, 24) }
@@ -62,7 +63,7 @@ class BookshelfAdapter(
     override fun onBindViewHolder(
         holder: ShelfVH,
         pos: Int,
-    ) = holder.bind(getItem(pos))
+    ) = holder.bind(getItem(pos), pos == itemCount - 1)
 
     override fun onDetachedFromRecyclerView(rv: RecyclerView) {
         super.onDetachedFromRecyclerView(rv)
@@ -92,6 +93,7 @@ class BookshelfAdapter(
         v: View,
     ) : RecyclerView.ViewHolder(v) {
         private val rv: RecyclerView = v.findViewById(R.id.shelf_books_recycler)
+        private val board: View = v.findViewById(R.id.shelf_board)
         private val rowAdapter = BookRowAdapter()
 
         init {
@@ -103,13 +105,19 @@ class BookshelfAdapter(
             rv.adapter = rowAdapter
             rv.addOnItemTouchListener(TouchDisambiguator(v.context))
             val c = if (isNight) intArrayOf(0xFF2C2C2E.toInt(), 0xFF1C1C1E.toInt()) else intArrayOf(0xFFEAE5DC.toInt(), 0xFFD3CCC0.toInt())
-            v.findViewById<View>(R.id.shelf_board).background =
+            board.background =
                 GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c).apply {
                     cornerRadius = 4f * v.resources.displayMetrics.density
                 }
         }
 
-        fun bind(row: ShelfRow) = rowAdapter.submitList(row.books)
+        fun bind(
+            row: ShelfRow,
+            isLast: Boolean,
+        ) {
+            rowAdapter.submitList(row.books)
+            board.visibility = if (isLast) View.GONE else View.VISIBLE
+        }
     }
 
     inner class BookRowAdapter : ListAdapter<DisplayDeckNode, BookVH>(BOOK_DIFF) {
@@ -193,7 +201,8 @@ class BookshelfAdapter(
             perShelf: Int = DEFAULT_BOOKS_PER_SHELF,
         ): List<ShelfRow> {
             val top = flat.filter { it.depth == 0 }
-            return if (top.isEmpty()) emptyList() else top.chunked(perShelf.coerceAtLeast(1)).mapIndexed { i, l -> ShelfRow(i, l) }
+            val rows = top.chunked(perShelf.coerceAtLeast(1))
+            return rows.mapIndexed { i, l -> ShelfRow(i, l, i == rows.lastIndex) }
         }
 
         fun formatSemanticCounts(
@@ -242,7 +251,7 @@ class BookshelfAdapter(
                 override fun areContentsTheSame(
                     a: ShelfRow,
                     b: ShelfRow,
-                ) = a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
+                ) = a.isLast == b.isLast && a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
             }
         private val BOOK_DIFF =
             object : DiffUtil.ItemCallback<DisplayDeckNode>() {
