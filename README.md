@@ -120,3 +120,6 @@ License
 * [LGPL-3.0 License](https://github.com/ankidroid/Anki-Android/blob/main/api/COPYING.LESSER) for the AnkiDroid API
 
 
+
+
+网盘同步冲突口径见 [文档/网盘同步.md](文档/网盘同步.md)，做网盘同步时按需加载
