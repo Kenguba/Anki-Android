@@ -44,6 +44,13 @@ class MyTopAppBarView @JvmOverloads constructor(
     private val subtitleView: TextView
     val trailingSlot: LinearLayout
 
+    var heightDp: Int = MyTopAppBarTokens.CONTENT_HEIGHT_DP
+        set(value) {
+            field = value
+            row.layoutParams.height = value.dp.toPx(context)
+            row.requestLayout()
+        }
+
     var applyStatusBarInsets: Boolean = true
         set(value) {
             field = value
@@ -134,7 +141,7 @@ class MyTopAppBarView @JvmOverloads constructor(
             }
         row.addView(trailingSlot, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
 
-        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, MyTopAppBarTokens.CONTENT_HEIGHT_DP.dp.toPx(context)))
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, heightDp.dp.toPx(context)))
 
         if (attrs != null) {
             context.withStyledAttributes(attrs, R.styleable.MyTopAppBarView) {

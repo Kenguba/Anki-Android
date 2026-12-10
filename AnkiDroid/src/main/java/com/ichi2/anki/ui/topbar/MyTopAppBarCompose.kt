@@ -25,6 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ichi2.anki.R
@@ -44,6 +45,7 @@ fun MyTopAppBar(
     modifier: Modifier = Modifier,
     navMode: NavMode = NavMode.BACK,
     subtitle: String? = null,
+    height: Dp = MyTopAppBarTokens.CONTENT_HEIGHT_DP.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -57,7 +59,7 @@ fun MyTopAppBar(
                 .fillMaxWidth()
                 .background(bg)
                 .statusBarsPadding()
-                .height(MyTopAppBarTokens.CONTENT_HEIGHT_DP.dp)
+                .height(height)
                 .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

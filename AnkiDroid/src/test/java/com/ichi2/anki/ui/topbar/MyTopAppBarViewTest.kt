@@ -86,4 +86,17 @@ class MyTopAppBarViewTest : RobolectricTest() {
         ViewCompat.dispatchApplyWindowInsets(bar, insets)
         assertThat(bar.paddingTop, equalTo(24.dp.toPx(targetContext)))
     }
+
+    @Test
+    fun `heightDp defaults to ht44 and updates row height when customized`() {
+        val bar = MyTopAppBarView(targetContext)
+        val row = bar.getChildAt(0) as LinearLayout
+
+        assertThat(bar.heightDp, equalTo(44))
+        assertThat(row.layoutParams.height, equalTo(44.dp.toPx(targetContext)))
+
+        bar.heightDp = 56
+        assertThat(bar.heightDp, equalTo(56))
+        assertThat(row.layoutParams.height, equalTo(56.dp.toPx(targetContext)))
+    }
 }
