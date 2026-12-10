@@ -118,3 +118,8 @@ License
 * [GPL-3.0 License](https://github.com/ankidroid/Anki-Android/blob/main/COPYING)
 * [AGPL-3.0 License](https://github.com/ankitects/anki/blob/main/LICENSE) for some part of the back-end
 * [LGPL-3.0 License](https://github.com/ankidroid/Anki-Android/blob/main/api/COPYING.LESSER) for the AnkiDroid API
+
+
+## 网盘同步冲突规范
+
+**网盘同步冲突**：仓库与网盘成对同步，仓库独有的补进网盘，网盘独有的列清单待定、不擅自删；冲突一律新版赢，先比时间（仓库最后提交时间对网盘修改时间）；网盘时间较新时必须先比对内容核实真新假新，旧内容重传、删除后恢复、换行符差异造成的时间较新不算真新，按内容谱系判定，假新以仓库版为准；核实为真新才以网盘版为准并同步回仓库；同步后逐文件回读核对一致
