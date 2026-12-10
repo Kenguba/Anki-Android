@@ -138,7 +138,7 @@ class BookExpandOverlayController(
         shadowLayer.background = shape(bg, rad)
         shadowLayer.isVisible = !full
         shell.layoutParams = lp
-        shell.elevation = 0f
+        shell.elevation = if (full) 0f else dp(10).toFloat() + 1f
         shell.background = shape(bg, rad, if (full) 0 else if (isNight) 0xFF38383A.toInt() else 0x1A000000)
         bind(0)
         resetLayers(0f)
@@ -284,7 +284,7 @@ class BookExpandOverlayController(
         host.addView(shadowLayer)
         shell = col().apply {
             isClickable = true
-            elevation = 0f
+            outlineProvider = null
         }
         content = col()
         crumbRow = row().apply { padDp(16, 12, 16, 8) }

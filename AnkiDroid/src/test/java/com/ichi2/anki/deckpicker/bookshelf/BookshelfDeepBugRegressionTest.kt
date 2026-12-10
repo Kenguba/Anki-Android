@@ -19,6 +19,7 @@ import com.ichi2.anki.deckpicker.DisplayDeckNode
 import com.ichi2.anki.libanki.sched.DeckNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -115,10 +116,15 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         val root1 = makeNode("", 0L, 0, children = listOf(book1))
 
         controller.showFloatingCard(book1, anchor)
+        val shadowLayer = host.getChildAt(1)
         val shell = host.getChildAt(2) as LinearLayout
         assertEquals((1080 * 0.88f).toInt(), shell.layoutParams.width)
         assertEquals((2200 * 0.68f).toInt(), shell.layoutParams.height)
         assertTrue(controller.isOpen)
+        assertTrue(shadowLayer.isVisible)
+        assertTrue(shadowLayer.elevation > 0f)
+        assertTrue(shell.z > shadowLayer.z)
+        assertNull(shell.outlineProvider)
 
         val bookRenamed = makeNode("Book A (Updated)", 10L, 1, children = emptyList())
         val root2 = makeNode("", 0L, 0, children = listOf(bookRenamed))
@@ -130,6 +136,11 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         }
         collectText(shell)
         assertTrue(titles.contains("Book A (Updated)"))
+
+        controller.showFullPage(book1, anchor)
+        assertFalse(shadowLayer.isVisible)
+        assertEquals(0f, shadowLayer.z, 0f)
+        assertEquals(0f, shell.z, 0f)
 
         val emptyRoot = makeNode("", 0L, 0, children = emptyList())
         controller.refresh(emptyRoot)
