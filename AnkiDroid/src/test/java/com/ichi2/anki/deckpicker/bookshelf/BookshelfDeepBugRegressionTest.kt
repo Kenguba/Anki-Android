@@ -20,6 +20,7 @@ import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.deckpicker.DisplayDeckNode
 import com.ichi2.anki.libanki.sched.DeckNode
+import com.ichi2.anki.setIntroductionSlidesShown
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -133,6 +134,7 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         val root2 = makeNode("", 0L, 0, children = listOf(bookRenamed))
         controller.refresh(root2)
         val titles = mutableListOf<String>()
+
         fun collectText(v: View) {
             if (v is TextView) titles += v.text.toString()
             if (v is android.view.ViewGroup) for (i in 0 until v.childCount) collectText(v.getChildAt(i))
@@ -177,6 +179,10 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
 
         controller.showFloatingCard(book1, anchor1)
         assertEquals(4, host.childCount)
+        val mask = host.getChildAt(0)
+        assertEquals(View.VISIBLE, mask.visibility)
+        assertTrue(mask.isClickable)
+        assertEquals(0f, mask.alpha, 0.0001f)
         val shadowLayer = host.getChildAt(1)
         val shell = host.getChildAt(2) as LinearLayout
         val flyingCover = host.getChildAt(3)

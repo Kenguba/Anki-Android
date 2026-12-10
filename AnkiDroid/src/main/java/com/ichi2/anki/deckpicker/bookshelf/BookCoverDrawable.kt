@@ -36,25 +36,31 @@ class BookCoverDrawable(
     private val clipPath = Path()
     private val rect = RectF()
     private val radii = floatArrayOf(5f * d, 5f * d, 12f * d, 12f * d, 12f * d, 12f * d, 5f * d, 5f * d)
-    private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = -1
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-    }
+    private val tp =
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = -1
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
 
     override fun draw(canvas: Canvas) {
         val w = bounds.width()
         val h = bounds.height()
         if (w <= 0 || h <= 0) return
         val key = "$deckId|$title|$badge|$w|$h|$isNight"
-        val bmp = bitmapCache.get(key)?.takeIf { !it.isRecycled }
-            ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
-                render(Canvas(it), w.toFloat(), h.toFloat())
-                bitmapCache.put(key, it)
-            }
+        val bmp =
+            bitmapCache.get(key)?.takeIf { !it.isRecycled }
+                ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+                    render(Canvas(it), w.toFloat(), h.toFloat())
+                    bitmapCache.put(key, it)
+                }
         canvas.drawBitmap(bmp, bounds.left.toFloat(), bounds.top.toFloat(), null)
     }
 
-    private fun render(c: Canvas, w: Float, h: Float) {
+    private fun render(
+        c: Canvas,
+        w: Float,
+        h: Float,
+    ) {
         rect.set(0f, 0f, w, h)
         clipPath.reset()
         clipPath.addRoundRect(rect, radii, Path.Direction.CW)
@@ -67,7 +73,8 @@ class BookCoverDrawable(
         val spineW = 11f * d
         paint.shader = LinearGradient(0f, 0f, spineW, 0f, intArrayOf(0x21000000, 0x14FFFFFF, 0), floatArrayOf(0f, 0.55f, 1f), CLAMP)
         c.drawRect(0f, 0f, spineW, h, paint)
-        paint.shader = LinearGradient(0f, 0f, w * 0.65f, h * 0.45f, intArrayOf(0x0AFFFFFF, 0x03FFFFFF, 0), floatArrayOf(0f, 0.48f, 1f), CLAMP)
+        paint.shader =
+            LinearGradient(0f, 0f, w * 0.65f, h * 0.45f, intArrayOf(0x0AFFFFFF, 0x03FFFFFF, 0), floatArrayOf(0f, 0.48f, 1f), CLAMP)
         c.drawRect(rect, paint)
         paint.shader = null
         paint.color = 0x26FFFFFF
@@ -114,15 +121,21 @@ class BookCoverDrawable(
         c.restore()
     }
 
-    private fun buildTitleLayout(text: String, widthPx: Int, maxH: Float): StaticLayout {
+    private fun buildTitleLayout(
+        text: String,
+        widthPx: Int,
+        maxH: Float,
+    ): StaticLayout {
         var last: StaticLayout? = null
         for (sp in floatArrayOf(14f, 13f, 12f, 11f, 10f)) {
             tp.textSize = sp * sd
-            val sl = StaticLayout.Builder.obtain(text, 0, text.length, tp, widthPx)
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setLineSpacing(0f, 1.18f)
-                .setIncludePad(false)
-                .build()
+            val sl =
+                StaticLayout.Builder
+                    .obtain(text, 0, text.length, tp, widthPx)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setLineSpacing(0f, 1.18f)
+                    .setIncludePad(false)
+                    .build()
             last = sl
             if (sl.height <= maxH) return sl
         }
@@ -143,26 +156,42 @@ class BookCoverDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        private val PALETTE = arrayOf(
-            0xFF2B5CE6.toInt() to 0xFF173A8F.toInt(),
-            0xFFD7263D.toInt() to 0xFF8F1020.toInt(),
-            0xFF7D4BD1.toInt() to 0xFF43206F.toInt(),
-            0xFF2FA84F.toInt() to 0xFF14632E.toInt(),
-            0xFFE95A78.toInt() to 0xFFB32445.toInt(),
-            0xFFE87A1E.toInt() to 0xFFA84D0C.toInt(),
-            0xFF1D8A99.toInt() to 0xFF0F5560.toInt(),
-            0xFF4752C4.toInt() to 0xFF283085.toInt(),
-        )
-        private val bitmapCache = object : LruCache<String, Bitmap>(6 * 1024 * 1024) {
-            override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount
-        }
-        fun paletteFor(deckId: DeckId, name: String): Pair<Int, Int> {
+        private val PALETTE =
+            arrayOf(
+                0xFF2B5CE6.toInt() to 0xFF173A8F.toInt(),
+                0xFFD7263D.toInt() to 0xFF8F1020.toInt(),
+                0xFF7D4BD1.toInt() to 0xFF43206F.toInt(),
+                0xFF2FA84F.toInt() to 0xFF14632E.toInt(),
+                0xFFE95A78.toInt() to 0xFFB32445.toInt(),
+                0xFFE87A1E.toInt() to 0xFFA84D0C.toInt(),
+                0xFF1D8A99.toInt() to 0xFF0F5560.toInt(),
+                0xFF4752C4.toInt() to 0xFF283085.toInt(),
+            )
+        private val bitmapCache =
+            object : LruCache<String, Bitmap>(6 * 1024 * 1024) {
+                override fun sizeOf(
+                    key: String,
+                    value: Bitmap,
+                ): Int = value.allocationByteCount
+            }
+
+        fun paletteFor(
+            deckId: DeckId,
+            name: String,
+        ): Pair<Int, Int> {
             val h = if (deckId != 0L) deckId.hashCode() else name.hashCode()
             return PALETTE[abs(h) % PALETTE.size]
         }
-        fun accentColorFor(deckId: DeckId, name: String): Int = paletteFor(deckId, name).first
+
+        fun accentColorFor(
+            deckId: DeckId,
+            name: String,
+        ): Int = paletteFor(deckId, name).first
+
         fun clearCache() = bitmapCache.evictAll()
+
         fun cacheEntryCount(): Int = bitmapCache.size()
+
         fun stripEmoji(input: String): String =
             buildString(input.length) {
                 var i = 0

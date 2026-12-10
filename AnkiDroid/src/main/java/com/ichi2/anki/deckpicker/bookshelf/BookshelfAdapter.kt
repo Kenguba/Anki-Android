@@ -33,15 +33,20 @@ class BookshelfAdapter(
     private val onDoubleTap: (DisplayDeckNode, View) -> Unit,
     private val onLongPress: (DeckId) -> Unit,
 ) : ListAdapter<BookshelfAdapter.ShelfRow, BookshelfAdapter.ShelfVH>(SHELF_DIFF) {
-    data class ShelfRow(val index: Int, val books: List<DisplayDeckNode>)
+    data class ShelfRow(
+        val index: Int,
+        val books: List<DisplayDeckNode>,
+    )
 
     private val pool = RecyclerView.RecycledViewPool().apply { setMaxRecycledViews(0, 24) }
     private val handler = Handler(Looper.getMainLooper())
     private var tapDeckId: DeckId? = null
     private var tapRunnable: Runnable? = null
 
-    fun submitDecks(flatDecks: List<DisplayDeckNode>, perShelf: Int = DEFAULT_BOOKS_PER_SHELF) =
-        submitList(groupTopLevelDecksIntoShelves(flatDecks, perShelf))
+    fun submitDecks(
+        flatDecks: List<DisplayDeckNode>,
+        perShelf: Int = DEFAULT_BOOKS_PER_SHELF,
+    ) = submitList(groupTopLevelDecksIntoShelves(flatDecks, perShelf))
 
     fun cancelPendingTap() {
         tapRunnable?.let(handler::removeCallbacks)
@@ -49,17 +54,25 @@ class BookshelfAdapter(
         tapDeckId = null
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        ShelfVH(LayoutInflater.from(parent.context).inflate(R.layout.item_bookshelf_row, parent, false))
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int,
+    ) = ShelfVH(LayoutInflater.from(parent.context).inflate(R.layout.item_bookshelf_row, parent, false))
 
-    override fun onBindViewHolder(holder: ShelfVH, pos: Int) = holder.bind(getItem(pos))
+    override fun onBindViewHolder(
+        holder: ShelfVH,
+        pos: Int,
+    ) = holder.bind(getItem(pos))
 
     override fun onDetachedFromRecyclerView(rv: RecyclerView) {
         super.onDetachedFromRecyclerView(rv)
         cancelPendingTap()
     }
 
-    private fun handleTap(node: DisplayDeckNode, anchor: View) {
+    private fun handleTap(
+        node: DisplayDeckNode,
+        anchor: View,
+    ) {
         if (tapDeckId == node.did && tapRunnable != null) {
             cancelPendingTap()
             onDoubleTap(node, anchor)
@@ -67,20 +80,25 @@ class BookshelfAdapter(
         }
         cancelPendingTap()
         tapDeckId = node.did
-        tapRunnable = Runnable {
-            tapDeckId = null
-            tapRunnable = null
-            onSingleTap(node, anchor)
-        }.also { handler.postDelayed(it, DOUBLE_TAP_WINDOW_MS) }
+        tapRunnable =
+            Runnable {
+                tapDeckId = null
+                tapRunnable = null
+                onSingleTap(node, anchor)
+            }.also { handler.postDelayed(it, DOUBLE_TAP_WINDOW_MS) }
     }
 
-    inner class ShelfVH(v: View) : RecyclerView.ViewHolder(v) {
+    inner class ShelfVH(
+        v: View,
+    ) : RecyclerView.ViewHolder(v) {
         private val rv: RecyclerView = v.findViewById(R.id.shelf_books_recycler)
         private val rowAdapter = BookRowAdapter()
+
         init {
-            rv.layoutManager = LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply {
-                initialPrefetchItemCount = 4
-            }
+            rv.layoutManager =
+                LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply {
+                    initialPrefetchItemCount = 4
+                }
             rv.setRecycledViewPool(pool)
             rv.adapter = rowAdapter
             rv.addOnItemTouchListener(TouchDisambiguator(v.context))
@@ -90,20 +108,30 @@ class BookshelfAdapter(
                     cornerRadius = 4f * v.resources.displayMetrics.density
                 }
         }
+
         fun bind(row: ShelfRow) = rowAdapter.submitList(row.books)
     }
 
     inner class BookRowAdapter : ListAdapter<DisplayDeckNode, BookVH>(BOOK_DIFF) {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            BookVH(LayoutInflater.from(parent.context).inflate(R.layout.item_book_card, parent, false))
-        override fun onBindViewHolder(holder: BookVH, pos: Int) = holder.bind(getItem(pos))
+        override fun onCreateViewHolder(
+            parent: ViewGroup,
+            viewType: Int,
+        ) = BookVH(LayoutInflater.from(parent.context).inflate(R.layout.item_book_card, parent, false))
+
+        override fun onBindViewHolder(
+            holder: BookVH,
+            pos: Int,
+        ) = holder.bind(getItem(pos))
     }
 
-    inner class BookVH(v: View) : RecyclerView.ViewHolder(v) {
+    inner class BookVH(
+        v: View,
+    ) : RecyclerView.ViewHolder(v) {
         private val cover: View = v.findViewById(R.id.book_cover)
         private val title: TextView = v.findViewById(R.id.book_title)
         private val counts: TextView = v.findViewById(R.id.book_counts)
         private var boundKey: String? = null
+
         fun bind(node: DisplayDeckNode) {
             val name = node.lastDeckNameComponent
             val sub = node.deckNode.children.size
@@ -125,11 +153,17 @@ class BookshelfAdapter(
         }
     }
 
-    private class TouchDisambiguator(ctx: Context) : RecyclerView.SimpleOnItemTouchListener() {
+    private class TouchDisambiguator(
+        ctx: Context,
+    ) : RecyclerView.SimpleOnItemTouchListener() {
         private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
         private var sx = 0f
         private var sy = 0f
-        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+
+        override fun onInterceptTouchEvent(
+            rv: RecyclerView,
+            e: MotionEvent,
+        ): Boolean {
             if (e.actionMasked == MotionEvent.ACTION_DOWN) {
                 sx = e.x
                 sy = e.y
@@ -153,11 +187,21 @@ class BookshelfAdapter(
         const val COLOR_LEARN = 0xFFFF9500.toInt()
         const val COLOR_REVIEW = 0xFF34C759.toInt()
         const val COLOR_MUTED = 0xFF8E8E93.toInt()
-        fun groupTopLevelDecksIntoShelves(flat: List<DisplayDeckNode>, perShelf: Int = DEFAULT_BOOKS_PER_SHELF): List<ShelfRow> {
+
+        fun groupTopLevelDecksIntoShelves(
+            flat: List<DisplayDeckNode>,
+            perShelf: Int = DEFAULT_BOOKS_PER_SHELF,
+        ): List<ShelfRow> {
             val top = flat.filter { it.depth == 0 }
             return if (top.isEmpty()) emptyList() else top.chunked(perShelf.coerceAtLeast(1)).mapIndexed { i, l -> ShelfRow(i, l) }
         }
-        fun formatSemanticCounts(newC: Int, lrnC: Int, revC: Int, isNight: Boolean = false): CharSequence {
+
+        fun formatSemanticCounts(
+            newC: Int,
+            lrnC: Int,
+            revC: Int,
+            isNight: Boolean = false,
+        ): CharSequence {
             if (newC <= 0 && lrnC <= 0 && revC <= 0) {
                 return SpannableStringBuilder("已完成").apply {
                     setSpan(ForegroundColorSpan(COLOR_MUTED), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -165,7 +209,12 @@ class BookshelfAdapter(
             }
             val fmt = NumberFormat.getIntegerInstance()
             val sb = SpannableStringBuilder()
-            fun add(label: String, v: Int, c: Int) {
+
+            fun add(
+                label: String,
+                v: Int,
+                c: Int,
+            ) {
                 if (v <= 0) return
                 if (sb.isNotEmpty()) sb.append(" · ")
                 val s = sb.length
@@ -177,16 +226,35 @@ class BookshelfAdapter(
             add("复", revC, if (isNight) 0xFF30D158.toInt() else COLOR_REVIEW)
             return sb
         }
-        private fun sameBook(a: DisplayDeckNode, b: DisplayDeckNode) =
-            a == b && a.deckNode.node == b.deckNode.node
-        private val SHELF_DIFF = object : DiffUtil.ItemCallback<ShelfRow>() {
-            override fun areItemsTheSame(a: ShelfRow, b: ShelfRow) = a.index == b.index
-            override fun areContentsTheSame(a: ShelfRow, b: ShelfRow) =
-                a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
-        }
-        private val BOOK_DIFF = object : DiffUtil.ItemCallback<DisplayDeckNode>() {
-            override fun areItemsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = a.did == b.did
-            override fun areContentsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = sameBook(a, b)
-        }
+
+        private fun sameBook(
+            a: DisplayDeckNode,
+            b: DisplayDeckNode,
+        ) = a == b && a.deckNode.node == b.deckNode.node
+
+        private val SHELF_DIFF =
+            object : DiffUtil.ItemCallback<ShelfRow>() {
+                override fun areItemsTheSame(
+                    a: ShelfRow,
+                    b: ShelfRow,
+                ) = a.index == b.index
+
+                override fun areContentsTheSame(
+                    a: ShelfRow,
+                    b: ShelfRow,
+                ) = a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
+            }
+        private val BOOK_DIFF =
+            object : DiffUtil.ItemCallback<DisplayDeckNode>() {
+                override fun areItemsTheSame(
+                    a: DisplayDeckNode,
+                    b: DisplayDeckNode,
+                ) = a.did == b.did
+
+                override fun areContentsTheSame(
+                    a: DisplayDeckNode,
+                    b: DisplayDeckNode,
+                ) = sameBook(a, b)
+            }
     }
 }

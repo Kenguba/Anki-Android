@@ -11,7 +11,6 @@ enum class DeckPickerViewMode(
     ;
 
     companion object {
-        fun fromPref(value: String?): DeckPickerViewMode =
-            entries.firstOrNull { it.prefValue == value } ?: SHELF
+        fun fromPref(value: String?): DeckPickerViewMode = entries.firstOrNull { it.prefValue == value } ?: SHELF
     }
 }
