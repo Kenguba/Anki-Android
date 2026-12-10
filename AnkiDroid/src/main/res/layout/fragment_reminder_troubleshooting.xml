@@ -12,7 +12,6 @@
         android:id="@+id/troubleshooting_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:myTopBarApplyStatusBarInsets="false"
         app:myTopBarNavMode="back" />
 
     <androidx.core.widget.NestedScrollView
@@ -32,7 +31,7 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/bg_troubleshooting_icon"
                 tools:backgroundTint="#1f81c995"
                 >

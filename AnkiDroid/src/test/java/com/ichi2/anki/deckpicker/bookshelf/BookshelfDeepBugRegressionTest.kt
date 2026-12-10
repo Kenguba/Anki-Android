@@ -3,6 +3,9 @@
 package com.ichi2.anki.deckpicker.bookshelf
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.view.View
 import android.view.View.MeasureSpec
 import android.widget.FrameLayout
@@ -159,5 +162,25 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         deckPicker.deckPickerBinding.modeListBtn.performClick()
         advanceRobolectricLooper()
         assertTrue(deckPicker.deckPickerBinding.pullToSyncWrapper.isEnabled)
+    }
+
+    @Test
+    fun `book cover drawable resets paint alpha on cache eviction re-render`() {
+        for (isNight in listOf(false, true)) {
+            BookCoverDrawable.clearCache()
+            val drawable = BookCoverDrawable(targetContext, 1001L, "Test Book", "12", isNight = isNight)
+            drawable.setBounds(0, 0, 120, 168)
+
+            val first = Bitmap.createBitmap(120, 168, Bitmap.Config.ARGB_8888)
+            drawable.draw(Canvas(first))
+
+            BookCoverDrawable.clearCache()
+
+            val second = Bitmap.createBitmap(120, 168, Bitmap.Config.ARGB_8888)
+            drawable.draw(Canvas(second))
+
+            assertTrue("isNight=$isNight: re-rendered cover must match initial render", first.sameAs(second))
+            assertEquals("isNight=$isNight: cover center pixel must stay opaque", 255, Color.alpha(second.getPixel(60, 84)))
+        }
     }
 }

@@ -20,16 +20,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -60,7 +57,6 @@ import com.ichi2.compose.ui.components.GroupedList
 import com.ichi2.compose.ui.components.GroupedListScope
 import com.ichi2.compose.ui.preview.ThemePreviews
 import kotlin.math.roundToInt
-import androidx.appcompat.R as AppCompatR
 import com.ichi2.anki.common.android.R as CommonR
 
 private const val MIN_BUTTON_SIZE = 100
@@ -68,7 +64,6 @@ private const val MAX_BUTTON_SIZE = 200
 private const val BUTTON_SIZE_STEP = 10
 
 /** Displays the study screen's answer button settings alongside an interactive preview. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnswerButtonsSettingsScreen(
     state: AnswerButtonsSettingsState,

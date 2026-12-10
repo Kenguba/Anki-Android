@@ -58,7 +58,7 @@ fun MyTopAppBar(
                 .background(bg)
                 .statusBarsPadding()
                 .height(MyTopAppBarTokens.CONTENT_HEIGHT_DP.dp)
-                .padding(start = 4.dp, end = 12.dp),
+                .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (navMode) {
@@ -67,6 +67,7 @@ fun MyTopAppBar(
                     Icon(
                         painter = painterResource(R.drawable.close_icon),
                         contentDescription = stringResource(CommonR.string.close),
+                        modifier = Modifier.size(ShareStyleTokens.IC_24.dp),
                         tint = ink,
                     )
                 }
@@ -77,6 +78,7 @@ fun MyTopAppBar(
                     Icon(
                         painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
                         contentDescription = stringResource(AppCompatR.string.abc_action_bar_up_description),
+                        modifier = Modifier.size(ShareStyleTokens.IC_24.dp),
                         tint = ink,
                     )
                 }
@@ -91,7 +93,7 @@ fun MyTopAppBar(
                 text = title,
                 color = ink,
                 fontSize = MyTopAppBarTokens.TITLE_TEXT_SIZE_SP.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

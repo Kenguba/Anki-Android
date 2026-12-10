@@ -29,7 +29,7 @@ class SettingsGroupedCardDecoration(
     private val groupTopGapPx = ShareStyleTokens.SP_8.dp.toPx(context)
     private val cardRadiusPx = ShareStyleTokens.RD_24.dp.toPx(context).toFloat()
     private val searchPillRadiusPx = ShareStyleTokens.RD_24.dp.toPx(context).toFloat()
-    private val dividerInsetStartPx = ShareStyleTokens.HT_56.dp.toPx(context)
+    private val dividerInsetStartPx = 56.dp.toPx(context)
     private val dividerInsetEndPx = ShareStyleTokens.PD_16.dp.toPx(context)
     private val widgetStrokeWidthPx = ShareStyleTokens.widgetStrokeWidthPx(context)
     private val widgetStrokeColor = ShareStyleTokens.widgetStrokeColor(context)
@@ -56,7 +56,7 @@ class SettingsGroupedCardDecoration(
         val pref = adapter.getItem(pos) ?: return
         when (pref) {
             is SearchPreference -> {
-                outRect.set(sideMarginPx, ShareStyleTokens.SP_8.dp.toPx(context), sideMarginPx, ShareStyleTokens.SP_4.dp.toPx(context))
+                outRect.set(sideMarginPx, ShareStyleTokens.SP_BAR.dp.toPx(context), sideMarginPx, ShareStyleTokens.SP_4.dp.toPx(context))
                 view.background =
                     GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE

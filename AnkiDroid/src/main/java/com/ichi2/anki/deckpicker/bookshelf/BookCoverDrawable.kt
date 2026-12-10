@@ -60,6 +60,7 @@ class BookCoverDrawable(
         clipPath.addRoundRect(rect, radii, Path.Direction.CW)
         c.save()
         c.clipPath(clipPath)
+        paint.alpha = 255
         paint.style = Paint.Style.FILL
         paint.shader = LinearGradient(0f, 0f, w * 0.85f, h, pal.first, pal.second, CLAMP)
         c.drawRect(rect, paint)

@@ -3,15 +3,21 @@
 package com.ichi2.anki.ui.topbar
 
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.settings.enums.themedContext
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens.NavMode
+import com.ichi2.testutils.windowInsetsOf
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.junit.Test
@@ -58,5 +64,26 @@ class MyTopAppBarViewTest : RobolectricTest() {
 
         val einkBar = MyTopAppBarView(DayTheme.EINK.themedContext(targetContext))
         assertThat((einkBar.background as ColorDrawable).color, equalTo(Color.WHITE))
+    }
+
+    @Test
+    fun `top bar uses 44dp height, 4dp horizontal padding, 17sp bold title, and single statusBar inset`() {
+        val bar = MyTopAppBarView(targetContext)
+        val row = bar.getChildAt(0) as LinearLayout
+        val titleColumn = row.getChildAt(1) as LinearLayout
+        val titleView = titleColumn.getChildAt(0) as TextView
+
+        assertThat(MyTopAppBarTokens.CONTENT_HEIGHT_DP, equalTo(44))
+        assertThat(MyTopAppBarTokens.TITLE_TEXT_SIZE_SP, equalTo(17f))
+        assertThat(row.layoutParams.height, equalTo(44.dp.toPx(targetContext)))
+        assertThat(row.paddingStart, equalTo(4.dp.toPx(targetContext)))
+        assertThat(row.paddingEnd, equalTo(4.dp.toPx(targetContext)))
+        assertThat(bar.clipChildren, equalTo(false))
+        assertThat(row.clipChildren, equalTo(false))
+        assertThat(titleView.typeface, equalTo(Typeface.DEFAULT_BOLD))
+
+        val insets = with(targetContext) { windowInsetsOf() }
+        ViewCompat.dispatchApplyWindowInsets(bar, insets)
+        assertThat(bar.paddingTop, equalTo(24.dp.toPx(targetContext)))
     }
 }

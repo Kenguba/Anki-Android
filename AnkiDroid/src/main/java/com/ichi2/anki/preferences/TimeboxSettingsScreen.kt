@@ -22,12 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,27 +32,23 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.CommonPlurals
 import com.ichi2.anki.CommonString
-import com.ichi2.anki.R
 import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.preferences.components.PreferenceHelpSection
 import com.ichi2.anki.preferences.components.PreferenceStepperCard
 import com.ichi2.anki.preferences.components.PreferenceSwitchCard
 import com.ichi2.compose.theme.AnkiDroidTheme
 import com.ichi2.compose.ui.preview.ThemePreviews
-import androidx.appcompat.R as AppCompatR
 
 /**
  * Screen allowing users to enable/disable and configure the review timebox time limit.
  *
  * Uses modern Material 3 cards matching Android Settings.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeboxSettingsScreen(
     isLoading: Boolean,

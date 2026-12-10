@@ -4,6 +4,7 @@ package com.ichi2.anki.ui.topbar
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -28,7 +29,7 @@ import com.ichi2.anki.common.android.R as CommonR
 
 /**
  * Shared custom top app bar for all View-based settings and account screens.
- * Matches the clean flat Emerald Sage specification (56dp content height,
+ * Matches the clean flat Emerald Sage specification (44dp content height,
  * zero elevation, seamless page background, 48dp touch targets).
  */
 class MyTopAppBarView @JvmOverloads constructor(
@@ -72,12 +73,14 @@ class MyTopAppBarView @JvmOverloads constructor(
     init {
         setBackgroundColor(MyTopAppBarTokens.pageBg(context))
         elevation = 0f
+        clipChildren = false
 
         row =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPaddingRelative(4.dp.toPx(context), 0, 12.dp.toPx(context), 0)
+                clipChildren = false
+                setPaddingRelative(4.dp.toPx(context), 0, 4.dp.toPx(context), 0)
             }
 
         navButton =
@@ -103,7 +106,7 @@ class MyTopAppBarView @JvmOverloads constructor(
             TextView(context).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.TITLE_TEXT_SIZE_SP)
                 setTextColor(MyTopAppBarTokens.inkPrimary(context))
-                typeface = ShareStyleTokens.semiboldTypeface()
+                typeface = Typeface.DEFAULT_BOLD
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }

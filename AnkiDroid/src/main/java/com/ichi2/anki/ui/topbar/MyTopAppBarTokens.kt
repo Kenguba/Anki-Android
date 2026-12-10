@@ -17,8 +17,8 @@ object MyTopAppBarTokens {
         NONE,
     }
 
-    const val CONTENT_HEIGHT_DP = ShareStyleTokens.HT_56
-    const val TITLE_TEXT_SIZE_SP = ShareStyleTokens.FS_20
+    const val CONTENT_HEIGHT_DP = ShareStyleTokens.HT_44
+    const val TITLE_TEXT_SIZE_SP = ShareStyleTokens.FS_17
     const val SUBTITLE_TEXT_SIZE_SP = ShareStyleTokens.FS_CAP
 
     @ColorInt fun pageBg(context: Context): Int = ShareStyleTokens.clBg(context)

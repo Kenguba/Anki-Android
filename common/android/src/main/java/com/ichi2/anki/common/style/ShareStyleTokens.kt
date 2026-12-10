@@ -28,6 +28,7 @@ object ShareStyleTokens {
     const val SP_24 = 24
     const val SP_32 = 32
     const val SP_GRP = SP_24
+    const val SP_BAR = SP_8
 
     const val RD_6 = 6
     const val RD_10 = 10
@@ -42,7 +43,7 @@ object ShareStyleTokens {
     const val RD_SHEET = RD_30
     const val RD_DLG = RD_28
 
-    const val HT_56 = 56
+    const val HT_44 = 44
     const val HT_48 = 48
     const val HT_32 = 32
     const val HT_ROW = 48
@@ -53,8 +54,8 @@ object ShareStyleTokens {
     const val IC_32 = 32
     const val TP_48 = 48
 
-    const val FS_20 = 20f
-    const val FS_TITLE = FS_20
+    const val FS_17 = 17f
+    const val FS_TITLE = FS_17
     const val FS_16 = 16f
     const val FS_BODY = FS_16
     const val FS_CAP = 12f

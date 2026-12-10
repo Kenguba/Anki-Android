@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat.Type.displayCutout
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.doOnAttach
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -125,13 +124,9 @@ class ReminderTroubleshootingFragment : Fragment(R.layout.fragment_reminder_trou
      * Hosts which show this fragment below a toolbar of their own consume the top inset.
      */
     private fun setupContentInsets() {
-        binding.troubleshootingToolbar.doOnApplyWindowInsets { view, insets, initial ->
+        binding.troubleshootingToolbar.doOnApplyWindowInsets { view, insets, _ ->
             val bars = insets.getInsets(systemBars() or displayCutout())
-            view.updatePadding(left = bars.left, right = bars.right)
-            // Margin must be used to align the icon and the title.
-            view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = initial.margins.top + bars.top
-            }
+            view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
         }
         binding.scrollView.doOnApplyWindowInsets { view, insets, initial ->
             val bars = insets.getInsets(systemBars() or displayCutout())

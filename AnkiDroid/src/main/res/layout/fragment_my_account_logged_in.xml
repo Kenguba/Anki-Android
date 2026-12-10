@@ -22,7 +22,6 @@
             android:id="@+id/my_top_app_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:myTopBarApplyStatusBarInsets="false"
             app:myTopBarNavMode="back" />
     </FrameLayout>
 
@@ -41,7 +40,9 @@
                 android:layout_marginBottom="15dp"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="15dp"
+                android:paddingHorizontal="15dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="15dp"
                 >
 
                 <ImageView

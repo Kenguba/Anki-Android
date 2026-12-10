@@ -10,7 +10,6 @@ import androidx.annotation.IdRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.marginBottom
 import androidx.core.view.marginRight
-import androidx.core.view.marginTop
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
@@ -161,8 +160,8 @@ class ReviewRemindersInsetsTest : RobolectricTest() {
             activity.dispatchInsets(navBarBottom = navigationBarSize)
 
             assertThat(
-                "the toolbar is pushed clear of the status bar: a margin keeps the icon and title aligned",
-                binding.troubleshootingToolbar.marginTop,
+                "the toolbar content is pushed clear of the status bar via padding",
+                binding.troubleshootingToolbar.paddingTop,
                 equalTo(statusBarHeight.toPx(targetContext)),
             )
             assertThat(

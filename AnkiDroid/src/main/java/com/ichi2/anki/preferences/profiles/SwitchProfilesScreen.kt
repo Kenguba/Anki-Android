@@ -15,14 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,13 +40,11 @@ import com.ichi2.compose.theme.dimensions
 import com.ichi2.compose.ui.components.AnkiDroidExtendedFab
 import com.ichi2.compose.ui.dialogs.MessageDialog
 import com.ichi2.compose.ui.preview.ThemePreviews
-import androidx.appcompat.R as AppCompatR
 
 /**
  * Stateless screen listing the user's profiles, with a FAB to add a new one.
  * State lives in [SwitchProfilesViewModel], this only renders and forwards events.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwitchProfilesScreen(
     profiles: List<ProfileItem>,

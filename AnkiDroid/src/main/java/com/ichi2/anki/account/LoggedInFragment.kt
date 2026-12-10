@@ -82,7 +82,7 @@ class LoggedInFragment : Fragment(R.layout.fragment_my_account_logged_in) {
                 insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
                 )
-            toolbarContainer.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            toolbarContainer.updatePadding(left = bars.left, right = bars.right)
             content.updatePadding(
                 left = bars.left,
                 right = bars.right,

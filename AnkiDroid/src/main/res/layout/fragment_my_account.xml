@@ -20,7 +20,6 @@
             android:id="@+id/my_top_app_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:myTopBarApplyStatusBarInsets="false"
             app:myTopBarNavMode="back" />
     </FrameLayout>
         <ScrollView
@@ -37,7 +36,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="15dp"
+                android:paddingHorizontal="15dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="15dp"
                 android:gravity="top"
                 >
                 <!-- TODO JS choose a standardized padding to use here -->

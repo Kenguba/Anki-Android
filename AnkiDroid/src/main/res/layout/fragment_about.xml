@@ -7,21 +7,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     >
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:fitsSystemWindows="true"
         >
 
         <com.ichi2.anki.ui.topbar.MyTopAppBarView
             android:id="@+id/my_top_app_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:myTopBarApplyStatusBarInsets="false"
             app:myTopBarNavMode="back"
             app:myTopBarTitle="@string/pref_cat_about_title" />
 
@@ -34,7 +31,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:paddingHorizontal="12dp">
 
                 <ImageView

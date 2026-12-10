@@ -31,7 +31,7 @@ class AccountInsetsTest : RobolectricTest() {
             )
             assertThat(
                 "app bar content is pushed clear of the status bar",
-                activity.toolbarContainer.paddingTop,
+                activity.myTopAppBar.paddingTop,
                 equalTo(24.dp.toPx(targetContext)),
             )
         }
@@ -78,7 +78,7 @@ class AccountInsetsTest : RobolectricTest() {
 
             assertThat(
                 "app bar content is pushed clear of the status bar",
-                activity.toolbarContainer.paddingTop,
+                activity.myTopAppBar.paddingTop,
                 equalTo(24.dp.toPx(targetContext)),
             )
             assertThat(activity.content.paddingBottom, equalTo(48.dp.toPx(targetContext)))
@@ -142,6 +142,8 @@ class AccountInsetsTest : RobolectricTest() {
     private val AccountActivity.rootLayout: View get() = findViewById(R.id.root_layout)
 
     private val AccountActivity.toolbarContainer: View get() = findViewById(R.id.toolbar_container)
+
+    private val AccountActivity.myTopAppBar: View get() = findViewById(R.id.my_top_app_bar)
 
     private val AccountActivity.content: View get() = findViewById(R.id.account_content)
 
