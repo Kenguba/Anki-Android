@@ -106,6 +106,12 @@ class BookExpandOverlayController(
         }
     }
 
+    fun refresh(tree: DeckNode?) {
+        if (!isOpen) return
+        val next = stack.mapNotNull { tree?.find(it.did) }
+        if (next.isEmpty()) dismiss(true) else { stack.clear(); stack.addAll(next); bind(0) }
+    }
+
     private fun open(node: DeckNode, anchor: View, full: Boolean) {
         initViews()
         cancelAnim()
@@ -121,11 +127,11 @@ class BookExpandOverlayController(
             if (full) {
                 FrameLp(MATCH_PARENT, MATCH_PARENT)
             } else {
-                FrameLp(
-                    (host.width * 0.88f).toInt().coerceAtLeast(dp(300)),
-                    (host.height * 0.68f).toInt().coerceAtLeast(dp(320)),
-                    Gravity.CENTER,
-                )
+                val p = host.parent as? View
+                val hw = if (host.width > 0) host.width else p?.width ?: 0
+                val hh = if (host.height > 0) host.height else p?.height ?: 0
+                fun dim(s: Int, r: Float, m: Int) = (s * r).toInt().coerceAtLeast(dp(m)).let { if (s > 0) it.coerceAtMost(s) else it }
+                FrameLp(dim(hw, 0.88f, 300), dim(hh, 0.68f, 320), Gravity.CENTER)
             }
         shadowLayer.layoutParams = FrameLp(lp)
         shadowLayer.elevation = if (full) 0f else dp(10).toFloat()

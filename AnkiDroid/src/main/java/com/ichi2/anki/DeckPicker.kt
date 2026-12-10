@@ -319,7 +319,6 @@ open class DeckPicker :
 
     private lateinit var decksLayoutManager: LinearLayoutManager
     private lateinit var shelfAdapter: BookshelfAdapter
-    private lateinit var shelfLayoutManager: LinearLayoutManager
     private lateinit var bookOverlay: BookExpandOverlayController
     private var viewMode = DeckPickerViewMode.SHELF
     private var bookCount = 0
@@ -757,7 +756,6 @@ open class DeckPicker :
     private fun setupBookshelf() {
         val b = deckPickerBinding
         val night = Themes.isNightTheme
-        shelfLayoutManager = LinearLayoutManager(this)
         bookOverlay = BookExpandOverlayController(
             b.bookExpandOverlayHost,
             night,
@@ -774,7 +772,7 @@ open class DeckPicker :
             { viewModel.requestContextMenu(it) },
         )
         b.bookshelfRecyclerView.apply {
-            layoutManager = shelfLayoutManager
+            layoutManager = LinearLayoutManager(this@DeckPicker)
             adapter = shelfAdapter
             setHasFixedSize(true)
         }
@@ -796,6 +794,8 @@ open class DeckPicker :
         Prefs.deckPickerViewMode = mode.prefValue
         val night = Themes.isNightTheme
         val shelf = mode == DeckPickerViewMode.SHELF
+        shelfAdapter.cancelPendingTap()
+        if (!shelf) bookOverlay.dismiss(true)
         val activeBg = pillBg(if (night) 0xFF636366.toInt() else -1, 6f)
         val fg = if (night) -1 else 0xFF1C1C1E.toInt()
         b.modeShelfBtn.background = if (shelf) activeBg else null
@@ -817,8 +817,7 @@ open class DeckPicker :
                 hide.alpha = 1f
             }.start()
         }
-        val lm = if (shelf) shelfLayoutManager else decksLayoutManager
-        pullToSyncWrapper.isEnabled = lm.findFirstCompletelyVisibleItemPosition() == 0
+        pullToSyncWrapper.isEnabled = !show.canScrollVertically(-1)
     }
 
     private fun updateOverview() {
@@ -950,12 +949,12 @@ open class DeckPicker :
         // Only allow pull-to-sync when the deck list is scrolled to the top.
         deckPickerBinding.decks.doOnScrolled { _, _ ->
             if (viewMode == DeckPickerViewMode.LIST) {
-                pullToSyncWrapper.isEnabled = decksLayoutManager.findFirstCompletelyVisibleItemPosition() == 0
+                pullToSyncWrapper.isEnabled = !deckPickerBinding.decks.canScrollVertically(-1)
             }
         }
         deckPickerBinding.bookshelfRecyclerView.doOnScrolled { _, _ ->
             if (viewMode == DeckPickerViewMode.SHELF) {
-                pullToSyncWrapper.isEnabled = shelfLayoutManager.findFirstCompletelyVisibleItemPosition() == 0
+                pullToSyncWrapper.isEnabled = !deckPickerBinding.bookshelfRecyclerView.canScrollVertically(-1)
             }
         }
     }
@@ -1091,6 +1090,7 @@ open class DeckPicker :
         fun onDeckListChanged(deckList: FlattenedDeckList) {
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
             shelfAdapter.submitDecks(deckList.data)
+            bookOverlay.refresh(dueTree)
             bookCount = deckList.data.count { it.depth == 0 }
             updateOverview()
             deckListAdapter.submit(
@@ -1817,6 +1817,7 @@ open class DeckPicker :
 
     override fun onPause() {
         activityPaused = true
+        if (::shelfAdapter.isInitialized) shelfAdapter.cancelPendingTap()
         // The deck count will be computed on resume. No need to compute it now
         viewModel.loadDeckCounts?.cancel()
         super.onPause()

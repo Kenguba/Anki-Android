@@ -40,7 +40,6 @@ import com.ichi2.anki.databinding.ViewBrowserColumnCellBinding
 import com.ichi2.themes.Themes
 import net.ankiweb.rsdroid.BackendException
 import timber.log.Timber
-import kotlin.math.abs
 import com.ichi2.anki.common.android.R as CommonR
 
 typealias RowIsSelected = Boolean
@@ -72,8 +71,6 @@ class BrowserMultiColumnAdapter(
         rows = viewModel.cards.toList()
         notifyDataSetChanged()
     }
-
-    private var originalTextSize = -1.0f
 
     inner class MultiColumnViewHolder(
         private val binding: ItemCardBrowserBinding,
@@ -249,7 +246,7 @@ class BrowserMultiColumnAdapter(
             val highlighted = currentRowSelected || currentPaneHighlighted
             val einkStrokeWidth = ShareStyleTokens.widgetStrokeWidthPx(context)
             val surfaceColor =
-                if (highlighted) ShareStyleTokens.clPriSoft(context) else ShareStyleTokens.clCard(context)
+                if (highlighted && einkStrokeWidth == 0) ShareStyleTokens.clPriSoft(context) else ShareStyleTokens.clCard(context)
             val strokeColor =
                 when {
                     highlighted -> ShareStyleTokens.clPri(context)
@@ -258,7 +255,7 @@ class BrowserMultiColumnAdapter(
                 }
             val strokeWidth =
                 when {
-                    highlighted -> (1.5f * context.resources.displayMetrics.density).toInt()
+                    highlighted -> if (einkStrokeWidth > 0) einkStrokeWidth * 2 else (1.5f * context.resources.displayMetrics.density).toInt()
                     einkStrokeWidth > 0 -> einkStrokeWidth
                     else -> ShareStyleTokens.bd05Px(context)
                 }
@@ -339,12 +336,8 @@ class BrowserMultiColumnAdapter(
         }
 
         private fun TextView.setupTextSize() {
-            val currentSize = textSize
-            if (originalTextSize < 0) {
-                originalTextSize = currentSize
-            }
-            if (fontSizeScalePercent != 100 && abs(originalTextSize - currentSize) < 0.1) {
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, originalTextSize * (fontSizeScalePercent / 100.0f))
+            if (fontSizeScalePercent != 100) {
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * (fontSizeScalePercent / 100.0f))
             }
         }
     }

@@ -178,13 +178,16 @@ class BookshelfAdapter(
             add("复", revC, if (isNight) 0xFF30D158.toInt() else COLOR_REVIEW)
             return sb
         }
+        private fun sameBook(a: DisplayDeckNode, b: DisplayDeckNode) =
+            a == b && a.deckNode.node == b.deckNode.node
         private val SHELF_DIFF = object : DiffUtil.ItemCallback<ShelfRow>() {
             override fun areItemsTheSame(a: ShelfRow, b: ShelfRow) = a.index == b.index
-            override fun areContentsTheSame(a: ShelfRow, b: ShelfRow) = a.books == b.books
+            override fun areContentsTheSame(a: ShelfRow, b: ShelfRow) =
+                a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
         }
         private val BOOK_DIFF = object : DiffUtil.ItemCallback<DisplayDeckNode>() {
             override fun areItemsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = a.did == b.did
-            override fun areContentsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = a == b
+            override fun areContentsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = sameBook(a, b)
         }
     }
 }

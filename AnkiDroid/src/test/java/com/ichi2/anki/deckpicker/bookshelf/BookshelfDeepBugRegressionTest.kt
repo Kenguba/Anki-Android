@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.deckpicker.bookshelf
+
+import android.content.Intent
+import android.view.View
+import android.view.View.MeasureSpec
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import anki.decks.deckTreeNode
+import com.ichi2.anki.DeckPicker
+import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.deckpicker.DisplayDeckNode
+import com.ichi2.anki.libanki.sched.DeckNode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
+
+@RunWith(AndroidJUnit4::class)
+class BookshelfDeepBugRegressionTest : RobolectricTest() {
+    private fun makeNode(
+        name: String,
+        deckId: Long,
+        level: Int,
+        children: List<DeckNode> = emptyList(),
+        newCount: Int = 10,
+    ): DeckNode {
+        val treeNode =
+            deckTreeNode {
+                this.name = name
+                this.deckId = deckId
+                this.level = level
+                this.collapsed = false
+                children.forEach { this.children.add(it.node) }
+                this.newCount = newCount
+                this.learnCount = 0
+                this.reviewCount = 0
+                this.filtered = false
+            }
+        return DeckNode(treeNode, name)
+    }
+
+    @Test
+    fun `bookshelf diff detects subdeck changes when top-level DisplayDeckNode fields match`() {
+        var tappedChildrenCount = -1
+        val adapter =
+            BookshelfAdapter(
+                ctx = targetContext,
+                isNight = false,
+                onSingleTap = { node, _ -> tappedChildrenCount = node.deckNode.children.size },
+                onDoubleTap = { _, _ -> },
+                onLongPress = {},
+            )
+        val rv =
+            RecyclerView(targetContext).apply {
+                layoutManager = LinearLayoutManager(targetContext)
+                this.adapter = adapter
+            }
+
+        val child1 = makeNode("Unit 1", 2L, 2)
+        val child2 = makeNode("Unit 2", 3L, 2)
+        val v1 = makeNode("English", 1L, 1, children = listOf(child1), newCount = 10)
+        val v2 = makeNode("English", 1L, 1, children = listOf(child1, child2), newCount = 10)
+        val d1 = DisplayDeckNode.from(v1, matchesSearchOrChild = true, selectedDeckId = 1L)
+        val d2 = DisplayDeckNode.from(v2, matchesSearchOrChild = true, selectedDeckId = 1L)
+        assertEquals(d1, d2)
+
+        adapter.submitDecks(listOf(d1))
+        ShadowLooper.idleMainLooper()
+        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY))
+        rv.layout(0, 0, 1080, 1080)
+
+        adapter.submitDecks(listOf(d2))
+        ShadowLooper.idleMainLooper()
+        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY))
+        rv.layout(0, 0, 1080, 1080)
+
+        val shelfRv = rv.getChildAt(0).findViewById<RecyclerView>(com.ichi2.anki.R.id.shelf_books_recycler)
+        shelfRv.getChildAt(0).performClick()
+        ShadowLooper.idleMainLooper(BookshelfAdapter.DOUBLE_TAP_WINDOW_MS + 50L, TimeUnit.MILLISECONDS)
+        assertEquals(2, tappedChildrenCount)
+    }
+
+    @Test
+    fun `overlay floating card uses parent size when host is initially GONE and refreshes on tree update`() {
+        val parent = FrameLayout(targetContext)
+        val host = FrameLayout(targetContext).apply { visibility = View.GONE }
+        val anchor = View(targetContext)
+        parent.addView(anchor, FrameLayout.LayoutParams(200, 280))
+        parent.addView(host, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        parent.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
+        parent.layout(0, 0, 1080, 2200)
+        assertEquals(0, host.width)
+
+        val controller =
+            BookExpandOverlayController(
+                host = host,
+                isNight = false,
+                animOn = { false },
+                onStudy = {},
+                onLongPress = {},
+                onActiveChanged = {},
+            )
+        val sub1 = makeNode("Chapter 1", 20L, 2)
+        val book1 = makeNode("Book A", 10L, 1, children = listOf(sub1))
+        val root1 = makeNode("", 0L, 0, children = listOf(book1))
+
+        controller.showFloatingCard(book1, anchor)
+        val shell = host.getChildAt(2) as LinearLayout
+        assertEquals((1080 * 0.88f).toInt(), shell.layoutParams.width)
+        assertEquals((2200 * 0.68f).toInt(), shell.layoutParams.height)
+        assertTrue(controller.isOpen)
+
+        val bookRenamed = makeNode("Book A (Updated)", 10L, 1, children = emptyList())
+        val root2 = makeNode("", 0L, 0, children = listOf(bookRenamed))
+        controller.refresh(root2)
+        val titles = mutableListOf<String>()
+        fun collectText(v: View) {
+            if (v is TextView) titles += v.text.toString()
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) collectText(v.getChildAt(i))
+        }
+        collectText(shell)
+        assertTrue(titles.contains("Book A (Updated)"))
+
+        val emptyRoot = makeNode("", 0L, 0, children = emptyList())
+        controller.refresh(emptyRoot)
+        assertFalse(controller.isOpen)
+        assertFalse(host.isVisible)
+    }
+
+    @Test
+    fun `deck picker keeps pull to sync enabled on cold start and view mode switch`() {
+        ensureCollectionLoadIsSynchronous()
+        setIntroductionSlidesShown(true)
+        addDeck("Solo Deck")
+        val deckPicker = startActivityNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
+        advanceRobolectricLooper()
+        assertTrue(deckPicker.deckPickerBinding.pullToSyncWrapper.isEnabled)
+        deckPicker.deckPickerBinding.modeListBtn.performClick()
+        advanceRobolectricLooper()
+        assertTrue(deckPicker.deckPickerBinding.pullToSyncWrapper.isEnabled)
+    }
+}

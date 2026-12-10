@@ -2,10 +2,17 @@
 
 package com.ichi2.anki.browser
 
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
+import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.View.MeasureSpec
 import android.widget.FrameLayout
+import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ichi2.anki.AnkiDroidApp.Companion.sharedPrefs
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.RobolectricTest
@@ -56,6 +63,42 @@ class BrowserMultiColumnAdapterRowsTest : RobolectricTest() {
             assertThat(notifiedCounts, equalTo(listOf(0, 2)))
             adapter.onBindViewHolder(holder, 0)
             assertThat(holder.id, equalTo(originalRows[1]))
+        }
+
+    @Test
+    fun `all columns respect relativeCardBrowserFontSize preference`() =
+        runCardBrowserViewModelTest(notes = 1) {
+            sharedPrefs().edit { putInt("relativeCardBrowserFontSize", 150) }
+            try {
+                val adapter = createAdapterWithSearchResults()
+                val holder = adapter.onCreateViewHolder(FrameLayout(browserContext), 0)
+                adapter.onBindViewHolder(holder, 0)
+                val dm = browserContext.resources.displayMetrics
+                val expectedCol0 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15f, dm) * 1.5f
+                val expectedCol1 = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, dm) * 1.5f
+                assertThat(holder.columnViews.size >= 2, equalTo(true))
+                assertThat(kotlin.math.abs(holder.columnViews[0].textSize - expectedCol0) < 1f, equalTo(true))
+                assertThat(kotlin.math.abs(holder.columnViews[1].textSize - expectedCol1) < 1f, equalTo(true))
+            } finally {
+                sharedPrefs().edit { remove("relativeCardBrowserFontSize") }
+            }
+        }
+
+    @Test
+    fun `eink highlighted row preserves readable contrast between card fill and text`() =
+        runCardBrowserViewModelTest(notes = 1) {
+            val einkContext = ContextThemeWrapper(targetContext, CommonR.style.Theme_AnkiDroid_Eink)
+            launchSearchForCards()
+            searchJob?.join()
+            val adapter = BrowserMultiColumnAdapter(einkContext, this, onLongPress = {}, onTap = {})
+            val holder = adapter.onCreateViewHolder(FrameLayout(einkContext), 0)
+            adapter.onBindViewHolder(holder, 0)
+            holder.setIsSelected(true)
+            val sld = holder.itemView.background as StateListDrawable
+            val ripple = sld.getStateDrawable(1) as RippleDrawable
+            val fill = (ripple.getDrawable(0) as GradientDrawable).color!!.defaultColor
+            val textColor = holder.columnViews[0].currentTextColor
+            assertThat(ColorUtils.calculateContrast(textColor, fill) >= 4.5, equalTo(true))
         }
 
     private suspend fun CardBrowserViewModel.createAdapterWithSearchResults(): BrowserMultiColumnAdapter {
