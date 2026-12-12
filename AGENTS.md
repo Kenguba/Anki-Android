@@ -3,3 +3,4 @@
 - Keep branch history linear. Do not create merge commits.
 - For bug fixes, write a regression test that fails for the expected reason before the fix, then confirm it passes with the fix.
 - Follow the unified style spec in [shareStyle/readme.md](shareStyle/readme.md): all style values and style rules are governed by it.
+- Follow mobile (iOS / Android) common frontend specs via [规范/通用前端/README.md](规范/通用前端/README.md) (mobile only, not web; entry point only, load sub-specs on demand).
