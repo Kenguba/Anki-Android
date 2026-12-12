@@ -235,7 +235,6 @@ class TouchZoneSettingsFragment : Fragment() {
             ctx,
             100,
             init,
-            onPreview,
             onStart = { p ->
                 overlay.show(p, true)
                 setEdgeExclusion(host, true)
@@ -245,6 +244,7 @@ class TouchZoneSettingsFragment : Fragment() {
                 setEdgeExclusion(host, false)
                 onCommit(p)
             },
+            onChange = onPreview,
         )
 
     private fun setEdgeExclusion(
@@ -325,9 +325,9 @@ class TouchZoneSettingsFragment : Fragment() {
         ctx: Context,
         max: Int,
         init: Int,
-        onChange: (Int) -> Unit,
         onStart: ((Int) -> Unit)? = null,
         onStop: ((Int) -> Unit)? = null,
+        onChange: (Int) -> Unit,
     ) = SeekBar(ctx).apply {
         this.max = max
         progress = init.coerceIn(0, max)
@@ -342,7 +342,7 @@ class TouchZoneSettingsFragment : Fragment() {
                 ) {
                     if (fromUser) {
                         onChange(p)
-                        if (onStart != null) overlay.show(p, true)
+                        if (onStart != null) this@TouchZoneSettingsFragment.overlay.show(p, true)
                     }
                 }
 

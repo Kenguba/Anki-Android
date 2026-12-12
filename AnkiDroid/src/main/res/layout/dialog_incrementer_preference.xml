@@ -53,6 +53,8 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:inputType="numberSigned"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
             android:maxLines="1"
             android:padding="12dp"
             android:selectAllOnFocus="true"

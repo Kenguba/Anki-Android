@@ -62,6 +62,8 @@
             android:drawableStart="@drawable/ic_action_mic"
             android:drawablePadding="4dp"
             android:inputType="text"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
             android:maxLines="1"
             android:padding="8dp"
             android:text="@string/tts_voices_default_text"

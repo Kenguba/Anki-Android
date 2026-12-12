@@ -177,7 +177,9 @@
                                     android:id="@+id/add_edit_reminder_card_threshold_input"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:inputType="number" />
+                                    android:inputType="number"
+                                    android:imeOptions="actionDone"
+                                    android:importantForAutofill="no" />
 
                             </com.google.android.material.textfield.TextInputLayout>
 
