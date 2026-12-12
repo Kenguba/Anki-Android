@@ -36,7 +36,7 @@ import com.ichi2.anki.common.android.R as CommonR
 
 /**
  * Shared custom top app bar for all Compose settings screens.
- * Consumes the exact same [MyTopAppBarTokens] as [MyTopAppBarView].
+ * Consumes the exact same [ShareStyleTokens] as [MyTopAppBarView].
  */
 @Composable
 fun MyTopAppBar(
@@ -45,13 +45,13 @@ fun MyTopAppBar(
     modifier: Modifier = Modifier,
     navMode: NavMode = NavMode.BACK,
     subtitle: String? = null,
-    height: Dp = MyTopAppBarTokens.CONTENT_HEIGHT_DP.dp,
+    height: Dp = ShareStyleTokens.HT_44.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
-    val bg = Color(MyTopAppBarTokens.pageBg(context))
-    val ink = Color(MyTopAppBarTokens.inkPrimary(context))
-    val subInk = Color(MyTopAppBarTokens.inkSecondary(context))
+    val bg = Color(ShareStyleTokens.clBg(context))
+    val ink = Color(ShareStyleTokens.clTx(context))
+    val subInk = Color(ShareStyleTokens.clTx2(context))
 
     Row(
         modifier =
@@ -94,7 +94,7 @@ fun MyTopAppBar(
             Text(
                 text = title,
                 color = ink,
-                fontSize = MyTopAppBarTokens.TITLE_TEXT_SIZE_SP.sp,
+                fontSize = ShareStyleTokens.FS_17.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -103,7 +103,7 @@ fun MyTopAppBar(
                 Text(
                     text = subtitle,
                     color = subInk,
-                    fontSize = MyTopAppBarTokens.SUBTITLE_TEXT_SIZE_SP.sp,
+                    fontSize = ShareStyleTokens.FS_CAP.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

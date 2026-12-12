@@ -23,7 +23,7 @@
             app:myTopBarTitle="@string/pref_cat_about_title" />
 
         <ScrollView
-            android:fadeScrollbars="false"
+            android:scrollbars="none"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
             <LinearLayout

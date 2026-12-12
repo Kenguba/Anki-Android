@@ -66,8 +66,14 @@ open class SafeWebViewLayout :
 
     protected open fun createWebView() = WebView(context)
 
-    init {
+    private fun attachWebView() {
+        uncheckedWebView.isVerticalScrollBarEnabled = false
+        uncheckedWebView.isHorizontalScrollBarEnabled = false
         addView(uncheckedWebView, webViewLayoutParams)
+    }
+
+    init {
+        attachWebView()
     }
 
     // Not guarded when not [WebViewState.ACTIVE]: callers rarely use these after destroy and a no-op is impossible.
@@ -281,7 +287,7 @@ open class SafeWebViewLayout :
     private fun recreateInnerWebView(listener: OnWebViewRecreatedListener) {
         uncheckedWebView = createWebView()
         webViewState = WebViewState.ACTIVE
-        addView(uncheckedWebView, webViewLayoutParams)
+        attachWebView()
         listener.onWebViewRecreated()
     }
 

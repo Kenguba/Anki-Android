@@ -310,10 +310,10 @@ class NestedOverflowPopup(
                         (it.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true ||
                             it.contentDescription?.contentEquals(desc) == true
                     } ?: return
-                if (btn === bound) return
+                if (btn === bound && btn.isAttachedToWindow) return
                 bound = btn
                 btn.setOnTouchListener(null)
-                btn.setOnClickListener { popup.toggle(btn, toolbar.menu) }
+                btn.setOnClickListener { if (toolbar.menu.visibleOverflowItems().isEmpty()) toolbar.showOverflowMenu() else popup.toggle(btn, toolbar.menu) }
             }
 
             val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }

@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.NightTheme
@@ -73,8 +74,8 @@ class MyTopAppBarViewTest : RobolectricTest() {
         val titleColumn = row.getChildAt(1) as LinearLayout
         val titleView = titleColumn.getChildAt(0) as TextView
 
-        assertThat(MyTopAppBarTokens.CONTENT_HEIGHT_DP, equalTo(44))
-        assertThat(MyTopAppBarTokens.TITLE_TEXT_SIZE_SP, equalTo(17f))
+        assertThat(ShareStyleTokens.HT_44, equalTo(44))
+        assertThat(ShareStyleTokens.FS_17, equalTo(17f))
         assertThat(row.layoutParams.height, equalTo(44.dp.toPx(targetContext)))
         assertThat(row.paddingStart, equalTo(4.dp.toPx(targetContext)))
         assertThat(row.paddingEnd, equalTo(4.dp.toPx(targetContext)))

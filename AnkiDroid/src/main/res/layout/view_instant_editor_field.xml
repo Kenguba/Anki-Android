@@ -15,7 +15,7 @@
             android:id="@+id/edit_field_text"
             android:textSize="18sp"
             android:paddingTop="30dp"
-            android:scrollbars="vertical"
+            android:scrollbars="none"
             android:scrollbarStyle="insideOverlay"
             android:overScrollMode="ifContentScrolls"
             android:lineSpacingExtra="12sp"

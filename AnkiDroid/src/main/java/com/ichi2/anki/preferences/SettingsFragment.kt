@@ -78,7 +78,7 @@ abstract class SettingsFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        view.setBackgroundColor(MyTopAppBarTokens.pageBg(requireContext()))
+        view.setBackgroundColor(ShareStyleTokens.clBg(requireContext()))
         val title = preferenceManager?.preferenceScreen?.title ?: ""
         binding.myTopAppBar.apply {
             this.title = title

@@ -114,6 +114,7 @@
 
             <ListView
                 android:id="@+id/search_history"
+                android:scrollbars="none"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toBottomOf="@id/search_history_label"
@@ -172,6 +173,7 @@
 
         <ListView
             android:id="@+id/saved_searches"
+            android:scrollbars="none"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toBottomOf="@id/manage_saved_searches_container"

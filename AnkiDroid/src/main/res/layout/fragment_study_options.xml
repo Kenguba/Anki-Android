@@ -41,7 +41,7 @@
             android:paddingStart="@dimen/study_options_padding"
             android:paddingEnd="@dimen/study_options_padding"
             android:paddingBottom="16dp"
-            android:fadeScrollbars="false" >
+            android:scrollbars="none" >
             <LinearLayout
                 android:id="@+id/studyoptions_scrollcontainer"
                 android:layout_width="match_parent"

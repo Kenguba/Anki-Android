@@ -661,10 +661,11 @@ class DeckPickerViewModelTest : JvmTest() {
             val firstDeck = addDeck("First")
             val secondDeck = addDeck("Second")
             col.decks.select(firstDeck)
+            val collection = col
 
             withQueuedCollectionAccess {
                 val firstReload = viewModel.reloadDeckCounts()
-                col.decks.select(secondDeck)
+                collection.decks.select(secondDeck)
                 val secondReload = viewModel.reloadDeckCounts()
                 runCurrent()
                 firstReload.join()

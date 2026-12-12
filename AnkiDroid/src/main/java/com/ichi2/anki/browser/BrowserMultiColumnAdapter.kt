@@ -96,6 +96,7 @@ class BrowserMultiColumnAdapter(
                 val deckIndex = activeKeys.indexOf("deck")
                 val dueIndex = activeKeys.indexOf("cardDue").takeIf { it >= 0 }
                 val views = mutableListOf<TextView>()
+                val secondaryInk = ShareStyleTokens.clTx2(context)
                 for (index in 0 until value) {
                     val tv = ViewBrowserColumnCellBinding.inflate(layoutInflater, null, false).root
                     tv.setPaddingRelative(0, 0, 0, 0)
@@ -103,14 +104,14 @@ class BrowserMultiColumnAdapter(
                         index == 0 -> {
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                             tv.setTypeface(tv.typeface, Typeface.BOLD)
-                            tv.setTextColor(primaryInkColor())
+                            tv.setTextColor(ShareStyleTokens.clTx(context))
                             tv.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                             binding.rowPrimaryLine.addView(tv)
                         }
                         index == dueIndex && index != 1 -> {
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                             tv.fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM
-                            tv.setTextColor(secondaryInkColor())
+                            tv.setTextColor(secondaryInk)
                             tv.gravity = Gravity.END
                             tv.layoutParams =
                                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -124,14 +125,14 @@ class BrowserMultiColumnAdapter(
                         }
                         index == 1 -> {
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                            tv.setTextColor(secondaryInkColor())
+                            tv.setTextColor(secondaryInk)
                             tv.layoutParams =
                                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                             binding.rowSecondaryLine.addView(tv)
                         }
                         else -> {
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                            tv.setTextColor(secondaryInkColor())
+                            tv.setTextColor(secondaryInk)
                             tv.maxLines = 1
                             tv.ellipsize = TextUtils.TruncateAt.END
                             tv.layoutParams =
@@ -174,10 +175,6 @@ class BrowserMultiColumnAdapter(
                     }
                 }
         }
-
-        private fun primaryInkColor(): Int = ShareStyleTokens.clTx(context)
-
-        private fun secondaryInkColor(): Int = ShareStyleTokens.clTx2(context)
 
         init {
             this.itemView.setOnClickListener {

@@ -83,8 +83,6 @@ class Statistics : PageFragment(R.layout.page_statistics) {
 
     override fun onWebViewCreated() {
         // Also called when the WebView is recreated after a renderer crash, so the listener is re-attached.
-        webViewLayout.isVerticalScrollBarEnabled = false
-        webViewLayout.isHorizontalScrollBarEnabled = false
         webViewLayout.setOnScrollChangeListener { webView, _, scrollY, _, oldScrollY ->
             val dy = scrollY - oldScrollY
             // Hiding the bar makes the page taller, which pulls a scroll at the bottom back up.

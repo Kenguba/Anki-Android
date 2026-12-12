@@ -44,7 +44,7 @@ class MyTopAppBarView @JvmOverloads constructor(
     private val subtitleView: TextView
     val trailingSlot: LinearLayout
 
-    var heightDp: Int = MyTopAppBarTokens.CONTENT_HEIGHT_DP
+    var heightDp: Int = ShareStyleTokens.HT_44
         set(value) {
             field = value
             row.layoutParams.height = value.dp.toPx(context)
@@ -78,7 +78,7 @@ class MyTopAppBarView @JvmOverloads constructor(
         }
 
     init {
-        setBackgroundColor(MyTopAppBarTokens.pageBg(context))
+        setBackgroundColor(ShareStyleTokens.clBg(context))
         elevation = 0f
         clipChildren = false
 
@@ -90,18 +90,7 @@ class MyTopAppBarView @JvmOverloads constructor(
                 setPaddingRelative(4.dp.toPx(context), 0, 4.dp.toPx(context), 0)
             }
 
-        navButton =
-            ImageView(context).apply {
-                val pad = 12.dp.toPx(context)
-                setPadding(pad, pad, pad, pad)
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                isClickable = true
-                isFocusable = true
-                background = resolveBorderlessRipple(context)
-                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary(context))
-            }
-        val btnSize = ShareStyleTokens.TP_48.dp.toPx(context)
-        row.addView(navButton, LinearLayout.LayoutParams(btnSize, btnSize))
+        navButton = createIconButton(row)
 
         titleColumn =
             LinearLayout(context).apply {
@@ -111,16 +100,16 @@ class MyTopAppBarView @JvmOverloads constructor(
 
         titleView =
             TextView(context).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.TITLE_TEXT_SIZE_SP)
-                setTextColor(MyTopAppBarTokens.inkPrimary(context))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, ShareStyleTokens.FS_17)
+                setTextColor(ShareStyleTokens.clTx(context))
                 typeface = Typeface.DEFAULT_BOLD
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
         subtitleView =
             TextView(context).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, MyTopAppBarTokens.SUBTITLE_TEXT_SIZE_SP)
-                setTextColor(MyTopAppBarTokens.inkSecondary(context))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, ShareStyleTokens.FS_CAP)
+                setTextColor(ShareStyleTokens.clTx2(context))
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 isVisible = false
@@ -188,23 +177,25 @@ class MyTopAppBarView @JvmOverloads constructor(
         @DrawableRes iconRes: Int,
         contentDescription: CharSequence?,
         onClick: () -> Unit,
-    ): ImageView {
-        val actionView =
-            ImageView(context).apply {
-                setImageResource(iconRes)
-                this.contentDescription = contentDescription
-                imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.inkPrimary(context))
-                val pad = 12.dp.toPx(context)
-                setPadding(pad, pad, pad, pad)
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                isClickable = true
-                isFocusable = true
-                background = resolveBorderlessRipple(context)
-                setOnClickListener { onClick() }
-            }
+    ): ImageView =
+        createIconButton(trailingSlot).apply {
+            setImageResource(iconRes)
+            this.contentDescription = contentDescription
+            setOnClickListener { onClick() }
+        }
+
+    private fun createIconButton(container: LinearLayout): ImageView {
+        val pad = 12.dp.toPx(context)
         val size = ShareStyleTokens.TP_48.dp.toPx(context)
-        trailingSlot.addView(actionView, LinearLayout.LayoutParams(size, size))
-        return actionView
+        return ImageView(context).apply {
+            setPadding(pad, pad, pad, pad)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            isClickable = true
+            isFocusable = true
+            background = resolveBorderlessRipple(context)
+            imageTintList = ColorStateList.valueOf(ShareStyleTokens.clTx(context))
+            container.addView(this, LinearLayout.LayoutParams(size, size))
+        }
     }
 
     private fun applyNavMode() {

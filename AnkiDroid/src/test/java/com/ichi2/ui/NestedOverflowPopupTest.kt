@@ -9,6 +9,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.view.menu.MenuBuilder
+import androidx.appcompat.widget.ActionMenuView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.fragment.app.FragmentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
@@ -22,6 +25,7 @@ import org.hamcrest.Matchers.sameInstance
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import androidx.appcompat.R as AppCompatR
 import com.ichi2.anki.common.android.R as CommonR
 
 @RunWith(AndroidJUnit4::class)
@@ -123,5 +127,63 @@ class NestedOverflowPopupTest : RobolectricTest() {
         popup.dismiss()
         assertThat(popup.isShowing, equalTo(false))
         assertThat(popup.stackDepth, equalTo(0))
+    }
+
+    @Test
+    fun `clicking overflow button falls back to toolbar showOverflowMenu when no visible overflow items`() {
+        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity.setTheme(CommonR.style.Theme_AnkiDroid)
+        var fallbackShowCount = 0
+        val toolbar =
+            object : Toolbar(activity) {
+                override fun showOverflowMenu(): Boolean {
+                    fallbackShowCount++
+                    return true
+                }
+            }
+        toolbar.menu.add(0, R.id.action_undo, 0, "Undo").isVisible = false
+        val menuView = toolbar.children.filterIsInstance<ActionMenuView>().first()
+        menuView.removeAllViews()
+        val overflowButton =
+            View(activity).apply {
+                contentDescription = activity.getString(AppCompatR.string.abc_action_menu_overflow_description)
+            }
+        menuView.addView(overflowButton)
+        activity.setContentView(toolbar)
+
+        val popup = NestedOverflowPopup.attach(activity, toolbar)
+        overflowButton.performClick()
+
+        assertThat(popup.isShowing, equalTo(false))
+        assertThat(fallbackShowCount, equalTo(1))
+    }
+
+    @Test
+    fun `rebind attaches new overflow button after ActionMenuView replaces it`() {
+        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity.setTheme(CommonR.style.Theme_AnkiDroid)
+        val toolbar = Toolbar(activity)
+        toolbar.menu.add(0, R.id.action_create_backup, 0, "Create backup")
+        val menuView = toolbar.children.filterIsInstance<ActionMenuView>().first()
+        menuView.removeAllViews()
+        val overflowDesc = activity.getString(AppCompatR.string.abc_action_menu_overflow_description)
+        val firstButton = View(activity).apply { contentDescription = overflowDesc }
+        menuView.addView(firstButton)
+        activity.setContentView(toolbar)
+
+        val popup = NestedOverflowPopup.attach(activity, toolbar)
+        toolbar.layout(0, 0, 300, 100)
+        firstButton.performClick()
+        assertThat(popup.isShowing, equalTo(true))
+
+        menuView.removeView(firstButton)
+        val rebuiltButton = View(activity).apply { contentDescription = overflowDesc }
+        menuView.addView(rebuiltButton)
+        toolbar.layout(0, 0, 400, 100)
+        assertThat(popup.isShowing, equalTo(false))
+
+        rebuiltButton.performClick()
+        assertThat(popup.isShowing, equalTo(true))
+        assertThat(popup.stackDepth, equalTo(1))
     }
 }

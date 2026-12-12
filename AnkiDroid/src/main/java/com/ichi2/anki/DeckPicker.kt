@@ -570,7 +570,6 @@ open class DeckPicker :
                 }
             }
         }
-        enableToolbar()
         // TODO This method is run on every activity recreation, which can happen often.
         //  It seems that the original idea was for this to only run once, on app start.
         //  This method triggers backups, sync, and may re-show dialogs

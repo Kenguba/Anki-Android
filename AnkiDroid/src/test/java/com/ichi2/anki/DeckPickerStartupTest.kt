@@ -17,14 +17,14 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doCallRealMethod
 import org.mockito.kotlin.spy
-import org.mockito.kotlin.times
-import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -56,11 +56,12 @@ class DeckPickerStartupTest : RobolectricTest() {
             advanceRobolectricLooperUntil {
                 viewModel.startupJob?.isCompleted == true && viewModel.loadDeckCounts?.isCompleted == true
             }
-            verify(viewModel, times(1)).reloadDeckCounts()
+            val initialLoad = assertNotNull(viewModel.loadDeckCounts)
+            assertTrue(initialLoad.isCompleted)
 
             controller.resume().visible()
             advanceRobolectricLooperUntil { resumeRefresh?.isCompleted == true }
-            verify(viewModel, times(1)).reloadDeckCounts()
+            assertSame(initialLoad, viewModel.loadDeckCounts)
         } finally {
             BackupManagerTestUtilities.reset()
         }

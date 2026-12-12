@@ -18,7 +18,6 @@ import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.internationalization.sentenceCase
-import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 
 /**
  * Top sync-account identity card rendered at the top of the Settings home screen.
@@ -44,21 +43,23 @@ class AccountHeaderPreference @JvmOverloads constructor(
 
         val strokeWidthPx = ShareStyleTokens.widgetStrokeWidthPx(context)
         val strokeColor = ShareStyleTokens.widgetStrokeColor(context)
+        val priSoft = ShareStyleTokens.clPriSoft(context)
+        val onPriContainer = ShareStyleTokens.clOnPriContainer(context)
         container.background =
             GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = ShareStyleTokens.RD_28.dp.toPx(context).toFloat()
-                setColor(MyTopAppBarTokens.cardSurface(context))
+                setColor(ShareStyleTokens.clCard(context))
                 if (strokeWidthPx > 0) setStroke(strokeWidthPx, strokeColor)
             }
         avatarBg.background =
             GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(MyTopAppBarTokens.accentContainer(context))
+                setColor(priSoft)
             }
-        avatarIcon.imageTintList = ColorStateList.valueOf(MyTopAppBarTokens.onAccentContainer(context))
-        titleView.setTextColor(MyTopAppBarTokens.inkPrimary(context))
-        subtitleView.setTextColor(MyTopAppBarTokens.inkSecondary(context))
+        avatarIcon.imageTintList = ColorStateList.valueOf(onPriContainer)
+        titleView.setTextColor(ShareStyleTokens.clTx(context))
+        subtitleView.setTextColor(ShareStyleTokens.clTx2(context))
 
         val username = Prefs.username
         if (!username.isNullOrBlank()) {
@@ -74,12 +75,12 @@ class AccountHeaderPreference @JvmOverloads constructor(
             titleView.text = with(context) { TR.sentenceCase.ankiWebAccount }
             subtitleView.text = context.getString(CommonString.sync_account_summ_logged_out)
             badgeView.text = with(context) { TR.sentenceCase.logIn }
-            badgeView.setTextColor(MyTopAppBarTokens.onAccentContainer(context))
+            badgeView.setTextColor(onPriContainer)
             badgeView.background =
                 GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = ShareStyleTokens.RD_FULL.dp.toPx(context).toFloat()
-                    setColor(MyTopAppBarTokens.accentContainer(context))
+                    setColor(priSoft)
                 }
             badgeView.isVisible = true
         }

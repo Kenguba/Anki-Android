@@ -50,12 +50,12 @@
                             android:layout_height="match_parent"
                             android:clipToPadding="false"
                             android:drawSelectorOnTop="true"
-                            android:fastScrollEnabled="true"
+                            android:fastScrollEnabled="false"
                             android:focusable="true"
                             android:paddingBottom="72dp"
-                            android:scrollbars="vertical" />
+                            android:scrollbars="none" />
 
-                        <androidx.recyclerview.widget.RecyclerView android:id="@+id/bookshelf_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="72dp" android:scrollbars="vertical" android:visibility="gone" />
+                        <androidx.recyclerview.widget.RecyclerView android:id="@+id/bookshelf_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="72dp" android:scrollbars="none" android:visibility="gone" />
                     </com.ichi2.anki.ui.BottomFadeFrameLayout>
 
                     <com.ichi2.ui.FixedTextView
