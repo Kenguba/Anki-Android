@@ -35,6 +35,7 @@ import com.ichi2.anki.databinding.ViewBrowserSortOrderBottomSheetItemBinding
 import com.ichi2.anki.databinding.ViewBrowserSortOrderSectionHeaderBinding
 import com.ichi2.anki.model.CardsOrNotes
 import com.ichi2.anki.model.SortType
+import com.ichi2.anki.utils.ext.applyDynamicTopCornerRadius
 import com.ichi2.anki.utils.ext.behavior
 import com.ichi2.anki.utils.ext.requireParcelable
 import com.ichi2.anki.utils.isWindowCompact
@@ -90,6 +91,7 @@ class SortOrderBottomSheetFragment(
                 maxWidth = ViewGroup.LayoutParams.MATCH_PARENT
             }
         }
+        applyDynamicTopCornerRadius()
 
         binding.list.adapter =
             SortOrderHolderAdapter(

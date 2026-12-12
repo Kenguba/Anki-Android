@@ -12,6 +12,7 @@ import android.graphics.drawable.InsetDrawable
 import android.os.Build
 import android.view.RoundedCorner
 import android.view.WindowInsets
+import android.view.animation.PathInterpolator
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.ichi2.anki.settings.enums.DayTheme
@@ -57,7 +58,12 @@ class ShareStyleTokensTest {
         assertEquals(150L, ShareStyleTokens.DU_150)
         assertEquals("tnum", ShareStyleTokens.FONT_FEATURE_TNUM)
         assertTrue(ShareStyleTokens.bd05Px(appContext) >= 1)
-        assertNotNull(ShareStyleTokens.ezMain())
+        val ez = ShareStyleTokens.ezMain()
+        assertNotNull(ez)
+        assertTrue(ez is PathInterpolator)
+        assertEquals(0f, ez.getInterpolation(0f))
+        assertEquals(1f, ez.getInterpolation(1f))
+        assertTrue(ez.getInterpolation(0.5f) > 0.5f)
     }
 
     @Test

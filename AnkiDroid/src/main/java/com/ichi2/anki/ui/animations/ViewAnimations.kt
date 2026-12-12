@@ -4,10 +4,11 @@ package com.ichi2.anki.ui.animations
 
 import android.view.View
 import android.view.ViewPropertyAnimator
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 
 fun View.fadeIn(
-    duration: Int,
+    duration: Int = ShareStyleTokens.DU_150.toInt(),
     translation: Float = 8.dp.toPx(context).toFloat(),
     startAction: Runnable? = Runnable { this.visibility = View.VISIBLE },
 ): ViewPropertyAnimator {
@@ -19,11 +20,12 @@ fun View.fadeIn(
         .alpha(1f)
         .translationY(0f)
         .setDuration(duration.toLong())
+        .setInterpolator(ShareStyleTokens.ezMain())
         .withStartAction(startAction)
 }
 
 fun View.fadeOut(
-    duration: Int,
+    duration: Int = ShareStyleTokens.DU_150.toInt(),
     translation: Float = 8.dp.toPx(context).toFloat(),
     endAction: Runnable? =
         Runnable {
@@ -38,5 +40,6 @@ fun View.fadeOut(
         .alpha(0f)
         .translationY(translation)
         .setDuration(duration.toLong())
+        .setInterpolator(ShareStyleTokens.ezMain())
         .withEndAction(endAction)
 }

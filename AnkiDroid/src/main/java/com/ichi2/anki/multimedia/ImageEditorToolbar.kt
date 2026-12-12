@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.ui.internationalization.tr
 import com.ichi2.compose.ui.preview.AnkiDroidPreview
 import com.ichi2.compose.ui.preview.ThemePreviews
@@ -57,7 +58,7 @@ internal fun ImageEditorToolbar(
     Box(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
         Surface(
             modifier = Modifier.widthIn(max = if (hasExternalEditor) 360.dp else 240.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(ShareStyleTokens.RD_24.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Row(modifier = Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {

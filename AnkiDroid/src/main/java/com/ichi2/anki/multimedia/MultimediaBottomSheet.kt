@@ -20,6 +20,7 @@ import com.ichi2.anki.multimedia.MultimediaBottomSheet.MultimediaAction.SELECT_A
 import com.ichi2.anki.multimedia.MultimediaBottomSheet.MultimediaAction.SELECT_IMAGE_FILE
 import com.ichi2.anki.multimedia.MultimediaBottomSheet.MultimediaAction.SELECT_VIDEO_FILE
 import com.ichi2.anki.multimedia.MultimediaUtils.canTakePicture
+import com.ichi2.anki.utils.ext.applyDynamicTopCornerRadius
 import dev.androidbroadcast.vbpd.viewBinding
 
 /**
@@ -58,6 +59,7 @@ class MultimediaBottomSheet : BottomSheetDialogFragment(R.layout.fragment_bottom
     override fun onStart() {
         super.onStart()
         BottomSheetBehavior.from(binding.root.parent as View).state = BottomSheetBehavior.STATE_EXPANDED
+        applyDynamicTopCornerRadius()
     }
 
     /**

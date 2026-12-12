@@ -85,7 +85,7 @@ internal fun RecorderBar(
     val recordingRed = colorResource(R.color.audio_recorder_red)
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(ShareStyleTokens.RD_16.dp),
         color = MaterialTheme.colorScheme.surface,
         border = MaterialTheme.widgetBorder,
     ) {
@@ -97,7 +97,7 @@ internal fun RecorderBar(
             Text(
                 text = DateUtils.formatElapsedTime(state.elapsedSeconds),
                 modifier = Modifier.padding(start = 8.dp),
-                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM),
                 fontWeight = FontWeight.SemiBold,
             )
             RecordingWaveform(

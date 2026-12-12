@@ -179,7 +179,7 @@ fun PreferenceStepperCard(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(ShareStyleTokens.RD_16.dp),
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
     ) {
         Column(
@@ -259,7 +259,7 @@ private fun StepperButton(
     OutlinedIconButton(
         onClick = onClick,
         modifier = modifier.size(56.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(ShareStyleTokens.RD_16.dp),
         colors = colors,
         border = border,
         enabled = enabled,
@@ -329,7 +329,7 @@ private fun RowScope.StepperInputField(
                 .padding(horizontal = 3.dp)
                 .then(
                     if (inputBorder != null) {
-                        Modifier.border(inputBorder, RoundedCornerShape(12.dp))
+                        Modifier.border(inputBorder, RoundedCornerShape(ShareStyleTokens.RD_16.dp))
                     } else {
                         Modifier
                     },
@@ -347,7 +347,7 @@ private fun RowScope.StepperInputField(
                 color = preferenceCardContentColor(),
             )
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(ShareStyleTokens.RD_16.dp),
         colors =
             OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = inputContainerColor,

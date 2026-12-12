@@ -3,14 +3,9 @@
 package com.ichi2.ui
 
 import android.view.View
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import com.ichi2.anki.common.style.ShareStyleTokens
 
 object AnimationUtil {
-    /** This is a fast animation - We don't want the user incorrectly selecting the current position
-     * for the next collapse operation. */
-    private const val DURATION_MILLIS = 200L
-    private val interpolator = FastOutSlowInInterpolator()
-
     fun collapseView(
         view: View,
         animationEnabled: Boolean,
@@ -27,8 +22,8 @@ object AnimationUtil {
             .animate()
             .scaleY(0.5f)
             .alpha(0f)
-            .setDuration(DURATION_MILLIS)
-            .setInterpolator(interpolator)
+            .setDuration(ShareStyleTokens.DU_150)
+            .setInterpolator(ShareStyleTokens.ezMain())
             .withEndAction {
                 view.visibility = View.GONE
                 view.alpha = 1.0f
@@ -52,8 +47,8 @@ object AnimationUtil {
         view
             .animate()
             .alpha(1f)
-            .setDuration(DURATION_MILLIS)
-            .setInterpolator(interpolator)
+            .setDuration(ShareStyleTokens.DU_150)
+            .setInterpolator(ShareStyleTokens.ezMain())
             .start()
     }
 }

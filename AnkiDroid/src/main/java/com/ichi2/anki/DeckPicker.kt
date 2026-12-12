@@ -117,6 +117,7 @@ import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.CollectionHelper
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.common.utils.annotation.KotlinCleanup
 import com.ichi2.anki.common.utils.dp
@@ -312,9 +313,6 @@ open class DeckPicker :
 
     internal val bottomNavigationEnabled: Boolean
         get() = Prefs.devBottomNavEnabled && !fragmented
-
-    // Short animation duration from system
-    private var shortAnimDuration = 0
 
     private lateinit var decksLayoutManager: LinearLayoutManager
     private lateinit var shelfAdapter: BookshelfAdapter
@@ -653,8 +651,6 @@ open class DeckPicker :
                 initiallyOpen = savedInstanceState?.getBoolean("mIsFABOpen") == true,
             )
 
-        shortAnimDuration = resources.getInteger(android.R.integer.config_shortAnimTime)
-
         with(this) { showDialogIfWebViewOutdated() }
 
         // If a review reminder deserialization error has recently occurred
@@ -807,10 +803,11 @@ open class DeckPicker :
             show.isVisible = true
             hide.isVisible = false
         } else {
+            val ez = ShareStyleTokens.ezMain()
             show.alpha = 0f
             show.isVisible = true
-            show.animate().alpha(1f).setDuration(180L).start()
-            hide.animate().alpha(0f).setDuration(150L).withEndAction {
+            show.animate().alpha(1f).setDuration(ShareStyleTokens.DU_150).setInterpolator(ez).start()
+            hide.animate().alpha(0f).setDuration(ShareStyleTokens.DU_150).setInterpolator(ez).withEndAction {
                 hide.isVisible = false
                 hide.alpha = 1f
             }.start()
@@ -1012,21 +1009,21 @@ open class DeckPicker :
             val decksListShown = deckPickerBinding.deckPickerContent.isVisible
             val placeholderShown = deckPickerBinding.noDecksPlaceholder.isVisible
             if (isInInitialState) {
-                deckPickerBinding.deckPickerContent.fadeOut(shortAnimDuration)
-                deckPickerBinding.noDecksPlaceholder.fadeIn(shortAnimDuration).startDelay =
+                deckPickerBinding.deckPickerContent.fadeOut()
+                deckPickerBinding.noDecksPlaceholder.fadeIn().startDelay =
                     if (decksListShown) {
-                        shortAnimDuration * 2L
+                        ShareStyleTokens.DU_150 * 2L
                     } else {
                         0L
                     }
             } else {
-                deckPickerBinding.deckPickerContent.fadeIn(shortAnimDuration).startDelay =
+                deckPickerBinding.deckPickerContent.fadeIn().startDelay =
                     if (placeholderShown) {
-                        shortAnimDuration * 2L
+                        ShareStyleTokens.DU_150 * 2L
                     } else {
                         0L
                     }
-                deckPickerBinding.noDecksPlaceholder.fadeOut(shortAnimDuration)
+                deckPickerBinding.noDecksPlaceholder.fadeOut()
             }
         }
 

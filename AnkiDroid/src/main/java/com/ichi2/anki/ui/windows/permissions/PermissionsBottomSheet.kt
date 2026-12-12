@@ -14,6 +14,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.ichi2.anki.OptionalPermissionSet
 import com.ichi2.anki.R
 import com.ichi2.anki.databinding.FragmentPermissionsBottomSheetBinding
+import com.ichi2.anki.utils.ext.applyDynamicTopCornerRadius
 import com.ichi2.anki.utils.ext.behavior
 import com.ichi2.anki.utils.ext.requireParcelable
 import dev.androidbroadcast.vbpd.viewBinding
@@ -45,6 +46,7 @@ class PermissionsBottomSheet : BottomSheetDialogFragment() {
             state = BottomSheetBehavior.STATE_EXPANDED
             skipCollapsed = true
         }
+        applyDynamicTopCornerRadius()
 
         binding.closeButton.setOnClickListener { dismiss() }
         childFragmentManager.setFragmentResultListener(REQUEST_DISMISS_PERMISSIONS_SHEET, this) { _, _ ->
