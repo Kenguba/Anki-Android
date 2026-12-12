@@ -3,7 +3,7 @@
     <string name="tz_entry">触控热区</string>
     <string name="tz_title">滑动分界线</string>
     <string name="tz_global">全局热区比例</string>
-    <string name="tz_off">0%（关闭）</string>
+    <string name="tz_off" formatted="false">0%（关闭）</string>
     <string name="tz_sens">滑动灵敏度</string>
     <string name="tz_spring">弹簧手感</string>
     <string name="tz_zeta">阻尼比 (ζ)</string>

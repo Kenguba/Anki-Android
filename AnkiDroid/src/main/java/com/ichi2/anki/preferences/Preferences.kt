@@ -15,7 +15,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.annotation.XmlRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentFactory
@@ -30,15 +29,14 @@ import com.bytehamster.lib.preferencesearch.SearchPreferenceFragment
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResult
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener
 import com.ichi2.anki.R
-import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
-import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.SingleFragmentActivity
 import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.common.annotations.LegacyNotifications
-import com.ichi2.anki.common.utils.android.getResFromAttr
 import com.ichi2.anki.preferences.HeaderFragment.Companion.getHeaderKeyForFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.isWindowCompact
 import com.ichi2.utils.FragmentFactoryUtils
 import timber.log.Timber

@@ -12,7 +12,7 @@ import com.ichi2.anki.ui.animations.fadeOut
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertIs
 
 @RunWith(AndroidJUnit4::class)
 class AnimationUtilTest : RobolectricTest() {
@@ -23,14 +23,12 @@ class AnimationUtilTest : RobolectricTest() {
 
         AnimationUtil.collapseView(view, animationEnabled = true)
         assertEquals(ShareStyleTokens.DU_150, view.animate().duration)
-        assertTrue(view.animate().interpolator is PathInterpolator)
-        assertEquals(expectedMid, view.animate().interpolator.getInterpolation(0.5f))
+        assertEquals(expectedMid, assertIs<PathInterpolator>(view.animate().interpolator).getInterpolation(0.5f))
 
         AnimationUtil.expandView(view, enableAnimation = true)
         assertEquals(View.VISIBLE, view.visibility)
         assertEquals(ShareStyleTokens.DU_150, view.animate().duration)
-        assertTrue(view.animate().interpolator is PathInterpolator)
-        assertEquals(expectedMid, view.animate().interpolator.getInterpolation(0.5f))
+        assertEquals(expectedMid, assertIs<PathInterpolator>(view.animate().interpolator).getInterpolation(0.5f))
     }
 
     @Test
@@ -55,13 +53,11 @@ class AnimationUtilTest : RobolectricTest() {
 
         val fadeInAnim = view.fadeIn()
         assertEquals(ShareStyleTokens.DU_150, fadeInAnim.duration)
-        assertTrue(fadeInAnim.interpolator is PathInterpolator)
-        assertEquals(expectedMid, fadeInAnim.interpolator.getInterpolation(0.5f))
+        assertEquals(expectedMid, assertIs<PathInterpolator>(fadeInAnim.interpolator).getInterpolation(0.5f))
 
         val fadeOutAnim = view.fadeOut()
         assertEquals(ShareStyleTokens.DU_150, fadeOutAnim.duration)
-        assertTrue(fadeOutAnim.interpolator is PathInterpolator)
-        assertEquals(expectedMid, fadeOutAnim.interpolator.getInterpolation(0.5f))
+        assertEquals(expectedMid, assertIs<PathInterpolator>(fadeOutAnim.interpolator).getInterpolation(0.5f))
 
         assertEquals(240L, view.fadeIn(duration = 240).duration)
         assertEquals(240L, view.fadeOut(duration = 240).duration)
