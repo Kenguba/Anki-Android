@@ -224,7 +224,7 @@
     <string name="navigation" maxLength="41">导航</string>
     <string name="drawer_settings_title" maxLength="41">导航抽屉</string>
     <string name="drawer_style_title" maxLength="41">抽屉样式</string>
-    <string name="drawer_mode_push_title" maxLength="41">推动页面</string>
+    <string name="drawer_mode_push_title" maxLength="41">推动展开</string>
     <string name="drawer_mode_push_summary">菜单推动主页右移，右侧在前且无遮罩</string>
     <string name="drawer_mode_push_tag_first" maxLength="41">推动主页</string>
     <string name="drawer_mode_push_tag_second" maxLength="41">右侧在前</string>
@@ -232,13 +232,13 @@
     <string name="drawer_mode_overlay_summary">菜单覆盖主页，背景渐暗，轻触空白关闭</string>
     <string name="drawer_mode_overlay_tag_first" maxLength="41">覆盖菜单</string>
     <string name="drawer_mode_overlay_tag_second" maxLength="41">主页静止</string>
-    <string name="drawer_mode_full_page_title" maxLength="41">整页切换</string>
+    <string name="drawer_mode_full_page_title" maxLength="41">整页展开</string>
     <string name="drawer_mode_full_page_summary">菜单整页滑入，主页同步右移，如同翻页</string>
     <string name="drawer_mode_full_page_tag_first" maxLength="41">整页横滑</string>
     <string name="drawer_mode_full_page_tag_second" maxLength="41">原版宽度</string>
     <string name="drawer_live_preview_title" maxLength="41">动态交互预览</string>
     <string name="drawer_live_preview_hint">左右滑动预览 · 长按滑块保存比例</string>
-    <string name="drawer_page_title" maxLength="41">侧边栏展开方式</string>
+    <string name="drawer_page_title" maxLength="41">侧边栏模式</string>
     <string name="drawer_choose_style_title" maxLength="41">选择展开方式</string>
     <string name="drawer_tap_card_hint">点击卡片即时切换</string>
     <string name="drawer_experience_title" maxLength="41">立即体验当前方式</string>

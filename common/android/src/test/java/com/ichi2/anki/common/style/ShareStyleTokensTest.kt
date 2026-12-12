@@ -2,16 +2,27 @@
 
 package com.ichi2.anki.common.style
 
+import android.annotation.SuppressLint
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
+import android.graphics.RectF
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.os.Build
+import android.view.RoundedCorner
+import android.view.WindowInsets
 import androidx.test.core.app.ApplicationProvider
+import com.google.android.material.shape.MaterialShapeDrawable
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.settings.enums.Theme
 import com.ichi2.anki.settings.enums.themedContext
+import com.ichi2.utils.applyDynamicCornerRadius
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -34,6 +45,8 @@ class ShareStyleTokensTest {
         assertEquals(16, ShareStyleTokens.RD_16)
         assertEquals(24, ShareStyleTokens.RD_24)
         assertEquals(28, ShareStyleTokens.RD_28)
+        assertEquals(36, ShareStyleTokens.RD_36)
+        assertEquals(ShareStyleTokens.RD_28, ShareStyleTokens.RD_DLG)
         assertEquals(999, ShareStyleTokens.RD_FULL)
         assertEquals(44, ShareStyleTokens.HT_44)
         assertEquals(24, ShareStyleTokens.IC_24)
@@ -45,6 +58,81 @@ class ShareStyleTokensTest {
         assertEquals("tnum", ShareStyleTokens.FONT_FEATURE_TNUM)
         assertTrue(ShareStyleTokens.bd05Px(appContext) >= 1)
         assertNotNull(ShareStyleTokens.ezMain())
+    }
+
+    @Test
+    fun `dialogCornerPx falls back to RD_DLG and clamps to RD_36`() {
+        val density = 2f
+        val fallback = ShareStyleTokens.RD_DLG * density
+        val cap = ShareStyleTokens.RD_36 * density
+        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(null, density))
+        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(0, density))
+        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(-12, density))
+        assertEquals(40f, ShareStyleTokens.dialogCornerPx(40, density))
+        assertEquals(64f, ShareStyleTokens.dialogCornerPx(64, density))
+        assertEquals(cap, ShareStyleTokens.dialogCornerPx(72, density))
+        assertEquals(cap, ShareStyleTokens.dialogCornerPx(96, density))
+    }
+
+    @Test
+    @SuppressLint("NewApi")
+    @Config(sdk = [Build.VERSION_CODES.R])
+    fun `dialogCornerPx falls back to RD_DLG below API 31`() {
+        val expected = ShareStyleTokens.RD_DLG * appContext.resources.displayMetrics.density
+        assertEquals(expected, ShareStyleTokens.dialogCornerPx(appContext, null))
+        assertEquals(expected, ShareStyleTokens.dialogCornerPx(appContext, WindowInsets.Builder().build()))
+    }
+
+    @Test
+    @SuppressLint("NewApi")
+    @Config(sdk = [Build.VERSION_CODES.S])
+    fun `dialogCornerPx reads API 31 rounded corners with fallback and RD_36 clamp`() {
+        val density = appContext.resources.displayMetrics.density
+        val fallback = ShareStyleTokens.RD_DLG * density
+        val cap = ShareStyleTokens.RD_36 * density
+
+        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(appContext, null))
+        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(appContext, WindowInsets.Builder().build()))
+
+        val inRangePx = (32 * density).toInt()
+        val inRangeInsets =
+            WindowInsets
+                .Builder()
+                .setRoundedCorner(
+                    RoundedCorner.POSITION_BOTTOM_LEFT,
+                    RoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, (24 * density).toInt(), 0, 0),
+                ).setRoundedCorner(
+                    RoundedCorner.POSITION_BOTTOM_RIGHT,
+                    RoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT, inRangePx, 0, 0),
+                ).build()
+        assertEquals(inRangePx.toFloat(), ShareStyleTokens.dialogCornerPx(appContext, inRangeInsets))
+
+        val oversizedInsets =
+            WindowInsets
+                .Builder()
+                .setRoundedCorner(
+                    RoundedCorner.POSITION_BOTTOM_LEFT,
+                    RoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, (48 * density).toInt(), 0, 0),
+                ).build()
+        assertEquals(cap, ShareStyleTokens.dialogCornerPx(appContext, oversizedInsets))
+    }
+
+    @Test
+    fun `applyDynamicCornerRadius updates MaterialShapeDrawable and GradientDrawable dialog backgrounds`() {
+        val ctx = themed(DayTheme.LIGHT)
+        val expected = ShareStyleTokens.RD_DLG * ctx.resources.displayMetrics.density
+
+        val shape = MaterialShapeDrawable()
+        val shapeDialog = Dialog(ctx)
+        shapeDialog.window!!.decorView.background = InsetDrawable(shape, 16)
+        shapeDialog.applyDynamicCornerRadius()
+        assertEquals(expected, shape.shapeAppearanceModel.topLeftCornerSize.getCornerSize(RectF()))
+
+        val gradient = GradientDrawable()
+        val gradientDialog = Dialog(ctx)
+        gradientDialog.window!!.decorView.background = InsetDrawable(gradient, 16)
+        gradientDialog.applyDynamicCornerRadius()
+        assertEquals(expected, gradient.cornerRadius)
     }
 
     @Test

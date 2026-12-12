@@ -2,14 +2,27 @@
 
 package com.ichi2.utils
 
+import android.app.Activity
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import androidx.core.content.withStyledAttributes
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.ichi2.anki.common.android.R
+import com.ichi2.anki.common.style.ShareStyleTokens
+import com.ichi2.anki.common.utils.ext.findActivity
+
+fun Dialog.applyDynamicCornerRadius() {
+    val decor = window?.decorView ?: return
+    val r = ShareStyleTokens.dialogCornerPx(context, decor.rootWindowInsets ?: context.findActivity<Activity>()?.window?.decorView?.rootWindowInsets)
+    when (val bg = (decor.background as? InsetDrawable)?.drawable ?: decor.background) {
+        is MaterialShapeDrawable -> bg.shapeAppearanceModel = bg.shapeAppearanceModel.toBuilder().setAllCornerSizes(r).build()
+        is GradientDrawable -> (bg.mutate() as GradientDrawable).cornerRadius = r
+    }
+}
 
 /**
  * Outlines a Material dialog's window with the theme's widget outline (`widgetStrokeWidth`,
@@ -22,6 +35,7 @@ import com.ichi2.anki.common.android.R
  * Does nothing in themes without an outline, or for windows not drawn by a [MaterialShapeDrawable].
  */
 fun Dialog.outlineWindow() {
+    applyDynamicCornerRadius()
     var strokeWidth = 0f
     var strokeColor = Color.TRANSPARENT
     context.withStyledAttributes(attrs = intArrayOf(R.attr.widgetStrokeWidth, R.attr.widgetStrokeColor)) {

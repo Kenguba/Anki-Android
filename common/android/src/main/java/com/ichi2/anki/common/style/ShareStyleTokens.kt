@@ -5,7 +5,10 @@ package com.ichi2.anki.common.style
 import android.animation.TimeInterpolator
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
 import android.util.TypedValue
+import android.view.RoundedCorner
+import android.view.WindowInsets
 import android.view.animation.PathInterpolator
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
@@ -27,6 +30,8 @@ object ShareStyleTokens {
     const val RD_16 = 16
     const val RD_24 = 24
     const val RD_28 = 28
+    const val RD_36 = 36
+    const val RD_DLG = RD_28
     const val RD_FULL = 999
 
     const val HT_44 = 44
@@ -43,6 +48,20 @@ object ShareStyleTokens {
     fun ezMain(): TimeInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 
     fun bd05Px(context: Context): Int = (0.5f * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+
+    fun dialogCornerPx(rawPx: Int?, density: Float): Float =
+        if (rawPx != null && rawPx > 0) rawPx.toFloat().coerceAtMost(RD_36 * density) else RD_DLG * density
+
+    fun dialogCornerPx(context: Context, insets: WindowInsets? = null): Float =
+        dialogCornerPx(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                maxOf(
+                    insets?.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0,
+                    insets?.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0,
+                )
+            } else null,
+            context.resources.displayMetrics.density,
+        )
 
     @ColorInt fun clBg(context: Context) = context.color(android.R.attr.colorBackground, Color.WHITE)
 

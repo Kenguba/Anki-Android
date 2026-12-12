@@ -12,9 +12,9 @@
             android:id="@+id/toolbar_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/appBarColor">
+            android:background="?android:attr/colorBackground">
 
-            <include layout="@layout/include_toolbar" />
+            <include layout="@layout/include_deck_picker_toolbar" />
         </FrameLayout>
 
         <com.ichi2.anki.ui.ResizablePaneLayout

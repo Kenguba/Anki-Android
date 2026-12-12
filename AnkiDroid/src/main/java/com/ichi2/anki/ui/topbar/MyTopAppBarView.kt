@@ -9,13 +9,17 @@ import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.Menu
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.withStyledAttributes
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -231,4 +235,50 @@ class MyTopAppBarView @JvmOverloads constructor(
                 null
             }
         }
+
+    companion object {
+        fun applyShareStyle(
+            toolbar: Toolbar,
+            container: View? = null,
+        ) = with(toolbar) {
+            val t = ShareStyleTokens
+            val bg = t.clBg(context)
+            val ink = t.clTx(context)
+            val h = t.HT_44.dp.toPx(context)
+            val pad = t.SP_4.dp.toPx(context)
+            listOfNotNull(container, this).forEach { v ->
+                v.setBackgroundColor(bg)
+                v.elevation = 0f
+                if (v is ViewGroup) {
+                    v.clipChildren = false
+                    v.clipToPadding = false
+                }
+            }
+            minimumHeight = h
+            layoutParams?.height = h
+            requestLayout()
+            titleMarginTop = 0
+            titleMarginBottom = 0
+            titleMarginStart = pad
+            setContentInsetsRelative(t.PD_16.dp.toPx(context), pad)
+            contentInsetStartWithNavigation = 0
+            setTitleTextAppearance(context, R.style.MyTopAppBar_TitleText)
+            setSubtitleTextAppearance(context, AppCompatR.style.TextAppearance_AppCompat_Caption)
+            setTitleTextColor(ink)
+            setSubtitleTextColor(t.clTx2(context))
+            navigationIcon?.mutate()?.setTint(ink)
+            overflowIcon?.mutate()?.setTint(ink)
+        }
+
+        fun tintMenuIcons(
+            menu: Menu,
+            context: Context,
+        ) {
+            val tint = ColorStateList.valueOf(ShareStyleTokens.clTx(context))
+            for (i in 0 until menu.size()) {
+                val item = menu.getItem(i)
+                if (item.icon != null) MenuItemCompat.setIconTintList(item, tint)
+            }
+        }
+    }
 }

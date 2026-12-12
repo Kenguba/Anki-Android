@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.os.Bundle
 import android.os.SystemClock
@@ -53,7 +54,9 @@ import com.ichi2.anki.DeckPickerFloatingActionMenu.CloseAnimation
 import com.ichi2.anki.browser.CardBrowserFragment
 import com.ichi2.anki.browser.CardBrowserViewModel.RowSelection
 import com.ichi2.anki.common.preferences.sharedPrefs
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.time.TimeManager
+import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.common.utils.annotation.KotlinCleanup
 import com.ichi2.anki.databinding.ActivityHomescreenBinding
 import com.ichi2.anki.deckpicker.DeckFilters
@@ -2113,6 +2116,26 @@ class DeckPickerTest : RobolectricTest() {
             val dialog = ShadowDialog.getLatestDialog() as AlertDialog
             assertThat(dialog.isShowing, equalTo(true))
             assertThat(dialog.title, equalTo(getString(CommonString.import_title_error)))
+        }
+
+    @Test
+    fun `deck picker toolbar uses shareStyle flat header tokens and preserves menu`() =
+        deckPicker {
+            val container = findViewById<View>(R.id.toolbar_container)
+            val toolbar = findViewById<Toolbar>(R.id.toolbar)
+            val expectedBg = ShareStyleTokens.clBg(toolbar.context)
+            val expectedHeight = ShareStyleTokens.HT_44.dp.toPx(toolbar.context)
+
+            assertThat((container.background as ColorDrawable).color, equalTo(expectedBg))
+            assertThat((toolbar.background as ColorDrawable).color, equalTo(expectedBg))
+            assertThat(container.elevation, equalTo(0f))
+            assertThat(toolbar.elevation, equalTo(0f))
+            assertThat(toolbar.clipChildren, equalTo(false))
+            assertThat(toolbar.minimumHeight, equalTo(expectedHeight))
+            assertThat(toolbar.layoutParams.height, equalTo(expectedHeight))
+            assertThat(supportActionBar, notNullValue())
+            assertThat(toolbar.menu.findItem(R.id.action_sync), notNullValue())
+            assertThat(toolbar.menu.findItem(R.id.deck_picker_action_filter), notNullValue())
         }
 }
 

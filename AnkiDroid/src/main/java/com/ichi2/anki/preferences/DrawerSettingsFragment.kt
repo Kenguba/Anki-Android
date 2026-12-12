@@ -21,6 +21,7 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -46,6 +47,7 @@ import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.drawer.DrawerMotionController
 import com.ichi2.anki.drawer.DrawerPalette
@@ -117,8 +119,11 @@ class DrawerSettingsFragment : Fragment() {
             LinearLayout.LayoutParams(0, -2, 1f),
         )
         content.addView(heading, margins(-1, -2, 0, 0, 0, 12))
+        val eink = isEink(context)
         val stage = FrameLayout(context)
-        stage.background = DrawerPalette.shape(context, DrawerPalette.STAGE, 24f, DrawerPalette.LINE)
+        stage.background = DrawerPalette.shape(context, DrawerPalette.STAGE, ShareStyleTokens.RD_24.toFloat(), DrawerPalette.LINE).apply {
+            if (eink) setStroke(ShareStyleTokens.widgetStrokeWidthPx(context), ShareStyleTokens.widgetStrokeColor(context))
+        }
         stage.clipToOutline = true
         preview = DrawerPreviewView(context, true)
         waterfall = DrawerWaterfallPreview(context, preview)
@@ -175,6 +180,7 @@ class DrawerSettingsFragment : Fragment() {
         scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val experience = text(getString(CommonR.string.drawer_experience_title), 15, DrawerPalette.ACCENT_INK, true)
+        experience.setTextColor(onAccent(context))
         experience.gravity = Gravity.CENTER
         experience.background =
             RippleDrawable(ColorStateList.valueOf(0x26000000), GradientPanel(context, true, true), null)
@@ -188,10 +194,10 @@ class DrawerSettingsFragment : Fragment() {
                 )
             if (experience.paddingLeft != padding) experience.setPadding(padding, 0, padding, 0)
         }
-        experience.elevation = dp(6).toFloat()
-        if (Build.VERSION.SDK_INT >= 28) {
-            experience.outlineAmbientShadowColor = DrawerPalette.color(context, DrawerPalette.BLUE)
-            experience.outlineSpotShadowColor = DrawerPalette.color(context, DrawerPalette.BLUE)
+        experience.elevation = if (eink) 0f else dp(6).toFloat()
+        if (!eink && Build.VERSION.SDK_INT >= 28) {
+            experience.outlineAmbientShadowColor = ACCENT_BLUE
+            experience.outlineSpotShadowColor = ACCENT_BLUE
         }
         experience.setOnClickListener {
             slider.cancel()
@@ -200,13 +206,17 @@ class DrawerSettingsFragment : Fragment() {
                     .putExtra(NavigationDrawerActivity.EXTRA_EXPERIENCE_DRAWER, true)
             startActivity(intent)
         }
-        root.addView(experience, margins(-1, dp(52), 12, 10, 12, 10))
-        val saved = text("●  " + getString(CommonR.string.drawer_autosave_note), 11, DrawerPalette.MUTED, false)
+        root.addView(experience, margins(-1, dp(CTA_HEIGHT_DP), 12, 10, 12, 10))
+        val saved = text(AUTOSAVE_PREFIX + getString(CommonR.string.drawer_autosave_note), 11, DrawerPalette.MUTED, false)
         val note = SpannableString(saved.text)
-        note.setSpan(ForegroundColorSpan(0xff22c3a1.toInt()), 0, 1, 0)
+        note.setSpan(ForegroundColorSpan(0xff22c3a1.toInt()), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         saved.text = note
         saved.gravity = Gravity.CENTER
         root.addView(saved, margins(-1, -2, 12, 0, 12, 12))
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            v.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
+            insets
+        }
         select(selected, false)
         return root
     }
@@ -246,10 +256,13 @@ class DrawerSettingsFragment : Fragment() {
         val titleLine = LinearLayout(context)
         titleLine.gravity = Gravity.CENTER_VERTICAL
         titleLine.addView(text(getString(titleRes(mode)), 13, DrawerPalette.INK, true), LinearLayout.LayoutParams(0, -2, 1f))
-        val check = text("✓", 12, DrawerPalette.BLUE, true)
+        val accent = accent(context)
+        val check = text("✓", 12, DrawerPalette.BLUE, true).apply { setTextColor(accent) }
         checks[i] = check
         check.gravity = Gravity.CENTER
-        check.background = DrawerPalette.shape(context, DrawerPalette.ACCENT_PALE, 100f, DrawerPalette.BLUE)
+        check.background = DrawerPalette.shape(context, DrawerPalette.ACCENT_PALE, 100f, 0).apply {
+            setStroke(if (isEink(context)) ShareStyleTokens.widgetStrokeWidthPx(context) else dp(1).coerceAtLeast(1), accent)
+        }
         check.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         titleLine.addView(check, LinearLayout.LayoutParams(dp(19), dp(19)))
         card.addView(titleLine, margins(-1, -2, 0, 10, 0, 4))
@@ -296,13 +309,14 @@ class DrawerSettingsFragment : Fragment() {
             if (row != null) {
                 for (j in 0 until row.childCount) {
                     val tag = row.getChildAt(j) as TextView
-                    tag.setTextColor(DrawerPalette.ink(context, if (checked) DrawerPalette.BLUE else DrawerPalette.MUTED))
+                    val a = accent(context)
+                    tag.setTextColor(if (checked) a else DrawerPalette.ink(context, DrawerPalette.MUTED))
                     tag.background =
                         DrawerPalette.shape(
                             context,
                             if (checked) DrawerPalette.ACCENT_PALE else DrawerPalette.STAGE,
                             7f,
-                            if (checked) (DrawerPalette.BLUE and 0xffffff) or 0x80000000.toInt() else DrawerPalette.LINE,
+                            if (checked) (a and 0xffffff) or 0x80000000.toInt() else DrawerPalette.LINE,
                         )
                 }
             }
@@ -310,7 +324,7 @@ class DrawerSettingsFragment : Fragment() {
                 getString(titleRes(option)) + "，" + englishName(option) + "，" + getString(summaryRes(option))
             thumbnails[i]?.show(option, Prefs.drawerRatio(option), false)
         }
-        preview.show(mode, Prefs.drawerRatio(mode), animate)
+        preview.show(mode, Prefs.drawerRatio(mode), animate && !isEink(context))
         if (!animate) preview.seek(0)
         slider.refresh()
     }
@@ -357,6 +371,15 @@ class DrawerSettingsFragment : Fragment() {
         private var startX = 0f
         private var startY = 0f
         private var thumb = false
+        private var adjusting = false
+        private val wakeAdjust = Runnable {
+            if (pointer >= 0 && thumb && !adjusting) {
+                adjusting = true
+                parent?.requestDisallowInterceptTouchEvent(true)
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                invalidate()
+            }
+        }
 
         init {
             isFocusable = true
@@ -385,26 +408,23 @@ class DrawerSettingsFragment : Fragment() {
             paint.strokeWidth = dp(5).toFloat()
             paint.strokeCap = Paint.Cap.ROUND
             canvas.drawLine(left(), y, right(), y, paint)
-            paint.color = DrawerPalette.color(context, DrawerPalette.BLUE)
+            val eink = isEink(context)
+            val a = accent(context)
+            paint.color = a
             canvas.drawLine(left(), y, left() + (right() - left()) * progress / 100f, y, paint)
-            paint.color = (DrawerPalette.color(context, DrawerPalette.BLUE) and 0xffffff) or 0x18000000
+            paint.color = (a and 0xffffff) or 0x18000000
             canvas.drawCircle(x, y, dp(20).toFloat(), paint)
-            paint.setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), 0x48000000)
-            paint.color =
-                if (DrawerPalette.isDark(context)) {
-                    MaterialColors.getColor(context, MaterialR.attr.colorPrimaryContainer, 0xffffeab5.toInt())
-                } else {
-                    0xfff9fcff.toInt()
-                }
+            if (!eink) paint.setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), 0x48000000)
+            paint.color = if (eink) ShareStyleTokens.clBg(context) else 0xfff9fcff.toInt()
             canvas.drawCircle(x, y, dp(16).toFloat(), paint)
             paint.clearShadowLayer()
-            paint.color = DrawerPalette.color(context, DrawerPalette.BLUE)
+            paint.color = a
             canvas.drawCircle(x, y, dp(14.5f).toFloat(), paint)
             paint.textSize = dp(10).toFloat()
             paint.textAlign = Paint.Align.CENTER
-            paint.color = DrawerPalette.ink(context, DrawerPalette.ACCENT_INK)
+            paint.color = onAccent(context)
             canvas.drawText(value.toString(), x, y - (paint.ascent() + paint.descent()) / 2, paint)
-            paint.color = DrawerPalette.color(context, DrawerPalette.BLUE)
+            paint.color = a
             paint.textSize = dp(16).toFloat()
             paint.typeface = Typeface.DEFAULT_BOLD
             canvas.drawText(progress.toString() + "%", width - dp(35).toFloat(), y - (paint.ascent() + paint.descent()) / 2, paint)
@@ -432,7 +452,7 @@ class DrawerSettingsFragment : Fragment() {
                 preview.pause()
                 waterfall.pause()
                 original = (preview.progress() * 100).roundToInt()
-                if (!thumb) update(startX, false)
+                if (thumb) postDelayed(wakeAdjust, LONG_PRESS_MS) else update(startX, false)
                 return true
             }
             if (pointer < 0) return false
@@ -447,23 +467,35 @@ class DrawerSettingsFragment : Fragment() {
                 if (kotlin.math.abs(x - startX) > dp(9) && kotlin.math.abs(x - startX) > kotlin.math.abs(y - startY) * 1.3f) {
                     parent?.requestDisallowInterceptTouchEvent(true)
                 }
-                if (thumb && startX >= 0 && e.eventTime - e.downTime < 700) {
-                    if (hypot(x - startX, y - startY) <= dp(9)) return true
-                    startX = -1f
-                }
-                if (!thumb || startX >= 0) update(x, thumb)
-            } else if (action == MotionEvent.ACTION_UP) {
-                if (!thumb || startX >= 0) update(e.getX(index), thumb)
-                if (thumb && startX >= 0) {
-                    if (e.eventTime - e.downTime < 700) {
-                        cancel()
+                if (thumb && !adjusting) {
+                    if (e.eventTime - e.downTime >= LONG_PRESS_MS) {
+                        removeCallbacks(wakeAdjust)
+                        wakeAdjust.run()
+                    } else if (hypot(x - startX, y - startY) <= dp(9)) {
                         return true
+                    } else {
+                        removeCallbacks(wakeAdjust)
+                        thumb = false
                     }
+                }
+                update(x, adjusting)
+            } else if (action == MotionEvent.ACTION_UP) {
+                removeCallbacks(wakeAdjust)
+                if (thumb && !adjusting && e.eventTime - e.downTime >= LONG_PRESS_MS) wakeAdjust.run()
+                if (adjusting) {
+                    update(e.getX(index), true)
                     Prefs.setDrawerRatio(selected, value)
                     thumbnails[selected.ordinal]?.show(selected, value, false)
                     refresh()
+                } else if (thumb) {
+                    cancel()
+                    waterfall.resume()
+                    return true
+                } else {
+                    update(e.getX(index), false)
                 }
                 pointer = -1
+                adjusting = false
                 waterfall.resume()
                 performClick()
             }
@@ -471,12 +503,19 @@ class DrawerSettingsFragment : Fragment() {
         }
 
         fun cancel() {
+            removeCallbacks(wakeAdjust)
+            adjusting = false
             if (pointer >= 0) {
                 value = Prefs.drawerRatio(selected)
                 preview.show(selected, value, false)
                 preview.seek(original)
             }
             pointer = -1
+        }
+
+        override fun onDetachedFromWindow() {
+            removeCallbacks(wakeAdjust)
+            super.onDetachedFromWindow()
         }
 
         override fun performClick(): Boolean {
@@ -566,13 +605,8 @@ class DrawerSettingsFragment : Fragment() {
             val from: Int
             val to: Int
             if (button) {
-                if (dark) {
-                    from = MaterialColors.getColor(panelContext, MaterialR.attr.colorPrimaryContainer, 0xffffce4b.toInt())
-                    to = MaterialColors.getColor(panelContext, androidx.appcompat.R.attr.colorPrimary, 0xffffa500.toInt())
-                } else {
-                    from = 0xff408fff.toInt()
-                    to = 0xff006bff.toInt()
-                }
+                from = if (isEink(panelContext)) accent(panelContext) else CTA_GRADIENT_START
+                to = if (isEink(panelContext)) from else ACCENT_BLUE
             } else if (dark) {
                 if (selected) {
                     from = MaterialColors.getColor(panelContext, MaterialR.attr.colorSurfaceContainerHigh, 0xff35455b.toInt())
@@ -590,7 +624,7 @@ class DrawerSettingsFragment : Fragment() {
                     0f,
                     0f,
                     if (button) max(1, bounds.width()).toFloat() else 0f,
-                    max(1, bounds.height()).toFloat(),
+                    if (button) 0f else max(1, bounds.height()).toFloat(),
                     from,
                     to,
                     Shader.TileMode.CLAMP,
@@ -602,30 +636,25 @@ class DrawerSettingsFragment : Fragment() {
         }
 
         override fun getOutline(outline: Outline) {
-            outline.setRoundRect(bounds, dp(if (button) 20 else 22).toFloat())
+            outline.setRoundRect(bounds, dp(if (button) CTA_RADIUS_DP else CARD_RADIUS_DP).toFloat())
         }
 
         override fun draw(canvas: Canvas) {
             if (gradient == null || dark != DrawerPalette.isDark(panelContext)) colors()
             val b = bounds
-            val inset = dp(1).toFloat()
-            val radius = dp(if (button) 20 else 22).toFloat()
+            val eink = isEink(panelContext)
+            val stroke = if (eink) ShareStyleTokens.widgetStrokeWidthPx(panelContext).toFloat() else dp(1).toFloat()
+            val inset = stroke / 2f
+            val radius = dp(if (button) CTA_RADIUS_DP else CARD_RADIUS_DP).toFloat()
             brush.style = Paint.Style.FILL
             brush.shader = gradient
             canvas.drawRoundRect(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset, radius, radius, brush)
             brush.shader = null
             brush.style = Paint.Style.STROKE
-            brush.strokeWidth = dp(1).toFloat()
-            brush.color = DrawerPalette.color(panelContext, if (selected) DrawerPalette.BLUE else DrawerPalette.LINE)
-            if (selected && !button) {
-                brush
-                    .setShadowLayer(
-                        dp(3).toFloat(),
-                        0f,
-                        0f,
-                        (DrawerPalette.color(panelContext, DrawerPalette.BLUE) and 0xffffff) or
-                            0x65000000,
-                    )
+            brush.strokeWidth = stroke
+            brush.color = if (eink) ShareStyleTokens.widgetStrokeColor(panelContext) else if (selected) ACCENT_BLUE else DrawerPalette.color(panelContext, DrawerPalette.LINE)
+            if (selected && !button && !eink) {
+                brush.setShadowLayer(dp(3).toFloat(), 0f, 0f, (ACCENT_BLUE and 0xffffff) or 0x65000000)
             }
             canvas.drawRoundRect(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset, radius, radius, brush)
             brush.clearShadowLayer()
@@ -653,7 +682,7 @@ class DrawerSettingsFragment : Fragment() {
         private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
 
         override fun draw(canvas: Canvas) {
-            brush.color = DrawerPalette.ink(glyphContext, DrawerPalette.ACCENT_INK)
+            brush.color = onAccent(glyphContext)
             brush.style = Paint.Style.STROKE
             brush.strokeWidth = dp(1.5f).toFloat()
             brush.strokeJoin = Paint.Join.ROUND
@@ -725,11 +754,23 @@ class DrawerSettingsFragment : Fragment() {
 
     companion object {
         private const val STATE_STATUS_BAR = "statusBarWasVisible"
+        internal const val ACCENT_BLUE = 0xFF006BFF.toInt()
+        internal const val CTA_GRADIENT_START = 0xFF408FFF.toInt()
+        internal const val CTA_HEIGHT_DP = 52
+        internal const val CTA_RADIUS_DP = 20
+        internal const val CARD_RADIUS_DP = 22
+        internal const val LONG_PRESS_MS = 700L
+        internal const val AUTOSAVE_PREFIX = "● "
 
-        /** jpdict shows each mode's English name as the card caption in every locale. */
-        private fun englishName(mode: DrawerMode): String =
+        private fun isEink(context: Context): Boolean = ShareStyleTokens.widgetStrokeWidthPx(context) > 0
+
+        private fun accent(context: Context): Int = if (isEink(context)) ShareStyleTokens.clPri(context) else ACCENT_BLUE
+
+        private fun onAccent(context: Context): Int = if (isEink(context)) ShareStyleTokens.clBg(context) else DrawerPalette.ACCENT_INK
+
+        internal fun englishName(mode: DrawerMode): String =
             when (mode) {
-                DrawerMode.FULL_PAGE -> "Full-page"
+                DrawerMode.FULL_PAGE -> "Full Page"
                 DrawerMode.OVERLAY -> "Overlay"
                 DrawerMode.PUSH -> "Push"
             }

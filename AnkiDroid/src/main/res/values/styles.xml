@@ -235,4 +235,15 @@
         <item name="strokeWidth">?attr/widgetStrokeWidth</item>
         <item name="strokeColor">?attr/widgetStrokeColor</item>
     </style>
+    <style name="MyTopAppBarOverlay" parent="Base.ThemeOverlay.AppCompat.ActionBar">
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurface</item>
+        <item name="actionBarTextColor">?attr/colorOnSurface</item>
+        <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
+        <item name="popupTheme">@style/ActionBar.Popup</item>
+    </style>
+    <style name="MyTopAppBar.TitleText" parent="TextAppearance.AppCompat.Title">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

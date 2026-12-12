@@ -5,9 +5,12 @@ package com.ichi2.anki.ui.topbar
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
@@ -99,5 +102,44 @@ class MyTopAppBarViewTest : RobolectricTest() {
         bar.heightDp = 56
         assertThat(bar.heightDp, equalTo(56))
         assertThat(row.layoutParams.height, equalTo(56.dp.toPx(targetContext)))
+    }
+
+    @Test
+    fun `applyShareStyle consolidates Toolbar onto ht44, clBg, zero elevation, and unclipped children`() {
+        for (ctx in listOf(
+            DayTheme.LIGHT.themedContext(targetContext),
+            NightTheme.DARK.themedContext(targetContext),
+            DayTheme.EINK.themedContext(targetContext),
+        )) {
+            val container = FrameLayout(ctx)
+            val toolbar = Toolbar(ctx)
+            container.addView(toolbar)
+
+            MyTopAppBarView.applyShareStyle(toolbar, container)
+
+            val expectedBg = ShareStyleTokens.clBg(ctx)
+            val expectedHeight = ShareStyleTokens.HT_44.dp.toPx(ctx)
+            assertThat((container.background as ColorDrawable).color, equalTo(expectedBg))
+            assertThat((toolbar.background as ColorDrawable).color, equalTo(expectedBg))
+            assertThat(container.elevation, equalTo(0f))
+            assertThat(toolbar.elevation, equalTo(0f))
+            assertThat(container.clipChildren, equalTo(false))
+            assertThat(toolbar.clipChildren, equalTo(false))
+            assertThat(toolbar.minimumHeight, equalTo(expectedHeight))
+            assertThat(toolbar.layoutParams.height, equalTo(expectedHeight))
+        }
+    }
+
+    @Test
+    fun `tintMenuIcons applies clTx tint to menu items with icons`() {
+        val ctx = DayTheme.LIGHT.themedContext(targetContext)
+        val toolbar = Toolbar(ctx)
+        val withIcon = toolbar.menu.add(0, 1, 0, "Sync").setIcon(R.drawable.ic_sync)
+        val withoutIcon = toolbar.menu.add(0, 2, 0, "Backup")
+
+        MyTopAppBarView.tintMenuIcons(toolbar.menu, ctx)
+
+        assertThat(MenuItemCompat.getIconTintList(withIcon)?.defaultColor, equalTo(ShareStyleTokens.clTx(ctx)))
+        assertThat(MenuItemCompat.getIconTintList(withoutIcon), equalTo(null))
     }
 }

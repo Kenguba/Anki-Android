@@ -6,7 +6,6 @@ package com.ichi2.anki.account
 import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.content.res.Configuration
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -150,14 +149,6 @@ class LoginFragment : Fragment(R.layout.fragment_my_account) {
 
         binding.password.doOnTextChanged { text, _, _, _ ->
             viewModel.onTextChanged(binding.username.text.toString(), text.toString())
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            binding.password.setAutoFillListener {
-                binding.passwordLayout.isEndIconVisible = false
-                Timber.i("Attempting login from autofill")
-                submitCredentials()
-            }
         }
     }
 

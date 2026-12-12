@@ -191,7 +191,6 @@ import com.ichi2.anki.reviewreminders.ReviewRemindersDatabase
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.servicelayer.ScopedStorageService
 import com.ichi2.anki.settings.Prefs
-import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.uiConfigPrefs
 import com.ichi2.anki.shareddeck.SharedDecksActivity
 import com.ichi2.anki.snackbar.BaseSnackbarBuilderProvider
@@ -207,6 +206,7 @@ import com.ichi2.anki.ui.BottomFadeFrameLayout
 import com.ichi2.anki.ui.ResizablePaneManager
 import com.ichi2.anki.ui.animations.fadeIn
 import com.ichi2.anki.ui.animations.fadeOut
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.permissions.PermissionsActivity
 import com.ichi2.anki.utils.Destination
@@ -534,7 +534,7 @@ open class DeckPicker :
         enableEdgeToEdge(
             statusBarStyle =
                 SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
-                    Themes.currentTheme != DayTheme.EINK
+                    Themes.isNightTheme
                 },
             navigationBarStyle = BottomFadeFrameLayout.navigationBarStyle(),
         )
@@ -580,8 +580,10 @@ open class DeckPicker :
 
         // create inherited navigation drawer layout here so that it can be used by parent class
         initNavigationDrawer()
+        val toolbar = findViewById<Toolbar>(R.id.toolbar)
+        MyTopAppBarView.applyShareStyle(toolbar, binding.toolbarContainer)
         overflowPopup =
-            NestedOverflowPopup.attach(this, findViewById(R.id.toolbar), drawerLayout) {
+            NestedOverflowPopup.attach(this, toolbar, drawerLayout) {
                 if (::floatingActionMenu.isInitialized && floatingActionMenu.isFABOpen) {
                     floatingActionMenu.closeFloatingActionMenu(style = CloseAnimation.SHORT)
                 }
@@ -1452,6 +1454,9 @@ open class DeckPicker :
             }
         return super.onCreateOptionsMenu(menu)
     }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean =
+        super.onPrepareOptionsMenu(menu).also { MyTopAppBarView.tintMenuIcons(menu, this) }
 
     fun setupMediaSyncMenuItem(menu: Menu) {
         // shouldn't be necessary, but `invalidateOptionsMenu()` is called way more than necessary

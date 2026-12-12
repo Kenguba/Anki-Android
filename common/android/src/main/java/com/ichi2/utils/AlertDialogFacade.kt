@@ -192,6 +192,7 @@ fun AlertDialog.setupEnterKeyHandler(): AlertDialog {
  */
 fun AlertDialog.Builder.createAndApply(block: AlertDialog.() -> Unit): AlertDialog =
     create().apply {
+        outlineWindow()
         block()
     }
 

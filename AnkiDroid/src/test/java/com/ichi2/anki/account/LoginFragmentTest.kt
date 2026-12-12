@@ -2,12 +2,14 @@
 
 package com.ichi2.anki.account
 
+import android.annotation.SuppressLint
 import android.app.Activity.RESULT_OK
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
+import android.view.autofill.AutofillValue
 import android.widget.Button
 import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -313,6 +315,43 @@ class LoginFragmentTest : RobolectricTest() {
             assertEquals(TEST_HKEY, Prefs.hkey)
             assertTrue(login.get().isFinishing, "a successful retry must not wait for the previous error to time out")
             assertEquals(RESULT_OK, shadowOf(login.get()).resultCode)
+        }
+
+    @Test
+    @Config(sdk = [Config.TARGET_SDK])
+    @SuppressLint("NewApi") // AutofillValue requires API 26, guaranteed by @Config
+    fun `autofill populates credentials without automatically logging in`() =
+        runTest {
+            var loginAttempts = 0
+            backend.replaceWith {
+                object : Backend() {
+                    override fun syncLogin(input: SyncLoginRequest): SyncAuth {
+                        loginAttempts++
+                        return syncAuth { hkey = TEST_HKEY }
+                    }
+                }
+            }
+            val login = startLoginScreen()
+            val activity = login.get()
+            val username = activity.findViewById<TextInputEditText>(R.id.username)
+            val password = activity.findViewById<TextInputEditField>(R.id.password)
+            val loginButton = activity.findViewById<Button>(R.id.login_button)
+
+            username.autofill(AutofillValue.forText("user@example.com"))
+            password.autofill(AutofillValue.forText("hunter2"))
+            advanceRobolectricLooper()
+
+            assertEquals("user@example.com", username.text.toString())
+            assertEquals("hunter2", password.text.toString())
+            assertTrue(loginButton.isEnabled, "autofilled credentials must enable the Login button")
+            assertEquals(0, loginAttempts, "autofill must not automatically trigger login")
+            assertEquals("", Prefs.hkey.orEmpty())
+
+            loginButton.performClick()
+            advanceRobolectricLooper()
+
+            assertEquals(1, loginAttempts, "explicit Login button click must submit credentials")
+            assertEquals(TEST_HKEY, Prefs.hkey)
         }
 
     @Test
