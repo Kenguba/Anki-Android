@@ -149,11 +149,11 @@ class TouchZoneConfigTest {
         TouchZoneConfig.applyImportMap(
             dst,
             mapOf(
-                TouchZoneConfig.KEY_GLOBAL_PERCENT to 250,
-                TouchZoneConfig.KEY_SENSITIVITY to -20,
-                TouchZoneConfig.KEY_DAMPING to 9.9f,
-                TouchZoneConfig.KEY_STIFFNESS to 1.0f,
-                TouchZoneConfig.KEY_PAGE_OVERRIDES to mapOf("reviewer" to -5),
+                TouchZoneConfig.PREF_GLOBAL_PERCENT to 250,
+                TouchZoneConfig.PREF_SENSITIVITY to -20,
+                TouchZoneConfig.PREF_DAMPING to 9.9f,
+                TouchZoneConfig.PREF_STIFFNESS to 1.0f,
+                TouchZoneConfig.PREF_PAGE_OVERRIDES to mapOf("reviewer" to -5),
             ),
         )
         assertEquals(100, dst.globalPercent)

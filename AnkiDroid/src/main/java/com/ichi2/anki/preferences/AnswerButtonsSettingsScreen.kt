@@ -47,9 +47,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.R
-import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.ui.internationalization.tr
+import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.ui.windows.reviewer.AnswerArea
 import com.ichi2.anki.ui.windows.reviewer.AnswerButtonsNextTime
 import com.ichi2.compose.theme.AnkiDroidTheme

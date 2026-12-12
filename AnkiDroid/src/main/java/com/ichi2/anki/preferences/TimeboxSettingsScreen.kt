@@ -37,10 +37,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ichi2.anki.CommonPlurals
 import com.ichi2.anki.CommonString
-import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.anki.preferences.components.PreferenceHelpSection
 import com.ichi2.anki.preferences.components.PreferenceStepperCard
 import com.ichi2.anki.preferences.components.PreferenceSwitchCard
+import com.ichi2.anki.ui.topbar.MyTopAppBar
 import com.ichi2.compose.theme.AnkiDroidTheme
 import com.ichi2.compose.ui.preview.ThemePreviews
 

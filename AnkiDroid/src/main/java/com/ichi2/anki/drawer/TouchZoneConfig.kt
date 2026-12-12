@@ -41,11 +41,11 @@ object TouchZoneConfig {
     const val PREDICTIVE_BACK_GUARD_PX = 32f
     const val RELEASE_VELOCITY_FACTOR = 0.2f
     const val MAX_RELEASE_VELOCITY_PX = 1000f
-    const val KEY_GLOBAL_PERCENT = "swipe_zone_global"
-    const val KEY_SENSITIVITY = "swipe_sensitivity"
-    const val KEY_DAMPING = "swipe_spring_damping"
-    const val KEY_STIFFNESS = "swipe_spring_stiffness"
-    const val KEY_PAGE_OVERRIDES = "swipe_zone_pages"
+    const val PREF_GLOBAL_PERCENT = "swipe_zone_global"
+    const val PREF_SENSITIVITY = "swipe_sensitivity"
+    const val PREF_DAMPING = "swipe_spring_damping"
+    const val PREF_STIFFNESS = "swipe_spring_stiffness"
+    const val PREF_PAGE_OVERRIDES = "swipe_zone_pages"
 
     fun clampPercent(v: Int) = v.coerceIn(0, 100)
 
@@ -64,21 +64,21 @@ object TouchZoneConfig {
     fun pagePrefKey(p: TouchZonePage) = "swipe_zone_page_${p.key}"
 
     fun toExportMap(st: TouchZoneStorage): Map<String, Any> = linkedMapOf(
-        KEY_GLOBAL_PERCENT to clampPercent(st.globalPercent),
-        KEY_SENSITIVITY to clampSensitivity(st.sensitivity),
-        KEY_DAMPING to clampDamping(st.damping),
-        KEY_STIFFNESS to clampStiffness(st.stiffness),
-        KEY_PAGE_OVERRIDES to buildMap {
+        PREF_GLOBAL_PERCENT to clampPercent(st.globalPercent),
+        PREF_SENSITIVITY to clampSensitivity(st.sensitivity),
+        PREF_DAMPING to clampDamping(st.damping),
+        PREF_STIFFNESS to clampStiffness(st.stiffness),
+        PREF_PAGE_OVERRIDES to buildMap {
             TouchZonePage.entries.forEach { p -> st.pageOverride(p)?.let { put(p.key, clampPercent(it)) } }
         },
     )
 
     fun applyImportMap(st: TouchZoneStorage, data: Map<String, Any?>) {
-        (data[KEY_GLOBAL_PERCENT] as? Number)?.let { st.globalPercent = clampPercent(it.toInt()) }
-        (data[KEY_SENSITIVITY] as? Number)?.let { st.sensitivity = clampSensitivity(it.toInt()) }
-        (data[KEY_DAMPING] as? Number)?.let { st.damping = clampDamping(it.toFloat()) }
-        (data[KEY_STIFFNESS] as? Number)?.let { st.stiffness = clampStiffness(it.toFloat()) }
-        val pages = data[KEY_PAGE_OVERRIDES] as? Map<*, *> ?: return
+        (data[PREF_GLOBAL_PERCENT] as? Number)?.let { st.globalPercent = clampPercent(it.toInt()) }
+        (data[PREF_SENSITIVITY] as? Number)?.let { st.sensitivity = clampSensitivity(it.toInt()) }
+        (data[PREF_DAMPING] as? Number)?.let { st.damping = clampDamping(it.toFloat()) }
+        (data[PREF_STIFFNESS] as? Number)?.let { st.stiffness = clampStiffness(it.toFloat()) }
+        val pages = data[PREF_PAGE_OVERRIDES] as? Map<*, *> ?: return
         TouchZonePage.entries.forEach { p ->
             (pages[p.key] as? Number)?.let { st.setPageOverride(p, clampPercent(it.toInt())) } ?: st.clearPageOverride(p)
         }
@@ -91,20 +91,20 @@ class PrefsTouchZoneStorage(
     private val cfg = TouchZoneConfig
 
     override var globalPercent: Int
-        get() = cfg.clampPercent(prefs.getInt(cfg.KEY_GLOBAL_PERCENT, 30))
-        set(v) = prefs.edit { putInt(cfg.KEY_GLOBAL_PERCENT, cfg.clampPercent(v)) }
+        get() = cfg.clampPercent(prefs.getInt(cfg.PREF_GLOBAL_PERCENT, 30))
+        set(v) = prefs.edit { putInt(cfg.PREF_GLOBAL_PERCENT, cfg.clampPercent(v)) }
 
     override var sensitivity: Int
-        get() = cfg.clampSensitivity(prefs.getInt(cfg.KEY_SENSITIVITY, 50))
-        set(v) = prefs.edit { putInt(cfg.KEY_SENSITIVITY, cfg.clampSensitivity(v)) }
+        get() = cfg.clampSensitivity(prefs.getInt(cfg.PREF_SENSITIVITY, 50))
+        set(v) = prefs.edit { putInt(cfg.PREF_SENSITIVITY, cfg.clampSensitivity(v)) }
 
     override var damping: Float
-        get() = cfg.clampDamping(prefs.getFloat(cfg.KEY_DAMPING, 0.88f))
-        set(v) = prefs.edit { putFloat(cfg.KEY_DAMPING, cfg.clampDamping(v)) }
+        get() = cfg.clampDamping(prefs.getFloat(cfg.PREF_DAMPING, 0.88f))
+        set(v) = prefs.edit { putFloat(cfg.PREF_DAMPING, cfg.clampDamping(v)) }
 
     override var stiffness: Float
-        get() = cfg.clampStiffness(prefs.getFloat(cfg.KEY_STIFFNESS, 7.1f))
-        set(v) = prefs.edit { putFloat(cfg.KEY_STIFFNESS, cfg.clampStiffness(v)) }
+        get() = cfg.clampStiffness(prefs.getFloat(cfg.PREF_STIFFNESS, 7.1f))
+        set(v) = prefs.edit { putFloat(cfg.PREF_STIFFNESS, cfg.clampStiffness(v)) }
 
     override fun pageOverride(page: TouchZonePage): Int? =
         cfg.pagePrefKey(page).let { k -> if (prefs.contains(k)) cfg.clampPercent(prefs.getInt(k, globalPercent)) else null }

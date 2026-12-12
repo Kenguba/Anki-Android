@@ -112,30 +112,42 @@ class ShareStyleTokensTest {
         val fallback = ShareStyleTokens.RD_DLG * density
         val cap = ShareStyleTokens.RD_36 * density
 
-        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(appContext, null))
-        assertEquals(fallback, ShareStyleTokens.dialogCornerPx(appContext, WindowInsets.Builder().build()))
+        try {
+            assertEquals(fallback, ShareStyleTokens.dialogCornerPx(appContext, null))
+            assertEquals(fallback, ShareStyleTokens.dialogCornerPx(appContext, WindowInsets.Builder().build()))
 
-        val inRangePx = (32 * density).toInt()
-        val inRangeInsets =
+            val leftPx = (24 * density).toInt()
+            val inRangePx = (32 * density).toInt()
+            val inRangeInsets =
+                WindowInsets
+                    .Builder()
+                    .setRoundedCorner(
+                        RoundedCorner.POSITION_BOTTOM_LEFT,
+                        RoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, leftPx, leftPx, leftPx),
+                    ).setRoundedCorner(
+                        RoundedCorner.POSITION_BOTTOM_RIGHT,
+                        RoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT, inRangePx, inRangePx, inRangePx),
+                    ).build()
+            assertEquals(inRangePx.toFloat(), ShareStyleTokens.dialogCornerPx(appContext, inRangeInsets))
+
+            val oversizedPx = (48 * density).toInt()
+            val oversizedInsets =
+                WindowInsets
+                    .Builder()
+                    .setRoundedCorner(
+                        RoundedCorner.POSITION_BOTTOM_LEFT,
+                        RoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, oversizedPx, oversizedPx, oversizedPx),
+                    ).build()
+            assertEquals(cap, ShareStyleTokens.dialogCornerPx(appContext, oversizedInsets))
+        } finally {
             WindowInsets
                 .Builder()
-                .setRoundedCorner(
-                    RoundedCorner.POSITION_BOTTOM_LEFT,
-                    RoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, (24 * density).toInt(), 0, 0),
-                ).setRoundedCorner(
-                    RoundedCorner.POSITION_BOTTOM_RIGHT,
-                    RoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT, inRangePx, 0, 0),
-                ).build()
-        assertEquals(inRangePx.toFloat(), ShareStyleTokens.dialogCornerPx(appContext, inRangeInsets))
-
-        val oversizedInsets =
-            WindowInsets
-                .Builder()
-                .setRoundedCorner(
-                    RoundedCorner.POSITION_BOTTOM_LEFT,
-                    RoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, (48 * density).toInt(), 0, 0),
-                ).build()
-        assertEquals(cap, ShareStyleTokens.dialogCornerPx(appContext, oversizedInsets))
+                .setRoundedCorner(RoundedCorner.POSITION_TOP_LEFT, null)
+                .setRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT, null)
+                .setRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT, null)
+                .setRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT, null)
+                .build()
+        }
     }
 
     @Test

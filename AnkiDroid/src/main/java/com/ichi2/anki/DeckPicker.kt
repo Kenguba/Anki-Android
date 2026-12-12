@@ -17,8 +17,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.database.SQLException
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.util.Linkify
@@ -60,8 +60,8 @@ import androidx.core.view.WindowInsetsCompat.Type.navigationBars
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.draganddrop.DropHelper
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentManager
@@ -207,8 +207,8 @@ import com.ichi2.anki.ui.BottomFadeFrameLayout
 import com.ichi2.anki.ui.ResizablePaneManager
 import com.ichi2.anki.ui.animations.fadeIn
 import com.ichi2.anki.ui.animations.fadeOut
-import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.ui.windows.permissions.PermissionsActivity
 import com.ichi2.anki.utils.Destination
 import com.ichi2.anki.utils.ShortcutUtils

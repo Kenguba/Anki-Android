@@ -31,7 +31,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.RangeInfo
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -46,15 +45,15 @@ import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
-import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.common.style.ShareStyleTokens
-import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.drawer.DrawerMotionController
 import com.ichi2.anki.drawer.DrawerPalette
 import com.ichi2.anki.drawer.DrawerPreviewView
 import com.ichi2.anki.drawer.DrawerWaterfallPreview
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DrawerMode
+import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
