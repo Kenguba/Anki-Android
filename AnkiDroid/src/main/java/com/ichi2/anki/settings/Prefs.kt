@@ -17,6 +17,8 @@ import com.ichi2.anki.common.preferences.AnimationPreferences
 import com.ichi2.anki.common.preferences.NotificationPreferences
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.utils.isRunningAsUnitTest
+import com.ichi2.anki.drawer.PrefsTouchZoneStorage
+import com.ichi2.anki.drawer.TouchZoneStorage
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.preferences.SharedPreferencesProvider
 import com.ichi2.anki.preferences.TimeboxTimeLimit
@@ -447,6 +449,9 @@ open class PrefsRepository protected constructor(
             }
         putInt(keyResId, ratio.coerceIn(DrawerMode.MIN_PCT, DrawerMode.MAX_PCT))
     }
+
+    val touchZoneStorage: TouchZoneStorage
+        get() = PrefsTouchZoneStorage(sharedPrefs)
 
     //endregion
 

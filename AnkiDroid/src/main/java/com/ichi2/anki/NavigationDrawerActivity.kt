@@ -52,6 +52,8 @@ import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.grantedStoragePermissions
 import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.drawer.SpringDrawerLayout
+import com.ichi2.anki.drawer.TouchZonePage
+import com.ichi2.anki.preferences.TouchZoneSettingsFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.DrawerMode
@@ -271,6 +273,7 @@ abstract class NavigationDrawerActivity(
             getString(CommonR.string.drawer_settings_title),
             false,
         )
+        bindRow(container, R.id.nav_touch_zone_settings, R.id.nav_touch_zone_settings, R.drawable.ic_touch, getString(R.string.tz_entry), false)
         bindRow(container, R.id.nav_settings, R.id.nav_settings, R.drawable.ic_settings_black, getString(CommonString.settings), false)
         bindRow(container, R.id.nav_help, R.id.nav_help, R.drawable.ic_help_black, getString(CommonString.help), false)
     }
@@ -352,6 +355,14 @@ abstract class NavigationDrawerActivity(
             }
         }
         drawerLayout.configureDrawer(targetW, Prefs.drawerRatio(mode))
+        val tz = Prefs.touchZoneStorage
+        val page = when (this) {
+            is DeckPicker -> TouchZonePage.DECK_PICKER
+            is AbstractFlashcardViewer -> TouchZonePage.REVIEWER
+            is CardBrowser -> TouchZonePage.CARD_BROWSER
+            else -> null
+        }
+        drawerLayout.configureTouchZone(tz.effectivePercent(page), tz.sensitivity, tz.damping, tz.stiffness)
     }
 
     /**
@@ -519,6 +530,11 @@ abstract class NavigationDrawerActivity(
             R.id.nav_drawer_settings -> {
                 Timber.i("Navigating to drawer settings")
                 openDrawerSettings()
+            }
+
+            R.id.nav_touch_zone_settings -> {
+                Timber.i("Navigating to touch zone settings")
+                startActivity(SingleFragmentActivity.getIntent(this, TouchZoneSettingsFragment::class))
             }
 
             R.id.nav_settings -> {

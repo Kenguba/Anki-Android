@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.drawer
+
+import android.content.SharedPreferences
+import androidx.annotation.StringRes
+import androidx.core.content.edit
+import com.ichi2.anki.R
+import kotlin.math.pow
+
+enum class TouchZonePage(
+    val key: String,
+    @StringRes val labelResId: Int,
+) {
+    DECK_PICKER("deck_picker", R.string.tz_p_decks),
+    REVIEWER("reviewer", R.string.tz_p_rev),
+    CARD_BROWSER("card_browser", R.string.tz_p_brow),
+}
+
+interface TouchZoneStorage {
+    var globalPercent: Int
+    var sensitivity: Int
+    var damping: Float
+    var stiffness: Float
+
+    fun pageOverride(page: TouchZonePage): Int?
+
+    fun setPageOverride(page: TouchZonePage, percent: Int)
+
+    fun clearPageOverride(page: TouchZonePage)
+
+    fun effectivePercent(page: TouchZonePage?): Int = page?.let(::pageOverride) ?: globalPercent
+}
+
+object TouchZoneConfig {
+    const val DEFAULT_ZONE_PERCENT = 30
+    const val DEFAULT_SENSITIVITY = 50
+    const val DEFAULT_DAMPING = 0.88f
+    const val DEFAULT_STIFFNESS = 7.1f
+    const val ACCENT_BLUE = 0xFF006BFF.toInt()
+    const val PREDICTIVE_BACK_GUARD_PX = 32f
+    const val RELEASE_VELOCITY_FACTOR = 0.2f
+    const val MAX_RELEASE_VELOCITY_PX = 1000f
+    const val KEY_GLOBAL_PERCENT = "swipe_zone_global"
+    const val KEY_SENSITIVITY = "swipe_sensitivity"
+    const val KEY_DAMPING = "swipe_spring_damping"
+    const val KEY_STIFFNESS = "swipe_spring_stiffness"
+    const val KEY_PAGE_OVERRIDES = "swipe_zone_pages"
+
+    fun clampPercent(v: Int) = v.coerceIn(0, 100)
+
+    fun clampSensitivity(v: Int) = v.coerceIn(0, 100)
+
+    fun clampDamping(v: Float) = if (v.isFinite()) v.coerceIn(0.2f, 1.2f) else DEFAULT_DAMPING
+
+    fun clampStiffness(v: Float) = if (v.isFinite()) v.coerceIn(3.0f, 14.0f) else DEFAULT_STIFFNESS
+
+    private fun scale(s: Int) = 2.0.pow((DEFAULT_SENSITIVITY - clampSensitivity(s)) / 50.0).toFloat()
+
+    fun positionThresholdFraction(s: Int) = 0.06f * scale(s)
+
+    fun velocityThresholdDp(s: Int) = 60f * scale(s)
+
+    fun pagePrefKey(p: TouchZonePage) = "swipe_zone_page_${p.key}"
+
+    fun toExportMap(st: TouchZoneStorage): Map<String, Any> = linkedMapOf(
+        KEY_GLOBAL_PERCENT to clampPercent(st.globalPercent),
+        KEY_SENSITIVITY to clampSensitivity(st.sensitivity),
+        KEY_DAMPING to clampDamping(st.damping),
+        KEY_STIFFNESS to clampStiffness(st.stiffness),
+        KEY_PAGE_OVERRIDES to buildMap {
+            TouchZonePage.entries.forEach { p -> st.pageOverride(p)?.let { put(p.key, clampPercent(it)) } }
+        },
+    )
+
+    fun applyImportMap(st: TouchZoneStorage, data: Map<String, Any?>) {
+        (data[KEY_GLOBAL_PERCENT] as? Number)?.let { st.globalPercent = clampPercent(it.toInt()) }
+        (data[KEY_SENSITIVITY] as? Number)?.let { st.sensitivity = clampSensitivity(it.toInt()) }
+        (data[KEY_DAMPING] as? Number)?.let { st.damping = clampDamping(it.toFloat()) }
+        (data[KEY_STIFFNESS] as? Number)?.let { st.stiffness = clampStiffness(it.toFloat()) }
+        val pages = data[KEY_PAGE_OVERRIDES] as? Map<*, *> ?: return
+        TouchZonePage.entries.forEach { p ->
+            (pages[p.key] as? Number)?.let { st.setPageOverride(p, clampPercent(it.toInt())) } ?: st.clearPageOverride(p)
+        }
+    }
+}
+
+class PrefsTouchZoneStorage(
+    private val prefs: SharedPreferences,
+) : TouchZoneStorage {
+    private val cfg = TouchZoneConfig
+
+    override var globalPercent: Int
+        get() = cfg.clampPercent(prefs.getInt(cfg.KEY_GLOBAL_PERCENT, 30))
+        set(v) = prefs.edit { putInt(cfg.KEY_GLOBAL_PERCENT, cfg.clampPercent(v)) }
+
+    override var sensitivity: Int
+        get() = cfg.clampSensitivity(prefs.getInt(cfg.KEY_SENSITIVITY, 50))
+        set(v) = prefs.edit { putInt(cfg.KEY_SENSITIVITY, cfg.clampSensitivity(v)) }
+
+    override var damping: Float
+        get() = cfg.clampDamping(prefs.getFloat(cfg.KEY_DAMPING, 0.88f))
+        set(v) = prefs.edit { putFloat(cfg.KEY_DAMPING, cfg.clampDamping(v)) }
+
+    override var stiffness: Float
+        get() = cfg.clampStiffness(prefs.getFloat(cfg.KEY_STIFFNESS, 7.1f))
+        set(v) = prefs.edit { putFloat(cfg.KEY_STIFFNESS, cfg.clampStiffness(v)) }
+
+    override fun pageOverride(page: TouchZonePage): Int? =
+        cfg.pagePrefKey(page).let { k -> if (prefs.contains(k)) cfg.clampPercent(prefs.getInt(k, globalPercent)) else null }
+
+    override fun setPageOverride(page: TouchZonePage, percent: Int) =
+        prefs.edit { putInt(cfg.pagePrefKey(page), cfg.clampPercent(percent)) }
+
+    override fun clearPageOverride(page: TouchZonePage) =
+        prefs.edit { remove(cfg.pagePrefKey(page)) }
+}

@@ -45,8 +45,8 @@ class DrawerMotionController(
         var position = 0f
         var velocity = 0f
         var target = 0f
-        var omega = 25f
-        var zeta = .89f
+        var omega = TouchZoneConfig.DEFAULT_STIFFNESS
+        var zeta = TouchZoneConfig.DEFAULT_DAMPING
 
         fun step(seconds: Float): Boolean {
             val dt = max(.004f, min(.35f, seconds))
@@ -81,22 +81,16 @@ class DrawerMotionController(
             limit: Float,
             width: Float,
             density: Float,
+            viewportWidth: Float = width,
         ) {
             fraction = if (limit <= 0) 0f else clamp(progress / limit, 0f, 1f)
+            val r = if (viewportWidth > 0f) clamp(width / viewportWidth, 0f, 1f) else 1f
             pageX = if (mode == DrawerMode.OVERLAY) 0f else width * progress
-            pageScale =
-                1 - fraction *
-                (
-                    if (mode == DrawerMode.FULL_PAGE) {
-                        .028f
-                    } else {
-                        .14f
-                    }
-                )
+            pageScale = 1f - .14f * r * fraction
             menuX = -width * (1 - progress)
             menuY = 0f
             menuScale = 1f
-            shade = .56f * fraction
+            shade = .25f * fraction
             if (mode == DrawerMode.PUSH) {
                 menuX = -12 * density * (1 - fraction)
                 menuY = 10 * density * (1 - fraction)
@@ -114,6 +108,7 @@ class DrawerMotionController(
     private val positions = FloatArray(18)
     private var width = 1f
     private var limit = 1f
+    private var sensitivity = TouchZoneConfig.DEFAULT_SENSITIVITY
     private var downX = 0f
     private var downY = 0f
     private var rawStart = 0f
@@ -158,6 +153,18 @@ class DrawerMotionController(
     ) {
         this.width = max(1f, width)
         this.limit = clamp(limit, 0f, 1f)
+    }
+
+    fun configureFeel(
+        sensitivity: Int,
+        damping: Float,
+        stiffness: Float,
+    ) {
+        this.sensitivity = TouchZoneConfig.clampSensitivity(sensitivity)
+        if (!preview) {
+            spring.zeta = TouchZoneConfig.clampDamping(damping)
+            spring.omega = TouchZoneConfig.clampStiffness(stiffness)
+        }
     }
 
     fun configurePreview(
@@ -332,20 +339,20 @@ class DrawerMotionController(
         val x = event.getX(index)
         val dx = (x - downX) * dir
         val dy = event.getY(index) - downY
-        if (eligible && !dragging && abs(dy) > (if (preview) 10 * density else slop) &&
-            abs(dy) > abs(dx) * (if (preview) 1.13f else 1.1f)
-        ) {
-            eligible = false
-            if (heldAnimation) settle(downTarget, downVelocity, null)
-        }
-        if (action == MotionEvent.ACTION_MOVE && eligible && !dragging &&
-            abs(dx) > (if (preview) 5 * density else slop) && abs(dx) > abs(dy) * (if (preview) 1.1f else 1.3f) &&
-            (preview || spring.position > 0 || dx > 0)
-        ) {
-            dragging = true
-            heldAnimation = false
-            listener.onDragStart()
-            view.parent?.requestDisallowInterceptTouchEvent(true)
+        val th = if (preview) 5 * density else slop
+        if (eligible && !dragging && (abs(dx) > th || abs(dy) > th)) {
+            if (abs(dy) >= abs(dx)) {
+                eligible = false
+                if (heldAnimation) settle(downTarget, downVelocity, null)
+            } else if (action == MotionEvent.ACTION_MOVE && (preview || (open && dx < 0) || (!open && dx > 0))) {
+                dragging = true
+                heldAnimation = false
+                listener.onDragStart()
+                view.parent?.requestDisallowInterceptTouchEvent(true)
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                eligible = false
+                if (heldAnimation) settle(downTarget, downVelocity, null)
+            }
         }
         if (dragging) {
             spring.position = rubber(rawStart + dx / width, limit, stretch, coefficient)
@@ -357,17 +364,28 @@ class DrawerMotionController(
         if (action == MotionEvent.ACTION_UP) {
             if (dragging) {
                 val fingerVelocity = velocity(fingers)
+                val posLine = limit * TouchZoneConfig.positionThresholdFraction(sensitivity)
+                val velLine = TouchZoneConfig.velocityThresholdDp(sensitivity) * density
                 val target =
-                    if (abs(fingerVelocity) > (if (preview) 320 else 350) * density &&
-                        abs(dx) > (if (preview) 7 else 12) * density
-                    ) {
-                        fingerVelocity > 0
-                    } else if (preview && abs(dx) > 24 * density) {
-                        dx > 0
+                    if (preview) {
+                        if (abs(fingerVelocity) > 320 * density && abs(dx) > 7 * density) fingerVelocity > 0
+                        else if (abs(dx) > 24 * density) dx > 0
+                        else spring.position > limit * .5f
+                    } else if (!open) {
+                        (fingerVelocity >= velLine && dx > 0) || spring.position >= posLine
                     } else {
-                        spring.position > limit * (if (preview) .5f else .46f)
+                        !((-fingerVelocity >= velLine && dx < 0) || (limit - spring.position) >= posLine)
                     }
-                val velocity = spring.velocity
+                val velocity =
+                    if (preview) {
+                        spring.velocity
+                    } else {
+                        clamp(
+                            fingerVelocity * TouchZoneConfig.RELEASE_VELOCITY_FACTOR,
+                            -TouchZoneConfig.MAX_RELEASE_VELOCITY_PX,
+                            TouchZoneConfig.MAX_RELEASE_VELOCITY_PX,
+                        ) / width
+                    }
                 suppressClickUntil = event.eventTime + 320
                 listener.onRelease(target)
                 settle(if (target) limit else 0f, velocity, null)

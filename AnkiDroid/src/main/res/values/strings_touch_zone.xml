@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tz_entry">Touch zone</string>
+    <string name="tz_title">Swipe divider</string>
+    <string name="tz_global">Global swipe zone</string>
+    <string name="tz_off">0% (Off)</string>
+    <string name="tz_sens">Swipe sensitivity</string>
+    <string name="tz_spring">Spring feel</string>
+    <string name="tz_zeta">Damping (ζ)</string>
+    <string name="tz_omega">Stiffness (ω)</string>
+    <string name="tz_test">Drag me, release to test bounce</string>
+    <string name="tz_pages">Per-page override</string>
+    <string name="tz_p_decks">Decks</string>
+    <string name="tz_p_rev">Reviewer</string>
+    <string name="tz_p_brow">Card browser</string>
+    <string name="tz_reset">Follow global</string>
+    <string name="tz_follow">Global (%1$d%%)</string>
+</resources>

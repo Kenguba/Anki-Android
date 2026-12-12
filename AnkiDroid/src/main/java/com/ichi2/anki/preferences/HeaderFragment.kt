@@ -19,6 +19,7 @@ import com.ichi2.anki.account.AccountActivity
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.common.android.AdaptionUtil
 import com.ichi2.anki.compat.CompatHelper
+import com.ichi2.anki.preferences.io.SettingsPortUi
 import com.ichi2.anki.preferences.profiles.SwitchProfilesFragment
 import com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
@@ -33,10 +34,12 @@ class HeaderFragment : SettingsFragment() {
         get() = R.xml.preference_headers
 
     private var highlightedPreferenceKey: String = ""
+    private val settingsPortUi = SettingsPortUi(this)
 
     override fun initSubscreen() {
         requirePreference<HeaderPreference>(R.string.pref_backup_limits_screen_key)
             .title = TR.preferencesBackups()
+        requirePreference<HeaderPreference>(R.string.pref_settings_io_screen_key).setOnPreferenceClickListener { settingsPortUi.openMenu(); true }
 
         requirePreference<HeaderPreference>(R.string.pref_appearance_screen_key)
             .title = TR.preferencesAppearance()

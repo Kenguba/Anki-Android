@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sio_title">设置导入与导出</string>
+    <string name="sio_summary">导出、导入与撤销应用设置</string>
+    <string name="sio_local_exp">导出到本地 JSON</string>
+    <string name="sio_local_imp">从本地 JSON 导入</string>
+    <string name="sio_cloud_exp">备份到云端</string>
+    <string name="sio_cloud_imp">从云端导入</string>
+    <string name="sio_undo">撤销上次变更（%1$d）</string>
+    <string name="sio_redo">重做变更（%1$d）</string>
+    <string name="sio_preview_title">确认导入设置</string>
+    <string name="sio_preview_msg">变更 %1$d 项；忽略未知 %2$d 项；剥离敏感 %3$d 项</string>
+    <string name="sio_export_ok">已导出 %1$d 项（剥离 %2$d 项）</string>
+    <string name="sio_import_ok">已应用 %1$d 项设置</string>
+    <string name="sio_invalid">导入拒收：%1$s</string>
+    <string name="sio_undo_ok">已撤销至上一版设置</string>
+    <string name="sio_redo_ok">已重做设置变更</string>
+    <string name="sio_no_hist">暂无历史记录</string>
+    <string name="sio_io_err">文件读写失败</string>
+    <string name="sio_cloud_na">尚未配置云端载体</string>
+</resources>

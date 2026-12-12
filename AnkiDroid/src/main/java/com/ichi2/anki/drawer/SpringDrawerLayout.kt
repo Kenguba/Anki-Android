@@ -107,6 +107,11 @@ class SpringDrawerLayout : FrameLayout {
     var drawerListener: DrawerListener? = null
     var animationEnabled = true
     var fullScreenSwipe = false
+    var touchZonePercent: Int = TouchZoneConfig.DEFAULT_ZONE_PERCENT
+        set(value) {
+            field = TouchZoneConfig.clampPercent(value)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLaidOut) updateGestureExclusion()
+        }
     var swipeEnabled = true
         set(value) {
             field = value
@@ -194,7 +199,7 @@ class SpringDrawerLayout : FrameLayout {
         val stroke = if (hostBgActive && pageBorder != 0) max(1, (resources.displayMetrics.density + 0.5f).toInt()) else 0
         contentPageBg.setStroke(stroke, pageBorder)
         if (hostBgActive) setBackgroundColor(surfaceDim)
-        val primaryRgb = primary and 0x00FFFFFF
+        val primaryRgb = TouchZoneConfig.ACCENT_BLUE and 0x00FFFFFF
         glowDrawable.colors = intArrayOf(GLOW_MAX_ALPHA or primaryRgb, primaryRgb)
         if (isEink) {
             seamDrawable.setColor(einkStroke)
@@ -212,6 +217,16 @@ class SpringDrawerLayout : FrameLayout {
         lastSeamRtl = null
         lastSeamRadius = -1f
         applyProgress(motion.progress(), notify = false)
+    }
+
+    fun configureTouchZone(
+        zonePercent: Int,
+        sensitivity: Int,
+        damping: Float,
+        stiffness: Float,
+    ) {
+        touchZonePercent = zonePercent
+        motion.configureFeel(sensitivity, damping, stiffness)
     }
 
     fun configureDrawer(
@@ -259,7 +274,7 @@ class SpringDrawerLayout : FrameLayout {
         val dp = resources.displayMetrics.density
         val drawerW = drawer.width.takeIf { it > 0 } ?: drawer.layoutParams.width.coerceAtLeast(0)
         val limit = if (notify) motion.limit() else 1f
-        geometry.update(mode, progress, limit, drawerW.toFloat(), dp)
+        geometry.update(mode, progress, limit, drawerW.toFloat(), dp, width.toFloat())
 
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         val sign = if (rtl) -1f else 1f
@@ -395,11 +410,11 @@ class SpringDrawerLayout : FrameLayout {
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun updateGestureExclusion() {
-        if (!swipeEnabled || width <= 0 || height <= 0) {
+        if (!swipeEnabled || touchZonePercent <= 0 || width <= 0 || height <= 0) {
             systemGestureExclusionRects = emptyList()
             return
         }
-        val zonePx = (PULL_ZONE_DP * resources.displayMetrics.density + 0.5f).toInt()
+        val zonePx = (width * touchZonePercent / 100f + 0.5f).toInt().coerceAtLeast(1)
         if (layoutDirection == LAYOUT_DIRECTION_RTL) {
             exclusionZone.set(width - zonePx, 0, width, height)
         } else {
@@ -458,15 +473,21 @@ class SpringDrawerLayout : FrameLayout {
 
     private fun canSwipe(e: MotionEvent): Boolean {
         if (!swipeEnabled || width <= 0 || e.y >= height - bottomInset) return false
-        val dp = resources.displayMetrics.density
-        val minEdge = 24f * dp
-        val pad = 8f * dp
-        if (motion.progress() > 0f || fullScreenSwipe) {
-            return e.x > max(minEdge, gestureLeft + pad) && e.x < width - max(minEdge, gestureRight + pad)
-        }
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        val zone = max(PULL_ZONE_DP * dp, (if (rtl) gestureRight else gestureLeft) + minEdge)
-        return if (rtl) e.x >= width - zone else e.x <= zone
+        val guard = TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX
+        if (motion.progress() > 0f) {
+            val dw = drawerView?.width?.takeIf { it > 0 }?.toFloat() ?: width.toFloat()
+            val onDrawer = if (rtl) e.x >= width - dw else e.x <= dw
+            return onDrawer && e.x > max(guard, gestureLeft.toFloat()) && e.x < width - max(guard, gestureRight.toFloat())
+        }
+        if (touchZonePercent <= 0) return false
+        val zone = if (fullScreenSwipe) width.toFloat() else width * touchZonePercent / 100f
+        if (rtl) {
+            if (gestureRight > 0 && e.x > width - guard) return false
+            return e.x >= width - zone
+        }
+        if (gestureLeft > 0 && e.x < guard) return false
+        return e.x <= zone
     }
 
     override fun onSizeChanged(

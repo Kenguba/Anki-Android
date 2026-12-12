@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_settings_io_screen_key" translatable="false">settingsIoScreen</string>
+    <string name="sio_title">Settings import &amp; export</string>
+    <string name="sio_summary">Export, import, and undo app preferences</string>
+    <string name="sio_local_exp">Export to local JSON</string>
+    <string name="sio_local_imp">Import from local JSON</string>
+    <string name="sio_cloud_exp">Back up to cloud</string>
+    <string name="sio_cloud_imp">Import from cloud</string>
+    <string name="sio_undo">Undo last change (%1$d)</string>
+    <string name="sio_redo">Redo change (%1$d)</string>
+    <string name="sio_preview_title">Confirm import</string>
+    <string name="sio_preview_msg">Changes: %1$d; unknown: %2$d; stripped: %3$d</string>
+    <string name="sio_export_ok">Exported %1$d (%2$d stripped)</string>
+    <string name="sio_import_ok">Applied %1$d settings</string>
+    <string name="sio_invalid">Import rejected: %1$s</string>
+    <string name="sio_undo_ok">Previous settings restored</string>
+    <string name="sio_redo_ok">Settings reapplied</string>
+    <string name="sio_no_hist">No history available</string>
+    <string name="sio_io_err">File access failed</string>
+    <string name="sio_cloud_na">Cloud carrier not configured</string>
+</resources>

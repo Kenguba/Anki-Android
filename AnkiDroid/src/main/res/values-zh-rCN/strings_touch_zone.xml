@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tz_entry">触控热区</string>
+    <string name="tz_title">滑动分界线</string>
+    <string name="tz_global">全局热区比例</string>
+    <string name="tz_off">0%（关闭）</string>
+    <string name="tz_sens">滑动灵敏度</string>
+    <string name="tz_spring">弹簧手感</string>
+    <string name="tz_zeta">阻尼比 (ζ)</string>
+    <string name="tz_omega">弹力 (ω)</string>
+    <string name="tz_test">拖开我，松手看回弹</string>
+    <string name="tz_pages">单页独立覆盖</string>
+    <string name="tz_p_decks">牌组列表</string>
+    <string name="tz_p_rev">复习页</string>
+    <string name="tz_p_brow">卡片浏览页</string>
+    <string name="tz_reset">恢复跟随全局</string>
+    <string name="tz_follow">跟随全局（%1$d%%）</string>
+</resources>
