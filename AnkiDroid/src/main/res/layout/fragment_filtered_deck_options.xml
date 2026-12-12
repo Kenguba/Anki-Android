@@ -88,6 +88,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="text"
+                    android:imeOptions="actionNext"
+                    android:importantForAutofill="no"
                     tools:text="Filtered deck 10:10"/>
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -124,6 +126,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
+                        android:imeOptions="actionNext"
+                        android:importantForAutofill="no"
                         tools:text="flag:1"
                         />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -142,6 +146,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
                     tools:text="100"
                     />
             </com.google.android.material.textfield.TextInputLayout>
@@ -195,6 +201,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
+                        android:imeOptions="actionNext"
+                        android:importantForAutofill="no"
                         tools:text="flag:5"
                         />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -214,6 +222,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
                     tools:text="20"
                     />
             </com.google.android.material.textfield.TextInputLayout>
@@ -271,6 +281,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
+                    android:imeOptions="actionNext"
+                    android:importantForAutofill="no"
                     tools:text="60"
                     tools:visibility="visible"
                     />
@@ -292,6 +304,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
+                    android:imeOptions="actionNext"
+                    android:importantForAutofill="no"
                     tools:text="600"
                     />
             </com.google.android.material.textfield.TextInputLayout>
@@ -311,6 +325,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
                     tools:text="0"
                     />
             </com.google.android.material.textfield.TextInputLayout>

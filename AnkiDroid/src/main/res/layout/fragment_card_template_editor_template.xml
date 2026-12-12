@@ -30,6 +30,8 @@
                 android:layout_gravity="top"
                 android:gravity="top"
                 android:inputType="textMultiLine"
+                android:imeOptions="flagNoEnterAction"
+                android:importantForAutofill="no"
                 android:fontFamily="monospace"
                 tools:text="{{Front}}"/>
         </LinearLayout>

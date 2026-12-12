@@ -23,7 +23,9 @@
             android:gravity="top"
             android:hint="@string/feedback_default_text"
             android:minLines="2"
-            android:inputType="text|textMultiLine" />
+            android:inputType="text|textMultiLine"
+            android:imeOptions="flagNoEnterAction"
+            android:importantForAutofill="no" />
     </ScrollView>
 
     <CheckBox

@@ -41,6 +41,8 @@
             android:drawablePadding="8dp"
             android:singleLine="true"
             android:inputType="number"
+            android:imeOptions="actionNext"
+            android:importantForAutofill="no"
             android:text="0"
             android:maxLines="1"
             tools:ignore="HardcodedText" />
@@ -66,6 +68,8 @@
             android:drawablePadding="8dp"
             android:singleLine="true"
             android:inputType="number"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
             android:text="1"
             android:maxLines="1"
             tools:ignore="HardcodedText" />

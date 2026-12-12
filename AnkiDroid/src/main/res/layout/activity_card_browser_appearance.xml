@@ -58,7 +58,9 @@
                     android:layout_height="wrap_content"
                     android:gravity="start|top"
                     android:lines="3"
-                    android:inputType="textNoSuggestions|textMultiLine" />
+                    android:inputType="textNoSuggestions|textMultiLine"
+                    android:imeOptions="flagNoEnterAction"
+                    android:importantForAutofill="no" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -75,6 +77,8 @@
                     android:gravity="start|top"
                     android:lines="3"
                     android:inputType="textNoSuggestions|textMultiLine"
+                    android:imeOptions="flagNoEnterAction"
+                    android:importantForAutofill="no"
                     />
             </com.google.android.material.textfield.TextInputLayout>
 

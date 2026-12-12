@@ -16,6 +16,9 @@
             android:id="@android:id/edit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:inputType="text"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
             android:minHeight="56dp"
             android:padding="12dp" />
 

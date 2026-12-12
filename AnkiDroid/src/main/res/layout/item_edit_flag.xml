@@ -51,7 +51,10 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/flag_name_edit_text"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"/>
 
         </com.google.android.material.textfield.TextInputLayout>
 

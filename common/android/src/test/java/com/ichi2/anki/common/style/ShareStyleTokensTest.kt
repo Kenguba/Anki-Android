@@ -10,11 +10,13 @@ import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.os.Build
+import android.util.TypedValue
 import android.view.RoundedCorner
 import android.view.WindowInsets
 import android.view.animation.PathInterpolator
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.shape.MaterialShapeDrawable
+import com.ichi2.anki.common.android.R
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.settings.enums.Theme
@@ -28,6 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import com.google.android.material.R as MaterialR
 
 @RunWith(RobolectricTestRunner::class)
 class ShareStyleTokensTest {
@@ -64,6 +67,18 @@ class ShareStyleTokensTest {
         assertEquals(0f, ez.getInterpolation(0f))
         assertEquals(1f, ez.getInterpolation(1f))
         assertTrue(ez.getInterpolation(0.5f) > 0.5f)
+    }
+
+    @Test
+    fun `xml dimen tokens match ShareStyleTokens Kotlin constants`() {
+        val res = appContext.resources
+        val density = res.displayMetrics.density
+        assertEquals(ShareStyleTokens.PD_16 * density, res.getDimension(R.dimen.share_style_pd16))
+        assertEquals(ShareStyleTokens.SP_6 * density, res.getDimension(R.dimen.share_style_sp6))
+        assertEquals(ShareStyleTokens.RD_16 * density, res.getDimension(R.dimen.share_style_rd16))
+        val bd05Dimen = res.getDimension(R.dimen.share_style_bd05)
+        assertEquals(0.5f * density, bd05Dimen)
+        assertEquals(ShareStyleTokens.bd05Px(appContext), bd05Dimen.toInt().coerceAtLeast(1))
     }
 
     @Test
@@ -192,6 +207,20 @@ class ShareStyleTokensTest {
         for (theme in DayTheme.entries + NightTheme.entries) {
             val soft = ShareStyleTokens.clPriSoft(themed(theme))
             assertEquals(0xFF, soft ushr 24, "${theme.name}: clPriSoft must be opaque")
+        }
+    }
+
+    @Test
+    fun `clLn resolves to a non-transparent color across all six themes`() {
+        for (theme in DayTheme.entries + NightTheme.entries) {
+            val ctx = themed(theme)
+            val resolved = TypedValue()
+            assertTrue(
+                ctx.theme.resolveAttribute(MaterialR.attr.colorOutlineVariant, resolved, true),
+                "${theme.name}: colorOutlineVariant must be defined",
+            )
+            val line = ShareStyleTokens.clLn(ctx)
+            assertTrue(Color.alpha(line) > 0, "${theme.name}: clLn must be non-transparent")
         }
     }
 }
