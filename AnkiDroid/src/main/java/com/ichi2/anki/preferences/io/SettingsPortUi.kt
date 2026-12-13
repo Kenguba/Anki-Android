@@ -153,7 +153,7 @@ class SettingsPortUi(private val host: Fragment) {
         }
     }
 
-    private fun exp(r: Result<ExportReport>, err: Int) = r.fold({ msg(T.sio_export_ok, it.exportedCount, it.strippedCount) }, { msg(err) })
+    private fun exp(r: Result<ExportResult>, err: Int) = r.fold({ msg(T.sio_export_ok, it.exportedCount, it.strippedCount) }, { msg(err) })
 
     private fun io(fn: suspend () -> Unit) = host.viewLifecycleOwner.lifecycleScope.launch { fn() }
 
