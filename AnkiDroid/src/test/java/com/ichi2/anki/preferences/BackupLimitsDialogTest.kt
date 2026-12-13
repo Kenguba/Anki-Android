@@ -91,7 +91,7 @@ class BackupLimitsDialogTest : RobolectricTest() {
         cls: Class<T>,
         out: MutableList<T>,
     ) {
-        if (cls.isInstance(v)) out.add(cls.cast(v))
+        if (cls.isInstance(v)) out.add(cls.cast(v)!!)
         if (v is ViewGroup) {
             for (i in 0 until v.childCount) walk(v.getChildAt(i), cls, out)
         }
