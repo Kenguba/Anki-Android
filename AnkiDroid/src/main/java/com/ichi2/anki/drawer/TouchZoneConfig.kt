@@ -6,7 +6,6 @@ import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.ichi2.anki.R
-import kotlin.math.pow
 
 enum class TouchZonePage(
     val key: String,
@@ -38,7 +37,7 @@ object TouchZoneConfig {
     const val DEFAULT_DAMPING = 0.88f
     const val DEFAULT_STIFFNESS = 7.1f
     const val ACCENT_BLUE = 0xFF006BFF.toInt()
-    const val PREDICTIVE_BACK_GUARD_PX = 32f
+    const val PREDICTIVE_BACK_GUARD_PX = 16f
     const val RELEASE_VELOCITY_FACTOR = 0.2f
     const val MAX_RELEASE_VELOCITY_PX = 1000f
     const val PREF_GLOBAL_PERCENT = "swipe_zone_global"
@@ -55,11 +54,11 @@ object TouchZoneConfig {
 
     fun clampStiffness(v: Float) = if (v.isFinite()) v.coerceIn(3.0f, 14.0f) else DEFAULT_STIFFNESS
 
-    private fun scale(s: Int) = 2.0.pow((DEFAULT_SENSITIVITY - clampSensitivity(s)) / 50.0).toFloat()
+    fun positionThresholdFraction(s: Int) =
+        clampSensitivity(s).let { if (it <= 50) 0.5f - 0.0088f * it else 0.06f - 0.0006f * (it - 50) }
 
-    fun positionThresholdFraction(s: Int) = 0.06f * scale(s)
-
-    fun velocityThresholdDp(s: Int) = 60f * scale(s)
+    fun velocityThresholdDp(s: Int) =
+        clampSensitivity(s).let { if (it <= 50) 500f - 8.8f * it else 60f - 0.6f * (it - 50) }
 
     fun pagePrefKey(p: TouchZonePage) = "swipe_zone_page_${p.key}"
 

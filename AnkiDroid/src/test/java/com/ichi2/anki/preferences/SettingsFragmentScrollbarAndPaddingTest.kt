@@ -38,6 +38,7 @@ class SettingsFragmentScrollbarAndPaddingTest : RobolectricTest() {
                     assertFalse(listView.clipToPadding)
                     assertTrue(listView.layoutManager?.canScrollVertically() == true)
                     assertEquals(expectedBase, listView.paddingBottom)
+                    assertEquals(1, (0 until listView.itemDecorationCount).count { listView.getItemDecorationAt(it) is SettingsGroupedCardDecoration })
 
                     val navInsets =
                         WindowInsetsCompat
@@ -64,6 +65,7 @@ class SettingsFragmentScrollbarAndPaddingTest : RobolectricTest() {
                     ViewCompat.dispatchApplyWindowInsets(fragment.requireView(), zeroInsets)
                     assertEquals(expectedBase, listView.paddingBottom)
                 }
+                SettingsGroupedCardDecoration(activity).let { assertEquals(56.dp.toPx(activity) to 16.dp.toPx(activity), it.dividerInset(true) to it.dividerInset(false)) }
             }
         }
     }

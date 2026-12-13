@@ -93,6 +93,9 @@ abstract class SettingsFragment :
             clipToPadding = false
             updatePadding(bottom = bottomSafePaddingPx)
         }
+        setDivider(null)
+        setDividerHeight(0)
+        listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext()))
 
         ViewGroupCompat.installCompatInsetsDispatch(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->

@@ -55,7 +55,8 @@ object DrawerPalette {
             STAGE -> MaterialColors.getColor(context, MaterialR.attr.colorSurfaceContainer, light)
             RIM -> MaterialColors.getColor(context, MaterialR.attr.colorSurfaceDim, light)
             ACCENT_PALE -> MaterialColors.getColor(context, MaterialR.attr.colorSurfaceContainerHigh, light)
-            PAPER, PAGE -> MaterialColors.getColor(context, MaterialR.attr.colorSurface, light)
+            PAGE -> MaterialColors.getColor(context, android.R.attr.colorBackground, light)
+            PAPER -> MaterialColors.getColor(context, MaterialR.attr.colorSurface, light)
             ACCENT_INK -> MaterialColors.getColor(context, MaterialR.attr.colorOnPrimary, light)
             else -> light
         }

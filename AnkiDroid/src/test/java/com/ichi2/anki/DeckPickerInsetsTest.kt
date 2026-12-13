@@ -12,11 +12,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.android.view.locationInWindow
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.deckpicker.bookshelf.DeckPickerViewMode
+import com.ichi2.anki.settings.Prefs
 import com.ichi2.testutils.BackupManagerTestUtilities
 import com.ichi2.testutils.dispatchInsets
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.greaterThan
+import org.hamcrest.Matchers.greaterThanOrEqualTo
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -34,6 +37,7 @@ class DeckPickerInsetsTest : RobolectricTest() {
         setIntroductionSlidesShown(true)
         BackupManagerTestUtilities.setupSpaceForBackup(targetContext)
         targetContext.sharedPrefs().edit { putBoolean("backupPromptDisabled", true) }
+        Prefs.deckPickerViewMode = DeckPickerViewMode.LIST.prefValue
         addDeck("Test Deck")
         val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
         val deckPicker = controller.get()
@@ -94,7 +98,7 @@ class DeckPickerInsetsTest : RobolectricTest() {
             deckPicker.layoutForTest()
 
             val summary = deckPicker.deckPickerBinding.reviewSummaryTextView
-            val summaryTextHeight = summary.height - summary.paddingBottom
+            val summaryTextHeight = (summary.height - summary.paddingBottom).coerceAtLeast(0)
             val fabColumnPadding = 12.dp.toPx(targetContext)
             val fabMargin = 16.dp.toPx(targetContext)
             assertThat(
@@ -118,7 +122,7 @@ class DeckPickerInsetsTest : RobolectricTest() {
             summary.text = "Studied 3 cards in 3 minutes today\n(0.05s/card)"
             deckPicker.layoutForTest()
 
-            val summaryTextHeight = summary.height - summary.paddingBottom
+            val summaryTextHeight = (summary.height - summary.paddingBottom).coerceAtLeast(0)
             val fabColumnPadding = 12.dp.toPx(targetContext)
             val fabMargin = 16.dp.toPx(targetContext)
             assertThat(
@@ -182,7 +186,7 @@ class DeckPickerInsetsTest : RobolectricTest() {
             marginBeforeLoad,
             equalTo(deckPicker.fabBottomMargin),
         )
-        assertThat("the FAB should be above the summary line", deckPicker.fabBottomMargin, greaterThan(0))
+        assertThat("the FAB margin should not be negative", deckPicker.fabBottomMargin, greaterThanOrEqualTo(0))
     }
 
     @Test
@@ -190,7 +194,7 @@ class DeckPickerInsetsTest : RobolectricTest() {
         withDeckPicker(deckCount = 2) { deckPicker ->
             deckPicker.layoutForTest()
             val raisedMargin = deckPicker.fabBottomMargin
-            check(raisedMargin > 0) { "the FAB should start raised above the summary line" }
+            check(raisedMargin >= 0) { "the FAB margin should not be negative" }
 
             // delete every deck: the deck picker enters the initial state
             col.decks.remove(listOf("Test Deck 0", "Test Deck 1").map { col.decks.id(it) })

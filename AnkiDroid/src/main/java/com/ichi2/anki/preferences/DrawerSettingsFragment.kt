@@ -202,6 +202,7 @@ class DrawerSettingsFragment : Fragment() {
             slider.cancel()
             val intent =
                 Intent(requireContext(), DeckPicker::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     .putExtra(NavigationDrawerActivity.EXTRA_EXPERIENCE_DRAWER, true)
             startActivity(intent)
         }
@@ -371,14 +372,20 @@ class DrawerSettingsFragment : Fragment() {
         private var startY = 0f
         private var thumb = false
         private var adjusting = false
-        private val wakeAdjust = Runnable {
-            if (pointer >= 0 && thumb && !adjusting) {
-                adjusting = true
-                parent?.requestDisallowInterceptTouchEvent(true)
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                invalidate()
+        private var dragged = false
+        private val wakeAdjust =
+            Runnable {
+                if (pointer >= 0 && thumb && !adjusting) {
+                    adjusting = true
+                    dragged = false
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    preview.show(selected, value, false)
+                    preview.seek(value)
+                    waterfall.pause()
+                    invalidate()
+                }
             }
-        }
 
         init {
             isFocusable = true
@@ -447,6 +454,7 @@ class DrawerSettingsFragment : Fragment() {
                 pointer = e.getPointerId(0)
                 startX = e.x
                 startY = e.y
+                dragged = false
                 thumb = kotlin.math.abs(startX - thumbX()) <= dp(20)
                 preview.pause()
                 waterfall.pause()
@@ -477,12 +485,17 @@ class DrawerSettingsFragment : Fragment() {
                         thumb = false
                     }
                 }
-                update(x, adjusting)
+                if (!adjusting) {
+                    update(x, false)
+                } else if (dragged || kotlin.math.abs(x - startX) > dp(4)) {
+                    dragged = true
+                    update(x, true)
+                }
             } else if (action == MotionEvent.ACTION_UP) {
                 removeCallbacks(wakeAdjust)
                 if (thumb && !adjusting && e.eventTime - e.downTime >= LONG_PRESS_MS) wakeAdjust.run()
                 if (adjusting) {
-                    update(e.getX(index), true)
+                    if (dragged) update(e.getX(index), true)
                     Prefs.setDrawerRatio(selected, value)
                     thumbnails[selected.ordinal]?.show(selected, value, false)
                     refresh()
@@ -504,6 +517,7 @@ class DrawerSettingsFragment : Fragment() {
         fun cancel() {
             removeCallbacks(wakeAdjust)
             adjusting = false
+            dragged = false
             if (pointer >= 0) {
                 value = Prefs.drawerRatio(selected)
                 preview.show(selected, value, false)

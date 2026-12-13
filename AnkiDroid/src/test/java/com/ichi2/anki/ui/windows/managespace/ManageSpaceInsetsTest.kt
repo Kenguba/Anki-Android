@@ -33,7 +33,7 @@ class ManageSpaceInsetsTest : RobolectricTest() {
         withManageSpace { activity ->
             activity.dispatchInsets(navBarBottom = 48.dp)
 
-            assertThat(activity.preferenceList.paddingBottom, equalTo(48.dp.toPx(targetContext)))
+            assertThat(activity.preferenceList.paddingBottom, equalTo(48.dp.toPx(targetContext) * 2))
         }
 
     @Test
@@ -41,7 +41,7 @@ class ManageSpaceInsetsTest : RobolectricTest() {
         withManageSpace { activity ->
             activity.dispatchInsets(navBarRight = 48.dp, bottomCornerRadius = 34.dp)
 
-            assertThat(activity.preferenceList.paddingBottom, equalTo(0))
+            assertThat(activity.preferenceList.paddingBottom, equalTo(48.dp.toPx(targetContext)))
         }
 
     private val ManageSpaceActivity.manageSpaceFragment: ManageSpaceFragment

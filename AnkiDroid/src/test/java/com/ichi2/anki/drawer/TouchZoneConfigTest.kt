@@ -64,7 +64,7 @@ class TouchZoneConfigTest {
         assertEquals(0.88f, TouchZoneConfig.DEFAULT_DAMPING, 0.0001f)
         assertEquals(7.1f, TouchZoneConfig.DEFAULT_STIFFNESS, 0.0001f)
         assertEquals(0xFF006BFF.toInt(), TouchZoneConfig.ACCENT_BLUE)
-        assertEquals(32f, TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX, 0.0001f)
+        assertEquals(16f, TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX, 0.0001f)
         assertEquals(0.2f, TouchZoneConfig.RELEASE_VELOCITY_FACTOR, 0.0001f)
         assertEquals(1000f, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX, 0.0001f)
         assertEquals(
@@ -81,8 +81,8 @@ class TouchZoneConfigTest {
         assertEquals(0.03f, TouchZoneConfig.positionThresholdFraction(100), 0.0001f)
         assertEquals(30f, TouchZoneConfig.velocityThresholdDp(100), 0.01f)
 
-        assertEquals(0.12f, TouchZoneConfig.positionThresholdFraction(0), 0.0001f)
-        assertEquals(120f, TouchZoneConfig.velocityThresholdDp(0), 0.01f)
+        assertEquals(0.5f, TouchZoneConfig.positionThresholdFraction(0), 0.0001f)
+        assertEquals(500f, TouchZoneConfig.velocityThresholdDp(0), 0.01f)
 
         var prevPos = Float.MAX_VALUE
         var prevVel = Float.MAX_VALUE

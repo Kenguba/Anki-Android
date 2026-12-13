@@ -745,6 +745,8 @@ open class DeckPicker :
         GradientDrawable().apply {
             setColor(color)
             cornerRadius = radiusDp * resources.displayMetrics.density
+            val sw = ShareStyleTokens.widgetStrokeWidthPx(this@DeckPicker)
+            if (sw > 0) setStroke(sw, ShareStyleTokens.widgetStrokeColor(this@DeckPicker))
         }
 
     private fun setupBookshelf() {
@@ -770,13 +772,19 @@ open class DeckPicker :
             adapter = shelfAdapter
             setHasFixedSize(true)
         }
+        val pillColor = ShareStyleTokens.clCard2(this)
+        val textColor = ShareStyleTokens.clTx(this)
+        val mutedColor = ShareStyleTokens.clTx2(this)
         b.bookshelfSearchInput.apply {
-            background = pillBg(if (night) 0xFF2C2C2E.toInt() else 0x14767680, 10f)
-            setTextColor(if (night) -1 else 0xFF1C1C1E.toInt())
-            setHintTextColor(BookshelfAdapter.COLOR_MUTED)
-            doAfterTextChanged { viewModel.updateDeckFilter(it?.toString().orEmpty()) }
+            background = pillBg(pillColor, 10f)
+            setTextColor(textColor)
+            setHintTextColor(mutedColor)
+            doAfterTextChanged {
+                val query = it?.toString().orEmpty()
+                if (hasFocus() || query.isNotEmpty()) viewModel.updateDeckFilter(query)
+            }
         }
-        b.viewModeSwitch.background = pillBg(if (night) 0xFF2C2C2E.toInt() else 0x1F767680, 8f)
+        b.viewModeSwitch.background = pillBg(pillColor, 10f)
         b.modeShelfBtn.setOnClickListener { setViewMode(DeckPickerViewMode.SHELF, true) }
         b.modeListBtn.setOnClickListener { setViewMode(DeckPickerViewMode.LIST, true) }
         setViewMode(DeckPickerViewMode.fromPref(Prefs.deckPickerViewMode), false)
@@ -786,16 +794,20 @@ open class DeckPicker :
         val b = deckPickerBinding
         viewMode = mode
         Prefs.deckPickerViewMode = mode.prefValue
-        val night = Themes.isNightTheme
         val shelf = mode == DeckPickerViewMode.SHELF
         shelfAdapter.cancelPendingTap()
         if (!shelf) bookOverlay.dismiss(true)
-        val activeBg = pillBg(if (night) 0xFF636366.toInt() else -1, 6f)
-        val fg = if (night) -1 else 0xFF1C1C1E.toInt()
+        val activeBg =
+            pillBg(
+                if (Themes.isNightTheme) ShareStyleTokens.clCard3(this) else ShareStyleTokens.clCard(this),
+                ShareStyleTokens.RD_6.toFloat(),
+            )
+        val fg = ShareStyleTokens.clTx(this)
+        val muted = ShareStyleTokens.clTx2(this)
         b.modeShelfBtn.background = if (shelf) activeBg else null
-        b.modeShelfBtn.setTextColor(if (shelf) fg else BookshelfAdapter.COLOR_MUTED)
+        b.modeShelfBtn.setTextColor(if (shelf) fg else muted)
         b.modeListBtn.background = if (!shelf) activeBg else null
-        b.modeListBtn.setTextColor(if (!shelf) fg else BookshelfAdapter.COLOR_MUTED)
+        b.modeListBtn.setTextColor(if (!shelf) fg else muted)
         val show = if (shelf) b.bookshelfRecyclerView else b.decks
         val hide = if (shelf) b.decks else b.bookshelfRecyclerView
         if (!animate || animationDisabled()) {
@@ -846,13 +858,14 @@ open class DeckPicker :
             }
 
         fun setRecyclerViewBottomPaddingAbove(target: View) {
-            val recyclerView = deckPickerBinding.decks
-            if (recyclerView.height == 0 || target.height == 0) return
-            val bottom = recyclerView.locationInWindow().y + recyclerView.height
+            if (target.height == 0) return
             val topOfTarget = (target.layoutParams as? MarginLayoutParams)?.topMargin ?: 0
-            recyclerView.updatePadding(
-                bottom = (bottom - target.locationInWindow().y - topOfTarget).coerceAtLeast(0),
-            )
+            val targetTop = target.locationInWindow().y + topOfTarget
+            for (recyclerView in listOf(deckPickerBinding.decks, deckPickerBinding.bookshelfRecyclerView)) {
+                if (recyclerView.height == 0) continue
+                val bottom = recyclerView.locationInWindow().y + recyclerView.height
+                recyclerView.updatePadding(bottom = (bottom - targetTop).coerceAtLeast(0))
+            }
         }
 
         deckPickerBinding.decksFadeWrapper.setup(window)
@@ -900,7 +913,7 @@ open class DeckPicker :
         }
         deckPickerBinding.reviewSummaryTextView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
             // exclude paddingBottom: it holds the edge-to-edge inset, which is already applied
-            raiseFabAboveSummary(view.height - view.paddingBottom)
+            raiseFabAboveSummary((view.height - view.paddingBottom).coerceAtLeast(0))
         }
         // The summary is hidden until the collection loads.
         // Assume the summary takes up a single line, so it does not 'jump' up on load
@@ -2641,7 +2654,10 @@ open class DeckPicker :
     /**
      * Check if at least one deck is being displayed.
      */
-    fun hasAtLeastOneDeckBeingDisplayed(): Boolean = deckListAdapter.itemCount > 0 && decksLayoutManager.getChildAt(0) != null
+    fun hasAtLeastOneDeckBeingDisplayed(): Boolean =
+        deckListAdapter.itemCount > 0 &&
+            (if (viewMode == DeckPickerViewMode.SHELF) deckPickerBinding.bookshelfRecyclerView.layoutManager else decksLayoutManager)
+                ?.getChildAt(0) != null
 
     private enum class DeckSelectionType {
         /** Show study options if fragmented, otherwise, review  */

@@ -372,12 +372,13 @@ class DrawerPreviewView(
                 limit,
                 travel,
                 this@DrawerPreviewView.density * scale,
+                phone.width(),
             )
             canvas.drawColor(DrawerPalette.color(context, DrawerPalette.STAGE))
             if (mode == DrawerMode.PUSH) drawMenu(canvas)
             drawPage(canvas)
             if (geometry.shade > 0) {
-                paint.color = ((255 * geometry.shade).toInt() shl 24) or 0x020813
+                paint.color = ((255 * geometry.shade).toInt() shl 24) or SpringDrawerLayout.SCRIM_RGB
                 canvas.drawRect(geometry.pageX, 0f, phone.width(), phone.height(), paint)
             }
             if (mode != DrawerMode.PUSH) drawMenu(canvas)
@@ -505,12 +506,10 @@ class DrawerPreviewView(
     }
 
     private fun drawPage(canvas: Canvas) {
-        val shift = geometry.pageX - if (mode == DrawerMode.PUSH) (1 - geometry.pageScale) * phone.width() / 2 else 0f
-        canvas.withTranslation(shift, 0f) {
+        canvas.withTranslation(geometry.pageX, 0f) {
             val density = this@DrawerPreviewView.density
-            val pivotX = if (mode == DrawerMode.FULL_PAGE) 0f else phone.width() / 2
-            canvas.scale(geometry.pageScale, geometry.pageScale, pivotX, phone.height() / 2)
-            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 18 * density * scale * geometry.fraction
+            if (geometry.pageScale != 1f) canvas.scale(geometry.pageScale, geometry.pageScale, phone.width() / 2, phone.height() / 2)
+            val radius = 18 * density * scale * geometry.ratio
             paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
             canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)
             paint.color = DrawerPalette.color(context, DrawerPalette.PAPER)
@@ -560,14 +559,14 @@ class DrawerPreviewView(
             canvas.clipRect(0f, 0f, travel, phone.height())
             paint.color = 0xffffffff.toInt()
             paint.shader = menuGradient
-            val radius = if (mode == DrawerMode.FULL_PAGE) 0f else 8 * density * scale
+            val radius = if (mode == DrawerMode.PUSH) 0f else 8 * density * scale
             canvas.drawRoundRect(0f, 0f, travel, phone.height(), radius, radius, paint)
             paint.shader = null
             if (interactive) {
                 paint.color = DrawerPalette.ink(context, DrawerPalette.INK)
                 paint.textSize = 12 * density
                 paint.typeface = Typeface.DEFAULT_BOLD
-                canvas.drawText("JPDict", 12 * density, 25 * density, paint)
+                canvas.drawText("AnkiDroid", 12 * density, 25 * density, paint)
             }
             val count = if (interactive) 5 else 3
             for (i in 0 until count) {

@@ -31,8 +31,10 @@ class SettingsGroupedCardDecoration(
     private val spBarPx = ShareStyleTokens.SP_BAR.px()
     private val sp4Px = ShareStyleTokens.SP_4.px()
     private val cardRadiusPx = ShareStyleTokens.RD_24.px().toFloat()
-    // Named special #7: 56dp inset aligned to settings text start
-    private val dividerInsetStartPx = 56.px()
+    private val iconInsetPx = 56.px()
+
+    internal fun dividerInset(hasIcon: Boolean) = if (hasIcon) iconInsetPx else sideMarginPx
+
     private val widgetStrokeWidthPx = ShareStyleTokens.widgetStrokeWidthPx(context)
     private val widgetStrokeColor = ShareStyleTokens.widgetStrokeColor(context)
     private val dividerPaint =
@@ -90,7 +92,7 @@ class SettingsGroupedCardDecoration(
             if (pos == RecyclerView.NO_POSITION) continue
             if (isCardRow(adapter, pos) && isCardRow(adapter, pos + 1)) {
                 val y = child.bottom.toFloat()
-                val startX = (child.left + dividerInsetStartPx).toFloat()
+                val startX = (child.left + dividerInset(adapter.getItem(pos)?.icon != null || adapter.getItem(pos + 1)?.icon != null)).toFloat()
                 val endX = (child.right - sideMarginPx).toFloat()
                 if (endX > startX) c.drawLine(startX, y, endX, y, dividerPaint)
             }

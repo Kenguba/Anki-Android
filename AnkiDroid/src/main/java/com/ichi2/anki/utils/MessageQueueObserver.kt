@@ -15,6 +15,7 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.utils.MessageQueue.Message
 import com.ichi2.anki.utils.MessageQueue.MessageId
 import com.ichi2.anki.utils.ext.awaitStarted
+import com.ichi2.utils.outlineWindow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,7 +51,7 @@ fun <T> Fragment.observeMessages(
 suspend fun AlertDialog.Builder.showAndAwaitDismissal(block: AlertDialog.Builder.() -> Unit) {
     block()
     suspendCancellableCoroutine { continuation ->
-        val dialog = setOnDismissListener { continuation.resume(Unit) }.show()
+        val dialog = setOnDismissListener { continuation.resume(Unit) }.show().apply { outlineWindow() }
         continuation.invokeOnCancellation { dialog.dismiss() }
     }
 }

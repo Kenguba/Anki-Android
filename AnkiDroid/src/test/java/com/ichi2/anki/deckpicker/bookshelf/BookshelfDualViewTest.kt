@@ -3,10 +3,12 @@
 package com.ichi2.anki.deckpicker.bookshelf
 
 import android.graphics.Rect
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * Unit tests for DeckPicker Bookshelf/List dual-view presentation layer:
@@ -18,6 +20,7 @@ import org.junit.Test
  * - 4-stage floating card open (600ms) & reverse close (500ms) timelines
  * - TOC depth-to-badge mapping
  */
+@RunWith(AndroidJUnit4::class)
 class BookshelfDualViewTest {
     @Test
     fun `view mode preference defaults to shelf and round trips`() {

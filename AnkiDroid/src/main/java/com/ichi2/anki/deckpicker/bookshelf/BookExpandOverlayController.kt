@@ -20,13 +20,13 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.ichi2.anki.deckpicker.bookshelf.BookshelfAdapter.Companion.COLOR_MUTED
-import com.ichi2.anki.deckpicker.bookshelf.BookshelfAdapter.Companion.COLOR_NEW
 import com.ichi2.anki.deckpicker.bookshelf.BookshelfAdapter.Companion.formatSemanticCounts
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.libanki.sched.DeckNode
 import java.lang.ref.WeakReference
 import android.widget.FrameLayout.LayoutParams as FrameLp
 import android.widget.LinearLayout.LayoutParams as LinearLp
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /** Floating book card & full-page overlay with split shadow/clip layers and real-time anchor return. */
 class BookExpandOverlayController(
@@ -66,8 +66,8 @@ class BookExpandOverlayController(
     private val srcRect = Rect()
     private val ease = PathInterpolator(0.42f, 0f, 0.16f, 1f)
     private val stack = ArrayDeque<DeckNode>()
-    private val fg get() = if (isNight) -1 else 0xFF1C1C1E.toInt()
-    private val accent get() = if (isNight) 0xFF0A84FF.toInt() else COLOR_NEW
+    private val fg get() = S.clTx(ctx)
+    private val accent get() = S.clPri(ctx)
 
     private var ready = false
     private var fullPage = false
@@ -155,8 +155,8 @@ class BookExpandOverlayController(
         stack.clear()
         stack.addLast(node)
         locInHost(anchor, srcRect)
-        val bg = if (isNight) 0xFF1C1C1E.toInt() else -1
-        val rad = if (full) 0f else dp(18).toFloat()
+        val bg = S.clDialog(ctx)
+        val rad = if (full) 0f else S.dialogCornerPx(ctx, host.rootWindowInsets)
         val lp =
             if (full) {
                 FrameLp(MATCH_PARENT, MATCH_PARENT)
@@ -182,18 +182,7 @@ class BookExpandOverlayController(
         shell.apply {
             layoutParams = lp
             elevation = if (full) 0f else el + 1f
-            background =
-                shape(
-                    bg,
-                    rad,
-                    if (full) {
-                        0
-                    } else if (isNight) {
-                        0xFF38383A.toInt()
-                    } else {
-                        0x1A000000
-                    },
-                )
+            background = shape(bg, rad, if (full) 0 else S.clLn(ctx))
         }
         flyingCover.elevation = if (full) 0f else el + 2f
         bind(0)
@@ -518,7 +507,7 @@ class BookExpandOverlayController(
             true
         }
         if (sub) {
-            val guide = View(ctx).apply { setBackgroundColor(if (isNight) 0xFF38383A.toInt() else 0x243C3C43) }
+            val guide = View(ctx).apply { setBackgroundColor(S.clLn(ctx)) }
             addView(guide, LinearLp(dp(2), dp(18)).apply { marginEnd = dp(8) })
         }
         addView(tv(tag, 10f, COLOR_MUTED).apply { padDp(0, 0, 6, 0) })

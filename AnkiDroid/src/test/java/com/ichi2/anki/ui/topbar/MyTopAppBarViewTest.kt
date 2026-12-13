@@ -17,6 +17,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.drawer.DrawerPalette
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.settings.enums.themedContext
@@ -63,8 +64,11 @@ class MyTopAppBarViewTest : RobolectricTest() {
         val lightBar = MyTopAppBarView(DayTheme.LIGHT.themedContext(targetContext))
         assertThat((lightBar.background as ColorDrawable).color, equalTo(0xFFEEF3F1.toInt()))
 
-        val darkBar = MyTopAppBarView(NightTheme.DARK.themedContext(targetContext))
+        val darkCtx = NightTheme.DARK.themedContext(targetContext)
+        val darkBar = MyTopAppBarView(darkCtx)
         assertThat((darkBar.background as ColorDrawable).color, equalTo(0xFF000000.toInt()))
+        assertThat(DrawerPalette.color(targetContext, DrawerPalette.PAGE), equalTo(DrawerPalette.PAGE))
+        assertThat(DrawerPalette.color(darkCtx, DrawerPalette.PAGE) to DrawerPalette.color(darkCtx, DrawerPalette.PAPER), equalTo(Color.BLACK to 0xFF1C1C1E.toInt()))
 
         val einkBar = MyTopAppBarView(DayTheme.EINK.themedContext(targetContext))
         assertThat((einkBar.background as ColorDrawable).color, equalTo(Color.WHITE))

@@ -63,6 +63,7 @@ import kotlinx.coroutines.flow.combineTransform
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.ankiweb.rsdroid.BackendException
@@ -130,22 +131,22 @@ class DeckPickerViewModel :
             flowOfDeckSearchQuery,
             flowOfFocusedDeck,
             flowOfRefreshDeckList.onStart { emit(Unit) },
-        ) { tree, query, _, _ ->
+        ) { tree, query, focusedDeckId, _ ->
             if (tree == null) {
                 emit(FlattenedDeckList.empty)
                 return@combineTransform
             }
 
-            // TODO: use flowOfFocusedDeck once it's set on all instances
             // This flow can outlive the visible screen. Do not reopen the collection just to redraw it.
             val currentDeckId =
-                try {
-                    withOpenColOrNull { decks.current().id }
-                } catch (e: BackendException) {
-                    onError.send(e)
-                    // Keep the previous deck list and retry on the next update.
-                    return@combineTransform
-                }
+                focusedDeckId
+                    ?: try {
+                        withOpenColOrNull { decks.current().id }
+                    } catch (e: BackendException) {
+                        onError.send(e)
+                        // Keep the previous deck list and retry on the next update.
+                        return@combineTransform
+                    }
             if (currentDeckId == null) {
                 emit(FlattenedDeckList.empty)
                 return@combineTransform
@@ -495,36 +496,19 @@ class DeckPickerViewModel :
         val loadDeckCounts =
             viewModelScope.launch(Dispatchers.IO) {
                 Timber.d("Refreshing deck list")
-                val snapshot =
+                val (promptUpgrade, focusedDeckChanged) =
                     if (openIfClosed) {
-                        withCol { readDeckListSnapshot() }
+                        withCol { readAndApplyDeckListSnapshot { isActive } }
                     } else {
-                        withOpenColOrNull { readDeckListSnapshot() } ?: return@launch
-                    }
+                        withOpenColOrNull { readAndApplyDeckListSnapshot { isActive } }
+                    } ?: return@launch
                 ensureActive()
 
                 if (triggerBackup && Build.FINGERPRINT != "robolectric") {
                     launchCatchingIO { performBackupInBackground() }
                 }
-
-                dueTree = snapshot.dueTree
-                flowOfCollectionHasNoCards.value = snapshot.isEmpty
-                flowOfStudiedTodayStats.value = snapshot.studiedToday
-
-                if (snapshot.schedulerVersion == 1L && schedulerUpgradeDialogShownForVersion != 1L) {
-                    schedulerUpgradeDialogShownForVersion = 1L
+                if (promptUpgrade) {
                     flowOfPromptUserToUpdateScheduler.emit(Unit)
-                } else {
-                    schedulerUpgradeDialogShownForVersion = snapshot.schedulerVersion
-                }
-
-                val focusedDeckChanged = focusedDeck != snapshot.currentDeckId
-                focusedDeck = snapshot.currentDeckId
-                flowOfOptionsMenuState.update { current ->
-                    current?.copy(
-                        undoLabel = snapshot.undoLabel,
-                        undoAvailable = snapshot.undoAvailable,
-                    )
                 }
 
                 // Reopening can leave the counts and selection unchanged after a skipped display refresh.
@@ -533,6 +517,25 @@ class DeckPickerViewModel :
             }
         this.loadDeckCounts = loadDeckCounts
         return loadDeckCounts
+    }
+
+    private fun Collection.readAndApplyDeckListSnapshot(isActive: () -> Boolean): Pair<Boolean, Boolean>? {
+        val snapshot = readDeckListSnapshot()
+        if (!isActive()) return null
+        val focusedDeckChanged = focusedDeck != snapshot.currentDeckId
+        focusedDeck = snapshot.currentDeckId
+        dueTree = snapshot.dueTree
+        flowOfCollectionHasNoCards.value = snapshot.isEmpty
+        flowOfStudiedTodayStats.value = snapshot.studiedToday
+        val promptUpgrade = snapshot.schedulerVersion == 1L && schedulerUpgradeDialogShownForVersion != 1L
+        schedulerUpgradeDialogShownForVersion = snapshot.schedulerVersion
+        flowOfOptionsMenuState.update { current ->
+            current?.copy(
+                undoLabel = snapshot.undoLabel,
+                undoAvailable = snapshot.undoAvailable,
+            )
+        }
+        return promptUpgrade to focusedDeckChanged
     }
 
     private fun Collection.readDeckListSnapshot() =

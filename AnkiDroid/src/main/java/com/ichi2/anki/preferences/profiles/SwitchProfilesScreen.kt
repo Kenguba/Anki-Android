@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +43,7 @@ import com.ichi2.compose.theme.dimensions
 import com.ichi2.compose.ui.components.AnkiDroidExtendedFab
 import com.ichi2.compose.ui.dialogs.MessageDialog
 import com.ichi2.compose.ui.preview.ThemePreviews
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /**
  * Stateless screen listing the user's profiles, with a FAB to add a new one.
@@ -128,9 +132,13 @@ fun SwitchProfilesScreen(
         )
     }
 
+    val shape = RoundedCornerShape(S.RD_DLG.dp)
+    val bg = Color(S.clDialog(LocalContext.current))
     if (isSwitchBlocked) {
         AlertDialog(
             onDismissRequest = onSwitchBlockedDismiss,
+            shape = shape,
+            containerColor = bg,
             text = { Text(stringResource(CommonString.switch_profile_blocked, stringResource(CommonString.app_name))) },
             confirmButton = {
                 TextButton(onClick = onSwitchBlockedDismiss) {
@@ -143,6 +151,8 @@ fun SwitchProfilesScreen(
     profileSwitchFailed?.let { profile ->
         AlertDialog(
             onDismissRequest = onSwitchFailedDismiss,
+            shape = shape,
+            containerColor = bg,
             text = { Text(stringResource(CommonString.switch_profile_failed, profile.name)) },
             confirmButton = {
                 TextButton(onClick = onSwitchFailedDismiss) {

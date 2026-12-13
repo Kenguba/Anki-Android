@@ -36,7 +36,7 @@ class WhiteboardToolbarAnimationTest : RobolectricTest() {
     @Test
     fun `hide and show invoke onToolbarVisibilityChanged and preserve member maxTranslation formula`() {
         setAnimationsDisabled(true)
-        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { saveControllerForCleanup(it) }.get()
         val container = FrameLayout(activity)
         activity.setContentView(container)
 

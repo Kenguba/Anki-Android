@@ -80,7 +80,7 @@ fun PreferenceSwitchCard(
     modifier: Modifier = Modifier,
 ) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val containerColor = MaterialTheme.colorScheme.surfaceVariant
+    val containerColor = MaterialTheme.colorScheme.surface
     val contentColor = preferenceCardContentColor()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -106,7 +106,7 @@ fun PreferenceSwitchCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = if (isLandscape) 12.dp else 20.dp),
+                    .padding(horizontal = 16.dp, vertical = if (isLandscape) 12.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -180,13 +180,13 @@ fun PreferenceStepperCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(ShareStyleTokens.RD_16.dp),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+        color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = if (isLandscape) 10.dp else 16.dp),
+                    .padding(horizontal = 16.dp, vertical = if (isLandscape) 12.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(

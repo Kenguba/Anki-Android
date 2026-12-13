@@ -12,7 +12,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import anki.decks.deckTreeNode
@@ -27,6 +29,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
 
@@ -79,17 +83,23 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         val d2 = DisplayDeckNode.from(v2, matchesSearchOrChild = true, selectedDeckId = 1L)
         assertEquals(d1, d2)
 
+        fun layoutRv() {
+            rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY))
+            rv.layout(0, 0, 1080, 1080)
+        }
         adapter.submitDecks(listOf(d1))
-        ShadowLooper.idleMainLooper()
-        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY))
-        rv.layout(0, 0, 1080, 1080)
+        advanceRobolectricLooperUntil { adapter.currentList.firstOrNull()?.books?.firstOrNull()?.deckNode?.children?.size == 1 }
+        layoutRv()
 
         adapter.submitDecks(listOf(d2))
-        ShadowLooper.idleMainLooper()
-        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY))
-        rv.layout(0, 0, 1080, 1080)
+        advanceRobolectricLooperUntil { adapter.currentList.firstOrNull()?.books?.firstOrNull()?.deckNode?.children?.size == 2 }
+        layoutRv()
 
         val shelfRv = rv.getChildAt(0).findViewById<RecyclerView>(com.ichi2.anki.R.id.shelf_books_recycler)
+        @Suppress("UNCHECKED_CAST")
+        val rowAdapter = shelfRv.adapter as ListAdapter<DisplayDeckNode, *>
+        advanceRobolectricLooperUntil { rowAdapter.currentList.firstOrNull()?.deckNode?.children?.size == 2 }
+        layoutRv()
         shelfRv.getChildAt(0).performClick()
         ShadowLooper.idleMainLooper(BookshelfAdapter.DOUBLE_TAP_WINDOW_MS + 50L, TimeUnit.MILLISECONDS)
         assertEquals(2, tappedChildrenCount)
@@ -155,10 +165,11 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
 
     @Test
     fun `floating card 4-stage flight uses 116x165 cover, index-3 flying layer, restores anchor alpha, and isolates fullPage`() {
-        val parent = FrameLayout(targetContext)
-        val host = FrameLayout(targetContext)
-        val anchor1 = View(targetContext)
-        val anchor2 = View(targetContext)
+        val act = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { saveControllerForCleanup(it) }.get()
+        val parent = FrameLayout(act).also { act.setContentView(it) }
+        val host = FrameLayout(act)
+        val anchor1 = View(act)
+        val anchor2 = View(act)
         parent.addView(anchor1, FrameLayout.LayoutParams(200, 280))
         parent.addView(anchor2, FrameLayout.LayoutParams(200, 280))
         parent.addView(host, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -238,6 +249,7 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `book cover drawable resets paint alpha on cache eviction re-render`() {
         for (isNight in listOf(false, true)) {
             BookCoverDrawable.clearCache()
@@ -275,20 +287,20 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         val d1 = DisplayDeckNode.from(makeNode("Book 1", 101L, 1), matchesSearchOrChild = true, selectedDeckId = 101L)
         val d2 = DisplayDeckNode.from(makeNode("Book 2", 102L, 1), matchesSearchOrChild = true, selectedDeckId = 101L)
 
-        fun layout() {
-            ShadowLooper.idleMainLooper()
+        fun layout(expectedRows: Int) {
+            advanceRobolectricLooperUntil { adapter.itemCount == expectedRows }
             rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY))
             rv.layout(0, 0, 1080, 1600)
         }
 
         // Single row: last row hides shelf_board with View.GONE
         adapter.submitDecks(listOf(d1), perShelf = 1)
-        layout()
+        layout(1)
         assertEquals(View.GONE, rv.getChildAt(0).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
 
         // Expand to 2 rows without changing row 0's books: row 0 restores VISIBLE, row 1 is GONE
         adapter.submitDecks(listOf(d1, d2), perShelf = 1)
-        layout()
+        layout(2)
         assertEquals(View.VISIBLE, rv.getChildAt(0).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
         assertEquals(View.GONE, rv.getChildAt(1).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
 
@@ -302,7 +314,7 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
 
         // Shrink back to 1 row without changing row 0's books: row 0 returns to GONE
         adapter.submitDecks(listOf(d1), perShelf = 1)
-        layout()
+        layout(1)
         assertEquals(View.GONE, rv.getChildAt(0).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
     }
 }

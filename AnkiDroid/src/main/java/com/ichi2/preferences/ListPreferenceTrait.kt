@@ -46,6 +46,7 @@ import androidx.preference.ListPreferenceDialogFragmentCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.R
+import com.ichi2.utils.outlineWindow
 
 // This exists as we want a dialog to show either a List or an EditText, and both the framework
 // classes require inheritance
@@ -109,6 +110,8 @@ class ListPreferenceDialogFragment : PreferenceDialogFragmentCompat() {
     }
 
     private val listPreference get() = preference as ListPreferenceTrait
+
+    override fun onCreateDialog(savedInstanceState: Bundle?) = super.onCreateDialog(savedInstanceState).apply { outlineWindow() }
 
     override fun onPrepareDialogBuilder(builder: AlertDialog.Builder) {
         super.onPrepareDialogBuilder(builder)

@@ -15,6 +15,7 @@ import com.ichi2.anki.CommonString
 import com.ichi2.anki.Flag
 import com.ichi2.anki.databinding.DialogRenameFlagBinding
 import com.ichi2.utils.customView
+import com.ichi2.utils.outlineWindow
 import com.ichi2.utils.title
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -30,7 +31,7 @@ class FlagRenameDialog : DialogFragment() {
                 customView(view = binding.root, 4, 4, 4, 4)
                 title(CommonString.rename_flag)
             }
-        val dialog = builder.create()
+        val dialog = builder.create().apply { outlineWindow() }
 
         setupRecyclerView(binding)
         return dialog

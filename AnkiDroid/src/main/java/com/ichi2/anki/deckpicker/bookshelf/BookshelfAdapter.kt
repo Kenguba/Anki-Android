@@ -24,6 +24,7 @@ import com.ichi2.anki.deckpicker.DisplayDeckNode
 import com.ichi2.anki.libanki.DeckId
 import java.text.NumberFormat
 import kotlin.math.abs
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /** Two-level bookshelf adapter sharing a single [RecyclerView.RecycledViewPool]. */
 class BookshelfAdapter(
@@ -104,7 +105,7 @@ class BookshelfAdapter(
             rv.setRecycledViewPool(pool)
             rv.adapter = rowAdapter
             rv.addOnItemTouchListener(TouchDisambiguator(v.context))
-            val c = if (isNight) intArrayOf(0xFF2C2C2E.toInt(), 0xFF1C1C1E.toInt()) else intArrayOf(0xFFEAE5DC.toInt(), 0xFFD3CCC0.toInt())
+            val c = if (isNight) intArrayOf(S.clCard2(v.context), S.clCard(v.context)) else intArrayOf(0xFFEAE5DC.toInt(), 0xFFD3CCC0.toInt())
             board.background =
                 GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c).apply {
                     cornerRadius = 4f * v.resources.displayMetrics.density
@@ -150,7 +151,7 @@ class BookshelfAdapter(
                 cover.background = BookCoverDrawable(ctx, node.did, name, badge, isNight)
             }
             title.text = name
-            title.setTextColor(if (isNight) -1 else 0xFF1C1C1E.toInt())
+            title.setTextColor(S.clTx(ctx))
             counts.text = formatSemanticCounts(node.newCount, node.lrnCount, node.revCount, isNight)
             itemView.setOnClickListener { handleTap(node, cover) }
             itemView.setOnLongClickListener {

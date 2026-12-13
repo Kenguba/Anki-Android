@@ -58,7 +58,9 @@ class ShareStyleTokensTest {
         assertEquals(17f, ShareStyleTokens.FS_17)
         assertEquals(12f, ShareStyleTokens.FS_CAP)
         assertEquals(0.56f, ShareStyleTokens.OP_56)
+        assertEquals(16f to 0.38f, ShareStyleTokens.FS_16 to ShareStyleTokens.OP_DIS)
         assertEquals(150L, ShareStyleTokens.DU_150)
+        assertNotNull(ShareStyleTokens.semiboldTypeface())
         assertEquals("tnum", ShareStyleTokens.FONT_FEATURE_TNUM)
         assertTrue(ShareStyleTokens.bd05Px(appContext) >= 1)
         val ez = ShareStyleTokens.ezMain()
@@ -79,6 +81,7 @@ class ShareStyleTokensTest {
         val bd05Dimen = res.getDimension(R.dimen.share_style_bd05)
         assertEquals(0.5f * density, bd05Dimen)
         assertEquals(ShareStyleTokens.bd05Px(appContext), bd05Dimen.toInt().coerceAtLeast(1))
+        assertEquals(28f * density to 16f * density, res.getDimension(R.dimen.dialog_corner_radius) to res.getDimension(R.dimen.popup_corner_radius))
     }
 
     @Test
@@ -193,6 +196,7 @@ class ShareStyleTokensTest {
         val black = themed(NightTheme.BLACK)
         assertEquals(0xFF151515.toInt(), ShareStyleTokens.clCard(black))
         assertNotEquals(ShareStyleTokens.clCard(dark), ShareStyleTokens.clCard(black))
+        assertEquals(listOf(Color.WHITE, 0xFF2C2C2E.toInt(), 0xFF1C1C1E.toInt()), listOf(light, dark, black).map(ShareStyleTokens::clDialog))
     }
 
     @Test
@@ -209,6 +213,7 @@ class ShareStyleTokensTest {
 
         val einkNight = themed(NightTheme.EINK)
         assertEquals(Color.BLACK, ShareStyleTokens.clBg(einkNight))
+        assertEquals(listOf(Color.WHITE, Color.WHITE, Color.BLACK), listOf(plain, einkDay, einkNight).map(ShareStyleTokens::clDialog))
         assertEquals(Color.WHITE, ShareStyleTokens.clPri(einkNight))
         assertEquals(Color.BLACK, ShareStyleTokens.clOnPriContainer(einkNight))
         assertTrue(ShareStyleTokens.widgetStrokeWidthPx(einkNight) > 0)

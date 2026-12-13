@@ -85,7 +85,7 @@
         <item name="android:listPreferredItemHeight">56dip</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.AnkiDroid.AlertDialog.Black</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.App.BottomSheetDialog.Black</item>
-        <item name="popupBackgroundColor">#252525</item>
+        <item name="popupBackgroundColor">?attr/colorSurfaceContainer</item>
 
         <item name="android:navigationBarColor">@color/black</item>
 
@@ -101,7 +101,7 @@
         <item name="cardViewStyle">@style/BlackCardBackground</item>
 
         <!-- ProgressDialog-->
-        <item name="dialogBackground">#151515</item>
+        <item name="dialogBackground">?attr/colorSurfaceContainer</item>
 
 
         <item name="incrementerButtonBackground">@color/material_blue_grey_900</item>
@@ -112,11 +112,11 @@
     </style>
 
     <style name="ThemeOverlay.AnkiDroid.AlertDialog.Black" parent="ThemeOverlay.AnkiDroid.AlertDialog">
-        <item name="android:colorBackground">#151515</item>
+        <item name="android:colorBackground">?attr/dialogBackground</item>
     </style>
 
     <style name="ThemeOverlay.App.BottomSheetDialog.Black" parent="ThemeOverlay.App.BottomSheetDialog">
-        <item name="android:colorBackground">#151515</item>
+        <item name="android:colorBackground">?attr/dialogBackground</item>
         <item name="elevationOverlayEnabled">false</item>
     </style>
 

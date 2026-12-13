@@ -3,7 +3,6 @@
 package com.ichi2.anki.drawer
 
 import android.graphics.Canvas
-import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,13 +15,13 @@ import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.lessThan
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 
 @RunWith(AndroidJUnit4::class)
 class DrawerPreviewViewTest : RobolectricTest() {
     private class RecordingCanvas : Canvas() {
         val roundRectRadii = mutableListOf<Float>()
-        val scalePivotsX = mutableListOf<Float>()
-        var clipPathCount = 0
+        val translationsX = mutableListOf<Float>()
 
         override fun drawRoundRect(
             left: Float,
@@ -37,109 +36,74 @@ class DrawerPreviewViewTest : RobolectricTest() {
             super.drawRoundRect(left, top, right, bottom, rx, ry, paint)
         }
 
-        private var lastTranslateX = Float.NaN
-
         override fun translate(
             dx: Float,
             dy: Float,
         ) {
-            lastTranslateX = dx
+            translationsX += dx
             super.translate(dx, dy)
         }
-
-        override fun scale(
-            sx: Float,
-            sy: Float,
-        ) {
-            scalePivotsX += lastTranslateX
-            super.scale(sx, sy)
-        }
-
-        @Suppress("DEPRECATION")
-        override fun clipPath(path: Path): Boolean {
-            clipPathCount++
-            return super.clipPath(path)
-        }
     }
 
-    private fun layoutPreview(mode: DrawerMode): DrawerPreviewView {
-        val view = DrawerPreviewView(targetContext, interactive = true)
-        view.show(mode, 100, animate = false)
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
-        )
-        view.layout(0, 0, 1080, 800)
-        view.seek(100)
-        return view
-    }
+    private fun layoutPreview(mode: DrawerMode): DrawerPreviewView =
+        DrawerPreviewView(targetContext, interactive = true).apply {
+            show(mode, 100, animate = false)
+            measure(
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+            )
+            layout(0, 0, 1080, 800)
+            seek(100)
+        }
+
+    private fun field(
+        view: DrawerPreviewView,
+        name: String,
+    ): Any = DrawerPreviewView::class.java.getDeclaredField(name).apply { isAccessible = true }.get(view)!!
 
     @Test
     fun `overlay preview scales page and menu corner radii by phone scale`() {
         val view = layoutPreview(DrawerMode.OVERLAY)
         val density = view.resources.displayMetrics.density
-        val phoneField = DrawerPreviewView::class.java.getDeclaredField("phone").apply { isAccessible = true }
-        val scaleField = DrawerPreviewView::class.java.getDeclaredField("scale").apply { isAccessible = true }
-        val phone = phoneField.get(view) as RectF
-        val scale = scaleField.getFloat(view)
-        assertThat("preview scale must be < 1 on full width", scale.toDouble(), lessThan(1.0))
+        val phone = field(view, "phone") as RectF
+        val scale = field(view, "scale") as Float
+        assertThat(scale.toDouble(), lessThan(1.0))
         assertThat(phone.width().toDouble(), greaterThan(0.0))
 
         val canvas = RecordingCanvas()
         view.draw(canvas)
-
-        val expectedPageRadius = 18f * density * scale
-        val expectedMenuRadius = 8f * density * scale
-        assertThat(
-            "drawPage corner radius should include scale",
-            canvas.roundRectRadii.any { kotlin.math.abs(it - expectedPageRadius) < 0.05f },
-            equalTo(true),
-        )
-        assertThat(
-            "drawMenu corner radius should include scale",
-            canvas.roundRectRadii.any { kotlin.math.abs(it - expectedMenuRadius) < 0.05f },
-            equalTo(true),
-        )
+        val g = field(view, "geometry") as DrawerMotionController.Geometry
+        assertThat(g.pageScale.toDouble(), closeTo(0.86, 0.001))
+        assertThat(g.pageX.toDouble(), closeTo(0.0, 0.001))
+        assertThat(canvas.roundRectRadii.any { abs(it - 18f * density * scale) < 0.05f }, equalTo(true))
+        assertThat(canvas.roundRectRadii.any { abs(it - 8f * density * scale) < 0.05f }, equalTo(true))
     }
 
     @Test
-    fun `full page preview anchors scale pivot at left edge to prevent seam`() {
+    fun `full page preview keeps 1f pure translation without scaling`() {
         val view = layoutPreview(DrawerMode.FULL_PAGE)
+        val phoneW = (field(view, "phone") as RectF).width()
         val canvas = RecordingCanvas()
         view.draw(canvas)
 
-        assertThat(
-            "FULL_PAGE drawPage pivotX must be 0f",
-            canvas.scalePivotsX.any { kotlin.math.abs(it) < 0.001f },
-            equalTo(true),
-        )
-        val phoneField = DrawerPreviewView::class.java.getDeclaredField("phone").apply { isAccessible = true }
-        val phoneWidth = (phoneField.get(view) as RectF).width()
-        assertThat(
-            "FULL_PAGE must not pivot on right edge",
-            canvas.scalePivotsX.none { kotlin.math.abs(it - phoneWidth) < 0.01f },
-            equalTo(true),
-        )
+        val g = field(view, "geometry") as DrawerMotionController.Geometry
+        assertThat(g.pageScale.toDouble(), closeTo(1.0, 0.001))
+        assertThat(g.pageX.toDouble(), closeTo(phoneW.toDouble(), 0.05))
+        assertThat(canvas.translationsX.any { abs(it - phoneW) < 0.05f }, equalTo(true))
     }
 
     @Test
-    fun `push preview preserves center pivot and scaled corner radius`() {
+    fun `push preview keeps 1f pure translation and scaled corner radius`() {
         val view = layoutPreview(DrawerMode.PUSH)
-        val phoneField = DrawerPreviewView::class.java.getDeclaredField("phone").apply { isAccessible = true }
-        val phoneWidth = (phoneField.get(view) as RectF).width()
+        val phoneW = (field(view, "phone") as RectF).width()
         val canvas = RecordingCanvas()
         view.draw(canvas)
 
-        assertThat(
-            "PUSH drawPage pivotX remains phone.width() / 2",
-            canvas.scalePivotsX.any { kotlin.math.abs(it - phoneWidth / 2f) < 0.05f },
-            equalTo(true),
-        )
-        val scaleField = DrawerPreviewView::class.java.getDeclaredField("scale").apply { isAccessible = true }
-        val expectedPageRadius = 18f * view.resources.displayMetrics.density * scaleField.getFloat(view)
-        assertThat(
-            canvas.roundRectRadii.first { it > 0f && kotlin.math.abs(it - expectedPageRadius) < 0.5f }.toDouble(),
-            closeTo(expectedPageRadius.toDouble(), 0.05),
-        )
+        val g = field(view, "geometry") as DrawerMotionController.Geometry
+        assertThat(g.pageScale.toDouble(), closeTo(1.0, 0.001))
+        assertThat(g.menuX.toDouble(), closeTo(0.0, 0.001))
+        assertThat(g.pageX.toDouble(), closeTo(phoneW.toDouble(), 0.05))
+        val expected = 18f * view.resources.displayMetrics.density * (field(view, "scale") as Float)
+        assertThat(canvas.roundRectRadii.first { it > 0f && abs(it - expected) < 0.5f }.toDouble(), closeTo(expected.toDouble(), 0.05))
     }
 }

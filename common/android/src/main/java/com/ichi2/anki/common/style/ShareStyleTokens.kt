@@ -5,6 +5,7 @@ package com.ichi2.anki.common.style
 import android.animation.TimeInterpolator
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import android.util.TypedValue
 import android.view.RoundedCorner
@@ -38,12 +39,16 @@ object ShareStyleTokens {
     const val IC_24 = 24
     const val TP_48 = 48
 
+    const val FS_16 = 16f
     const val FS_17 = 17f
     const val FS_CAP = 12f
     const val FONT_FEATURE_TNUM = "tnum"
 
     const val OP_56 = 0.56f
+    const val OP_DIS = 0.38f
     const val DU_150 = 150L
+
+    fun semiboldTypeface() = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, 600, false) else Typeface.create("sans-serif-medium", 0)
 
     fun ezMain(): TimeInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 
@@ -70,6 +75,8 @@ object ShareStyleTokens {
     @ColorInt fun clCard2(context: Context) = context.color(MaterialR.attr.colorSurfaceContainer, Color.WHITE)
 
     @ColorInt fun clCard3(context: Context) = context.color(MaterialR.attr.colorSurfaceContainerHigh, Color.WHITE)
+
+    @ColorInt fun clDialog(context: Context) = context.color(R.attr.dialogBackground, clCard(context))
 
     @ColorInt fun clPri(context: Context) = context.color(AppCompatR.attr.colorPrimary, 0xFF0B6B53.toInt())
 

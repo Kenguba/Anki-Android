@@ -15,6 +15,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.AttrRes
@@ -158,7 +159,26 @@ abstract class NavigationDrawerActivity(
 
     private val drawerBackCallback =
         object : OnBackPressedCallback(enabled = false) {
+            private var peeking = false
+
+            override fun handleOnBackStarted(backEvent: BackEventCompat) = peek(backEvent.progress)
+
+            override fun handleOnBackProgressed(backEvent: BackEventCompat) = peek(backEvent.progress)
+
+            override fun handleOnBackCancelled() {
+                if (peeking) {
+                    peeking = false
+                    openDrawer()
+                }
+            }
+
+            private fun peek(p: Float) {
+                peeking = true
+                drawerLayout.setBackPeekProgress(p)
+            }
+
             override fun handleOnBackPressed() {
+                peeking = false
                 Timber.d("drawerBackCallback")
                 closeDrawer()
             }
@@ -170,6 +190,7 @@ abstract class NavigationDrawerActivity(
             restoreDrawerOpen = it.getBoolean(STATE_DRAWER_OPEN, false)
             savedDrawerScrollY = it.getInt(STATE_SCROLL_Y, 0)
             experienceDrawerOpened = it.getBoolean(STATE_EXPERIENCE, false)
+            selectedNavItemId = it.getInt(STATE_SELECTED_NAV, -1)
         }
     }
 
@@ -179,6 +200,7 @@ abstract class NavigationDrawerActivity(
         outState.putBoolean(STATE_DRAWER_OPEN, openNow)
         outState.putInt(STATE_SCROLL_Y, drawerScroll()?.scrollY ?: savedDrawerScrollY)
         outState.putBoolean(STATE_EXPERIENCE, experienceDrawerOpened)
+        outState.putInt(STATE_SELECTED_NAV, selectedNavItemId)
     }
 
     private fun inflateDrawerHost(): SpringDrawerLayout =
@@ -348,7 +370,7 @@ abstract class NavigationDrawerActivity(
         if (container.layoutParams.width != targetW) container.updateLayoutParams { width = targetW }
         if (appliedDrawerMode != mode) {
             appliedDrawerMode = mode
-            if (mode == DrawerMode.OVERLAY) {
+            if (mode != DrawerMode.PUSH) {
                 container.setBackgroundResource(R.drawable.bg_nav_drawer_surface)
             } else {
                 container.setBackgroundColor(themeColor(MaterialR.attr.colorSurfaceDim, 0))
@@ -417,6 +439,7 @@ abstract class NavigationDrawerActivity(
                 }
             }
         }
+        if (selectedNavItemId != -1 && drawerRows.containsKey(selectedNavItemId)) selectNavigationItem(selectedNavItemId)
         drawerToggle.syncState()
         drawerBackCallback.isEnabled = isDrawerOpen
         if (savedInstanceState == null && !experienceDrawerOpened && intent.getBooleanExtra(EXTRA_EXPERIENCE_DRAWER, false)) {
@@ -572,7 +595,7 @@ abstract class NavigationDrawerActivity(
      * Opens the drawer opening-style settings screen directly.
      */
     protected fun openDrawerSettings() {
-        preferencesLauncher.navigate(PreferencesDestination.DrawerSettings)
+        navigate(PreferencesDestination.DrawerSettings)
     }
 
     /**
@@ -627,6 +650,7 @@ abstract class NavigationDrawerActivity(
         private const val STATE_DRAWER_OPEN = "drawerOpen"
         private const val STATE_SCROLL_Y = "drawerScrollY"
         private const val STATE_EXPERIENCE = "expDrawer"
+        private const val STATE_SELECTED_NAV = "selectedNavId"
 
         /** Intent extra: open the drawer as soon as the activity is ready (drawer-settings "try it" flow). */
         const val EXTRA_EXPERIENCE_DRAWER = "com.ichi2.anki.EXPERIENCE_DRAWER"

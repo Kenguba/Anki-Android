@@ -30,10 +30,17 @@ import com.ichi2.anki.common.android.R as CommonR
 
 @RunWith(AndroidJUnit4::class)
 class NestedOverflowPopupTest : RobolectricTest() {
+    private fun createActivity(): FragmentActivity =
+        Robolectric
+            .buildActivity(FragmentActivity::class.java)
+            .setup()
+            .also { saveControllerForCleanup(it) }
+            .get()
+            .apply { setTheme(CommonR.style.Theme_AnkiDroid) }
+
     @Test
     fun `submenu swaps in same PopupWindow instance and back returns to root`() {
-        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
-        activity.setTheme(CommonR.style.Theme_AnkiDroid)
+        val activity = createActivity()
         val anchor = View(activity)
         activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
 
@@ -85,8 +92,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
         val prevTheme = Themes.currentTheme
         try {
             Themes.currentTheme = DayTheme.EINK
-            val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
-            activity.setTheme(CommonR.style.Theme_AnkiDroid)
+            val activity = createActivity()
             val anchor = View(activity)
             activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
 
@@ -108,8 +114,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
 
     @Test
     fun `onBeforeShow callback runs and dismiss clears stack`() {
-        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
-        activity.setTheme(CommonR.style.Theme_AnkiDroid)
+        val activity = createActivity()
         val anchor = View(activity)
         activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
 
@@ -131,8 +136,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
 
     @Test
     fun `clicking overflow button falls back to toolbar showOverflowMenu when no visible overflow items`() {
-        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
-        activity.setTheme(CommonR.style.Theme_AnkiDroid)
+        val activity = createActivity()
         var fallbackShowCount = 0
         val toolbar =
             object : Toolbar(activity) {
@@ -160,8 +164,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
 
     @Test
     fun `rebind attaches new overflow button after ActionMenuView replaces it`() {
-        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
-        activity.setTheme(CommonR.style.Theme_AnkiDroid)
+        val activity = createActivity()
         val toolbar = Toolbar(activity)
         toolbar.menu.add(0, R.id.action_create_backup, 0, "Create backup")
         val menuView = toolbar.children.filterIsInstance<ActionMenuView>().first()

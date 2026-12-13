@@ -280,14 +280,14 @@ class BottomNavigationScrollTest : RobolectricTest() {
             advanceRobolectricLooper()
 
             assertThat(HideViewOnScrollBehavior.from(nav).isScrolledOut, equalTo(true))
-            assertThat(summary.alpha, equalTo(1f))
+            assertThat(summary.alpha, equalTo(0f))
             // back at its resting position, which pads it above the system navigation bar
             assertThat(summary.translationY, equalTo(0f))
             assertThat(summary.paddingBottom, equalTo(48.dp.toPx(deckPicker)))
 
             deckPicker.scrollFrom(deckPicker.deckPickerBinding.decks, -40)
             advanceRobolectricLooper()
-            assertThat(summary.alpha, equalTo(1f))
+            assertThat(summary.alpha, equalTo(0f))
             assertThat(summary.contentBottomOnScreen, lessThanOrEqualTo(nav.topOnScreen))
         }
 

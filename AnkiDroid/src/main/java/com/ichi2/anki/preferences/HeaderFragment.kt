@@ -79,9 +79,6 @@ class HeaderFragment : SettingsFragment() {
             setNavigationMode(MyTopAppBarTokens.NavMode.CLOSE)
             setOnNavigationClickListener { requireActivity().finish() }
         }
-        setDivider(null)
-        setDividerHeight(0)
-        listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext()))
         findAccountHeaderPreference()?.setOnPreferenceClickListener {
             startActivity(AccountActivity.getIntent(requireContext()))
             true

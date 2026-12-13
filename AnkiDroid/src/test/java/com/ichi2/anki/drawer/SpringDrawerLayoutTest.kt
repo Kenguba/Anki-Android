@@ -31,7 +31,6 @@ import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.instanceOf
-import org.hamcrest.Matchers.notNullValue
 import org.hamcrest.Matchers.nullValue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -90,7 +89,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(host.getChildAt(1).isVisible, equalTo(true))
         assertThat(host.getChildAt(2).isVisible, equalTo(false))
         assertThat(host.getChildAt(3).isVisible, equalTo(false))
-        assertThat(drawer.elevation.toDouble(), closeTo(18.dp.toPx(targetContext).toDouble(), 0.1))
+        assertThat(drawer.elevation, equalTo(0f))
         assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS))
         assertThat(opened, equalTo(1))
 
@@ -102,7 +101,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `push mode tucks drawer behind zero-elevation content with backdrop and soft seam`() {
+    fun `push mode tucks drawer behind zero-elevation content with pure translation`() {
         val (host, content, drawer) = createHost(mode = DrawerMode.PUSH, ratioPercent = 90)
         val dim = 0xFFF4F5F9.toInt()
         host.configureTheme(dim, Color.WHITE, 0xFF0077CC.toInt(), Color.BLACK, isNight = false, isEink = false)
@@ -114,80 +113,68 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.elevation, equalTo(0f))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(drawer.translationZ, equalTo(-1f))
-        assertThat(content.scaleX.toDouble(), closeTo(0.937, 0.0001))
-        assertThat(content.pivotX.toDouble(), closeTo(200.0, 0.01))
-        // pageX = 360 * 0.5 = 180, gather = (1 - 0.937) * 400 / 2 = 12.6 -> left edge flush at 180
-        assertThat(content.translationX.toDouble(), closeTo(167.4, 0.01))
+        assertThat(content.scaleX, equalTo(1f))
+        assertThat(content.translationX.toDouble(), closeTo(180.0, 0.01))
         val dp =
             host.resources.displayMetrics.density
                 .toDouble()
-        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(9.0 * dp, 0.1))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(12.6 * dp, 0.1))
         assertThat(content.clipToOutline, equalTo(true))
-        assertThat(drawer.clipBounds, notNullValue())
+        assertThat(drawer.clipBounds, nullValue())
         val scrim = host.getChildAt(1)
-        assertThat((scrim.background as ColorDrawable).color, equalTo(0x20000000))
+        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
         assertThat(scrim.translationX.toDouble(), closeTo(180.0, 0.01))
-
-        val seam = host.getChildAt(2)
-        assertThat(seam.isVisible, equalTo(true))
-        assertThat(seam.alpha.toDouble(), closeTo(0.5, 0.001))
-        assertThat(seam.translationX.toDouble(), closeTo(180.0, 0.5))
-        val grad = seam.background as GradientDrawable
-        assertThat(grad.orientation, equalTo(GradientDrawable.Orientation.LEFT_RIGHT))
-        assertThat(grad.colors, equalTo(intArrayOf(0x24020813, 0x0B020813, 0x00020813)))
+        assertThat(host.getChildAt(2).isVisible, equalTo(false))
 
         host.applyProgress(1f, notify = false)
-        assertThat(content.scaleX.toDouble(), closeTo(0.874, 0.0001))
-        assertThat(content.translationX.toDouble(), closeTo(360.0 - 25.2, 0.01))
-        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(18.0 * dp, 0.1))
-        assertThat((scrim.background as ColorDrawable).color, equalTo(0x40000000))
-        assertThat(drawer.clipBounds, nullValue())
+        assertThat(content.scaleX, equalTo(1f))
+        assertThat(content.translationX.toDouble(), closeTo(360.0, 0.01))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(25.2 * dp, 0.1))
+        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
 
-        // Overshoot strictly clamps scale at 1-0.14r and mask at 25% (never deeper than full open).
         host.applyProgress(1.3f, notify = false)
-        assertThat(content.scaleX.toDouble(), closeTo(0.874, 0.0001))
-        assertThat((scrim.background as ColorDrawable).color, equalTo(0x40000000))
+        assertThat(content.scaleX, equalTo(1f))
+        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
 
         host.applyProgress(0f, notify = false)
         assertThat(host.background, nullValue())
         assertThat(content.background, nullValue())
-        assertThat(seam.isVisible, equalTo(false))
-        assertThat(drawer.clipBounds, nullValue())
+        assertThat(host.getChildAt(2).isVisible, equalTo(false))
     }
 
     @Test
-    fun `overlay mode sinks by 1-0_14r with 18dp corners and 25 percent black mask`() {
+    fun `overlay mode sinks by 1-0_14r with screen corner radius and 25 percent black mask`() {
         val (host, content, _) = createHost(mode = DrawerMode.OVERLAY, ratioPercent = 90)
         val dp =
             host.resources.displayMetrics.density
                 .toDouble()
         host.applyProgress(0.5f, notify = false)
         assertThat(content.scaleX.toDouble(), closeTo(0.937, 0.0001))
-        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(9.0 * dp, 0.1))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(12.6 * dp, 0.1))
         assertThat(content.clipToOutline, equalTo(true))
         host.applyProgress(1f, notify = false)
         assertThat(content.scaleX.toDouble(), closeTo(0.874, 0.0001))
         assertThat(content.scaleY.toDouble(), closeTo(0.874, 0.0001))
         assertThat(content.pivotX.toDouble(), closeTo(200.0, 0.01))
         assertThat(content.translationX, equalTo(0f))
-        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(18.0 * dp, 0.1))
+        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(25.2 * dp, 0.1))
         val scrim = host.getChildAt(1)
-        assertThat((scrim.background as ColorDrawable).color, equalTo(0x40000000))
-        assertThat(scrim.translationX, equalTo(0f))
+        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
+        assertThat(scrim.scaleX.toDouble(), closeTo(0.874, 0.0001))
     }
 
     @Test
-    fun `full page mode scales whole page with square corners and unified 25 percent black mask`() {
+    fun `full page mode translates at 1x scale with rounded corners and unified 25 percent black mask`() {
         val (host, content, drawer) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
         host.applyProgress(0.5f, notify = false)
-        assertThat(content.scaleX.toDouble(), closeTo(0.93, 0.0001))
-        assertThat(content.pivotX.toDouble(), closeTo(400.0, 0.01))
-        assertThat(content.clipToOutline, equalTo(false))
+        assertThat(content.scaleX, equalTo(1f))
+        assertThat(content.translationX.toDouble(), closeTo(200.0, 0.01))
+        assertThat(content.clipToOutline, equalTo(true))
         assertThat(content.elevation, equalTo(0f))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(drawer.translationZ, equalTo(0f))
-        assertThat((host.getChildAt(1).background as ColorDrawable).color, equalTo(0x20000000))
-        assertThat(host.getChildAt(2).isVisible, equalTo(true))
+        assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
+        assertThat(host.getChildAt(2).isVisible, equalTo(false))
     }
 
     @Test
@@ -211,7 +198,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         val (host, _, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
         host.configureTheme(0xFFF4F5F9.toInt(), Color.WHITE, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
         val t0 = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 16f, 300f, 0)
+        val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 20f, 300f, 0)
         val move = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
         try {
             host.onInterceptTouchEvent(down)
@@ -250,30 +237,25 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `dark, black, rtl radii flip, and eink themes configure seam correctly`() {
+    fun `rtl translation and eink seam configure correctly`() {
         val (host, content, drawer) = createHost(mode = DrawerMode.PUSH, ratioPercent = 90, rtl = false)
         host.configureTheme(0xFF0C0C0C.toInt(), Color.BLACK, Color.BLUE, Color.WHITE, isNight = true, isEink = false)
         host.applyProgress(1f, notify = false)
-        val grad = host.getChildAt(2).background as GradientDrawable
-        assertThat(grad.colors, equalTo(intArrayOf(0xD80C0C0C.toInt(), 0x480C0C0C, 0x000C0C0C)))
-        assertThat(grad.cornerRadii?.get(0)?.toDouble() ?: 0.0, greaterThan(0.0))
+        assertThat(host.getChildAt(2).isVisible, equalTo(false))
 
         host.layoutDirection = View.LAYOUT_DIRECTION_RTL
         host.applyProgress(1f, notify = false)
-        assertThat(grad.orientation, equalTo(GradientDrawable.Orientation.RIGHT_LEFT))
-        assertThat(grad.cornerRadii?.get(0), equalTo(0f))
-        assertThat(grad.cornerRadii?.get(2)?.toDouble() ?: 0.0, greaterThan(0.0))
-        assertThat(content.translationX.toDouble(), closeTo(-(360.0 - 25.2), 0.01))
-        assertThat(host.getChildAt(2).translationX.toDouble(), closeTo(-360.0, 0.5))
+        assertThat(content.translationX.toDouble(), closeTo(-360.0, 0.01))
 
         host.configureTheme(Color.WHITE, Color.WHITE, Color.BLACK, Color.BLACK, isNight = false, isEink = true)
         host.applyProgress(0.5f, notify = false)
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(content.clipToOutline, equalTo(false))
+        assertThat(host.getChildAt(2).isVisible, equalTo(true))
         assertThat(host.getChildAt(2).alpha, equalTo(1f))
         assertThat(host.getChildAt(2).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
         assertThat(host.getChildAt(3).isVisible, equalTo(false))
-        assertThat((host.getChildAt(1).background as ColorDrawable).color, equalTo(Color.TRANSPARENT))
+        assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(Color.TRANSPARENT))
     }
 
     @Test

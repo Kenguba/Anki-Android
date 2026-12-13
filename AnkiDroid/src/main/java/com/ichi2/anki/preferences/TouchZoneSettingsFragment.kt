@@ -4,7 +4,6 @@ package com.ichi2.anki.preferences
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -15,42 +14,40 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.ichi2.anki.R
 import com.ichi2.anki.drawer.DrawerMotionController
-import com.ichi2.anki.drawer.DrawerPalette
 import com.ichi2.anki.drawer.TouchZoneConfig
 import com.ichi2.anki.drawer.TouchZonePage
 import com.ichi2.anki.settings.Prefs
-import com.ichi2.anki.settings.enums.DayTheme
-import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
-import com.ichi2.themes.Themes
 import java.util.Locale
+import kotlin.math.hypot
 import kotlin.math.roundToInt
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /** CF-PAGE-02: Swipe divider & touch zone settings (#006BFF fixed accent). */
 class TouchZoneSettingsFragment : Fragment() {
-    private val storage get() = Prefs.touchZoneStorage
+    private val st get() = Prefs.touchZoneStorage
     private lateinit var overlay: DividerOverlay
     private lateinit var testBar: SpringBar
-    private lateinit var pageSeek: SeekBar
+    private lateinit var pageSeek: LongPressSlider
     private lateinit var pageVal: TextView
     private lateinit var resetBtn: TextView
     private val tabs = linkedMapOf<TouchZonePage, TextView>()
     private var activePage = TouchZonePage.DECK_PICKER
-    private val isEink: Boolean
-        get() = Themes.currentTheme == DayTheme.EINK || Themes.currentTheme == NightTheme.EINK
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -58,7 +55,8 @@ class TouchZoneSettingsFragment : Fragment() {
         savedInstanceState: Bundle?,
     ): View {
         val ctx = requireContext()
-        val host = FrameLayout(ctx).apply { setBackgroundColor(DrawerPalette.color(ctx, DrawerPalette.PAGE)) }
+        val eink = S.widgetStrokeWidthPx(ctx) > 0
+        val host = FrameLayout(ctx).apply { setBackgroundColor(S.clBg(ctx)) }
         val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         root.addView(
             MyTopAppBarView(ctx).apply {
@@ -76,121 +74,110 @@ class TouchZoneSettingsFragment : Fragment() {
                 setPadding(dp(16), dp(8), dp(16), dp(48))
             }
 
-        val globalVal = tv(ctx, fmtZone(storage.globalPercent), 15, BLUE)
-        body.addView(
-            card(ctx).apply {
-                addView(row(ctx, R.string.tz_global, globalVal))
-                addView(
-                    zoneSeek(ctx, host, storage.globalPercent, { globalVal.text = fmtZone(it) }) {
-                        storage.globalPercent = it
-                        refreshPage()
-                    },
-                    lp(-1, dp(48), 4),
-                )
+        fun addCard(
+            bottom: Int = 16,
+            block: LinearLayout.() -> Unit,
+        ) = body.addView(
+            LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                val p = dp(S.PD_16)
+                setPadding(p, p, p, p)
+                background = box(ctx, S.clCard(ctx), S.RD_24.toFloat())
+                block()
             },
-            lp(-1, -2, 0, 16),
+            lp(-1, -2, 0, bottom),
         )
 
-        val sensVal = tv(ctx, "${storage.sensitivity}", 15, BLUE)
-        body.addView(
-            card(ctx).apply {
-                addView(row(ctx, R.string.tz_sens, sensVal))
-                addView(
-                    seek(ctx, 100, storage.sensitivity) {
-                        sensVal.text = "$it"
-                        storage.sensitivity = it
-                    },
-                    lp(-1, dp(48), 4),
-                )
-            },
-            lp(-1, -2, 0, 16),
-        )
+        val globalVal = tv(ctx, fmtZone(st.globalPercent), 15, BLUE)
+        addCard {
+            addView(row(ctx, R.string.tz_global, globalVal))
+            addView(
+                zoneSlider(ctx, host, st.globalPercent, { globalVal.text = fmtZone(it) }) {
+                    st.globalPercent = it
+                    refreshPage()
+                },
+                h48(4),
+            )
+        }
 
-        val dampVal = tv(ctx, fmtFloat(storage.damping), 14, BLUE)
-        val stiffVal = tv(ctx, fmtFloat(storage.stiffness), 14, BLUE)
-        testBar = SpringBar(ctx, getString(R.string.tz_test), isEink).apply { set(storage.damping, storage.stiffness) }
-        body.addView(
-            card(ctx).apply {
-                addView(tv(ctx, getString(R.string.tz_spring), 15, DrawerPalette.INK), lp(-1, -2, 0, 8))
-                addView(row(ctx, R.string.tz_zeta, dampVal))
-                addView(
-                    seek(ctx, 100, ((storage.damping - 0.2f) * 100f).roundToInt()) {
-                        val z = TouchZoneConfig.clampDamping(0.2f + it / 100f)
-                        dampVal.text = fmtFloat(z)
-                        storage.damping = z
-                        testBar.set(z, storage.stiffness)
-                    },
-                    lp(-1, dp(48)),
-                )
-                addView(row(ctx, R.string.tz_omega, stiffVal))
-                addView(
-                    seek(ctx, 110, ((storage.stiffness - 3f) * 10f).roundToInt()) {
-                        val w = TouchZoneConfig.clampStiffness(3f + it / 10f)
-                        stiffVal.text = fmtFloat(w)
-                        storage.stiffness = w
-                        testBar.set(storage.damping, w)
-                    },
-                    lp(-1, dp(48)),
-                )
-                addView(testBar, lp(-1, dp(48), 8))
-            },
-            lp(-1, -2, 0, 16),
-        )
+        val sensVal = tv(ctx, "${st.sensitivity}", 15, BLUE)
+        addCard {
+            addView(row(ctx, R.string.tz_sens, sensVal))
+            addView(
+                LongPressSlider(ctx, 100, st.sensitivity, { "$it" }) { v, done ->
+                    sensVal.text = "$v"
+                    if (done) st.sensitivity = v
+                },
+                h48(4),
+            )
+        }
+
+        val dampVal = tv(ctx, fmtF(st.damping), 14, BLUE)
+        val stiffVal = tv(ctx, fmtF(st.stiffness), 14, BLUE)
+        testBar = SpringBar(ctx, getString(R.string.tz_test), eink).apply { set(st.damping, st.stiffness) }
+        addCard {
+            addView(tv(ctx, getString(R.string.tz_spring), 15, S.clTx(ctx)), lp(-1, -2, 0, 8))
+            addView(row(ctx, R.string.tz_zeta, dampVal))
+            addView(
+                LongPressSlider(ctx, 100, ((st.damping - 0.2f) * 100f).roundToInt(), { fmtF(0.2f + it / 100f) }) { v, done ->
+                    val z = TouchZoneConfig.clampDamping(0.2f + v / 100f)
+                    dampVal.text = fmtF(z)
+                    if (done) st.damping = z
+                    testBar.set(z, st.stiffness)
+                },
+                h48(),
+            )
+            addView(row(ctx, R.string.tz_omega, stiffVal))
+            addView(
+                LongPressSlider(ctx, 110, ((st.stiffness - 3f) * 10f).roundToInt(), { fmtF(3f + it / 10f) }) { v, done ->
+                    val w = TouchZoneConfig.clampStiffness(3f + v / 10f)
+                    stiffVal.text = fmtF(w)
+                    if (done) st.stiffness = w
+                    testBar.set(st.damping, w)
+                },
+                h48(),
+            )
+            addView(testBar, h48(8))
+        }
 
         pageVal = tv(ctx, "", 13, BLUE)
         val tabRow = LinearLayout(ctx)
         TouchZonePage.entries.forEach { page ->
             val tab =
-                tv(ctx, getString(page.labelResId), 13, DrawerPalette.INK).apply {
-                    gravity = Gravity.CENTER
-                    isClickable = true
-                    isFocusable = true
-                    setOnClickListener {
-                        activePage = page
-                        refreshPage()
-                    }
+                btn(ctx, getString(page.labelResId), S.clTx(ctx)) {
+                    activePage = page
+                    refreshPage()
                 }
             tabs[page] = tab
-            tabRow.addView(
-                tab,
-                LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    if (page.ordinal > 0) leftMargin = dp(8)
-                },
-            )
+            tabRow.addView(tab, LinearLayout.LayoutParams(0, dp(48), 1f).apply { if (page.ordinal > 0) leftMargin = dp(8) })
         }
         pageSeek =
-            zoneSeek(ctx, host, storage.effectivePercent(activePage), { pageVal.text = fmtZone(it) }) {
-                storage.setPageOverride(activePage, it)
+            zoneSlider(ctx, host, st.effectivePercent(activePage), { pageVal.text = fmtZone(it) }) {
+                st.setPageOverride(activePage, it)
                 refreshPage()
             }
         resetBtn =
-            tv(ctx, getString(R.string.tz_reset), 13, BLUE).apply {
-                gravity = Gravity.CENTER
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    storage.clearPageOverride(activePage)
-                    refreshPage()
-                }
+            btn(ctx, getString(R.string.tz_reset), BLUE) {
+                st.clearPageOverride(activePage)
+                refreshPage()
             }
-        body.addView(
-            card(ctx).apply {
-                addView(row(ctx, R.string.tz_pages, pageVal))
-                addView(tabRow, lp(-1, -2, 8, 8))
-                addView(pageSeek, lp(-1, dp(48)))
-                addView(resetBtn, lp(-1, dp(48), 8))
-            },
-        )
+        addCard(0) {
+            addView(row(ctx, R.string.tz_pages, pageVal))
+            addView(tabRow, lp(-1, -2, 8, 8))
+            addView(pageSeek, h48())
+            addView(resetBtn, h48(8))
+        }
 
-        val scroll =
+        root.addView(
             ScrollView(ctx).apply {
                 isVerticalScrollBarEnabled = false
                 isFillViewport = true
                 addView(body, FrameLayout.LayoutParams(-1, -2))
-            }
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+            },
+            LinearLayout.LayoutParams(-1, 0, 1f),
+        )
         host.addView(root, FrameLayout.LayoutParams(-1, -1))
-        overlay = DividerOverlay(ctx, isEink)
+        overlay = DividerOverlay(ctx, eink)
         host.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         refreshPage()
         return host
@@ -204,64 +191,61 @@ class TouchZoneSettingsFragment : Fragment() {
 
     private fun refreshPage() {
         val ctx = requireContext()
-        val ov = storage.pageOverride(activePage)
-        val line = DrawerPalette.color(ctx, DrawerPalette.LINE)
-        pageSeek.progress = ov ?: storage.globalPercent
-        pageVal.text = if (ov == null) getString(R.string.tz_follow, storage.globalPercent) else fmtZone(ov)
+        val ov = st.pageOverride(activePage)
+        pageSeek.setValue(ov ?: st.globalPercent)
+        pageVal.text = if (ov == null) getString(R.string.tz_follow, st.globalPercent) else fmtZone(ov)
         resetBtn.isEnabled = ov != null
-        resetBtn.alpha = if (ov != null) 1f else 0.45f
-        resetBtn.background = box(ctx, Color.TRANSPARENT, 12f, if (ov != null) BLUE else line)
+        resetBtn.alpha = if (ov != null) 1f else OP_DIS
+        resetBtn.background = box(ctx, S.clCard2(ctx), RD_10)
         tabs.forEach { (page, tab) ->
-            val selected = page == activePage
-            tab.setTextColor(if (selected) Color.WHITE else DrawerPalette.ink(ctx, DrawerPalette.INK))
-            tab.background =
-                box(
-                    ctx,
-                    if (selected) BLUE else DrawerPalette.color(ctx, DrawerPalette.STAGE),
-                    12f,
-                    if (selected) BLUE else line,
-                )
+            val sel = page == activePage
+            tab.setTextColor(if (sel) Color.WHITE else S.clTx(ctx))
+            tab.background = box(ctx, if (sel) BLUE else S.clCard2(ctx), RD_10)
         }
     }
 
-    private fun zoneSeek(
+    private fun zoneSlider(
         ctx: Context,
         host: View,
         init: Int,
         onPreview: (Int) -> Unit,
         onCommit: (Int) -> Unit,
-    ): SeekBar =
-        seek(
-            ctx,
-            100,
-            init,
-            onStart = { p ->
-                overlay.show(p, true)
-                setEdgeExclusion(host, true)
-            },
-            onStop = { p ->
-                overlay.show(p, false)
-                setEdgeExclusion(host, false)
-                onCommit(p)
-            },
-            onChange = onPreview,
-        )
-
-    private fun setEdgeExclusion(
-        host: View,
-        active: Boolean,
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            host.systemGestureExclusionRects =
-                if (active && host.width > 0) listOf(Rect(0, 0, host.width, host.height)) else emptyList()
+    ) = LongPressSlider(
+        ctx,
+        100,
+        init,
+        { "$it" },
+        { p ->
+            overlay.show(p, true)
+            excl(host, true)
+        },
+    ) { p, done ->
+        overlay.show(p, !done)
+        if (done) {
+            excl(host, false)
+            onCommit(p)
+        } else {
+            onPreview(p)
         }
     }
 
-    private fun fmtZone(percent: Int) = if (percent <= 0) getString(R.string.tz_off) else "$percent%"
+    private fun excl(
+        host: View,
+        on: Boolean,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            host.systemGestureExclusionRects =
+                if (on && host.width > 0) listOf(Rect(0, 0, host.width, host.height)) else emptyList()
+        }
+    }
 
-    private fun fmtFloat(value: Float) = String.format(Locale.US, "%.2f", value)
+    private fun fmtZone(p: Int) = if (p <= 0) getString(R.string.tz_off) else "$p%"
 
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
+    private fun fmtF(v: Float) = String.format(Locale.US, "%.2f", v)
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
+
+    private fun h48(top: Int = 0) = lp(-1, dp(48), top)
 
     private fun lp(
         w: Int,
@@ -273,27 +257,25 @@ class TouchZoneSettingsFragment : Fragment() {
         bottomMargin = dp(bottom)
     }
 
-    private fun card(ctx: Context) =
-        LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background =
-                box(
-                    ctx,
-                    DrawerPalette.color(ctx, DrawerPalette.PAPER),
-                    16f,
-                    DrawerPalette.color(ctx, if (isEink) DrawerPalette.INK else DrawerPalette.LINE),
-                )
-        }
-
     private fun row(
         ctx: Context,
         titleRes: Int,
         tail: TextView,
     ) = LinearLayout(ctx).apply {
         gravity = Gravity.CENTER_VERTICAL
-        addView(tv(ctx, getString(titleRes), 15, DrawerPalette.INK), LinearLayout.LayoutParams(0, -2, 1f))
+        addView(tv(ctx, getString(titleRes), 15, S.clTx(ctx)), LinearLayout.LayoutParams(0, -2, 1f))
         addView(tail)
+    }
+
+    private fun btn(
+        ctx: Context,
+        text: String,
+        color: Int,
+        onClick: () -> Unit,
+    ) = tv(ctx, text, 13, color).apply {
+        gravity = Gravity.CENTER
+        isFocusable = true
+        setOnClickListener { onClick() }
     }
 
     private fun tv(
@@ -306,70 +288,151 @@ class TouchZoneSettingsFragment : Fragment() {
         textSize = sp.toFloat()
         includeFontPadding = false
         typeface = Typeface.DEFAULT_BOLD
-        setTextColor(if (color == BLUE) BLUE else DrawerPalette.ink(ctx, color))
+        setTextColor(color)
     }
 
     private fun box(
         ctx: Context,
         fill: Int,
         radiusDp: Float,
-        stroke: Int,
     ) = GradientDrawable().apply {
-        val d = ctx.resources.displayMetrics.density
         setColor(fill)
-        cornerRadius = radiusDp * d
-        setStroke(((if (isEink) 2f else 1f) * d).roundToInt().coerceAtLeast(1), stroke)
+        cornerRadius = radiusDp * ctx.resources.displayMetrics.density
+        val sw = S.widgetStrokeWidthPx(ctx)
+        if (sw > 0) setStroke(sw, S.widgetStrokeColor(ctx))
     }
 
-    private fun seek(
+    private class LongPressSlider(
         ctx: Context,
-        max: Int,
+        private val max: Int,
         init: Int,
-        onStart: ((Int) -> Unit)? = null,
-        onStop: ((Int) -> Unit)? = null,
-        onChange: (Int) -> Unit,
-    ) = SeekBar(ctx).apply {
-        this.max = max
-        progress = init.coerceIn(0, max)
-        progressTintList = ColorStateList.valueOf(BLUE)
-        thumbTintList = ColorStateList.valueOf(BLUE)
-        setOnSeekBarChangeListener(
-            object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(
-                    s: SeekBar?,
-                    p: Int,
-                    fromUser: Boolean,
-                ) {
-                    if (fromUser) {
-                        onChange(p)
-                        if (onStart != null) this@TouchZoneSettingsFragment.overlay.show(p, true)
+        private val fmt: (Int) -> String,
+        private val onStart: ((Int) -> Unit)? = null,
+        private val onUpdate: (Int, Boolean) -> Unit,
+    ) : View(ctx) {
+        private val d get() = resources.displayMetrics.density
+        private val paint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                strokeCap = Paint.Cap.ROUND
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
+        private val slop = ViewConfiguration.get(ctx).scaledTouchSlop.toFloat()
+        private var value = init.coerceIn(0, max)
+        private var ptr = -1
+        private var x0 = 0f
+        private var y0 = 0f
+        private var on = false
+        private val wake =
+            Runnable {
+                if (ptr >= 0 && !on) {
+                    on = true
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    value = valAt(x0)
+                    onStart?.invoke(value)
+                    onUpdate(value, false)
+                    invalidate()
+                }
+            }
+
+        fun setValue(v: Int) {
+            if (!on) {
+                value = v.coerceIn(0, max)
+                invalidate()
+            }
+        }
+
+        private fun valAt(x: Float): Int {
+            val r = 15f * d
+            return (((x - r) / (width - 2f * r).coerceAtLeast(1f)).coerceIn(0f, 1f) * max).roundToInt()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val cy = height / 2f
+            val trH = 16f * d
+            val frac = if (max > 0) value.toFloat() / max else 0f
+            val cx = 15f * d + (width - 30f * d).coerceAtLeast(1f) * frac
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = trH
+            paint.color = S.clCard2(context)
+            canvas.drawLine(trH / 2f, cy, width - trH / 2f, cy, paint)
+            if (frac > 0f) {
+                paint.color = BLUE
+                canvas.drawLine(trH / 2f, cy, cx, cy, paint)
+            }
+            paint.style = Paint.Style.FILL
+            val r = (if (on) 15f else 12f) * d
+            paint.color = Color.WHITE
+            canvas.drawCircle(cx, cy, r, paint)
+            paint.color = BLUE
+            canvas.drawCircle(cx, cy, r - 2f * d, paint)
+            val txt = fmt(value)
+            paint.color = Color.WHITE
+            paint.textSize = (if (txt.length <= 2) 11f else if (txt.length == 3) 10f else 8.5f) * d
+            canvas.drawText(txt, cx, cy - (paint.ascent() + paint.descent()) / 2f, paint)
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    removeCallbacks(wake)
+                    ptr = e.getPointerId(0)
+                    x0 = e.x
+                    y0 = e.y
+                    on = false
+                    postDelayed(wake, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val i = e.findPointerIndex(ptr)
+                    if (i < 0) return false
+                    if (!on) {
+                        if (hypot(e.getX(i) - x0, e.getY(i) - y0) > slop) {
+                            removeCallbacks(wake)
+                            ptr = -1
+                            return false
+                        }
+                        return true
+                    }
+                    val next = valAt(e.getX(i))
+                    if (next != value) {
+                        value = next
+                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onUpdate(value, false)
+                        invalidate()
                     }
                 }
-
-                override fun onStartTrackingTouch(s: SeekBar?) {
-                    parent?.requestDisallowInterceptTouchEvent(true)
-                    onStart?.invoke(s?.progress ?: 0)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    removeCallbacks(wake)
+                    if (on) {
+                        on = false
+                        parent?.requestDisallowInterceptTouchEvent(false)
+                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onUpdate(value, true)
+                        invalidate()
+                    }
+                    ptr = -1
                 }
+            }
+            return true
+        }
 
-                override fun onStopTrackingTouch(s: SeekBar?) {
-                    parent?.requestDisallowInterceptTouchEvent(false)
-                    onStop?.invoke(s?.progress ?: 0)
-                }
-            },
-        )
+        override fun onDetachedFromWindow() {
+            removeCallbacks(wake)
+            super.onDetachedFromWindow()
+        }
     }
 
     private class DividerOverlay(
         ctx: Context,
-        private val isEink: Boolean,
+        private val eink: Boolean,
     ) : View(ctx) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var percent = 0
         private var active = false
 
         init {
-            isClickable = false
-            isFocusable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
@@ -385,13 +448,13 @@ class TouchZoneSettingsFragment : Fragment() {
         override fun onDraw(canvas: Canvas) {
             if (!active || width <= 0) return
             val x = width * percent / 100f
-            if (!isEink && x > 0f) {
+            if (!eink && x > 0f) {
                 paint.style = Paint.Style.FILL
                 paint.color = 0x24006BFF
                 canvas.drawRect(0f, 0f, x, height.toFloat(), paint)
             }
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = (if (isEink) 3f else 2.5f) * resources.displayMetrics.density
+            paint.strokeWidth = (if (eink) 3f else 2.5f) * resources.displayMetrics.density
             paint.color = BLUE
             canvas.drawLine(x, 0f, x, height.toFloat(), paint)
         }
@@ -400,14 +463,20 @@ class TouchZoneSettingsFragment : Fragment() {
     private class SpringBar(
         ctx: Context,
         private val label: String,
-        private val isEink: Boolean,
+        private val eink: Boolean,
     ) : View(ctx) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val d get() = resources.displayMetrics.density
+        private val paint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
         private val spring = DrawerMotionController.Spring()
         private val rect = RectF()
-        private var downX = 0f
+        private var grab = 0f
         private var running = false
         private var lastNs = 0L
+        private var vt: VelocityTracker? = null
         private val tick =
             object : Runnable {
                 override fun run() {
@@ -428,52 +497,65 @@ class TouchZoneSettingsFragment : Fragment() {
             spring.omega = omega
         }
 
+        private fun dropVt() {
+            vt?.recycle()
+            vt = null
+        }
+
         fun stop() {
             running = false
             removeCallbacks(tick)
+            dropVt()
             spring.position = 0f
             spring.velocity = 0f
             invalidate()
         }
 
+        private fun hw() = (width * 0.38f).coerceAtLeast(64f * d)
+
+        private fun tr() = (width - hw()).coerceAtLeast(1f)
+
         override fun onDraw(canvas: Canvas) {
-            val d = resources.displayMetrics.density
-            val rad = 12f * d
-            val travel = (width - 64f * d).coerceAtLeast(1f)
+            val rad = RD_10 * d
+            val w = hw()
+            val kx = (spring.position * tr()).coerceIn(0f, tr())
             rect.set(0f, 0f, width.toFloat(), height.toFloat())
-            paint.color = DrawerPalette.color(context, DrawerPalette.STAGE)
+            paint.color = S.clCard2(context)
             canvas.drawRoundRect(rect, rad, rad, paint)
-            val kx = (spring.position * travel).coerceIn(0f, travel)
-            rect.set(kx, 0f, kx + 64f * d, height.toFloat())
+            rect.set(kx, 0f, kx + w, height.toFloat())
             paint.color = BLUE
             canvas.drawRoundRect(rect, rad, rad, paint)
-            paint.color = DrawerPalette.ink(context, DrawerPalette.MUTED)
-            paint.textSize = 13f * d
-            paint.textAlign = Paint.Align.CENTER
-            canvas.drawText(label, width / 2f, height / 2f - (paint.ascent() + paint.descent()) / 2f, paint)
+            paint.color = Color.WHITE
+            paint.textSize = 12f * d
+            canvas.drawText(label, kx + w / 2f, height / 2f - (paint.ascent() + paint.descent()) / 2f, paint)
         }
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            val travel = (width - 64f * resources.displayMetrics.density).coerceAtLeast(1f)
+            val t = tr()
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     parent?.requestDisallowInterceptTouchEvent(true)
                     running = false
                     removeCallbacks(tick)
-                    downX = event.x
+                    dropVt()
+                    vt = VelocityTracker.obtain().apply { addMovement(event) }
+                    grab = event.x - spring.position * t
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    spring.position = ((event.x - downX) / travel).coerceIn(0f, 1f)
+                    vt?.addMovement(event)
+                    spring.position = ((event.x - grab) / t).coerceIn(0f, 1f)
                     invalidate()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     parent?.requestDisallowInterceptTouchEvent(false)
+                    vt?.addMovement(event)
+                    vt?.computeCurrentVelocity(1000, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX * 3f)
+                    spring.velocity = (vt?.xVelocity ?: 0f) / t
+                    dropVt()
                     spring.target = 0f
-                    if (isEink || !DrawerMotionController.animationsEnabled(context)) {
-                        spring.position = 0f
-                        spring.velocity = 0f
-                        invalidate()
+                    if (eink || !DrawerMotionController.animationsEnabled(context)) {
+                        stop()
                     } else {
                         running = true
                         lastNs = System.nanoTime()
@@ -487,5 +569,7 @@ class TouchZoneSettingsFragment : Fragment() {
 
     companion object {
         private const val BLUE = TouchZoneConfig.ACCENT_BLUE
+        private const val RD_10 = 10f
+        private const val OP_DIS = 0.38f
     }
 }

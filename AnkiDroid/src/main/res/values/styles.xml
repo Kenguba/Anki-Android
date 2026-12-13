@@ -21,7 +21,7 @@
     </style>
 
     <style name="NavDrawerCard" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">?attr/colorSurfaceBright</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
         <item name="cardCornerRadius">@dimen/nav_drawer_card_radius</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">?attr/widgetStrokeWidth</item>

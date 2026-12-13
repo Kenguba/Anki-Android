@@ -9,8 +9,8 @@
     <dimen name="nav_drawer_width">280dp</dimen>
     <dimen name="nav_drawer_surface_radius">28dp</dimen>
     <dimen name="nav_drawer_card_radius">16dp</dimen>
-    <dimen name="nav_drawer_card_margin">12dp</dimen>
-    <dimen name="nav_drawer_item_radius">24dp</dimen>
+    <dimen name="nav_drawer_card_margin">16dp</dimen>
+    <dimen name="nav_drawer_item_radius">10dp</dimen>
 
     <!-- Material design dialogs -->
     <dimen name="dialog_frame_margin">24dp</dimen>

@@ -4,10 +4,16 @@ package com.ichi2.anki.drawer
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -21,18 +27,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.settings.enums.DrawerMode
 import kotlin.math.max
 
-/**
- * Spring drawer host driven by [DrawerMotionController] (replaces DrawerLayout).
- * Features native 36dp pull zone (zero reflection), lock-aware system gesture
- * exclusion, open-drag glow, 0.86 center sink + 18dp corners (OVERLAY/PUSH), 3-mode 56% black mask,
- * PUSH drawer peek clip, zero content elevation, backdrop & E-Ink 2dp divider.
- * Child order: 0 = content, 1 = dismiss scrim, 2 = seam, 3 = pull glow, 4 = drawer.
- */
+/** Spring drawer host driven by [DrawerMotionController] (replaces DrawerLayout). */
 class SpringDrawerLayout : FrameLayout {
     constructor(context: Context) : this(context, null)
     constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
@@ -52,20 +51,20 @@ class SpringDrawerLayout : FrameLayout {
     }
 
     private val geometry = DrawerMotionController.Geometry()
-    private val drawerClip = Rect()
     private val exclusionZone = Rect()
     private val exclusionList = listOf(exclusionZone)
+    private val dismissBg = GradientDrawable()
     private val dismissView =
         View(context).apply {
             isVisible = false
             isClickable = true
             isFocusable = false
+            background = dismissBg
             contentDescription = context.getString(CommonString.drawer_close)
             setOnClickListener { closeDrawer() }
         }
     private val contentPageBg = GradientDrawable().apply { setColor(Color.WHITE) }
-    private val seamDrawable = GradientDrawable().apply { colors = LIGHT_SEAM }
-    private val seamRadii = FloatArray(8)
+    private val seamDrawable = GradientDrawable()
     private val seamView =
         View(context).apply {
             isVisible = false
@@ -74,15 +73,7 @@ class SpringDrawerLayout : FrameLayout {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             background = seamDrawable
         }
-    private val glowDrawable = GradientDrawable().apply { colors = intArrayOf(0x40000000, 0x00000000) }
-    private val glowView =
-        View(context).apply {
-            isVisible = false
-            isClickable = false
-            isFocusable = false
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-            background = glowDrawable
-        }
+    private val glowView = ZoneGlowView(context)
 
     private var drawerView: View? = null
     private var modeProvider: () -> DrawerMode = { DrawerMode.FULL_PAGE }
@@ -90,11 +81,9 @@ class SpringDrawerLayout : FrameLayout {
     private var surfaceDimColor = 0xFFF4F5F9.toInt()
     private var isEink = false
     private var pageBorder = 0
-    private var drawerClipped = false
     private var hostBgActive = false
     private var ownsContentBg = false
-    private var lastSeamRtl: Boolean? = null
-    private var lastSeamRadius = -1f
+    private var screenCornerPx = -1f
     private var targetOpen = false
     private var settledOpen = false
     private var draggingFromClosed = false
@@ -138,7 +127,7 @@ class SpringDrawerLayout : FrameLayout {
                 override fun onRelease(open: Boolean) {
                     draggingFromClosed = false
                     targetOpen = open
-                    glowView.isVisible = false
+                    glowView.setActive(false, 0f)
                     drawerListener?.onDrawerActiveChanged(open || motion.progress() > 0f)
                 }
             },
@@ -154,6 +143,7 @@ class SpringDrawerLayout : FrameLayout {
             gestureLeft = g.left
             gestureRight = g.right
             bottomInset = max(b.bottom, ime.bottom)
+            screenCornerPx = -1f
             insets
         }
     }
@@ -166,16 +156,12 @@ class SpringDrawerLayout : FrameLayout {
         drawerView = drawer
         this.modeProvider = modeProvider
         this.onViewportChanged = onViewportChanged
-        if (dismissView.parent == null) {
-            addView(dismissView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        }
+        val idx = indexOfChild(drawer).coerceAtLeast(0)
+        if (dismissView.parent == null) addView(dismissView, idx, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         if (seamView.parent == null) {
-            addView(seamView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams(seamWidthPx(), MATCH_PARENT, GravityCompat.START))
+            addView(seamView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams((2f * resources.displayMetrics.density + 0.5f).toInt(), MATCH_PARENT, GravityCompat.START))
         }
-        if (glowView.parent == null) {
-            val glowW = (PULL_ZONE_DP * GLOW_RATIO * resources.displayMetrics.density + 0.5f).toInt()
-            addView(glowView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams(glowW, MATCH_PARENT, GravityCompat.START))
-        }
+        if (glowView.parent == null) addView(glowView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams(MATCH_PARENT, MATCH_PARENT))
         drawer.isInvisible = motion.progress() <= 0f
     }
 
@@ -189,33 +175,11 @@ class SpringDrawerLayout : FrameLayout {
     ) {
         surfaceDimColor = surfaceDim
         this.isEink = isEink
-        pageBorder =
-            when {
-                rgbSum(surfaceDim) >= 48 || rgbSum(surface) >= 48 -> 0
-                isEink -> einkStroke
-                else -> 0xFF2E2E2E.toInt()
-            }
+        pageBorder = if (isEink) einkStroke else 0
         contentPageBg.setColor(surface)
-        val stroke = if (hostBgActive && pageBorder != 0) max(1, (resources.displayMetrics.density + 0.5f).toInt()) else 0
-        contentPageBg.setStroke(stroke, pageBorder)
+        contentPageBg.setStroke(if (hostBgActive && pageBorder != 0) max(1, (resources.displayMetrics.density + 0.5f).toInt()) else 0, pageBorder)
         if (hostBgActive) setBackgroundColor(surfaceDim)
-        val primaryRgb = TouchZoneConfig.ACCENT_BLUE and 0x00FFFFFF
-        glowDrawable.colors = intArrayOf(GLOW_MAX_ALPHA or primaryRgb, primaryRgb)
-        if (isEink) {
-            seamDrawable.setColor(einkStroke)
-        } else {
-            val dimBrighter = isNight && rgbSum(surfaceDim) > rgbSum(surface)
-            seamDrawable.colors =
-                when {
-                    dimBrighter -> (surfaceDim and 0x00FFFFFF).let { intArrayOf(0xD8000000.toInt() or it, 0x48000000 or it, it) }
-                    isNight -> DARK_SEAM
-                    else -> LIGHT_SEAM
-                }
-        }
-        val w = seamWidthPx()
-        if (seamView.layoutParams != null && seamView.layoutParams.width != w) seamView.updateLayoutParams { width = w }
-        lastSeamRtl = null
-        lastSeamRadius = -1f
+        if (isEink) seamDrawable.setColor(einkStroke)
         applyProgress(motion.progress(), notify = false)
     }
 
@@ -241,6 +205,17 @@ class SpringDrawerLayout : FrameLayout {
         } else {
             applyProgress(motion.progress(), notify = false)
         }
+    }
+
+    fun setBackPeekProgress(progress: Float) {
+        val limit = motion.limit()
+        if (limit <= 0f) return
+        motion.stop()
+        val pos = limit * (1f - progress.coerceIn(0f, 1f))
+        motion.spring.position = pos
+        motion.spring.target = pos
+        motion.spring.velocity = 0f
+        applyProgress(pos, notify = false)
     }
 
     fun openDrawer(animate: Boolean = animationEnabled) {
@@ -273,7 +248,7 @@ class SpringDrawerLayout : FrameLayout {
         val mode = modeProvider()
         val dp = resources.displayMetrics.density
         val drawerW = drawer.width.takeIf { it > 0 } ?: drawer.layoutParams.width.coerceAtLeast(0)
-        val limit = if (notify) motion.limit() else 1f
+        val limit = motion.limit()
         geometry.update(mode, progress, limit, drawerW.toFloat(), dp, width.toFloat())
 
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
@@ -281,9 +256,7 @@ class SpringDrawerLayout : FrameLayout {
         val visible = progress > 0f && limit > 0f
         val push = mode == DrawerMode.PUSH
         val overlay = mode == DrawerMode.OVERLAY
-        val fraction = geometry.fraction
 
-        // Opaque backdrop covers sink margins & over-drag; null at rest.
         if (visible != hostBgActive) {
             hostBgActive = visible
             if (visible) {
@@ -303,7 +276,6 @@ class SpringDrawerLayout : FrameLayout {
             }
         }
 
-        // Only OVERLAY elevates; PUSH tucks drawer behind content.
         drawer.isInvisible = !visible
         drawer.translationX = geometry.menuX * sign
         drawer.translationY = geometry.menuY
@@ -312,28 +284,11 @@ class SpringDrawerLayout : FrameLayout {
         drawer.pivotY = height / 2f - drawer.top
         drawer.scaleX = geometry.menuScale
         drawer.scaleY = geometry.menuScale
-        drawer.elevation = if (overlay && !isEink) 18f * dp * fraction else 0f
-        val dw = drawer.width
-        val clipW = if (push && visible && dw > 0) ((geometry.pageX - geometry.menuX) / geometry.menuScale).toInt().coerceAtLeast(0) else dw
-        if (push && visible && clipW < dw) {
-            drawerClip.set(if (rtl) dw - clipW else 0, 0, if (rtl) dw else clipW, drawer.height)
-            drawer.clipBounds = drawerClip
-            drawerClipped = true
-        } else if (drawerClipped) {
-            drawer.clipBounds = null
-            drawerClipped = false
-        }
-        val radius = if (mode != DrawerMode.FULL_PAGE && !isEink && visible) 18f * dp * fraction else 0f
-        val gather = if (push) (1f - geometry.pageScale) * content.width / 2f else 0f
-        content.translationX = (geometry.pageX - gather) * sign
-        content.pivotX =
-            if (mode != DrawerMode.FULL_PAGE) {
-                content.width / 2f
-            } else if (rtl) {
-                0f
-            } else {
-                content.width.toFloat()
-            }
+        drawer.elevation = 0f
+
+        val radius = if (!isEink && visible) screenCornerPx() * geometry.ratio else 0f
+        content.translationX = geometry.pageX * sign
+        content.pivotX = content.width / 2f
         content.pivotY = height / 2f - content.top
         content.scaleX = geometry.pageScale
         content.scaleY = geometry.pageScale
@@ -344,43 +299,24 @@ class SpringDrawerLayout : FrameLayout {
             content.invalidateOutline()
         }
 
-        if (lastSeamRtl != rtl) {
-            lastSeamRtl = rtl
-            lastSeamRadius = -1f
-            val orient = if (rtl) GradientDrawable.Orientation.RIGHT_LEFT else GradientDrawable.Orientation.LEFT_RIGHT
-            glowDrawable.orientation = orient
-            if (!isEink) seamDrawable.orientation = orient
-        }
-
-        val showSeam = visible && !overlay
+        val showSeam = visible && !overlay && isEink
         seamView.isVisible = showSeam
         if (showSeam) {
-            if (lastSeamRadius != radius) {
-                lastSeamRadius = radius
-                val l = if (rtl) 0f else radius
-                val r = if (rtl) radius else 0f
-                for (i in 0..7) seamRadii[i] = if (i in 2..5) r else l
-                seamDrawable.cornerRadii = seamRadii
-            }
-            val cw = content.width.takeIf { it > 0 } ?: width
-            seamView.pivotX = if (rtl) seamView.width.toFloat() else 0f
-            seamView.pivotY = height / 2f - seamView.top
-            seamView.scaleX = geometry.pageScale
-            seamView.scaleY = geometry.pageScale
-            seamView.translationX = (if (push) geometry.pageX else cw * (1f - geometry.pageScale) + geometry.pageX) * sign
-            seamView.alpha = if (isEink) 1f else fraction
+            seamView.translationX = geometry.pageX * sign
+            seamView.alpha = 1f
         }
 
-        val showGlow = draggingFromClosed && motion.isDragging() && visible && !isEink
-        glowView.isVisible = showGlow
-        if (showGlow) {
-            glowView.alpha = (fraction * 3f).coerceAtMost(1f) * (1f - fraction)
-        }
+        glowView.setActive(draggingFromClosed && motion.isDragging() && visible && !isEink, drawerW * progress.coerceIn(0f, 1f))
 
         dismissView.isVisible = visible
-        dismissView.translationX = if (overlay) 0f else max(0f, geometry.pageX) * sign
+        dismissView.translationX = content.translationX
+        dismissView.pivotX = content.pivotX
+        dismissView.pivotY = height / 2f - dismissView.top
+        dismissView.scaleX = content.scaleX
+        dismissView.scaleY = content.scaleY
         val a = if (isEink) 0 else (geometry.shade * 255f + 0.5f).toInt().coerceIn(0, 255)
-        dismissView.setBackgroundColor(if (a == 0) Color.TRANSPARENT else (a shl 24) or SCRIM_RGB)
+        dismissBg.setColor(if (a == 0) Color.TRANSPARENT else (a shl 24) or SCRIM_RGB)
+        if (dismissBg.cornerRadius != radius) dismissBg.cornerRadius = radius
 
         if (!notify) return
         isUpdatingVisuals = true
@@ -388,7 +324,7 @@ class SpringDrawerLayout : FrameLayout {
             drawerListener?.onDrawerSlide(drawer, progress)
             if (!motion.isDragging() && !motion.isRunning()) {
                 draggingFromClosed = false
-                glowView.isVisible = false
+                glowView.setActive(false, 0f)
                 if (limit > 0f && progress >= limit && !settledOpen) {
                     settledOpen = true
                     setContentA11y(content, drawer, open = true)
@@ -406,24 +342,34 @@ class SpringDrawerLayout : FrameLayout {
         }
     }
 
-    private fun seamWidthPx(): Int = ((if (isEink) 2 else 28) * resources.displayMetrics.density + 0.5f).toInt()
+    private fun screenCornerPx(): Float {
+        if (screenCornerPx >= 0f) return screenCornerPx
+        val dp = resources.displayMetrics.density
+        val raw =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                rootWindowInsets?.let { w ->
+                    (0..3).maxOf { w.getRoundedCorner(it)?.radius ?: 0 }
+                } ?: 0
+            } else {
+                0
+            }
+        screenCornerPx = if (raw > 0) raw.toFloat().coerceIn(4f * dp, 40f * dp) else 28f * dp
+        return screenCornerPx
+    }
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun updateGestureExclusion() {
-        if (!swipeEnabled || touchZonePercent <= 0 || width <= 0 || height <= 0) {
+        val guard = TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX.toInt()
+        val zonePx = (width * touchZonePercent / 100f + 0.5f).toInt()
+        if (!swipeEnabled || touchZonePercent <= 0 || width <= 0 || height <= 0 || zonePx <= guard) {
             systemGestureExclusionRects = emptyList()
             return
         }
-        val zonePx = (width * touchZonePercent / 100f + 0.5f).toInt().coerceAtLeast(1)
-        if (layoutDirection == LAYOUT_DIRECTION_RTL) {
-            exclusionZone.set(width - zonePx, 0, width, height)
-        } else {
-            exclusionZone.set(0, 0, zonePx, height)
-        }
+        if (layoutDirection == LAYOUT_DIRECTION_RTL) exclusionZone.set(width - zonePx, 0, width - guard, height)
+        else exclusionZone.set(guard, 0, zonePx, height)
         systemGestureExclusionRects = exclusionList
     }
 
-    // Mirrors DrawerLayout settle announcement; pane title would change TalkBack output
     @SuppressLint("AccessibilityWindowStateChangedEvent")
     private fun setContentA11y(
         content: View,
@@ -475,19 +421,16 @@ class SpringDrawerLayout : FrameLayout {
         if (!swipeEnabled || width <= 0 || e.y >= height - bottomInset) return false
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         val guard = TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX
-        if (motion.progress() > 0f) {
+        val progress = motion.progress()
+        if (progress > 0f) {
             val dw = drawerView?.width?.takeIf { it > 0 }?.toFloat() ?: width.toFloat()
-            val onDrawer = if (rtl) e.x >= width - dw else e.x <= dw
+            val visW = dw * progress.coerceIn(0f, 1f)
+            val onDrawer = if (rtl) e.x >= width - visW else e.x <= visW
             return onDrawer && e.x > max(guard, gestureLeft.toFloat()) && e.x < width - max(guard, gestureRight.toFloat())
         }
         if (touchZonePercent <= 0) return false
         val zone = if (fullScreenSwipe) width.toFloat() else width * touchZonePercent / 100f
-        if (rtl) {
-            if (gestureRight > 0 && e.x > width - guard) return false
-            return e.x >= width - zone
-        }
-        if (gestureLeft > 0 && e.x < guard) return false
-        return e.x <= zone
+        return if (rtl) e.x <= width - guard && e.x >= width - zone else e.x >= guard && e.x <= zone
     }
 
     override fun onSizeChanged(
@@ -519,19 +462,97 @@ class SpringDrawerLayout : FrameLayout {
 
     override fun onDetachedFromWindow() {
         motion.stop()
+        glowView.reset()
         super.onDetachedFromWindow()
+    }
+
+    private inner class ZoneGlowView(
+        ctx: Context,
+    ) : View(ctx) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val path = Path()
+        private var active = false
+        private var pullPx = 0f
+        private var fade = 0f
+        private var fadeStartMs = 0L
+        private val fadeTick = Runnable { stepFade() }
+
+        init {
+            isVisible = false
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        fun setActive(
+            on: Boolean,
+            pull: Float,
+        ) {
+            if (on) {
+                removeCallbacks(fadeTick)
+                active = true
+                pullPx = pull
+                fade = 1f
+                isVisible = true
+                invalidate()
+            } else if (active) {
+                active = false
+                if (!animationEnabled || isEink) {
+                    reset()
+                } else {
+                    fadeStartMs = SystemClock.uptimeMillis()
+                    postOnAnimation(fadeTick)
+                }
+            }
+        }
+
+        fun reset() {
+            removeCallbacks(fadeTick)
+            active = false
+            fade = 0f
+            isVisible = false
+        }
+
+        private fun stepFade() {
+            if (active) return
+            fade = (1f - (SystemClock.uptimeMillis() - fadeStartMs) / 300f).coerceIn(0f, 1f)
+            if (fade <= 0f) {
+                isVisible = false
+            } else {
+                invalidate()
+                postOnAnimation(fadeTick)
+            }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (fade <= 0f || width <= 0 || height <= 0) return
+            val stripW = if (fullScreenSwipe) width.toFloat() else width * touchZonePercent / 100f
+            val cap = 56f * resources.displayMetrics.density
+            val bulge = if (pullPx > 0f) cap * (1f - 1f / (0.55f * pullPx / cap + 1f)) * fade else 0f
+            val edge = stripW + bulge
+            if (edge <= 0f) return
+            val h = height.toFloat()
+            val c16 = ((0.16f * fade * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or GLOW_RGB
+            paint.shader = LinearGradient(0f, 0f, edge, 0f, intArrayOf(c16, c16, GLOW_RGB), floatArrayOf(0f, 0.85f * stripW / edge, 1f), Shader.TileMode.CLAMP)
+            path.reset()
+            path.moveTo(0f, 0f)
+            path.lineTo(stripW, 0f)
+            if (bulge > 0f) path.cubicTo(edge, h * 0.3f, edge, h * 0.7f, stripW, h) else path.lineTo(stripW, h)
+            path.lineTo(0f, h)
+            path.close()
+            val rtl = this@SpringDrawerLayout.layoutDirection == LAYOUT_DIRECTION_RTL
+            if (rtl) {
+                canvas.save()
+                canvas.scale(-1f, 1f, width / 2f, 0f)
+            }
+            canvas.drawPath(path, paint)
+            if (rtl) canvas.restore()
+        }
     }
 
     companion object {
         const val SCRIM_RGB = 0x000000
         const val PULL_ZONE_DP = 36f
-        private const val GLOW_RATIO = 1.8f
-        private const val GLOW_MAX_ALPHA = 0x48000000
-        private val LIGHT_SEAM = intArrayOf(0x24020813, 0x0B020813, 0x00020813)
-        private val DARK_SEAM = intArrayOf(0x38000000, 0x12000000, 0x00000000)
-
-        private fun rgbSum(
-            @ColorInt color: Int,
-        ): Int = Color.red(color) + Color.green(color) + Color.blue(color)
+        private const val GLOW_RGB = 0x00BEFF
     }
 }

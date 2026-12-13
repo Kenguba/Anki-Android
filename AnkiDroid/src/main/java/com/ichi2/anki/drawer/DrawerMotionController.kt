@@ -14,20 +14,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.withSign
 
-/**
- * One frame clock, gesture recognizer and geometry model for both drawer surfaces.
- *
- * 1:1 Kotlin port of jpdict's DrawerMotionController (the real drawer there and
- * its settings-page preview share this engine; here it drives the preview, and
- * its [Geometry] also drives the real drawer's content transforms).
- * Necessary adaptations: jpdict's DrawerStyleSettings.Mode is AnkiDroid's
- * [DrawerMode], and the system animator-scale check reuses
- * [Animations.areSystemAnimationsEnabled] instead of a local copy. Geometry
- * gives FULL_PAGE a .028 scale depth (jpdict has 0 there) so every mode
- * scales the page as a whole; OVERLAY and PUSH sink the page to .86 around
- * its centre, and every mode shades the page up to .56 of black, strictly
- * in proportion to the clamped open fraction (ken's rules, 2026-12-07).
- */
+/** One frame clock, gesture recognizer and Jmail-aligned geometry model for both drawer surfaces. */
 class DrawerMotionController(
     private val view: View,
     private val listener: Listener,
@@ -65,7 +52,7 @@ class DrawerMotionController(
         }
     }
 
-    /** Reused output; the preview scales the same real-window geometry. */
+    /** Reused geometry output shared by real drawer and preview. */
     class Geometry {
         var pageX = 0f
         var pageScale = 0f
@@ -74,6 +61,7 @@ class DrawerMotionController(
         var menuScale = 0f
         var shade = 0f
         var fraction = 0f
+        var ratio = 0f
 
         fun update(
             mode: DrawerMode,
@@ -84,18 +72,13 @@ class DrawerMotionController(
             viewportWidth: Float = width,
         ) {
             fraction = if (limit <= 0) 0f else clamp(progress / limit, 0f, 1f)
-            val r = if (viewportWidth > 0f) clamp(width / viewportWidth, 0f, 1f) else 1f
+            ratio = if (viewportWidth > 0f) clamp(width * fraction / viewportWidth, 0f, 1f) else fraction
             pageX = if (mode == DrawerMode.OVERLAY) 0f else width * progress
-            pageScale = 1f - .14f * r * fraction
-            menuX = -width * (1 - progress)
+            pageScale = if (mode == DrawerMode.OVERLAY) 1f - .14f * ratio else 1f
+            menuX = if (mode == DrawerMode.PUSH) 0f else -width * (1 - progress)
             menuY = 0f
             menuScale = 1f
             shade = .25f * fraction
-            if (mode == DrawerMode.PUSH) {
-                menuX = -12 * density * (1 - fraction)
-                menuY = 10 * density * (1 - fraction)
-                menuScale = 1 - .042f * (1 - fraction)
-            }
         }
     }
 
@@ -103,9 +86,9 @@ class DrawerMotionController(
     private val frameRunnable = Runnable { frame() }
     private val density: Float = view.resources.displayMetrics.density
     private val slop: Float = ViewConfiguration.get(view.context).scaledTouchSlop.toFloat()
-    private val times = LongArray(18)
-    private val fingers = FloatArray(18)
-    private val positions = FloatArray(18)
+    private val times = LongArray(24)
+    private val fingers = FloatArray(24)
+    private val positions = FloatArray(24)
     private var width = 1f
     private var limit = 1f
     private var sensitivity = TouchZoneConfig.DEFAULT_SENSITIVITY
@@ -114,7 +97,7 @@ class DrawerMotionController(
     private var rawStart = 0f
     private var downTarget = 0f
     private var downVelocity = 0f
-    private var stretch = .05f
+    private var stretch = 0f
     private var coefficient = .35f
     private var preview = false
     private var pointer = -1
@@ -201,17 +184,7 @@ class DrawerMotionController(
     fun animate(
         open: Boolean,
         completion: Runnable?,
-    ) {
-        val velocity =
-            if (running) {
-                spring.velocity
-            } else if (open) {
-                .8f
-            } else {
-                -.8f
-            }
-        settle(if (open) limit else 0f, velocity, completion)
-    }
+    ) = settle(if (open) limit else 0f, if (running) spring.velocity else 0f, completion)
 
     fun closeThen(next: Runnable) {
         stop()
@@ -302,15 +275,8 @@ class DrawerMotionController(
             samples = 0
             downX = event.x
             downY = event.y
-            downTarget =
-                if (preview) {
-                    spring.position
-                } else if (open) {
-                    limit
-                } else {
-                    0f
-                }
-            rawStart = unRubber(spring.position, limit, stretch, coefficient)
+            downTarget = if (preview) spring.position else if (open) limit else 0f
+            rawStart = if (preview) unRubber(spring.position, limit, stretch, coefficient) else clamp(spring.position, 0f, limit)
             downVelocity = spring.velocity
             heldAnimation = running && eligible
             if (eligible) {
@@ -341,7 +307,7 @@ class DrawerMotionController(
         val dy = event.getY(index) - downY
         val th = if (preview) 5 * density else slop
         if (eligible && !dragging && (abs(dx) > th || abs(dy) > th)) {
-            if (abs(dy) >= abs(dx)) {
+            if (abs(dy) > CONE_TAN * abs(dx)) {
                 eligible = false
                 if (heldAnimation) settle(downTarget, downVelocity, null)
             } else if (action == MotionEvent.ACTION_MOVE && (preview || (open && dx < 0) || (!open && dx > 0))) {
@@ -355,7 +321,8 @@ class DrawerMotionController(
             }
         }
         if (dragging) {
-            spring.position = rubber(rawStart + dx / width, limit, stretch, coefficient)
+            val raw = rawStart + dx / width
+            spring.position = if (preview) rubber(raw, limit, stretch, coefficient) else clamp(raw, 0f, limit)
             sample(event.eventTime, x * dir)
             spring.velocity = velocity(if (preview) fingers else positions) / width
             listener.onProgress(spring.position)
@@ -363,32 +330,24 @@ class DrawerMotionController(
         }
         if (action == MotionEvent.ACTION_UP) {
             if (dragging) {
-                val fingerVelocity = velocity(fingers)
+                val fv = velocity(fingers)
                 val posLine = limit * TouchZoneConfig.positionThresholdFraction(sensitivity)
                 val velLine = TouchZoneConfig.velocityThresholdDp(sensitivity) * density
                 val target =
                     if (preview) {
-                        if (abs(fingerVelocity) > 320 * density && abs(dx) > 7 * density) fingerVelocity > 0
+                        if (abs(fv) > 320 * density && abs(dx) > 7 * density) fv > 0
                         else if (abs(dx) > 24 * density) dx > 0
                         else spring.position > limit * .5f
                     } else if (!open) {
-                        (fingerVelocity >= velLine && dx > 0) || spring.position >= posLine
+                        (fv >= velLine && dx > 0) || spring.position >= posLine
                     } else {
-                        !((-fingerVelocity >= velLine && dx < 0) || (limit - spring.position) >= posLine)
+                        !((-fv >= velLine && dx < 0) || (limit - spring.position) >= posLine)
                     }
-                val velocity =
-                    if (preview) {
-                        spring.velocity
-                    } else {
-                        clamp(
-                            fingerVelocity * TouchZoneConfig.RELEASE_VELOCITY_FACTOR,
-                            -TouchZoneConfig.MAX_RELEASE_VELOCITY_PX,
-                            TouchZoneConfig.MAX_RELEASE_VELOCITY_PX,
-                        ) / width
-                    }
+                val rawV = clamp(fv * TouchZoneConfig.RELEASE_VELOCITY_FACTOR, -TouchZoneConfig.MAX_RELEASE_VELOCITY_PX, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX)
+                val v = if (preview) spring.velocity else if ((target && rawV < 0f) || (!target && rawV > 0f)) 0f else rawV / width
                 suppressClickUntil = event.eventTime + 320
                 listener.onRelease(target)
-                settle(if (target) limit else 0f, velocity, null)
+                settle(if (target) limit else 0f, v, null)
             } else {
                 consumed = (preview && !eligible) || (eligible && event.eventTime < suppressClickUntil)
                 if (heldAnimation) settle(downTarget, downVelocity, null)
@@ -417,13 +376,34 @@ class DrawerMotionController(
     private fun velocity(values: FloatArray): Float {
         if (samples < 2) return 0f
         val last = samples - 1
-        var first = last
-        while (first > 0 && times[last] - times[first - 1] <= 95) first--
-        val elapsed = times[last] - times[first]
-        return if (elapsed > 0) (values[last] - values[first]) * 1000 / elapsed else 0f
+        val t1 = times[last]
+        var start = 0
+        while (start < last && t1 - times[start] > 100L) start++
+        val netDx = values[last] - values[start]
+        if (abs(netDx) < 6f) return 0f
+        val dir = if (netDx > 0f) 1f else -1f
+        var best = 0f
+        for (j in 1..last) {
+            val tj = times[j]
+            if (t1 - tj > 70L) continue
+            for (i in j - 1 downTo 0) {
+                val dt = (tj - times[i]).toFloat()
+                if (dt > 90f) break
+                val segDx = values[j] - values[i]
+                if (dt >= 25f && segDx * dir > 0f && abs(segDx) >= 6f) {
+                    val v = segDx / dt * 1000f
+                    if (abs(v) > abs(best)) best = v
+                }
+            }
+        }
+        if (best != 0f) return best
+        val dt = (t1 - times[start]).toFloat()
+        return if (dt <= 0f) 0f else netDx / dt * 1000f
     }
 
     companion object {
+        private const val CONE_TAN = 1.7320508f
+
         fun clamp(
             value: Float,
             min: Float,

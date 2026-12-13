@@ -77,7 +77,8 @@
         <item name="buttonRippleColor">#BABABA</item>
         <item name="buttonForegroundColor">#757575</item>
         <item name="clozeColor">#1976D2</item>
-        <item name="popupBackgroundColor">#434343</item>
+        <item name="popupBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="dialogBackground">?attr/colorSurfaceContainer</item>
         <item name="android:windowLightStatusBar">false</item>
         <!-- Navbar -->
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>

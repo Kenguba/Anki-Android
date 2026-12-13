@@ -107,7 +107,8 @@ class DrawerMotionTest {
                     near(real.pageX / 2, miniature.pageX, .0001f, "Preview has the same displacement")
                     near(real.menuX / 2, miniature.menuX, .0001f, "Preview has the same menu displacement")
                     near(real.pageScale, miniature.pageScale, 0f, "Preview depth matches")
-                    near(real.pageScale, 1f - .14f * ratio * real.fraction, .0001f, "Page scale matches 1 - 0.14r")
+                    val expectedScale = if (mode == DrawerMode.OVERLAY) 1f - .14f * ratio * real.fraction else 1f
+                    near(real.pageScale, expectedScale, .0001f, "Only overlay scales by 1 - 0.14r")
                     near(real.shade, .25f * real.fraction, .0001f, "Shade caps at .25 of black in every mode")
                     if (mode == DrawerMode.OVERLAY) {
                         near(real.pageX, 0f, 0f, "Overlay home stays horizontally fixed")
@@ -126,7 +127,7 @@ class DrawerMotionTest {
             over.update(mode, 1.3f, 1f, 320f, 1f)
             near(over.fraction, 1f, 0f, "Overshoot fraction clamps to 1")
             near(over.shade, .25f, .0001f, "Overshoot shade stays at the cap")
-            near(over.pageScale, 1 - .14f, .0001f, "Overshoot scale stays at the full-open value")
+            near(over.pageScale, if (mode == DrawerMode.OVERLAY) 1 - .14f else 1f, .0001f, "Overshoot scale stays at the full-open value")
             val under = Geometry()
             under.update(mode, -.2f, 1f, 320f, 1f)
             near(under.fraction, 0f, 0f, "Undershoot fraction clamps to 0")

@@ -62,6 +62,7 @@ import com.ichi2.anki.databinding.ActivityHomescreenBinding
 import com.ichi2.anki.deckpicker.DeckFilters
 import com.ichi2.anki.deckpicker.DeckPickerViewModel
 import com.ichi2.anki.deckpicker.SyncIconState
+import com.ichi2.anki.deckpicker.bookshelf.DeckPickerViewMode
 import com.ichi2.anki.deckpicker.filterAndFlattenDisplay
 import com.ichi2.anki.dialogs.DatabaseErrorDialog
 import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
@@ -2055,7 +2056,7 @@ class DeckPickerTest : RobolectricTest() {
     @Test
     fun `overflow menu exposes checks submenu`() =
         deckPicker {
-            val menu = findViewById<Toolbar>(R.id.toolbar).menu
+            val menu = menu()
             val ids = menu.visibleOverflowItems().map { it.itemId }
             assertThat(R.id.checks in ids, equalTo(true))
             assertThat(R.id.action_undo in ids, equalTo(false))
@@ -2157,6 +2158,7 @@ fun RobolectricTest.deckPicker(
     function: suspend DeckPicker.() -> Unit,
 ) = runTest {
     setIntroductionSlidesShown(skipIntroduction)
+    Prefs.deckPickerViewMode = DeckPickerViewMode.LIST.prefValue
     val deckPicker =
         startActivityNormallyOpenCollectionWithIntent(
             if (exposeTestData) DeckPickerTest.DeckPickerEx::class.java else DeckPicker::class.java,

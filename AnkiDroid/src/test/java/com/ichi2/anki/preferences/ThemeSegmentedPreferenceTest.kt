@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.preferences
 
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -19,15 +20,19 @@ import org.junit.runner.RunWith
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import com.ichi2.anki.common.android.R as CommonR
 
 @RunWith(AndroidJUnit4::class)
 class ThemeSegmentedPreferenceTest : RobolectricTest() {
+    private val themedContext
+        get() = ContextThemeWrapper(targetContext, CommonR.style.Theme_AnkiDroid)
+
     @Test
     fun dayModeHighlightsDaySegmentAndShowsDayVariants() {
         Prefs.appTheme = AppTheme.DAY
         Prefs.dayTheme = DayTheme.PLAIN
 
-        val pref = ThemeSegmentedPreference(targetContext)
+        val pref = ThemeSegmentedPreference(themedContext)
         var pickedAppTheme: AppTheme? = null
         var pickedDayTheme: DayTheme? = null
         pref.onAppThemeSelected = { pickedAppTheme = it }
@@ -50,7 +55,7 @@ class ThemeSegmentedPreferenceTest : RobolectricTest() {
         Prefs.appTheme = AppTheme.NIGHT
         Prefs.nightTheme = NightTheme.DARK
 
-        val pref = ThemeSegmentedPreference(targetContext)
+        val pref = ThemeSegmentedPreference(themedContext)
         var pickedNightTheme: NightTheme? = null
         pref.onNightThemeSelected = { pickedNightTheme = it }
 
@@ -63,10 +68,11 @@ class ThemeSegmentedPreferenceTest : RobolectricTest() {
     }
 
     private fun bindPreferenceView(pref: ThemeSegmentedPreference): View {
+        val ctx = themedContext
         val itemView =
-            LayoutInflater.from(targetContext).inflate(
+            LayoutInflater.from(ctx).inflate(
                 pref.layoutResource,
-                FrameLayout(targetContext),
+                FrameLayout(ctx),
                 false,
             )
         val ctor = PreferenceViewHolder::class.java.getDeclaredConstructor(View::class.java)

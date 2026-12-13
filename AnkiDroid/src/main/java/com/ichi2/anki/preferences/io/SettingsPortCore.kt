@@ -140,7 +140,7 @@ class SettingsValidator(private val expectedAppId: String = SettingsCodec.APP_ID
         val base: Any = when (raw) {
             null, JSONObject.NULL, is JSONObject -> return null
             is Boolean, is String, is Int, is Long -> raw
-            is Double -> if (raw.isFinite()) raw.toFloat() else return null
+            is Number -> raw.toDouble().let { if (it.isFinite()) it.toFloat() else return null }
             is JSONArray -> (0 until raw.length()).mapTo(LinkedHashSet()) { raw.opt(it) as? String ?: return null }
             else -> return null
         }
