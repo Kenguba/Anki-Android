@@ -8,7 +8,6 @@
     <string name="tz_test">拖开我，松手看回弹</string>
     <string name="tz_sens">灵敏度</string>
     <string name="tz_sens_desc">抽屉拖多远、甩多快才开合；全局一份，所有页面共用</string>
-    <string name="tz_zone">触控热区</string>
     <string name="tz_zone_desc">长按长条拖动调节；线左是抽屉起手热区，线右不是</string>
     <string name="tz_zeta">ζ 阻尼比</string>
     <string name="tz_omega">ω 弹力</string>

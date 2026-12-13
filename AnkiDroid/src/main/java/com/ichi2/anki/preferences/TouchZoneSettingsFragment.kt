@@ -22,7 +22,6 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
-import android.view.MotionEvent as Me
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
@@ -44,6 +43,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import android.view.MotionEvent as Me
 import android.widget.FrameLayout.LayoutParams as Flp
 import android.widget.LinearLayout.LayoutParams as Llp
 import com.ichi2.anki.common.style.ShareStyleTokens as S
@@ -143,7 +143,7 @@ class TouchZoneSettingsFragment : Fragment() {
             inner.addView(testBar, lp(MP, dp(STRIP_HEIGHT_DP), 6))
             addSlider(inner, c, eink, R.string.tz_sens, st.sensitivity.toFloat(), 0f, 100f, { "${it.roundToInt()}" }, 6) { st.sensitivity = it.roundToInt() }
             inner.addView(tv(c, getString(R.string.tz_sens_desc), 12f, S.clTx2(c), false), descLp())
-            inner.addView(tv(c, getString(R.string.tz_zone), 15f, S.clTx(c), true), lp(MP, WC, 12))
+            inner.addView(tv(c, getString(R.string.tz_entry), 15f, S.clTx(c), true), lp(MP, WC, 12))
             gStrip = HotZoneStrip(c, { if (drag && dragKey == null) dragPct else st.globalPercent.toFloat() }, { !busy }, { beginDrag(null, it) }, ::moveDrag, ::endDrag, ::onHold)
             inner.addView(gStrip, lp(MP, dp(STRIP_HEIGHT_DP), 4))
             inner.addView(tv(c, getString(R.string.tz_zone_desc), 12f, S.clTx2(c), false), lp(MP, WC, DESC_GAP_DP))

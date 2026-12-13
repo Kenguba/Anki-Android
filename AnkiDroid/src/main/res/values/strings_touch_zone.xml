@@ -8,7 +8,6 @@
     <string name="tz_test">Drag me, release to test bounce</string>
     <string name="tz_sens">Sensitivity</string>
     <string name="tz_sens_desc">How far and fast to open or close the drawer; shared across all pages</string>
-    <string name="tz_zone">Touch zone</string>
     <string name="tz_zone_desc">Long-press strip to drag; left of line opens the drawer, right does not</string>
     <string name="tz_zeta">ζ Damping</string>
     <string name="tz_omega">ω Stiffness</string>
