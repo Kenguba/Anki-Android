@@ -192,8 +192,8 @@ class BackupLimitsPresenter(private val host: Fragment) {
 
             fun step(v: Int) = host.launchCatchingTask { viewModel.updateBackupLimits { spec.set(this, v.coerceIn(spec.min, spec.max)) } }
 
-            { state: State ->
-                val v = (state as? State.Fetched)?.let(spec.get)
+            return@mapIndexed { state: State ->
+                val v = (state as? State.Fetched)?.backupLimits?.let(spec.get)
                 val dec = v != null && v > spec.min
                 val inc = v != null && v < spec.max
                 valueTv.text = v?.toString() ?: "—"

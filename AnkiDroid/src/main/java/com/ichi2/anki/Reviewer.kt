@@ -258,7 +258,7 @@ open class Reviewer :
         textBarLearn = findViewById(R.id.learn_number)
         textBarReview = findViewById(R.id.review_number)
         toolbar = findViewById(R.id.toolbar)
-        NestedOverflowPopup.attach(this, toolbar, if (::drawerLayout.isInitialized) drawerLayout else null) { onPrepareOptionsMenu(toolbar.menu) }
+        NestedOverflowPopup.attach(this, toolbar, drawerLayout) { onPrepareOptionsMenu(toolbar.menu) }
         micToolBarLayer = findViewById(R.id.mic_tool_bar_layer)
         processor = BindingMap(sharedPrefs(), ViewerCommand.entries, this)
         setupEdgeToEdge()
