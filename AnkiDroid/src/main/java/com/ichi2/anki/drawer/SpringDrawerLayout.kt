@@ -471,6 +471,9 @@ class SpringDrawerLayout : FrameLayout {
     ) : View(ctx) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val path = Path()
+        private var grad: LinearGradient? = null
+        private var gradEdge = -1f
+        private var gradC16 = 0
         private var active = false
         private var pullPx = 0f
         private var fade = 0f
@@ -533,7 +536,12 @@ class SpringDrawerLayout : FrameLayout {
             if (edge <= 0f) return
             val h = height.toFloat()
             val c16 = ((0.16f * fade * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or GLOW_RGB
-            paint.shader = LinearGradient(0f, 0f, edge, 0f, intArrayOf(c16, c16, GLOW_RGB), floatArrayOf(0f, 0.85f * stripW / edge, 1f), Shader.TileMode.CLAMP)
+            if (grad == null || gradEdge != edge || gradC16 != c16) {
+                grad = LinearGradient(0f, 0f, edge, 0f, intArrayOf(c16, c16, GLOW_RGB), floatArrayOf(0f, 0.85f * stripW / edge, 1f), Shader.TileMode.CLAMP)
+                gradEdge = edge
+                gradC16 = c16
+            }
+            paint.shader = grad
             path.reset()
             path.moveTo(0f, 0f)
             path.lineTo(stripW, 0f)

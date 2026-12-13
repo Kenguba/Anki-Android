@@ -48,7 +48,7 @@ object ShareStyleTokens {
     const val OP_DIS = 0.38f
     const val DU_150 = 150L
 
-    fun semiboldTypeface() = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, 600, false) else Typeface.create("sans-serif-medium", 0)
+    fun semiboldTypeface() = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, 600, false) else Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
     fun ezMain(): TimeInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 

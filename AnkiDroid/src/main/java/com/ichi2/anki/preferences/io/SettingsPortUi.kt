@@ -53,7 +53,7 @@ class SettingsPortUi(private val host: Fragment) {
         val bg = S.clCard2(c).takeIf { it != S.clDialog(c) } ?: S.clCard(c)
         var dlg: AlertDialog? = null
 
-        fun col() = LinearLayout(c).apply { orientation = 1 }
+        fun col() = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
 
         fun mw() = Lp(-1, -2)
 
