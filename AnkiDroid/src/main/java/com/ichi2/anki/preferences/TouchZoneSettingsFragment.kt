@@ -43,11 +43,11 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
-import android.widget.Flp as Flp
-import android.widget.Llp as Llp
+import android.widget.FrameLayout.LayoutParams as Flp
+import android.widget.LinearLayout.LayoutParams as Llp
 import com.ichi2.anki.common.style.ShareStyleTokens as S
-import com.ichi2.anki.drawer.Dmc as Dmc
-import com.ichi2.anki.drawer.Cfg as Cfg
+import com.ichi2.anki.drawer.DrawerMotionController as Dmc
+import com.ichi2.anki.drawer.TouchZoneConfig as Cfg
 
 /** CF-PAGE-02: Swipe divider & touch zone settings, 1:1 with Jmail SwipeLineSettingsScreen. */
 class TouchZoneSettingsFragment : Fragment() {
