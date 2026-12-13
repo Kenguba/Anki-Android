@@ -141,6 +141,7 @@ import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.anki.utils.remainingTime
 import com.ichi2.themes.Themes
 import com.ichi2.themes.Themes.currentTheme
+import com.ichi2.ui.NestedOverflowPopup
 import com.ichi2.utils.Permissions.canRecordAudio
 import com.ichi2.utils.ViewGroupUtils.setRenderWorkaround
 import com.ichi2.utils.cancelable
@@ -257,6 +258,7 @@ open class Reviewer :
         textBarLearn = findViewById(R.id.learn_number)
         textBarReview = findViewById(R.id.review_number)
         toolbar = findViewById(R.id.toolbar)
+        NestedOverflowPopup.attach(this, toolbar, if (::drawerLayout.isInitialized) drawerLayout else null) { onPrepareOptionsMenu(toolbar.menu) }
         micToolBarLayer = findViewById(R.id.mic_tool_bar_layer)
         processor = BindingMap(sharedPrefs(), ViewerCommand.entries, this)
         setupEdgeToEdge()

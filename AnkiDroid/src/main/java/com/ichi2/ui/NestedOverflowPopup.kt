@@ -2,18 +2,20 @@
 
 package com.ichi2.ui
 
+import android.animation.ValueAnimator
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Color
 import android.graphics.Rect
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewOutlineProvider
@@ -21,21 +23,18 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
 import androidx.activity.ComponentActivity
-import androidx.annotation.RequiresApi
-import androidx.annotation.VisibleForTesting
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
-import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Lifecycle.Event
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.R
@@ -47,315 +46,362 @@ import com.ichi2.themes.Themes
 import com.ichi2.utils.visibleOverflowItems
 import androidx.appcompat.R as AppCompatR
 import com.ichi2.anki.common.android.R as CommonR
+import com.ichi2.anki.common.style.ShareStyleTokens as Tok
 
-/** Single-[PopupWindow] overflow menu swapping submenu pages in place with a back stack. */
+/** Host-overlay nested overflow menu. */
 class NestedOverflowPopup(
-    private val context: Context,
+    private val ctx: Context,
     private val onBeforeShow: (() -> Unit)? = null,
     private val onItemSelected: ((Menu, MenuItem) -> Boolean)? = null,
 ) {
-    private data class Page(
-        val menu: Menu,
-        val title: CharSequence?,
-        val triggerId: Int = 0,
-    )
+    private class Page(val title: CharSequence?, val tid: Int, val sv: ScrollView, val list: LinearLayout, var sy: Int = 0)
 
-    private val overflowDesc = context.getString(AppCompatR.string.abc_action_menu_overflow_description)
-    private val upDesc = context.getString(AppCompatR.string.abc_action_bar_up_description)
+    private val host = findActivity(ctx)
+    private val oDesc = ctx.getString(AppCompatR.string.abc_action_menu_overflow_description)
+    private val uDesc = ctx.getString(AppCompatR.string.abc_action_bar_up_description)
     private val stack = ArrayDeque<Page>()
-    private var anchorView: View? = null
     private var onDetach: (() -> Unit)? = null
-    private var iconTint = 0
-    private var layoutDir = 0
+    private var activeCb: ((Menu, MenuItem) -> Boolean)? = null
+    private var anim: ValueAnimator? = null
+    private var tint = 0
+    private var dir = 0
+    private var rtl = false
+    private var maxH = 0
+    private var oneShot = false
+    internal var lockedWidth = 0
+    internal var lockedX = 0
+    internal var openAbove = false
+    internal var anchorEdgeY = 0
+    private val stage = FrameLayout(ctx)
+    private val scrim = View(ctx).apply { setBackgroundColor(Color.BLACK) }
 
-    private val list =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 8.px(), 0, 8.px())
-        }
-
-    private val scroller =
-        ScrollView(context).apply {
-            isVerticalScrollBarEnabled = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            addView(list, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        }
-
-    @VisibleForTesting
-    internal val contentRoot: FrameLayout =
-        object : FrameLayout(context) {
-            override fun dispatchKeyEvent(e: KeyEvent): Boolean {
-                if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_ESCAPE) {
-                    if (e.action == KeyEvent.ACTION_UP && !e.isCanceled) handleBack()
-                    return true
-                }
-                return super.dispatchKeyEvent(e)
-            }
-        }.apply {
-            setBackgroundResource(R.drawable.bg_nested_overflow_popup)
-            outlineProvider = ViewOutlineProvider.BACKGROUND
-            clipToOutline = true
-            isFocusableInTouchMode = true
-            addView(scroller, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        }
-
-    @VisibleForTesting
-    internal val popupWindow: PopupWindow =
-        PopupWindow(contentRoot, WRAP_CONTENT, WRAP_CONTENT, true).apply {
-            isOutsideTouchable = true
-            isClippingEnabled = true
-            animationStyle = 0
-            enterTransition = null
-            exitTransition = null
-            setBackgroundDrawable(res(R.drawable.bg_nested_overflow_popup))
-            setOnDismissListener(::clearState)
-        }
-
-    val isShowing: Boolean get() = popupWindow.isShowing
-    val stackDepth: Int get() = stack.size
-
-    init {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Api33Back.install(contentRoot, ::handleBack)
+    internal val cardContainer = FrameLayout(ctx).apply {
+        setBackgroundResource(R.drawable.bg_nested_overflow_popup)
+        outlineProvider = ViewOutlineProvider.BACKGROUND
+        clipToOutline = true
+        isClickable = true
+        isFocusableInTouchMode = true
+        addView(stage, lp(MATCH_PARENT))
     }
 
-    fun toggle(
-        anchor: View,
-        menu: Menu,
-    ) = if (popupWindow.isShowing) dismiss() else show(anchor, menu)
+    internal val overlayHost: FrameLayout = object : FrameLayout(ctx) {
+        override fun onTouchEvent(e: MotionEvent) = true.also { if (e.action == MotionEvent.ACTION_DOWN) dismiss() }
 
-    fun show(
-        anchor: View,
-        menu: Menu,
-    ) {
-        if (menu.visibleOverflowItems().isEmpty()) return
+        override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+            if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                if (e.action == KeyEvent.ACTION_UP && !e.isCanceled) handleBack()
+                return true
+            }
+            return super.dispatchKeyEvent(e)
+        }
+    }.apply { addView(cardContainer, FrameLayout.LayoutParams(0, 0)) }
+
+    private val backCb = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { handleBack() }
+    }
+
+    private val eink get() = Themes.currentTheme == DayTheme.EINK || Themes.currentTheme == NightTheme.EINK
+    val isShowing get() = overlayHost.parent != null
+    val stackDepth get() = stack.size
+    internal val currentList get() = stack.lastOrNull()?.list
+    internal val currentScroller get() = stack.lastOrNull()?.sv
+
+    init { host?.onBackPressedDispatcher?.addCallback(backCb) }
+
+    fun toggle(anchor: View, menu: Menu, onItemSelected: ((Menu, MenuItem) -> Boolean)? = null) =
+        if (isShowing) false.also { dismiss() } else show(anchor, menu, onItemSelected)
+
+    fun show(anchor: View, menu: Menu, onItemSelected: ((Menu, MenuItem) -> Boolean)? = null): Boolean {
         onBeforeShow?.invoke()
-        anchorView = anchor
+        if (menu.visibleOverflowItems().isEmpty()) return false
+        val d = host?.window?.decorView as? ViewGroup ?: return false
+        if (isShowing) dismiss()
+        activeCb = onItemSelected ?: this.onItemSelected
+        tint = MaterialColors.getColor(ctx, CommonR.attr.overflowAndPopupMenuIconColor, Color.BLACK)
+        val r = ctx.resources
+        dir = r.configuration.layoutDirection
+        rtl = anchor.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val ek = eink
+        val dm = r.displayMetrics
+        val m = Tok.SP_8.px()
+        val minW = 196.px()
+        val maxW = (dm.widthPixels - m * 2).coerceIn(minW, 280.px())
+        val root = page(menu, null, 0, false)
+        lockedWidth = treeW(menu, root.list, minW, maxW)
+        val loc = IntArray(2).also(anchor::getLocationInWindow)
+        val fr = Rect().also(anchor::getWindowVisibleDisplayFrame)
+        if (fr.isEmpty) fr.set(0, 0, if (d.width > 0) d.width else dm.widthPixels, if (d.height > 0) d.height else dm.heightPixels)
+        val rx = if (rtl) loc[0] else loc[0] + anchor.width - lockedWidth
+        lockedX = if (fr.width() > lockedWidth + m * 2) rx.coerceIn(fr.left + m, fr.right - m - lockedWidth) else rx
+        val y0 = loc[1]
+        val y1 = y0 + anchor.height
+        val below = (fr.bottom - y1 - m).coerceAtLeast(0)
+        val above = (y0 - fr.top - m).coerceAtLeast(0)
+        val minH = 96.px()
+        val cap = (fr.height() * 0.7f).toInt().coerceAtLeast(minH)
+        val rawH = measH(root, cap)
+        openAbove = rawH > below && above > below
+        maxH = (if (openAbove) above else below).coerceIn(minH, cap)
+        anchorEdgeY = (if (openAbove) y0 else y1).coerceIn(fr.top + m, fr.bottom - m)
+        val h = rawH.coerceAtMost(maxH)
         stack.clear()
-        stack.addLast(Page(menu, null))
-        val eink = Themes.currentTheme == DayTheme.EINK || Themes.currentTheme == NightTheme.EINK
-        popupWindow.elevation = if (eink) 0f else 8.px().toFloat()
-        render(focus = false)
-        val (w, h, x) = measure(anchor)
-        popupWindow.width = w
-        popupWindow.height = h
-        popupWindow.showAsDropDown(anchor, x, 0)
-        contentRoot.requestFocus()
+        stack.addLast(root)
+        settle(root, h)
+        d.addView(overlayHost, lp(MATCH_PARENT))
+        backCb.isEnabled = true
+        pane(null)
+        cardContainer.apply {
+            elevation = if (ek) 0f else m.toFloat()
+            pivotX = if (rtl) 0f else lockedWidth.toFloat()
+            pivotY = if (openAbove) h.toFloat() else 0f
+            val sc = if (ek) 1f else 0.95f
+            scaleX = sc
+            scaleY = sc
+            alpha = if (ek) 1f else 0f
+            if (!ek) animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(Tok.DU_150).setInterpolator(Tok.ezMain()).start()
+            requestFocus()
+        }
+        return true
     }
 
     fun handleBack(): Boolean {
-        if (!popupWindow.isShowing) return false
+        if (!isShowing) return false
         if (stack.size > 1) {
-            val popped = stack.removeLast()
-            render(focus = true, focusItemId = popped.triggerId)
-            resize()
+            val pop = stack.removeLast()
+            val par = stack.last()
+            par.sv.scrollTo(0, par.sy)
+            swap(par, pop, false, pop.tid)
         } else {
             dismiss()
         }
         return true
     }
 
-    fun dismiss() = if (popupWindow.isShowing) popupWindow.dismiss() else clearState()
-
-    private fun clearState() {
+    fun dismiss() {
+        anim?.cancel()
+        anim = null
+        cardContainer.animate().cancel()
+        (overlayHost.parent as? ViewGroup)?.removeView(overlayHost)
+        stage.removeAllViews()
         stack.clear()
-        anchorView = null
+        backCb.isEnabled = false
+        activeCb = null
+        if (oneShot) backCb.remove()
     }
 
     fun detach() {
         dismiss()
+        backCb.remove()
         onDetach?.invoke()
         onDetach = null
     }
 
-    private fun render(
-        focus: Boolean,
-        focusItemId: Int = 0,
-    ) {
-        val page = stack.lastOrNull() ?: return
-        iconTint = MaterialColors.getColor(context, CommonR.attr.overflowAndPopupMenuIconColor, Color.BLACK)
-        layoutDir = context.resources.configuration.layoutDirection
-        list.removeAllViews()
-        scroller.scrollTo(0, 0)
-        var restored: View? = null
-        if (stack.size > 1) {
-            val back = row(page.title ?: "", res(R.drawable.ic_baseline_chevron_left_24), null, true)
-            back.contentDescription = if (page.title.isNullOrEmpty()) upDesc else "$upDesc, ${page.title}"
-            back.setOnClickListener { handleBack() }
-            list.addView(back)
-        }
-        for (item in page.menu.visibleOverflowItems()) {
-            val sub = if (item.hasSubMenu()) item.subMenu else null
-            val chev = if (sub != null) res(CommonR.drawable.ic_baseline_chevron_right_24) else null
-            val r =
-                row(item.title, item.icon, chev, false).apply {
-                    isEnabled = item.isEnabled
-                    alpha = if (item.isEnabled) 1f else 0.38f
-                    setOnClickListener {
-                        if (sub != null) {
-                            stack.addLast(Page(sub, item.title, item.itemId))
-                            render(focus = true)
-                            resize()
-                        } else {
-                            val id = item.itemId
-                            dismiss()
-                            if (onItemSelected?.invoke(page.menu, item) != true) page.menu.performIdentifierAction(id, 0)
-                        }
-                    }
+    private fun swap(under: Page, over: Page, fwd: Boolean, fid: Int) {
+        anim?.cancel()
+        anim = null
+        val dst = if (fwd) over else under
+        val fromH = cardContainer.layoutParams.height
+        val toH = measH(dst, maxH)
+        if (eink) {
+            settle(dst, toH)
+        } else {
+            stage.removeAllViews()
+            put(under.sv)
+            put(scrim)
+            put(over.sv)
+            val s = if (rtl) -1f else 1f
+            anim = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = Tok.DU_300
+                interpolator = Tok.ezMain()
+                addUpdateListener {
+                    val p = it.animatedValue as Float
+                    val t = if (fwd) p else 1f - p
+                    over.sv.translationX = s * lockedWidth * (1f - t)
+                    under.sv.translationX = -s * 0.28f * lockedWidth * t
+                    scrim.alpha = 0.16f * t
+                    applyH((fromH + (toH - fromH) * p).toInt())
                 }
-            if (focusItemId != 0 && item.itemId == focusItemId) restored = r
-            list.addView(r)
-        }
-        ViewCompat.setAccessibilityPaneTitle(contentRoot, page.title ?: overflowDesc)
-        if (focus) {
-            val target = restored ?: list.getChildAt(0) ?: contentRoot
-            target.requestFocus()
-            target.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
-        }
-    }
-
-    private fun row(
-        title: CharSequence?,
-        icon: Drawable?,
-        chevron: Drawable?,
-        bold: Boolean,
-    ): View =
-        LayoutInflater.from(context).inflate(R.layout.popup_nested_overflow_item, list, false).apply {
-            bindIcon(findViewById(R.id.icon), icon)
-            findViewById<TextView>(R.id.title).apply {
-                text = title
-                if (bold) setTypeface(typeface, Typeface.BOLD)
+                doOnEnd { if (anim === it) settle(dst, toH) }
+                start()
             }
-            bindIcon(findViewById(R.id.chevron), chevron)
         }
+        pane(dst.title)
+        val v = (if (fid != 0) dst.list.children.firstOrNull { it.tag == fid } else null) ?: dst.list.getChildAt(0) ?: cardContainer
+        v.requestFocus()
+        v.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
+    }
 
-    private fun bindIcon(
-        view: ImageView,
-        src: Drawable?,
-    ) {
-        val copy =
-            (src?.constantState?.newDrawable(context.resources, context.theme) ?: src)?.mutate()?.apply {
-                isAutoMirrored = true
-                layoutDirection = layoutDir
-                setTint(iconTint)
+    private fun settle(p: Page, h: Int) {
+        anim = null
+        stage.removeAllViews()
+        p.sv.translationX = 0f
+        put(p.sv)
+        p.sv.scrollTo(0, p.sy)
+        applyH(h)
+    }
+
+    private fun put(v: View) {
+        (v.parent as? ViewGroup)?.removeView(v)
+        stage.addView(v, lp(MATCH_PARENT))
+    }
+
+    private fun page(m: Menu, t: CharSequence?, id: Int, back: Boolean): Page {
+        val l = list(m, t, back)
+        val sv = ScrollView(ctx)
+        sv.isVerticalScrollBarEnabled = false
+        sv.overScrollMode = View.OVER_SCROLL_NEVER
+        sv.addView(l, lp(WRAP_CONTENT))
+        return Page(t, id, sv, l)
+    }
+
+    private fun list(m: Menu, t: CharSequence?, back: Boolean): LinearLayout {
+        val ll = LinearLayout(ctx)
+        ll.orientation = LinearLayout.VERTICAL
+        Tok.SP_8.px().let { ll.setPadding(0, it, 0, it) }
+        if (back) {
+            val r = row(t ?: "", res(R.drawable.ic_baseline_chevron_left_24), null, 0, true)
+            r.contentDescription = if (t.isNullOrEmpty()) uDesc else "$uDesc, $t"
+            r.setOnClickListener { handleBack() }
+            ll.addView(r)
+        }
+        for (i in m.visibleOverflowItems()) {
+            val s = i.subMenu
+            val tr = if (s != null) res(CommonR.drawable.ic_baseline_chevron_right_24) else if (i.isCheckable) res(if (i.isChecked) R.drawable.ic_baseline_check_box_24 else R.drawable.ic_baseline_check_box_outline_blank_24) else null
+            val r = row(i.title, i.icon, tr, if (s != null) 16 else Tok.IC_24, false)
+            r.tag = i.itemId
+            r.isEnabled = i.isEnabled
+            r.alpha = if (i.isEnabled) 1f else Tok.OP_DIS
+            r.setOnClickListener {
+                if (s != null) {
+                    val p = stack.lastOrNull() ?: return@setOnClickListener
+                    p.sy = p.sv.scrollY
+                    val c = page(s, i.title, i.itemId, true)
+                    stack.addLast(c)
+                    swap(p, c, true, 0)
+                } else {
+                    val id = i.itemId
+                    val cb = activeCb
+                    dismiss()
+                    if (cb?.invoke(m, i) != true) m.performIdentifierAction(id, 0)
+                }
             }
-        view.isVisible = copy != null
-        view.setImageDrawable(copy)
-    }
-
-    private fun res(id: Int) = AppCompatResources.getDrawable(context, id)
-
-    private fun Int.px() = dp.toPx(context)
-
-    private fun resize() = anchorView?.let { a -> measure(a).let { (w, h, x) -> popupWindow.update(a, x, 0, w, h) } }
-
-    private fun measure(anchor: View): Triple<Int, Int, Int> {
-        val dm = context.resources.displayMetrics
-        val margin = 8.px()
-        val minW = 196.px()
-        val maxW = (dm.widthPixels - margin * 2).coerceAtMost(280.px()).coerceAtLeast(minW)
-        val maxH = (dm.heightPixels * 0.7f).toInt().coerceAtLeast(96.px())
-        val unspec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        list.measure(MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST), unspec)
-        val w = list.measuredWidth.coerceIn(minW, maxW)
-        list.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), unspec)
-        val rtl = anchor.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val loc = IntArray(2).also { anchor.getLocationInWindow(it) }
-        val frame = Rect().also { anchor.getWindowVisibleDisplayFrame(it) }
-        val rawX = if (rtl) loc[0] else loc[0] + anchor.width - w
-        val clamped = if (frame.width() > w + margin * 2) rawX.coerceIn(frame.left + margin, frame.right - margin - w) else rawX
-        val xOff = if (rtl) (clamped + w) - (loc[0] + anchor.width) else clamped - loc[0]
-        return Triple(w, list.measuredHeight.coerceAtMost(maxH), xOff)
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private object Api33Back {
-        fun install(
-            view: View,
-            onBack: () -> Boolean,
-        ) {
-            val cb = OnBackInvokedCallback { onBack() }
-            var reg: OnBackInvokedDispatcher? = null
-            view.addOnAttachStateChangeListener(
-                object : View.OnAttachStateChangeListener {
-                    override fun onViewAttachedToWindow(v: View) {
-                        reg = v.findOnBackInvokedDispatcher()
-                        reg?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, cb)
-                    }
-
-                    override fun onViewDetachedFromWindow(v: View) {
-                        reg?.unregisterOnBackInvokedCallback(cb)
-                        reg = null
-                    }
-                },
-            )
+            ll.addView(r)
         }
+        return ll
     }
+
+    private fun row(t: CharSequence?, ic: Drawable?, tr: Drawable?, trDp: Int, semi: Boolean) =
+        LayoutInflater.from(ctx).inflate(R.layout.popup_nested_overflow_item, stage, false).apply {
+            bind(findViewById(R.id.icon), ic)
+            val tv = findViewById<TextView>(R.id.title)
+            tv.text = t
+            if (semi) tv.typeface = Tok.semiboldTypeface()
+            val ch = findViewById<ImageView>(R.id.chevron)
+            if (tr != null && trDp > 0) ch.layoutParams.apply {
+                width = trDp.px()
+                height = width
+            }
+            bind(ch, tr)
+        }
+
+    private fun bind(v: ImageView, src: Drawable?) {
+        val d = (src?.constantState?.newDrawable(ctx.resources, ctx.theme) ?: src)?.mutate()?.apply {
+            isAutoMirrored = true
+            layoutDirection = dir
+            setTint(tint)
+        }
+        v.isVisible = d != null
+        v.setImageDrawable(d)
+    }
+
+    private fun treeW(m: Menu, l: LinearLayout, minW: Int, maxW: Int): Int {
+        l.measure(ms(maxW, MeasureSpec.AT_MOST), ms(0, MeasureSpec.UNSPECIFIED))
+        var w = l.measuredWidth.coerceIn(minW, maxW)
+        for (i in m.visibleOverflowItems()) {
+            val s = i.subMenu
+            if (s != null && s.visibleOverflowItems().isNotEmpty()) w = maxOf(w, treeW(s, list(s, i.title, true), minW, maxW))
+        }
+        return w
+    }
+
+    private fun measH(p: Page, cap: Int): Int {
+        p.list.measure(ms(lockedWidth, MeasureSpec.EXACTLY), ms(0, MeasureSpec.UNSPECIFIED))
+        return p.list.measuredHeight.coerceAtMost(cap)
+    }
+
+    private fun applyH(h: Int) {
+        val p = cardContainer.layoutParams as FrameLayout.LayoutParams
+        p.width = lockedWidth
+        p.height = h
+        p.leftMargin = lockedX
+        p.topMargin = if (openAbove) anchorEdgeY - h else anchorEdgeY
+        cardContainer.requestLayout()
+    }
+
+    private fun attachTo(act: ComponentActivity, hv: View, drawer: SpringDrawerLayout?) = apply {
+        val tb = hv as? Toolbar
+        var bound: View? = null
+        fun rebind() {
+            if (bound?.isShown == false) dismiss()
+            val mv = (hv as? ActionMenuView) ?: tb?.children?.filterIsInstance<ActionMenuView>()?.firstOrNull() ?: return
+            val btn = mv.children.firstOrNull { (it.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true || it.contentDescription?.contentEquals(oDesc) == true } ?: return
+            if (btn === bound && btn.isAttachedToWindow) return
+            bound = btn
+            btn.setOnTouchListener(null)
+            btn.setOnClickListener {
+                if (isShowing) dismiss() else if (!show(btn, tb?.menu ?: mv.menu)) tb?.showOverflowMenu() ?: mv.showOverflowMenu()
+            }
+        }
+        val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }
+        val prev = drawer?.drawerListener
+        val dl = object : SpringDrawerLayout.DrawerListener {
+            override fun onDrawerSlide(v: View, o: Float) { prev?.onDrawerSlide(v, o) }
+            override fun onDrawerOpened(v: View) { prev?.onDrawerOpened(v) }
+            override fun onDrawerClosed(v: View) { prev?.onDrawerClosed(v) }
+            override fun onDrawerActiveChanged(a: Boolean) {
+                prev?.onDrawerActiveChanged(a)
+                if (a) dismiss()
+            }
+        }
+        val lo = LifecycleEventObserver { _, e ->
+            if (e == Event.ON_DESTROY) detach() else if (e == Event.ON_PAUSE || e == Event.ON_STOP) dismiss()
+        }
+        val lc = act.lifecycle
+        hv.addOnLayoutChangeListener(ll)
+        drawer?.drawerListener = dl
+        lc.addObserver(lo)
+        onDetach = {
+            bound = null
+            hv.removeOnLayoutChangeListener(ll)
+            if (drawer?.drawerListener === dl) drawer.drawerListener = prev
+            lc.removeObserver(lo)
+        }
+        rebind()
+    }
+
+    private fun pane(t: CharSequence?) = ViewCompat.setAccessibilityPaneTitle(cardContainer, t ?: oDesc)
+    private fun lp(h: Int) = FrameLayout.LayoutParams(MATCH_PARENT, h)
+    private fun ms(v: Int, m: Int) = MeasureSpec.makeMeasureSpec(v, m)
+    private fun res(id: Int) = AppCompatResources.getDrawable(ctx, id)
+    private fun Int.px() = dp.toPx(ctx)
 
     companion object {
-        fun attach(
-            activity: ComponentActivity,
-            toolbar: Toolbar,
-            drawerLayout: SpringDrawerLayout? = null,
-            onBeforeShow: (() -> Unit)? = null,
-        ): NestedOverflowPopup {
-            val popup = NestedOverflowPopup(activity, onBeforeShow = onBeforeShow)
-            val desc = activity.getString(AppCompatR.string.abc_action_menu_overflow_description)
-            var bound: View? = null
-
-            fun rebind() {
-                if (bound?.isShown == false) popup.dismiss()
-                val mv = toolbar.children.filterIsInstance<ActionMenuView>().firstOrNull() ?: return
-                val btn =
-                    mv.children.firstOrNull {
-                        (it.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true ||
-                            it.contentDescription?.contentEquals(desc) == true
-                    } ?: return
-                if (btn === bound && btn.isAttachedToWindow) return
-                bound = btn
-                btn.setOnTouchListener(null)
-                btn.setOnClickListener { if (toolbar.menu.visibleOverflowItems().isEmpty()) toolbar.showOverflowMenu() else popup.toggle(btn, toolbar.menu) }
-            }
-
-            val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }
-            val previousListener = drawerLayout?.drawerListener
-            val dl =
-                object : SpringDrawerLayout.DrawerListener {
-                    override fun onDrawerSlide(
-                        drawerView: View,
-                        slideOffset: Float,
-                    ) {
-                        previousListener?.onDrawerSlide(drawerView, slideOffset)
-                    }
-
-                    override fun onDrawerOpened(drawerView: View) {
-                        previousListener?.onDrawerOpened(drawerView)
-                    }
-
-                    override fun onDrawerClosed(drawerView: View) {
-                        previousListener?.onDrawerClosed(drawerView)
-                    }
-
-                    override fun onDrawerActiveChanged(active: Boolean) {
-                        previousListener?.onDrawerActiveChanged(active)
-                        if (active) popup.dismiss()
-                    }
-                }
-            val lo =
-                LifecycleEventObserver { _, e ->
-                    if (e == Lifecycle.Event.ON_PAUSE || e == Lifecycle.Event.ON_STOP) popup.dismiss()
-                    if (e == Lifecycle.Event.ON_DESTROY) popup.detach()
-                }
-            toolbar.addOnLayoutChangeListener(ll)
-            if (drawerLayout != null) drawerLayout.drawerListener = dl
-            activity.lifecycle.addObserver(lo)
-            popup.onDetach = {
-                bound = null
-                toolbar.removeOnLayoutChangeListener(ll)
-                if (drawerLayout?.drawerListener === dl) drawerLayout.drawerListener = previousListener
-                activity.lifecycle.removeObserver(lo)
-            }
-            rebind()
-            return popup
+        internal tailrec fun findActivity(c: Context?): ComponentActivity? = when (c) {
+            is ComponentActivity -> c
+            is ContextWrapper -> findActivity(c.baseContext)
+            else -> null
         }
+
+        fun show(anchor: View, menu: Menu, onItemSelected: (Menu, MenuItem) -> Boolean) =
+            NestedOverflowPopup(anchor.context, onItemSelected = onItemSelected).apply {
+                oneShot = true
+                if (!show(anchor, menu)) detach()
+            }
+
+        fun attach(activity: ComponentActivity, toolbar: Toolbar, drawerLayout: SpringDrawerLayout? = null, onBeforeShow: (() -> Unit)? = null) =
+            NestedOverflowPopup(activity, onBeforeShow).attachTo(activity, toolbar, drawerLayout)
+
+        fun attach(activity: ComponentActivity, actionMenuView: ActionMenuView, drawerLayout: SpringDrawerLayout? = null, onBeforeShow: (() -> Unit)? = null, onItemSelected: ((Menu, MenuItem) -> Boolean)? = null) =
+            NestedOverflowPopup(activity, onBeforeShow, onItemSelected).attachTo(activity, actionMenuView, drawerLayout)
     }
 }

@@ -35,6 +35,7 @@ import com.ichi2.anki.common.annotations.LegacyNotifications
 import com.ichi2.anki.preferences.HeaderFragment.Companion.getHeaderKeyForFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.isWindowCompact
@@ -122,6 +123,13 @@ class PreferencesFragment :
             // normal SettingsFragment, but is instead a custom fragment.
             Timber.i("Preferences:: Opening review reminders settings from search result")
             openPreferencesFragmentFromSearch(ScheduleRemindersFragment())
+            return
+        }
+
+        if (result.key == getString(R.string.pref_backup_limits_screen_key)) {
+            Timber.i("Preferences:: Opening backup limits dialog from search result")
+            parentFragmentManager.popBackStack()
+            BackupLimitsPresenter(this).openDialog()
             return
         }
 
@@ -326,7 +334,6 @@ fun getFragmentFromXmlRes(
         R.xml.preferences_general -> GeneralSettingsFragment()
         R.xml.preferences_reviewing -> ReviewingSettingsFragment()
         R.xml.preferences_sync -> SyncSettingsFragment()
-        R.xml.preferences_backup_limits -> BackupLimitsSettingsFragment()
         R.xml.preferences_custom_sync_server -> CustomSyncServerSettingsFragment()
         R.xml.preferences_notifications -> NotificationsSettingsFragment()
         R.xml.preferences_appearance -> AppearanceSettingsFragment()

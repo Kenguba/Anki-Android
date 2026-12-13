@@ -1045,6 +1045,8 @@ abstract class AbstractFlashcardViewer :
         val webView: WebView =
             MyWebView(this).apply {
                 scrollBarStyle = View.SCROLLBARS_OUTSIDE_OVERLAY
+                isVerticalScrollBarEnabled = false
+                isHorizontalScrollBarEnabled = false
                 with(settings) {
                     // Scale the whole card with CSS instead; text-only zoom breaks MathJax layout.
                     textZoom = 100

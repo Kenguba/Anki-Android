@@ -400,6 +400,7 @@
         <br><br>
         您可以通过牌组列表菜单恢复备份和导出您的集合。
     ]]></string>
+    <string name="pref__backups__dialog_note">媒体文件不包含在备份中，可在牌组列表菜单恢复备份</string>
     <string name="pref__minutes_between_automatic_backups__title" maxLength="41">自动备份时间间隔（以分钟计）</string>
     <string name="pref__daily_backups_to_keep__title" maxLength="41">要保留的每日备份</string>
     <string name="pref__weekly_backups_to_keep__title" maxLength="41">要保留的每周备份</string>

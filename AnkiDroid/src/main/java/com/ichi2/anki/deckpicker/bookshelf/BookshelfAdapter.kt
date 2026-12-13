@@ -108,7 +108,7 @@ class BookshelfAdapter(
             val c = if (isNight) intArrayOf(S.clCard2(v.context), S.clCard(v.context)) else intArrayOf(0xFFEAE5DC.toInt(), 0xFFD3CCC0.toInt())
             board.background =
                 GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c).apply {
-                    cornerRadius = 4f * v.resources.displayMetrics.density
+                    cornerRadius = S.RD_6 * v.resources.displayMetrics.density
                 }
         }
 

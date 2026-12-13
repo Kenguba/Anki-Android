@@ -26,7 +26,6 @@
             app:summaryEntries="@array/sync_summary_entries" />
 
         <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.BackupLimitsSettingsFragment"
             android:icon="@drawable/ic_backup_restore"
             android:key="@string/pref_backup_limits_screen_key"
             app:summaryEntries="@array/backup_limits_summary_entries"

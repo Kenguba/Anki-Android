@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.preferences
 
+import androidx.appcompat.app.AlertDialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.bytehamster.lib.preferencesearch.PreferenceItem
 import com.bytehamster.lib.preferencesearch.SearchConfiguration
@@ -19,9 +20,11 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.robolectric.Robolectric
+import org.robolectric.shadows.ShadowDialog
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class PrefsSearchBarTest : RobolectricTest() {
@@ -67,11 +70,16 @@ class PrefsSearchBarTest : RobolectricTest() {
 
         assertEquals(newReviewRemindersEnabled, R.xml.preferences_review_reminders in allResIds)
         assertEquals(!newReviewRemindersEnabled, R.xml.preferences_notifications in allResIds)
+        assertTrue(R.xml.preference_headers in allResIds)
 
-        // Check both the normal settings mapping and the custom review reminders destination.
+        // Check both the normal settings mapping and custom destinations.
         for (resId in allResIds) {
             if (resId == R.xml.preferences_review_reminders) {
                 assertReviewRemindersDestination(preferencesActivity)
+                continue
+            }
+            if (resId == R.xml.preference_headers) {
+                assertBackupLimitsDestination(preferencesActivity)
                 continue
             }
 
@@ -106,6 +114,20 @@ class PrefsSearchBarTest : RobolectricTest() {
 
         val preferences = activity.fragment as PreferencesFragment
         assertIs<ScheduleRemindersFragment>(preferences.childFragmentManager.findFragmentById(R.id.settings_container))
+    }
+
+    private fun assertBackupLimitsDestination(activity: PreferencesActivity) {
+        val result =
+            mock<SearchPreferenceResult> {
+                on { key } doReturn targetContext.getString(R.string.pref_backup_limits_screen_key)
+                on { resourceFile } doReturn R.xml.preference_headers
+            }
+        activity.onSearchResultClicked(result)
+        advanceRobolectricLooper()
+
+        val dialog = assertIs<AlertDialog>(ShadowDialog.getLatestDialog())
+        assertTrue(dialog.isShowing)
+        dialog.dismiss()
     }
 
     private fun getPreferencesActivity(): PreferencesActivity {

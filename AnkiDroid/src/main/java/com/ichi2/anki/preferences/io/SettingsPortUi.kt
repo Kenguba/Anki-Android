@@ -72,7 +72,11 @@ class SettingsPortUi(private val host: Fragment) {
         val root = col().apply { setPadding(pd, p12, pd, pd) }
         val hdr = LinearLayout(c).apply { gravity = 16 }
         hdr.setPadding(0, 0, 0, dp(S.SP_8))
-        hdr.addView(tv(s(T.sio_title), S.FS_17), Lp(0, -2, 1f))
+        val hTxt = col().apply {
+            addView(tv(s(T.sio_title), S.FS_17))
+            addView(tv(s(T.sio_subtitle), S.FS_CAP, false))
+        }
+        hdr.addView(hTxt, Lp(0, -2, 1f))
         val cls = ImageView(c)
         cls.setImageResource(com.ichi2.anki.common.android.R.drawable.ic_close)
         cls.setColorFilter(tx2)
@@ -87,7 +91,7 @@ class SettingsPortUi(private val host: Fragment) {
         val body = col()
         val sw = S.widgetStrokeWidthPx(c)
 
-        fun card(): LinearLayout {
+        fun card(top: Int = p12): LinearLayout {
             val g = col()
             g.clipToOutline = true
             val gd = GradientDrawable()
@@ -95,7 +99,7 @@ class SettingsPortUi(private val host: Fragment) {
             gd.setColor(bg)
             if (sw > 0) gd.setStroke(sw, S.widgetStrokeColor(c))
             g.background = gd
-            body.addView(g, mw().apply { if (body.childCount > 0) topMargin = p12 })
+            body.addView(g, mw().apply { if (body.childCount > 0) topMargin = top })
             return g
         }
 
@@ -131,7 +135,8 @@ class SettingsPortUi(private val host: Fragment) {
         g.row(D.ic_backup_restore, s(T.sio_cloud_imp), T.sio_ci_s) { io { st.previewCloudImport(cc).fold(::showPreview) { msg(T.sio_cloud_na) } } }
         val u = m.undoCount
         val re = m.redoCount
-        g = card()
+        body.addView(tv(s(T.sio_hist_hdr), S.FS_CAP, false), mw().apply { setMargins(dp(S.SP_4), p12, 0, dp(S.SP_4)) })
+        g = card(0)
         g.row(D.ic_undo_2, s(T.sio_undo, u), T.sio_un_s, u > 0) { msg(if (st.undo()) T.sio_undo_ok else T.sio_no_hist) }
         g.row(D.ic_redo_2, s(T.sio_redo, re), T.sio_re_s, re > 0) { msg(if (st.redo()) T.sio_redo_ok else T.sio_no_hist) }
         val sv = ScrollView(c).apply { isVerticalScrollBarEnabled = false }

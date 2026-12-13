@@ -37,7 +37,6 @@ class PreferenceFragmentsProvider : TestParameterValuesProvider() {
                 ReviewerOptionsFragment::class,
                 ReviewerMenuSettingsFragment::class,
                 AnswerButtonsSettingsFragment::class,
-                BackupLimitsSettingsFragment::class,
                 AdvancedSettingsFragment::class,
                 SwitchProfilesFragment::class,
                 DeveloperOptionsFragment::class,

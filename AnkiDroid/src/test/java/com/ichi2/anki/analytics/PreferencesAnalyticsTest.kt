@@ -44,8 +44,6 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.pref_custom_sync_server_screen_key, // customSyncServerScreen
             R.string.pref_app_bar_buttons_screen_key, // appBarButtonsScreen
             R.string.pref_advanced_screen_key, // pref_screen_advanced
-            R.string.pref_backups_screen_key, // backupsScreen
-            R.string.pref_backups_help_key, // backups_help
             R.string.pref_review_reminders_screen_key, // reviewRemindersScreen
             R.string.pref_backup_limits_screen_key, // backupLimitsScreen
             R.string.pref_settings_io_screen_key, // settingsIoScreen

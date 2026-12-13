@@ -164,6 +164,7 @@ import com.ichi2.anki.utils.hideKeyboard
 import com.ichi2.anki.utils.showSearchError
 import com.ichi2.anki.withProgress
 import com.ichi2.ui.CardBrowserSearchView
+import com.ichi2.ui.NestedOverflowPopup
 import com.ichi2.ui.RtlCompliantActionProvider
 import com.ichi2.utils.increaseHorizontalPaddingOfOverflowMenuIcons
 import com.ichi2.utils.moveCursorToEnd
@@ -288,6 +289,7 @@ class CardBrowserFragment :
     private var legacyToolbar: Toolbar? = null
     private var legacyToolbarNavigationIcon: Drawable? = null
     private var legacyToolbarTitle: TextView? = null
+    private var popup: NestedOverflowPopup? = null
     private var legacyDeckName: TextView? = null
     private var legacySubtitle: TextView? = null
     // endregion
@@ -466,6 +468,7 @@ class CardBrowserFragment :
                     requireNavigationDrawerActivity().onNavigationPressed()
                 }
             }
+        popup = (if (useSearchView) searchBar else if (usesEmbeddedLegacyToolbar) legacyToolbar else requireActivity().findViewById(R.id.toolbar))?.let { NestedOverflowPopup.attach(requireActivity(), it, activity?.findViewById(R.id.drawer_layout)) }
 
         searchView =
             view.findViewById<SearchView>(R.id.search_view)?.apply {
@@ -1078,6 +1081,8 @@ class CardBrowserFragment :
     }
 
     override fun onDestroyView() {
+        popup?.detach()
+        popup = null
         super.onDestroyView()
         if (::cardsListView.isInitialized) {
             cardsListView.adapter = null

@@ -47,6 +47,7 @@ object ShareStyleTokens {
     const val OP_56 = 0.56f
     const val OP_DIS = 0.38f
     const val DU_150 = 150L
+    const val DU_300 = 300L
 
     fun semiboldTypeface() = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, 600, false) else Typeface.create("sans-serif-medium", Typeface.NORMAL)
 

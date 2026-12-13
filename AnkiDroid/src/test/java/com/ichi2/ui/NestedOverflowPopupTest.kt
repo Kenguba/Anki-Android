@@ -3,15 +3,16 @@
 package com.ichi2.ui
 
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
@@ -20,11 +21,13 @@ import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.themes.Themes
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.notNullValue
 import org.hamcrest.Matchers.sameInstance
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.shadows.ShadowLooper
 import androidx.appcompat.R as AppCompatR
 import com.ichi2.anki.common.android.R as CommonR
 
@@ -39,7 +42,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
             .apply { setTheme(CommonR.style.Theme_AnkiDroid) }
 
     @Test
-    fun `submenu swaps in same PopupWindow instance and back returns to root`() {
+    fun `layered back via onBackPressedDispatcher restores scrollY and focus before dismissing root`() {
         val activity = createActivity()
         val anchor = View(activity)
         activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
@@ -53,42 +56,87 @@ class NestedOverflowPopupTest : RobolectricTest() {
         menu.add(0, R.id.action_undo, 2, "Undo").isVisible = false
 
         var clickedId = -1
-        val popup =
-            NestedOverflowPopup(
-                activity,
-                onItemSelected = { _, item ->
-                    clickedId = item.itemId
-                    true
-                },
-            )
-        val windowBefore = popup.popupWindow
+        val popup = NestedOverflowPopup(activity, onItemSelected = {
+            _, item ->
+            clickedId = item.itemId
+            true
+        })
         popup.show(anchor, menu)
 
         assertThat(popup.isShowing, equalTo(true))
-        assertThat(popup.popupWindow.background, notNullValue())
+        assertThat(popup.cardContainer.background, notNullValue())
         assertThat(popup.stackDepth, equalTo(1))
-        val list = (popup.contentRoot.getChildAt(0) as ScrollView).getChildAt(0) as LinearLayout
-        assertThat(list.childCount, equalTo(2))
+        val rootList = popup.currentList!!
+        val rootScroller = popup.currentScroller!!
+        assertThat(rootList.childCount, equalTo(2))
 
-        list.getChildAt(0).performClick()
-        assertThat(popup.popupWindow, sameInstance(windowBefore))
+        rootScroller.scrollTo(0, 42)
+        val hostBefore = popup.overlayHost
+        rootList.getChildAt(0).performClick()
+        assertThat(popup.overlayHost, sameInstance(hostBefore))
         assertThat(popup.stackDepth, equalTo(2))
-        assertThat(list.childCount, equalTo(4))
-        val headerTitle = list.getChildAt(0).findViewById<TextView>(R.id.title).text.toString()
-        assertThat(headerTitle, equalTo("Check"))
+        val subList = popup.currentList!!
+        assertThat(subList.childCount, equalTo(4))
+        assertThat(subList.getChildAt(0).findViewById<TextView>(R.id.title).text.toString(), equalTo("Check"))
 
-        popup.contentRoot.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+        activity.onBackPressedDispatcher.onBackPressed()
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
         assertThat(popup.isShowing, equalTo(true))
         assertThat(popup.stackDepth, equalTo(1))
+        assertThat(popup.currentScroller!!.scrollY, equalTo(42))
 
-        list.getChildAt(0).performClick()
-        list.getChildAt(1).performClick()
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertThat(popup.isShowing, equalTo(false))
+        assertThat(popup.stackDepth, equalTo(0))
+
+        popup.show(anchor, menu)
+        popup.currentList!!.getChildAt(0).performClick()
+        popup.currentList!!.getChildAt(1).performClick()
         assertThat(popup.isShowing, equalTo(false))
         assertThat(clickedId, equalTo(R.id.action_check_database))
     }
 
     @Test
-    fun `eink theme uses zero popup elevation and escape closes root`() {
+    fun `width horizontal x and anchor edge remain locked across submenu push and pop`() {
+        val activity = createActivity()
+        val anchor = View(activity)
+        activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
+
+        val menu = MenuBuilder(activity)
+        val sub = menu.addSubMenu(0, R.id.checks, 0, "Check")
+        sub.add(0, R.id.action_check_database, 0, "Very long submenu item label for width locking")
+        sub.add(0, R.id.action_check_media, 1, "Check media")
+        sub.add(0, R.id.action_empty_cards, 2, "Empty cards")
+        menu.add(0, R.id.action_create_backup, 1, "Backup")
+
+        val popup = NestedOverflowPopup(activity)
+        popup.show(anchor, menu)
+
+        val lp = popup.cardContainer.layoutParams as FrameLayout.LayoutParams
+        val width0 = popup.lockedWidth
+        val x0 = popup.lockedX
+        val edge0 = if (popup.openAbove) lp.topMargin + lp.height else lp.topMargin
+        assertThat(width0, greaterThan(0))
+
+        popup.currentList!!.getChildAt(0).performClick()
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        val lpSub = popup.cardContainer.layoutParams as FrameLayout.LayoutParams
+        val edgeSub = if (popup.openAbove) lpSub.topMargin + lpSub.height else lpSub.topMargin
+        assertThat(lpSub.width, equalTo(width0))
+        assertThat(lpSub.leftMargin, equalTo(x0))
+        assertThat(edgeSub, equalTo(edge0))
+
+        popup.handleBack()
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        val lpBack = popup.cardContainer.layoutParams as FrameLayout.LayoutParams
+        val edgeBack = if (popup.openAbove) lpBack.topMargin + lpBack.height else lpBack.topMargin
+        assertThat(lpBack.width, equalTo(width0))
+        assertThat(lpBack.leftMargin, equalTo(x0))
+        assertThat(edgeBack, equalTo(edge0))
+    }
+
+    @Test
+    fun `eink theme uses zero elevation instant transitions and escape closes root`() {
         val prevTheme = Themes.currentTheme
         try {
             Themes.currentTheme = DayTheme.EINK
@@ -97,14 +145,23 @@ class NestedOverflowPopupTest : RobolectricTest() {
             activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
 
             val menu = MenuBuilder(activity)
-            menu.add(0, R.id.action_create_backup, 0, "Create backup")
+            menu.addSubMenu(0, R.id.checks, 0, "Check").add(0, R.id.action_check_database, 0, "Check database")
 
             val popup = NestedOverflowPopup(activity)
             popup.show(anchor, menu)
-            assertThat(popup.popupWindow.elevation, equalTo(0f))
-            assertThat(popup.popupWindow.animationStyle, equalTo(0))
+            assertThat(popup.cardContainer.elevation, equalTo(0f))
+            assertThat(popup.cardContainer.scaleX, equalTo(1f))
+            assertThat(popup.cardContainer.alpha, equalTo(1f))
 
-            popup.contentRoot.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE))
+            popup.currentList!!.getChildAt(0).performClick()
+            assertThat(popup.stackDepth, equalTo(2))
+            assertThat(popup.currentScroller!!.translationX, equalTo(0f))
+
+            popup.overlayHost.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE))
+            assertThat(popup.isShowing, equalTo(true))
+            assertThat(popup.stackDepth, equalTo(1))
+
+            popup.overlayHost.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE))
             assertThat(popup.isShowing, equalTo(false))
             assertThat(popup.stackDepth, equalTo(0))
         } finally {
@@ -113,20 +170,59 @@ class NestedOverflowPopupTest : RobolectricTest() {
     }
 
     @Test
-    fun `onBeforeShow callback runs and dismiss clears stack`() {
+    fun `checkable item renders trailing indicator and outside tap dismisses`() {
         val activity = createActivity()
         val anchor = View(activity)
         activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
 
         val menu = MenuBuilder(activity)
-        menu.addSubMenu(0, R.id.checks, 0, "Check").add(0, R.id.action_check_database, 0, "Check database")
+        menu.add(0, R.id.action_toggle_stylus, 0, "Stylus mode").apply {
+            isCheckable = true
+            isChecked = true
+        }
+
+        var selectedId = -1
+        val popup = NestedOverflowPopup.show(anchor, menu) {
+            _, item ->
+            selectedId = item.itemId
+            true
+        }
+        assertThat(popup.isShowing, equalTo(true))
+        val trailing = popup.currentList!!.getChildAt(0).findViewById<ImageView>(R.id.chevron)
+        assertThat(trailing.isVisible, equalTo(true))
+        assertThat(trailing.drawable, notNullValue())
+
+        val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 0f, 0f, 0)
+        assertThat(popup.overlayHost.onTouchEvent(down), equalTo(true))
+        down.recycle()
+        assertThat(popup.isShowing, equalTo(false))
+        assertThat(selectedId, equalTo(-1))
+    }
+
+    @Test
+    fun `onBeforeShow runs before visibility check and dismiss clears stack`() {
+        val activity = createActivity()
+        val anchor = View(activity)
+        activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
+
+        val menu = MenuBuilder(activity)
+        val sub = menu.addSubMenu(0, R.id.checks, 0, "Check")
+        sub.add(0, R.id.action_check_database, 0, "Check database")
+        sub.item.isVisible = false
 
         var beforeShowCount = 0
-        val popup = NestedOverflowPopup(activity, onBeforeShow = { beforeShowCount++ })
+        val popup =
+            NestedOverflowPopup(
+                activity,
+                onBeforeShow = {
+                    beforeShowCount++
+                    sub.item.isVisible = true
+                },
+            )
         popup.toggle(anchor, menu)
         assertThat(beforeShowCount, equalTo(1))
-        val list = (popup.contentRoot.getChildAt(0) as ScrollView).getChildAt(0) as LinearLayout
-        list.getChildAt(0).performClick()
+        assertThat(popup.isShowing, equalTo(true))
+        popup.currentList!!.getChildAt(0).performClick()
         assertThat(popup.stackDepth, equalTo(2))
 
         popup.dismiss()
@@ -163,7 +259,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
     }
 
     @Test
-    fun `rebind attaches new overflow button after ActionMenuView replaces it`() {
+    fun `rebind attaches new overflow button and ActionMenuView overload dispatches item clicks`() {
         val activity = createActivity()
         val toolbar = Toolbar(activity)
         toolbar.menu.add(0, R.id.action_create_backup, 0, "Create backup")
@@ -188,5 +284,22 @@ class NestedOverflowPopupTest : RobolectricTest() {
         rebuiltButton.performClick()
         assertThat(popup.isShowing, equalTo(true))
         assertThat(popup.stackDepth, equalTo(1))
+        popup.detach()
+
+        var selectedFromAmv = -1
+        val amv = ActionMenuView(activity)
+        amv.menu.add(0, R.id.action_create_backup, 0, "Create backup")
+        val amvBtn = View(activity).apply { contentDescription = overflowDesc }
+        amv.addView(amvBtn)
+        val amvPopup = NestedOverflowPopup.attach(activity, amv, onItemSelected = {
+            _, item ->
+            selectedFromAmv = item.itemId
+            true
+        })
+        amvBtn.performClick()
+        assertThat(amvPopup.isShowing, equalTo(true))
+        amvPopup.currentList!!.getChildAt(0).performClick()
+        assertThat(selectedFromAmv, equalTo(R.id.action_create_backup))
+        amvPopup.detach()
     }
 }

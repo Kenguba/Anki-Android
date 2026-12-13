@@ -28,8 +28,8 @@
         android:textColor="?attr/colorOnSurface" />
     <ImageView
         android:id="@+id/chevron"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
         android:layout_marginStart="12dp"
         android:importantForAccessibility="no"
         android:visibility="gone" />

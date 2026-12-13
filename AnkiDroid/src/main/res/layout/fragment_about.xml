@@ -1,163 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ SPDX-License-Identifier: GPL-3.0-or-later  -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    >
-
-    <LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="?android:attr/colorBackground">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <com.ichi2.anki.ui.topbar.MyTopAppBarView
+      android:id="@+id/my_top_app_bar"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      app:myTopBarNavMode="back"
+      app:myTopBarTitle="@string/pref_cat_about_title" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scrollbars="none">
+      <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        >
-
-        <com.ichi2.anki.ui.topbar.MyTopAppBarView
-            android:id="@+id/my_top_app_bar"
+        android:padding="@dimen/share_style_pd16">
+        <com.google.android.material.card.MaterialCardView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          app:cardBackgroundColor="?attr/colorSurface"
+          app:cardCornerRadius="@dimen/share_style_rd16"
+          app:cardElevation="0dp"
+          app:strokeColor="?attr/widgetStrokeColor"
+          app:strokeWidth="?attr/widgetStrokeWidth">
+          <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:myTopBarNavMode="back"
-            app:myTopBarTitle="@string/pref_cat_about_title" />
-
-        <ScrollView
-            android:scrollbars="none"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:layout_marginTop="8dp"
-                android:paddingHorizontal="12dp">
-
-                <ImageView
-                    android:id="@+id/app_logo"
-                    android:layout_width="96dp"
-                    android:layout_height="96dp"
-                    app:srcCompat="@drawable/ankidroid_logo" />
-
-                <ImageView
-                    android:id="@+id/about_app_name"
-                    android:layout_width="80dp"
-                    android:layout_height="wrap_content"
-                    app:srcCompat="@drawable/ankidroid_txt"
-                    app:tint="?android:attr/textColor" />
-
-                <TextView
-                    android:id="@+id/version"
-                    style="?android:textAppearanceSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    tools:text="2.x" />
-
-                <TextView
-                    android:id="@+id/build_date"
-                    style="?android:textAppearanceSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    tools:text="13 Apr 2023" />
-
-                <TextView
-                    android:id="@+id/backend_version"
-                    style="?android:textAppearanceSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    tools:text="(anki 23.10.1 / be74babb0)" />
-
-                <TextView
-                    android:id="@+id/fsrs_version"
-                    style="?android:textAppearanceSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
-                    tools:text="(FSRS 0.6.4)" />
-
-                <TextView
-                    android:id="@+id/about_contributors_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/contributors_title"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/contributors_description"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    android:textColor="?android:attr/textColorSecondary"
-                    tools:text="These are our awesome contributors. You can help AnkiDroid too by programming, translating and more!"
-                    />
-
-                <TextView
-                    android:id="@+id/about_license_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/license"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/license_description"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    android:textColor="?android:attr/textColorSecondary"
-                    tools:text="AnkiDroid is released under the GPL-3.0 and AGPL-3.0 licenses, with the source code available on GitHub" />
-
-                <TextView
-                    android:id="@+id/about_donate_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/help_item_support_opencollective_donate"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/donate_description"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="4dp"
-                    android:textColor="?android:attr/textColorSecondary"
-                    tools:text="You can support AnkiDroid's development by donating. Any amount is deeply appreciated." />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="32dp"
-                    android:orientation="vertical"
-                    android:gravity="center">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/rate_anki_droid"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/info_rate"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:textColor="?attr/colorAccent" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/open_changelog"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/open_changelog"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:textColor="?attr/colorAccent"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/copy_debug_info"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="Copy debug info"
-                        android:textColor="?attr/colorAccent"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_marginBottom="16dp"/>
-                </LinearLayout>
-            </LinearLayout>
-        </ScrollView>
-    </LinearLayout>
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/share_style_pd16">
+            <ImageView
+              android:id="@+id/app_logo"
+              android:layout_width="72dp"
+              android:layout_height="72dp"
+              android:contentDescription="@string/app_name"
+              app:srcCompat="@drawable/ankidroid_logo" />
+            <TextView
+              android:id="@+id/about_app_name"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="8dp"
+              android:text="@string/app_name"
+              android:textColor="?attr/colorOnSurface"
+              android:textSize="22sp" />
+            <TextView
+              android:id="@+id/version"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="2dp"
+              android:textColor="?attr/colorOnSurface"
+              android:textSize="16sp" />
+            <TextView
+              android:id="@+id/build_date"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="4dp"
+              android:textColor="?attr/colorOnSurfaceVariant"
+              android:textSize="12sp" />
+            <TextView
+              android:id="@+id/backend_version"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:textColor="?attr/colorOnSurfaceVariant"
+              android:textSize="12sp" />
+            <TextView
+              android:id="@+id/fsrs_version"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:textColor="?attr/colorOnSurfaceVariant"
+              android:textSize="12sp" />
+          </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          app:cardBackgroundColor="?attr/colorSurface"
+          app:cardCornerRadius="@dimen/share_style_rd16"
+          app:cardElevation="0dp"
+          app:strokeColor="?attr/widgetStrokeColor"
+          app:strokeWidth="?attr/widgetStrokeWidth">
+          <LinearLayout android:id="@+id/info_card_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          app:cardBackgroundColor="?attr/colorSurface"
+          app:cardCornerRadius="@dimen/share_style_rd16"
+          app:cardElevation="0dp"
+          app:strokeColor="?attr/widgetStrokeColor"
+          app:strokeWidth="?attr/widgetStrokeWidth">
+          <LinearLayout android:id="@+id/actions_card_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </com.google.android.material.card.MaterialCardView>
+      </LinearLayout>
+    </ScrollView>
+  </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

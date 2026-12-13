@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sio_title">导入与导出设置</string>
+    <string name="sio_subtitle">仅含应用设置 JSON，不含牌组与卡片</string>
+    <string name="sio_hist_hdr">设置变更历史</string>
     <string name="sio_summary">导出、导入与撤销应用偏好设置</string>
     <string name="sio_local_exp">导出至本地 JSON</string>
     <string name="sio_local_imp">从本地 JSON 导入</string>

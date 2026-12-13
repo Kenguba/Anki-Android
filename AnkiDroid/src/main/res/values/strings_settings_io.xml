@@ -2,6 +2,8 @@
 <resources>
     <string name="pref_settings_io_screen_key" translatable="false">settingsIoScreen</string>
     <string name="sio_title" maxLength="41">Settings import &amp; export</string>
+    <string name="sio_subtitle">App settings JSON only, excludes decks and cards</string>
+    <string name="sio_hist_hdr">Settings change history</string>
     <string name="sio_summary">Export, import, and undo app preferences</string>
     <string name="sio_local_exp">Export to local JSON</string>
     <string name="sio_local_imp">Import from local JSON</string>

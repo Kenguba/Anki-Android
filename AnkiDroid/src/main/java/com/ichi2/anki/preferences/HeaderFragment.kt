@@ -24,6 +24,7 @@ import com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.HeaderPreference
 
@@ -34,11 +35,17 @@ class HeaderFragment : SettingsFragment() {
         get() = R.xml.preference_headers
 
     private var highlightedPreferenceKey: String = ""
+    private val backupLimitsPresenter = BackupLimitsPresenter(this)
     private val settingsPortUi = SettingsPortUi(this)
 
     override fun initSubscreen() {
-        requirePreference<HeaderPreference>(R.string.pref_backup_limits_screen_key)
-            .title = TR.preferencesBackups()
+        requirePreference<HeaderPreference>(R.string.pref_backup_limits_screen_key).apply {
+            title = TR.preferencesBackups()
+            setOnPreferenceClickListener {
+                backupLimitsPresenter.openDialog()
+                true
+            }
+        }
         requirePreference<HeaderPreference>(R.string.pref_settings_io_screen_key).setOnPreferenceClickListener { settingsPortUi.openMenu(); true }
 
         requirePreference<HeaderPreference>(R.string.pref_appearance_screen_key)
@@ -156,8 +163,10 @@ class HeaderFragment : SettingsFragment() {
                     .addBreadcrumb(activity.getString(CommonString.pref_cat_controls))
                     .addBreadcrumb(activity.getString(CommonString.pref_controls_previews_tab))
                 index(R.xml.preferences_accessibility)
-                index(R.xml.preferences_backup_limits)
-                ignorePreference(activity.getString(R.string.pref_backups_help_key))
+                indexItem()
+                    .withKey(activity.getString(R.string.pref_backup_limits_screen_key))
+                    .withTitle(TR.preferencesBackups())
+                    .withResId(R.xml.preference_headers)
                 indexItem()
                     .withKey(activity.getString(R.string.reschedule_command_key))
                     .withTitle(setDuePreferenceTitle)
@@ -301,7 +310,6 @@ class HeaderFragment : SettingsFragment() {
                     R.string.pref_appearance_screen_key
                 is ControlsSettingsFragment -> R.string.pref_controls_screen_key
                 is AccessibilitySettingsFragment -> R.string.pref_accessibility_screen_key
-                is BackupLimitsSettingsFragment -> R.string.pref_backup_limits_screen_key
                 is AdvancedSettingsFragment -> R.string.pref_advanced_screen_key
                 is ReviewerOptionsFragment, is ReviewerMenuSettingsFragment, is AnswerButtonsSettingsFragment ->
                     R.string.new_reviewer_options_key

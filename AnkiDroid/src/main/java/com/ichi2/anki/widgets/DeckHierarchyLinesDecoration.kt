@@ -10,6 +10,7 @@ import android.graphics.RectF
 import androidx.appcompat.widget.ThemeUtils
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.android.systemIsInNightMode
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.common.android.R as CommonR
@@ -58,7 +59,7 @@ class DeckHierarchyLinesDecoration(
     private val expanderCenterOffset = adapter.expanderWidth / 2f
 
     // The radius for the curved elbow when drawing leaf node L-branches
-    private val cornerRadius = 8.dp.toPx(context).toFloat()
+    private val cornerRadius = ShareStyleTokens.RD_6.dp.toPx(context).toFloat()
 
     // The gap between the end of the line and the expander chevron/deck name
     private val iconGap = 8.dp.toPx(context).toFloat()

@@ -37,11 +37,6 @@ object AnalyticsConstants {
             R.string.metered_sync_key, // Allow sync on metered connections
             R.string.sync_io_timeout_secs_key, // Network timeout
             R.string.one_way_sync_key, // One-way sync
-            // ******************************** Backup *************************************************
-            R.string.pref_minutes_between_automatic_backups_key,
-            R.string.pref_daily_backups_to_keep_key,
-            R.string.pref_weekly_backups_to_keep_key,
-            R.string.pref_monthly_backups_to_keep_key,
             // ******************************** Appearance *********************************************
             R.string.app_theme_key, // Theme
             R.string.day_theme_key, // Day theme

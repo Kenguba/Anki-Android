@@ -582,6 +582,7 @@ open class DeckPicker :
         MyTopAppBarView.applyShareStyle(toolbar, binding.toolbarContainer)
         overflowPopup =
             NestedOverflowPopup.attach(this, toolbar, drawerLayout) {
+                onPrepareOptionsMenu(toolbar.menu)
                 if (::floatingActionMenu.isInitialized && floatingActionMenu.isFABOpen) {
                     floatingActionMenu.closeFloatingActionMenu(style = CloseAnimation.SHORT)
                 }

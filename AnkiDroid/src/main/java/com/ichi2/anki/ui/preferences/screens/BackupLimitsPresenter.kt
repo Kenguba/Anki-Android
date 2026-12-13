@@ -2,55 +2,55 @@
 
 package com.ichi2.anki.ui.preferences.screens
 
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
-import androidx.preference.EditTextPreference
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import anki.config.Preferences.BackupLimits
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
-import com.ichi2.anki.R
 import com.ichi2.anki.launchCatchingTask
-import com.ichi2.anki.preferences.requirePreference
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.windows.managespace.CollectionDirectoryProvider
 import com.ichi2.anki.ui.windows.managespace.collectionDirectoryExists
 import com.ichi2.anki.ui.windows.managespace.ensureCanWriteToOrCreateCollectionDirectory
 import com.ichi2.anki.utils.getUserFriendlyErrorText
-import com.ichi2.preferences.HtmlHelpPreference
-import com.ichi2.preferences.IncrementerNumberRangePreferenceCompat
-import com.ichi2.preferences.NumberRangePreferenceCompat.ShouldShowDialog
+import com.ichi2.utils.show
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import android.R.attr as A
+import android.widget.LinearLayout.LayoutParams as Lp
+import com.ichi2.anki.common.android.R as CommonR
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 sealed interface State {
     data object Fetching : State
 
-    class Fetched(
-        val backupLimits: BackupLimits,
-    ) : State
+    class Fetched(val backupLimits: BackupLimits) : State
 
     sealed interface Error : State {
         data object NoCollection : Error
 
-        class Exception(
-            val exception: kotlin.Exception,
-        ) : Error
+        class Exception(val exception: kotlin.Exception) : Error
     }
 }
 
-class BackupLimitsViewModel :
-    ViewModel(),
-    CollectionDirectoryProvider {
+class BackupLimitsViewModel : ViewModel(), CollectionDirectoryProvider {
     override val collectionDirectory = CollectionManager.getCollectionDirectory()
-
     val flowOfState = MutableStateFlow<State>(State.Fetching)
 
     fun launchFetchingOfBackupLimits() =
@@ -61,8 +61,7 @@ class BackupLimitsViewModel :
                     if (!collectionDirectoryExists()) {
                         State.Error.NoCollection
                     } else {
-                        val backupLimits = withCol { backend.getPreferences().backups }
-                        State.Fetched(backupLimits)
+                        State.Fetched(withCol { backend.getPreferences().backups })
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -73,122 +72,160 @@ class BackupLimitsViewModel :
         }
 
     suspend fun updateBackupLimits(block: BackupLimits.Builder.() -> Unit) {
-        withCol {
-            val preferences = backend.getPreferences()
-            val backups =
-                preferences.backups
-                    .toBuilder()
-                    .apply(block)
-                    .build()
-            backend.setPreferences(preferences.toBuilder().setBackups(backups).build())
-        }
-
-        launchFetchingOfBackupLimits()
+        val updated =
+            withCol {
+                val p = backend.getPreferences()
+                val b = p.backups.toBuilder().apply(block).build()
+                backend.setPreferences(p.toBuilder().setBackups(b).build())
+                b
+            }
+        flowOfState.emit(State.Fetched(updated))
     }
 }
 
-/**
- * A backup limit preferences presenter for [PreferenceFragmentCompat].
- * Adds preferences from [R.xml.preferences_backup_limits] to current hierarchy, and manages them.
- *
- * To use, simply say
- *
- *     val backupLimitsPresenter = BackupLimitsPresenter()
- *     backupLimitsPresenter.observeLifecycle()
- *
- * To refresh in case of changes on disk or in schema, say
- *
- *     backupLimitsPresenter.refresh()
- */
-class BackupLimitsPresenter(
-    private val fragment: PreferenceFragmentCompat,
-) : DefaultLifecycleObserver {
-    private val viewModel: BackupLimitsViewModel by fragment.viewModels()
+private class LimitRow(
+    @StringRes val title: Int,
+    val min: Int,
+    val max: Int,
+    val get: (BackupLimits) -> Int,
+    val set: BackupLimits.Builder.(Int) -> Unit,
+)
 
-    private lateinit var backupsHelpPreference: HtmlHelpPreference
-    private lateinit var minutesBetweenAutomaticBackupsPreference: IncrementerNumberRangePreferenceCompat
-    private lateinit var dailyBackupsToKeepPreference: IncrementerNumberRangePreferenceCompat
-    private lateinit var weeklyBackupsToKeepPreference: IncrementerNumberRangePreferenceCompat
-    private lateinit var monthlyBackupsToKeepPreference: IncrementerNumberRangePreferenceCompat
+/** Single-layer dialog controller for adjusting automatic backup limits in place. */
+class BackupLimitsPresenter(private val host: Fragment) {
+    private val viewModel: BackupLimitsViewModel by host.viewModels()
 
-    override fun onCreate(owner: LifecycleOwner) {
-        backupsHelpPreference = fragment.requirePreference(R.string.pref_backups_help_key)
-        minutesBetweenAutomaticBackupsPreference = fragment.requirePreference(R.string.pref_minutes_between_automatic_backups_key)
-        dailyBackupsToKeepPreference = fragment.requirePreference(R.string.pref_daily_backups_to_keep_key)
-        weeklyBackupsToKeepPreference = fragment.requirePreference(R.string.pref_weekly_backups_to_keep_key)
-        monthlyBackupsToKeepPreference = fragment.requirePreference(R.string.pref_monthly_backups_to_keep_key)
+    fun openDialog(): AlertDialog {
+        val c = host.requireContext()
+        val d = c.resources.displayMetrics.density
 
-        minutesBetweenAutomaticBackupsPreference
-            .launchWhenChanged<Int> { viewModel.updateBackupLimits { minimumIntervalMins = it } }
-        dailyBackupsToKeepPreference
-            .launchWhenChanged<Int> { viewModel.updateBackupLimits { daily = it } }
-        weeklyBackupsToKeepPreference
-            .launchWhenChanged<Int> { viewModel.updateBackupLimits { weekly = it } }
-        monthlyBackupsToKeepPreference
-            .launchWhenChanged<Int> { viewModel.updateBackupLimits { monthly = it } }
+        fun dp(v: Int) = (v * d).toInt()
 
-        // TODO Make NumberRangePreferenceCompat, and perhaps other preferences,
-        //   aware of the idea that the value may not have loaded yet, and simplify this.
-        listOf(
-            minutesBetweenAutomaticBackupsPreference,
-            dailyBackupsToKeepPreference,
-            weeklyBackupsToKeepPreference,
-            monthlyBackupsToKeepPreference,
-        ).forEach { preference ->
-            preference.summaryProvider =
-                Preference.SummaryProvider<EditTextPreference> {
-                    when (viewModel.flowOfState.value) {
-                        is State.Fetching -> fragment.getString(CommonString.pref__etc__summary__fetching)
-                        is State.Error.NoCollection -> fragment.getString(CommonString.pref__etc__summary__no_collection)
-                        is State.Error.Exception -> fragment.getString(CommonString.pref__etc__summary__error)
-                        is State.Fetched -> preference.text
-                    }
-                }
+        val pd = dp(S.PD_16)
+        val p12 = dp(12)
+        val tp = dp(S.TP_48)
+        val tf = S.semiboldTypeface()
+        val tx = S.clTx(c)
+        val tx2 = S.clTx2(c)
+        val bg = S.clCard2(c).takeIf { it != S.clDialog(c) } ?: S.clCard(c)
+        var dlg: AlertDialog? = null
 
-            preference.onClickListener = listener@{
-                when (val state = viewModel.flowOfState.value) {
-                    is State.Fetching -> fragment.showSnackbar(CommonString.pref__etc__snackbar__fetching)
-                    is State.Error.NoCollection -> fragment.showSnackbar(CommonString.pref__etc__snackbar__no_collection)
-                    is State.Error.Exception ->
-                        fragment.showSnackbar(
-                            text = fragment.requireContext().getUserFriendlyErrorText(state.exception),
-                        )
-                    is State.Fetched -> return@listener ShouldShowDialog.Yes
-                }
-                return@listener ShouldShowDialog.No
+        fun col() = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+
+        fun mw() = Lp(-1, -2)
+
+        fun View.bg(id: Int) {
+            TypedValue().also { c.theme.resolveAttribute(id, it, true) }.resourceId.takeIf { it != 0 }?.let(::setBackgroundResource)
+        }
+
+        fun tv(t: String, sp: Float, b: Boolean = true) =
+            TextView(c).also {
+                it.text = t
+                it.textSize = sp
+                it.setTextColor(if (b) tx else tx2)
+                if (b) it.typeface = tf
+            }
+
+        fun iconBtn(res: Int, tint: Int, desc: String) =
+            ImageView(c).apply {
+                setImageResource(res)
+                setColorFilter(tint)
+                contentDescription = desc
+                bg(A.selectableItemBackgroundBorderless)
+                setPadding(p12, p12, p12, p12)
+            }
+
+        val root = col().apply { setPadding(pd, p12, pd, pd) }
+        val hdr = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(S.SP_8)) }
+        val hTxt = col().apply {
+            addView(tv(CollectionManager.TR.preferencesBackups(), S.FS_17))
+            addView(tv(host.getString(CommonString.pref__backups__dialog_note), S.FS_CAP, false), mw().apply { topMargin = dp(2) })
+        }
+        hdr.addView(hTxt, Lp(0, -2, 1f))
+        hdr.addView(iconBtn(CommonR.drawable.ic_close, tx2, host.getString(CommonString.close)).apply { setOnClickListener { dlg?.dismiss() } }, Lp(tp, tp))
+        root.addView(hdr, mw())
+
+        val statusTv = tv("", S.FS_CAP, false).apply { isVisible = false }
+        root.addView(statusTv, mw().apply { bottomMargin = dp(S.SP_8) })
+
+        val sw = S.widgetStrokeWidthPx(c)
+        val card = col().apply {
+            clipToOutline = true
+            background = GradientDrawable().apply {
+                cornerRadius = S.RD_16 * d
+                setColor(bg)
+                if (sw > 0) setStroke(sw, S.widgetStrokeColor(c))
             }
         }
 
-        // We don't have any useful data in case the state isn't State.Fetched, but
-        // we still need to trigger the summary providers. Setting dummy values is one simple way.
-        fragment.lifecycleScope.launch {
+        val rows = listOf(
+            LimitRow(CommonString.pref__minutes_between_automatic_backups__title, 5, 99999, { it.minimumIntervalMins }) { minimumIntervalMins = it },
+            LimitRow(CommonString.pref__daily_backups_to_keep__title, 0, 99999, { it.daily }) { daily = it },
+            LimitRow(CommonString.pref__weekly_backups_to_keep__title, 0, 99999, { it.weekly }) { weekly = it },
+            LimitRow(CommonString.pref__monthly_backups_to_keep__title, 0, 99999, { it.monthly }) { monthly = it },
+        )
+
+        fun snack(state: State) =
+            when (state) {
+                is State.Fetching -> host.showSnackbar(CommonString.pref__etc__snackbar__fetching)
+                is State.Error.NoCollection -> host.showSnackbar(CommonString.pref__etc__snackbar__no_collection)
+                is State.Error.Exception -> host.showSnackbar(text = c.getUserFriendlyErrorText(state.exception))
+                is State.Fetched -> Unit
+            }
+
+        val binders = rows.mapIndexed { idx, spec ->
+            if (idx > 0) card.addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Lp(-1, S.bd05Px(c)).apply { setMargins(pd, 0, pd, 0) })
+            val r = LinearLayout(c).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(56)
+                setPadding(pd, dp(S.SP_8), dp(S.SP_8), dp(S.SP_8))
+                setOnClickListener { snack(viewModel.flowOfState.value) }
+            }
+            r.addView(tv(host.getString(spec.title), S.FS_16), Lp(0, -2, 1f).apply { marginEnd = dp(S.SP_8) })
+            val minus = iconBtn(CommonR.drawable.ic_remove, tx, "-")
+            val valueTv = tv("—", S.FS_16).apply { fontFeatureSettings = S.FONT_FEATURE_TNUM; gravity = Gravity.CENTER; minWidth = dp(40) }
+            val plus = iconBtn(CommonR.drawable.ic_add, tx, "+")
+            r.addView(minus, Lp(tp, tp))
+            r.addView(valueTv, Lp(-2, -2))
+            r.addView(plus, Lp(tp, tp))
+            card.addView(r, mw())
+
+            fun step(v: Int) = host.launchCatchingTask { viewModel.updateBackupLimits { spec.set(this, v.coerceIn(spec.min, spec.max)) } }
+
+            { state: State ->
+                val v = (state as? State.Fetched)?.let(spec.get)
+                val dec = v != null && v > spec.min
+                val inc = v != null && v < spec.max
+                valueTv.text = v?.toString() ?: "—"
+                minus.isEnabled = dec
+                minus.alpha = if (dec) 1f else S.OP_DIS
+                plus.isEnabled = inc
+                plus.alpha = if (inc) 1f else S.OP_DIS
+                minus.setOnClickListener(if (dec) View.OnClickListener { step(v!! - 1) } else null)
+                plus.setOnClickListener(if (inc) View.OnClickListener { step(v!! + 1) } else null)
+            }
+        }
+
+        val sv = ScrollView(c).apply { isVerticalScrollBarEnabled = false }
+        sv.addView(card, mw())
+        root.addView(sv, mw())
+
+        val dialog = AlertDialog.Builder(c).show { setView(root) }
+        dlg = dialog
+        val job = host.lifecycleScope.launch {
             viewModel.flowOfState.collect { state ->
-                val limits = if (state is State.Fetched) state.backupLimits else BackupLimits.getDefaultInstance()
-                minutesBetweenAutomaticBackupsPreference.setValue(limits.minimumIntervalMins)
-                dailyBackupsToKeepPreference.setValue(limits.daily)
-                weeklyBackupsToKeepPreference.setValue(limits.weekly)
-                monthlyBackupsToKeepPreference.setValue(limits.monthly)
+                statusTv.text = when (state) {
+                    is State.Fetching -> host.getString(CommonString.pref__etc__summary__fetching)
+                    is State.Error.NoCollection -> host.getString(CommonString.pref__etc__summary__no_collection)
+                    is State.Error.Exception -> c.getUserFriendlyErrorText(state.exception)
+                    is State.Fetched -> ""
+                }
+                statusTv.isVisible = state !is State.Fetched
+                binders.forEach { it(state) }
             }
         }
-    }
-
-    override fun onResume(owner: LifecycleOwner) {
-        refresh()
-    }
-
-    fun refresh() {
+        dialog.setOnDismissListener { job.cancel() }
         viewModel.launchFetchingOfBackupLimits()
-    }
-
-    fun observeLifecycle() {
-        fragment.lifecycle.addObserver(this)
-    }
-
-    // T is reified in order to make the cast checked
-    private inline fun <reified T> Preference.launchWhenChanged(crossinline block: suspend (T) -> Unit) {
-        setOnPreferenceChangeListener { _, newValue ->
-            this@BackupLimitsPresenter.fragment.launchCatchingTask { block(newValue as T) }
-            true
-        }
+        return dialog
     }
 }

@@ -21,6 +21,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.databinding.ViewReviewerMenuBinding
 import com.ichi2.anki.utils.ext.setIconRes
+import com.ichi2.ui.NestedOverflowPopup
 import com.ichi2.utils.increaseHorizontalPaddingOfMenuIcons
 import kotlinx.coroutines.launch
 
@@ -39,6 +40,8 @@ class ReviewerMenuView : LinearLayout {
     private val repository = ReviewerMenuRepository(context.sharedPrefs())
     private val binding = ViewReviewerMenuBinding.inflate(LayoutInflater.from(context), this)
     private val frontMenu: Menu = binding.frontMenuView.menu
+    private var popup: NestedOverflowPopup? = null
+    private var listener: ActionMenuView.OnMenuItemClickListener? = null
     private val overflowMenu: Menu =
         binding.overflowMenuView.menu.apply {
             (this as? MenuBuilder)?.setOptionalIconsVisible(true)
@@ -60,8 +63,20 @@ class ReviewerMenuView : LinearLayout {
     fun findItem(id: Int): MenuItemImpl? = (frontMenu.findItem(id) ?: overflowMenu.findItem(id)) as? MenuItemImpl
 
     fun setOnMenuItemClickListener(listener: ActionMenuView.OnMenuItemClickListener) {
+        this.listener = listener
         binding.frontMenuView.setOnMenuItemClickListener(listener)
         binding.overflowMenuView.setOnMenuItemClickListener(listener)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (popup == null) NestedOverflowPopup.findActivity(context)?.let { popup = NestedOverflowPopup.attach(it, binding.overflowMenuView, onItemSelected = { _, i -> listener?.onMenuItemClick(i) == true }) }
+    }
+
+    override fun onDetachedFromWindow() {
+        popup?.detach()
+        popup = null
+        super.onDetachedFromWindow()
     }
 
     fun addActions(

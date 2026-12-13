@@ -20,7 +20,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuBuilder
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -43,7 +42,7 @@ import com.ichi2.anki.reviewer.BindingMap
 import com.ichi2.anki.reviewer.ReviewerBinding
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.utils.ext.sharedPrefs
-import com.ichi2.utils.increaseHorizontalPaddingOfMenuIcons
+import com.ichi2.ui.NestedOverflowPopup
 import com.ichi2.utils.toRGBAHex
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.coroutines.flow.Flow
@@ -59,7 +58,6 @@ import com.ichi2.anki.common.android.R as CommonR
  */
 class WhiteboardFragment :
     Fragment(R.layout.fragment_whiteboard),
-    PopupMenu.OnMenuItemClickListener,
     DispatchKeyEventListener {
     @VisibleForTesting
     internal val viewModel: WhiteboardViewModel by viewModels {
@@ -70,6 +68,7 @@ class WhiteboardFragment :
     private lateinit var bindingMap: BindingMap<ReviewerBinding, WhiteboardAction>
     private var doubleBackCallback: OnBackPressedCallback? = null
 
+    private var overflowPopup: NestedOverflowPopup? = null
     private var eraserPopup: PopupWindow? = null
     private var brushConfigPopup: PopupWindow? = null
 
@@ -144,23 +143,18 @@ class WhiteboardFragment :
         val toolbar = binding.whiteboardToolbar
 
         toolbar.overflowButton.setOnClickListener {
-            val popupMenu = PopupMenu(requireContext(), toolbar.overflowButton)
-            requireActivity().menuInflater.inflate(R.menu.whiteboard, popupMenu.menu)
-            with(popupMenu.menu) {
-                findItem(R.id.action_toggle_stylus).isChecked = viewModel.isStylusOnlyMode.value
-                (this as? MenuBuilder)?.setOptionalIconsVisible(true)
-                context?.increaseHorizontalPaddingOfMenuIcons(this)
-
-                val alignmentMenuItemId =
-                    when (viewModel.toolbarAlignment.value) {
-                        ToolbarAlignment.LEFT -> R.id.action_align_left
-                        ToolbarAlignment.RIGHT -> R.id.action_align_right
-                        ToolbarAlignment.BOTTOM -> R.id.action_align_bottom
-                    }
-                findItem(alignmentMenuItemId).isEnabled = false
-            }
-            popupMenu.setOnMenuItemClickListener(this)
-            popupMenu.show()
+            val menu = MenuBuilder(requireContext())
+            requireActivity().menuInflater.inflate(R.menu.whiteboard, menu)
+            menu.findItem(R.id.action_toggle_stylus).isChecked = viewModel.isStylusOnlyMode.value
+            menu.findItem(
+                when (viewModel.toolbarAlignment.value) {
+                    ToolbarAlignment.LEFT -> R.id.action_align_left
+                    ToolbarAlignment.RIGHT -> R.id.action_align_right
+                    ToolbarAlignment.BOTTOM -> R.id.action_align_bottom
+                },
+            ).isEnabled = false
+            overflowPopup?.dismiss()
+            overflowPopup = NestedOverflowPopup.show(toolbar.overflowButton, menu) { _, item -> onMenuItemClick(item) }
         }
 
         toolbar.undoButton.setOnClickListener { viewModel.undo() }
@@ -437,7 +431,13 @@ class WhiteboardFragment :
         }
     }
 
-    override fun onMenuItemClick(item: MenuItem): Boolean {
+    override fun onDestroyView() {
+        overflowPopup?.detach()
+        overflowPopup = null
+        super.onDestroyView()
+    }
+
+    private fun onMenuItemClick(item: MenuItem): Boolean {
         Timber.i("WhiteboardFragment::onMenuItemClick %s", item.title)
         when (item.itemId) {
             R.id.action_add_brush -> showAddColorDialog()
