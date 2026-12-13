@@ -2,17 +2,22 @@
 <resources>
     <string name="tz_entry">触控热区</string>
     <string name="tz_title">滑动分界线</string>
-    <string name="tz_global">全局热区比例</string>
-    <string name="tz_off">0％（关闭）</string>
-    <string name="tz_sens">滑动灵敏度</string>
-    <string name="tz_spring">弹簧手感</string>
-    <string name="tz_zeta">阻尼比 (ζ)</string>
-    <string name="tz_omega">弹力 (ω)</string>
+    <string name="tz_global">全局默认</string>
+    <string name="tz_global_desc">线左起手右滑开抽屉；长按长条调热区</string>
+    <string name="tz_spring">弹簧</string>
     <string name="tz_test">拖开我，松手看回弹</string>
-    <string name="tz_pages">单页独立覆盖</string>
+    <string name="tz_sens">灵敏度</string>
+    <string name="tz_sens_desc">抽屉拖多远、甩多快才开合；全局一份，所有页面共用</string>
+    <string name="tz_zone">触控热区</string>
+    <string name="tz_zone_desc">长按长条拖动调节；线左是抽屉起手热区，线右不是</string>
+    <string name="tz_zeta">ζ 阻尼比</string>
+    <string name="tz_omega">ω 弹力</string>
+    <string name="tz_spring_desc">ζ=1 临界最稳、越小越弹；ω 越大拉得越猛、整体越快；滑块松手即生效，拖上面的小条试</string>
     <string name="tz_p_decks">牌组列表</string>
     <string name="tz_p_rev">复习页</string>
     <string name="tz_p_brow">卡片浏览页</string>
+    <string name="tz_sample_decks">分界线左侧起手右滑打开抽屉</string>
+    <string name="tz_sample_rev">右侧起手保留复习页原有手势</string>
+    <string name="tz_sample_brow">分界线只决定起手归属，滑动定向后不改判</string>
     <string name="tz_reset">恢复跟随全局</string>
-    <string name="tz_follow">跟随全局（%1$d%%）</string>
 </resources>

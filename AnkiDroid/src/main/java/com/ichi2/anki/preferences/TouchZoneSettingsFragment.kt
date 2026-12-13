@@ -6,495 +6,844 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import com.ichi2.anki.R
-import com.ichi2.anki.drawer.DrawerMotionController
-import com.ichi2.anki.drawer.TouchZoneConfig
 import com.ichi2.anki.drawer.TouchZonePage
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
-import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
+import android.widget.Flp as Flp
+import android.widget.Llp as Llp
 import com.ichi2.anki.common.style.ShareStyleTokens as S
+import com.ichi2.anki.drawer.Dmc as Dmc
+import com.ichi2.anki.drawer.Cfg as Cfg
 
-/** CF-PAGE-02: Swipe divider & touch zone settings (#006BFF fixed accent). */
+/** CF-PAGE-02: Swipe divider & touch zone settings, 1:1 with Jmail SwipeLineSettingsScreen. */
 class TouchZoneSettingsFragment : Fragment() {
     private val st get() = Prefs.touchZoneStorage
-    private lateinit var overlay: DividerOverlay
-    private lateinit var testBar: SpringBar
-    private lateinit var pageSeek: LongPressSlider
-    private lateinit var pageVal: TextView
-    private lateinit var resetBtn: TextView
-    private val tabs = linkedMapOf<TouchZonePage, TextView>()
-    private var activePage = TouchZonePage.DECK_PICKER
+    private var selKey: String? = null
+    private var drag = false
+    private var dragKey: String? = null
+    private var dragPct = Cfg.DEFAULT_ZONE_PERCENT.toFloat()
+    private var startPct = dragPct
+    private var holdP = 0f
+    private var busy = false
+    private var lastTick = -1
+    private var lastHapMs = 0L
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View {
-        val ctx = requireContext()
-        val eink = S.widgetStrokeWidthPx(ctx) > 0
-        val host = FrameLayout(ctx).apply { setBackgroundColor(S.clBg(ctx)) }
-        val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    private lateinit var hostView: FrameLayout
+    private lateinit var scroll: ScrollView
+    private lateinit var gCard: LinearLayout
+    private lateinit var gStrip: HotZoneStrip
+    private lateinit var testBar: SpringBar
+    private lateinit var overlay: SwipeLineOverlay
+    private val pCards = linkedMapOf<TouchZonePage, PageRefs>()
+
+    private class PageRefs(val card: LinearLayout, val badge: TextView, val wrap: FrameLayout, val strip: HotZoneStrip, val reset: TextView)
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val c = requireContext()
+        val eink = S.widgetStrokeWidthPx(c) > 0
+        hostView = FrameLayout(c).apply { setBackgroundColor(S.clBg(c)) }
+        val root = col(c)
         root.addView(
-            MyTopAppBarView(ctx).apply {
+            MyTopAppBarView(c).apply {
                 id = R.id.my_top_app_bar
                 applyStatusBarInsets = false
                 title = getString(R.string.tz_title)
                 setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
                 setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
             },
-            lp(-1, -2),
+            lp(MP, WC),
         )
         val body =
-            LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(16), dp(8), dp(16), dp(48))
+            col(c).apply {
+                setPadding(dp(16), dp(8), dp(16), dp(12))
+                setOnClickListener { select(NO_SELECTION) }
             }
-
-        fun addCard(
-            bottom: Int = 16,
-            block: LinearLayout.() -> Unit,
-        ) = body.addView(
-            LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                val p = dp(S.PD_16)
-                setPadding(p, p, p, p)
-                background = box(ctx, S.clCard(ctx), S.RD_24.toFloat())
-                block()
-            },
-            lp(-1, -2, 0, bottom),
-        )
-
-        val globalVal = tv(ctx, fmtZone(st.globalPercent), 15, BLUE)
-        addCard {
-            addView(row(ctx, R.string.tz_global, globalVal))
-            addView(
-                zoneSlider(ctx, host, st.globalPercent, { globalVal.text = fmtZone(it) }) {
-                    st.globalPercent = it
-                    refreshPage()
-                },
-                h48(4),
-            )
+        gCard = globalCard(c, eink)
+        body.addView(gCard, lp(MP, WC))
+        pCards.clear()
+        TouchZonePage.entries.forEach { p ->
+            val r = pageCard(c, p, eink)
+            pCards[p] = r
+            body.addView(r.card, lp(MP, WC, CARD_GAP_DP))
         }
-
-        val sensVal = tv(ctx, "${st.sensitivity}", 15, BLUE)
-        addCard {
-            addView(row(ctx, R.string.tz_sens, sensVal))
-            addView(
-                LongPressSlider(ctx, 100, st.sensitivity, { "$it" }) { v, done ->
-                    sensVal.text = "$v"
-                    if (done) st.sensitivity = v
-                },
-                h48(4),
-            )
-        }
-
-        val dampVal = tv(ctx, fmtF(st.damping), 14, BLUE)
-        val stiffVal = tv(ctx, fmtF(st.stiffness), 14, BLUE)
-        testBar = SpringBar(ctx, getString(R.string.tz_test), eink).apply { set(st.damping, st.stiffness) }
-        addCard {
-            addView(tv(ctx, getString(R.string.tz_spring), 15, S.clTx(ctx)), lp(-1, -2, 0, 8))
-            addView(row(ctx, R.string.tz_zeta, dampVal))
-            addView(
-                LongPressSlider(ctx, 100, ((st.damping - 0.2f) * 100f).roundToInt(), { fmtF(0.2f + it / 100f) }) { v, done ->
-                    val z = TouchZoneConfig.clampDamping(0.2f + v / 100f)
-                    dampVal.text = fmtF(z)
-                    if (done) st.damping = z
-                    testBar.set(z, st.stiffness)
-                },
-                h48(),
-            )
-            addView(row(ctx, R.string.tz_omega, stiffVal))
-            addView(
-                LongPressSlider(ctx, 110, ((st.stiffness - 3f) * 10f).roundToInt(), { fmtF(3f + it / 10f) }) { v, done ->
-                    val w = TouchZoneConfig.clampStiffness(3f + v / 10f)
-                    stiffVal.text = fmtF(w)
-                    if (done) st.stiffness = w
-                    testBar.set(st.damping, w)
-                },
-                h48(),
-            )
-            addView(testBar, h48(8))
-        }
-
-        pageVal = tv(ctx, "", 13, BLUE)
-        val tabRow = LinearLayout(ctx)
-        TouchZonePage.entries.forEach { page ->
-            val tab =
-                btn(ctx, getString(page.labelResId), S.clTx(ctx)) {
-                    activePage = page
-                    refreshPage()
-                }
-            tabs[page] = tab
-            tabRow.addView(tab, LinearLayout.LayoutParams(0, dp(48), 1f).apply { if (page.ordinal > 0) leftMargin = dp(8) })
-        }
-        pageSeek =
-            zoneSlider(ctx, host, st.effectivePercent(activePage), { pageVal.text = fmtZone(it) }) {
-                st.setPageOverride(activePage, it)
-                refreshPage()
-            }
-        resetBtn =
-            btn(ctx, getString(R.string.tz_reset), BLUE) {
-                st.clearPageOverride(activePage)
-                refreshPage()
-            }
-        addCard(0) {
-            addView(row(ctx, R.string.tz_pages, pageVal))
-            addView(tabRow, lp(-1, -2, 8, 8))
-            addView(pageSeek, h48())
-            addView(resetBtn, h48(8))
-        }
-
-        root.addView(
-            ScrollView(ctx).apply {
+        scroll =
+            ScrollView(c).apply {
                 isVerticalScrollBarEnabled = false
                 isFillViewport = true
-                addView(body, FrameLayout.LayoutParams(-1, -2))
-            },
-            LinearLayout.LayoutParams(-1, 0, 1f),
-        )
-        host.addView(root, FrameLayout.LayoutParams(-1, -1))
-        overlay = DividerOverlay(ctx, eink)
-        host.addView(overlay, FrameLayout.LayoutParams(-1, -1))
-        refreshPage()
-        return host
+                setOnClickListener { select(NO_SELECTION) }
+                addView(body, Flp(MP, WC))
+            }
+        root.addView(scroll, Llp(MP, 0, 1f))
+        hostView.addView(root, Flp(MP, MP))
+        overlay = SwipeLineOverlay(c, eink)
+        hostView.addView(overlay, Flp(MP, MP))
+        scroll.viewTreeObserver.addOnScrollChangedListener { syncOverlay() }
+        body.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncOverlay() }
+        refresh()
+        return hostView
     }
 
     override fun onPause() {
         if (::testBar.isInitialized) testBar.stop()
-        if (::overlay.isInitialized) overlay.show(0, false)
+        if (::overlay.isInitialized) {
+            drag = false
+            holdP = 0f
+            excl(false)
+            overlay.reset()
+        }
         super.onPause()
     }
 
-    private fun refreshPage() {
-        val ctx = requireContext()
-        val ov = st.pageOverride(activePage)
-        pageSeek.setValue(ov ?: st.globalPercent)
-        pageVal.text = if (ov == null) getString(R.string.tz_follow, st.globalPercent) else fmtZone(ov)
-        resetBtn.isEnabled = ov != null
-        resetBtn.alpha = if (ov != null) 1f else OP_DIS
-        resetBtn.background = box(ctx, S.clCard2(ctx), RD_10)
-        tabs.forEach { (page, tab) ->
-            val sel = page == activePage
-            tab.setTextColor(if (sel) Color.WHITE else S.clTx(ctx))
-            tab.background = box(ctx, if (sel) BLUE else S.clCard2(ctx), RD_10)
+    private fun globalCard(c: Context, eink: Boolean) =
+        col(c).apply {
+            setOnClickListener { select(null) }
+            addView(introRow(c), lp(MP, WC))
+            addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Llp(MP, dp(1)).apply {
+                    marginStart = dp(12)
+                    marginEnd = dp(12)
+                })
+            val inner = col(c).apply { setPadding(dp(12), dp(8), dp(12), dp(12)) }
+            inner.addView(tv(c, getString(R.string.tz_spring), 14f, S.clTx(c), true))
+            testBar = SpringBar(c, getString(R.string.tz_test), eink) { busy = it }.apply { set(st.damping, st.stiffness) }
+            inner.addView(testBar, lp(MP, dp(STRIP_HEIGHT_DP), 6))
+            addSlider(inner, c, eink, R.string.tz_sens, st.sensitivity.toFloat(), 0f, 100f, { "${it.roundToInt()}" }, 6) { st.sensitivity = it.roundToInt() }
+            inner.addView(tv(c, getString(R.string.tz_sens_desc), 12f, S.clTx2(c), false), descLp())
+            inner.addView(tv(c, getString(R.string.tz_zone), 15f, S.clTx(c), true), lp(MP, WC, 12))
+            gStrip = HotZoneStrip(c, { if (drag && dragKey == null) dragPct else st.globalPercent.toFloat() }, { !busy }, { beginDrag(null, it) }, ::moveDrag, ::endDrag, ::onHold)
+            inner.addView(gStrip, lp(MP, dp(STRIP_HEIGHT_DP), 4))
+            inner.addView(tv(c, getString(R.string.tz_zone_desc), 12f, S.clTx2(c), false), lp(MP, WC, DESC_GAP_DP))
+            addSlider(inner, c, eink, R.string.tz_zeta, st.damping, 0.2f, 1.2f, ::formatZeta, 12) { v ->
+                val z = Cfg.clampDamping(v)
+                st.damping = z
+                testBar.set(z, st.stiffness)
+            }
+            addSlider(inner, c, eink, R.string.tz_omega, st.stiffness, 3f, 14f, ::formatOmega, 0) { v ->
+                val w = Cfg.clampStiffness(v)
+                st.stiffness = w
+                testBar.set(st.damping, w)
+            }
+            inner.addView(tv(c, getString(R.string.tz_spring_desc), 12f, S.clTx2(c), false), descLp())
+            addView(inner, lp(MP, WC))
+        }
+
+    private fun introRow(c: Context) =
+        LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            addView(
+                FrameLayout(c).apply {
+                    background = oval(S.clCard2(c))
+                    addView(
+                        ImageView(c).apply {
+                            setImageResource(R.drawable.ic_settings_black)
+                            setColorFilter(S.clTx2(c))
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        },
+                        Flp(dp(22), dp(22), Gravity.CENTER),
+                    )
+                },
+                Llp(dp(40), dp(40)),
+            )
+            addView(
+                col(c).apply {
+                    addView(tv(c, getString(R.string.tz_global), 14f, S.clTx(c), true))
+                    addView(tv(c, getString(R.string.tz_global_desc), 12f, S.clTx2(c), false).apply {
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    }, lp(MP, WC, 2))
+                },
+                Llp(0, WC, 1f).apply { marginStart = dp(12) },
+            )
+        }
+
+    private fun pageCard(c: Context, page: TouchZonePage, eink: Boolean): PageRefs {
+        val card = col(c).apply { setOnClickListener { select(page.key) } }
+        val box = FrameLayout(c)
+        val title = getString(page.labelResId)
+        val row =
+            LinearLayout(c).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                addView(tv(c, title.take(1), 15f, S.clTx2(c), true).apply {
+                        gravity = Gravity.CENTER
+                        background = oval(S.clCard2(c))
+                    }, Llp(dp(40), dp(40)))
+                addView(
+                    col(c).apply {
+                        addView(tv(c, title, 14f, S.clTx(c), true))
+                        addView(tv(c, getString(descRes(page)), 12f, S.clTx2(c), false).apply {
+                            maxLines = 2
+                            ellipsize = TextUtils.TruncateAt.END
+                        }, lp(MP, WC, 2))
+                    },
+                    Llp(0, WC, 1f).apply { marginStart = dp(12) },
+                )
+            }
+        box.addView(row, Flp(MP, WC))
+        val badge = tv(c, "", 12f, ACCENT_BLUE, true).apply { setPadding(dp(4), dp(12), dp(12), dp(4)) }
+        box.addView(badge, Flp(WC, WC, Gravity.TOP or Gravity.END))
+        val strip = HotZoneStrip(c, { if (drag && dragKey == page.key) dragPct else effPct(page.key).toFloat() }, { !busy }, { beginDrag(page.key, it) }, ::moveDrag, ::endDrag, ::onHold)
+        val wrap =
+            FrameLayout(c).apply {
+                background = cardBg(c, false, eink)
+                clip10(this, c)
+                addView(strip, Flp(MP, dp(STRIP_HEIGHT_DP)))
+            }
+        box.addView(wrap, Flp(MP, WC, Gravity.CENTER).apply {
+                marginStart = dp(12)
+                marginEnd = dp(12)
+            })
+        card.addView(box, lp(MP, WC))
+        val reset =
+            tv(c, getString(R.string.tz_reset), 13f, ACCENT_BLUE, true).apply {
+                setPadding(dp(12), dp(4), dp(12), dp(8))
+                isFocusable = true
+                setOnClickListener {
+                    st.clearPageOverride(page)
+                    refresh()
+                }
+            }
+        card.addView(reset, Llp(WC, WC).apply { gravity = Gravity.END })
+        return PageRefs(card, badge, wrap, strip, reset)
+    }
+
+    private fun addSlider(parent: LinearLayout, c: Context, eink: Boolean, titleRes: Int, init: Float, min: Float, max: Float, fmt: (Float) -> String, top: Int, onSave: (Float) -> Unit) {
+        parent.addView(tv(c, getString(titleRes), 14f, S.clTx(c), true), lp(MP, WC, top))
+        parent.addView(GlobalSlider(c, min, max, init, eink, fmt, { busy = it }, onSave), lp(MP, dp(STRIP_HEIGHT_DP)))
+    }
+
+    private fun select(k: String?) {
+        if (selKey != k) {
+            selKey = k
+            refresh()
         }
     }
 
-    private fun zoneSlider(
-        ctx: Context,
-        host: View,
-        init: Int,
-        onPreview: (Int) -> Unit,
-        onCommit: (Int) -> Unit,
-    ) = LongPressSlider(
-        ctx,
-        100,
-        init,
-        { "$it" },
-        { p ->
-            overlay.show(p, true)
-            excl(host, true)
-        },
-    ) { p, done ->
-        overlay.show(p, !done)
-        if (done) {
-            excl(host, false)
-            onCommit(p)
+    private fun refresh() {
+        val c = requireContext()
+        val eink = S.widgetStrokeWidthPx(c) > 0
+        styleCard(c, gCard, selKey == null, eink)
+        gStrip.invalidate()
+        pCards.forEach { (p, r) ->
+            val sel = selKey == p.key
+            val own = st.pageOverride(p)
+            styleCard(c, r.card, sel, eink)
+            r.badge.text = if (own != null) "$own%" else ""
+            r.badge.visibility = if (own != null && !sel) View.VISIBLE else View.GONE
+            r.wrap.visibility = if (sel) View.VISIBLE else View.GONE
+            r.reset.visibility = if (own != null) View.VISIBLE else View.GONE
+            r.strip.invalidate()
+        }
+        hostView.post { syncOverlay() }
+    }
+
+    private fun styleCard(c: Context, v: View, sel: Boolean, eink: Boolean) {
+        v.background = cardBg(c, !sel, eink)
+        v.elevation = if (sel && !eink) CARD_SELECTED_ELEVATION_DP * c.resources.displayMetrics.density else 0f
+    }
+
+    private fun effPct(k: String?) = TouchZonePage.entries.firstOrNull { it.key == k }?.let(st::effectivePercent) ?: st.globalPercent
+
+    private fun stripFor(k: String?) = if (k == null) gStrip else TouchZonePage.entries.firstOrNull { it.key == k }?.let { pCards[it]?.strip }
+
+    private fun beginDrag(k: String?, winX: Float) {
+        if (k == null && selKey != null) {
+            selKey = null
+            refresh()
+        }
+        dragKey = k
+        hostView.hap(H_LONG)
+        lastTick = -1
+        startPct = effPct(k).toFloat()
+        val s = stripFor(k) ?: return
+        if (s.width <= 0) return
+        val loc = IntArray(2)
+        s.getLocationInWindow(loc)
+        dragPct = ((winX - loc[0]) / s.width * 100f).coerceIn(0f, 100f)
+        drag = true
+        excl(true)
+        s.invalidate()
+        syncOverlay()
+    }
+
+    private fun moveDrag(winX: Float) {
+        val s = stripFor(dragKey) ?: return
+        if (s.width <= 0) return
+        val loc = IntArray(2)
+        s.getLocationInWindow(loc)
+        dragPct = ((winX - loc[0]) / s.width * 100f).coerceIn(0f, 100f)
+        val iv = dragPct.roundToInt()
+        if (iv != lastTick) {
+            lastTick = iv
+            val now = nowMs()
+            if (now - lastHapMs >= STEP_HAPTIC_MS) {
+                lastHapMs = now
+                hostView.hap(H_TICK)
+            }
+        }
+        s.invalidate()
+        syncOverlay()
+    }
+
+    private fun onHold(p: Float) {
+        holdP = p
+        syncOverlay()
+    }
+
+    private fun endDrag() {
+        holdP = 0f
+        hostView.hap(H_TICK)
+        if (drag) {
+            val v = dragPct.roundToInt()
+            val page = TouchZonePage.entries.firstOrNull { it.key == dragKey }
+            if (page == null) st.globalPercent = v else if (st.pageOverride(page) != null || v != startPct.roundToInt()) st.setPageOverride(page, v)
+            drag = false
+            excl(false)
+            refresh()
         } else {
-            onPreview(p)
+            syncOverlay()
         }
     }
 
-    private fun excl(
-        host: View,
-        on: Boolean,
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            host.systemGestureExclusionRects =
-                if (on && host.width > 0) listOf(Rect(0, 0, host.width, host.height)) else emptyList()
+    private fun syncOverlay() {
+        if (!::overlay.isInitialized || !::scroll.isInitialized) return
+        val active = selKey?.takeIf { it != NO_SELECTION }
+        val s = if (drag) stripFor(dragKey) else if (selKey == NO_SELECTION) null else stripFor(active)
+        overlay.update(s, scroll, if (drag) dragPct else effPct(active).toFloat(), startPct, drag, holdP)
+    }
+
+    private fun excl(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ::hostView.isInitialized) {
+            hostView.systemGestureExclusionRects = if (on && hostView.width > 0) listOf(Rect(0, 0, hostView.width, hostView.height)) else emptyList()
         }
     }
 
-    private fun fmtZone(p: Int) = if (p <= 0) getString(R.string.tz_off) else "$p%"
-
-    private fun fmtF(v: Float) = String.format(Locale.US, "%.2f", v)
+    private fun descRes(p: TouchZonePage) =
+        when (p) {
+            TouchZonePage.DECK_PICKER -> R.string.tz_sample_decks
+            TouchZonePage.REVIEWER -> R.string.tz_sample_rev
+            TouchZonePage.CARD_BROWSER -> R.string.tz_sample_brow
+        }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 
-    private fun h48(top: Int = 0) = lp(-1, dp(48), top)
+    private fun col(c: Context) = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
 
-    private fun lp(
-        w: Int,
-        h: Int,
-        top: Int = 0,
-        bottom: Int = 0,
-    ) = LinearLayout.LayoutParams(w, h).apply {
-        topMargin = dp(top)
-        bottomMargin = dp(bottom)
-    }
+    private fun lp(w: Int, h: Int, top: Int = 0) = Llp(w, h).apply { topMargin = dp(top) }
 
-    private fun row(
-        ctx: Context,
-        titleRes: Int,
-        tail: TextView,
-    ) = LinearLayout(ctx).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        addView(tv(ctx, getString(titleRes), 15, S.clTx(ctx)), LinearLayout.LayoutParams(0, -2, 1f))
-        addView(tail)
-    }
+    private fun descLp() = lp(MP, WC).apply { topMargin = -dp(16 - DESC_GAP_DP) }
 
-    private fun btn(
-        ctx: Context,
-        text: String,
-        color: Int,
-        onClick: () -> Unit,
-    ) = tv(ctx, text, 13, color).apply {
-        gravity = Gravity.CENTER
-        isFocusable = true
-        setOnClickListener { onClick() }
-    }
+    private fun tv(c: Context, t: String, sp: Float, col: Int, semi: Boolean) =
+        TextView(c).apply {
+            text = t
+            textSize = sp
+            includeFontPadding = false
+            if (semi) typeface = S.semiboldTypeface()
+            setTextColor(col)
+        }
 
-    private fun tv(
-        ctx: Context,
-        text: String,
-        sp: Int,
-        color: Int,
-    ) = TextView(ctx).apply {
-        this.text = text
-        textSize = sp.toFloat()
-        includeFontPadding = false
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(color)
-    }
+    private fun oval(fill: Int) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(fill)
+        }
 
-    private fun box(
-        ctx: Context,
-        fill: Int,
-        radiusDp: Float,
-    ) = GradientDrawable().apply {
-        setColor(fill)
-        cornerRadius = radiusDp * ctx.resources.displayMetrics.density
-        val sw = S.widgetStrokeWidthPx(ctx)
-        if (sw > 0) setStroke(sw, S.widgetStrokeColor(ctx))
-    }
+    private fun cardBg(c: Context, bordered: Boolean, eink: Boolean) =
+        GradientDrawable().apply {
+            setColor(S.clCard(c))
+            cornerRadius = CARD_RADIUS_DP * c.resources.displayMetrics.density
+            val sw = if (eink) S.widgetStrokeWidthPx(c) else if (bordered) c.resources.displayMetrics.density.roundToInt().coerceAtLeast(1) else 0
+            if (sw > 0) setStroke(sw, if (eink) S.widgetStrokeColor(c) else S.clLn(c))
+        }
 
-    private class LongPressSlider(
-        ctx: Context,
-        private val max: Int,
-        init: Int,
-        private val fmt: (Int) -> String,
-        private val onStart: ((Int) -> Unit)? = null,
-        private val onUpdate: (Int, Boolean) -> Unit,
-    ) : View(ctx) {
-        private val d get() = resources.displayMetrics.density
-        private val paint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                strokeCap = Paint.Cap.ROUND
-                typeface = Typeface.DEFAULT_BOLD
-                textAlign = Paint.Align.CENTER
+    private class Jelly(private val host: View, private val eink: Boolean) {
+        private val sp =
+            Dmc.Spring().apply {
+                zeta = 0.42f
+                omega = sqrt(380f)
+                position = 1f
+                target = 1f
             }
-        private val slop = ViewConfiguration.get(ctx).scaledTouchSlop.toFloat()
-        private var value = init.coerceIn(0, max)
+        private var run = false
+        private var tNs = 0L
+        private val tick =
+            object : Runnable {
+                override fun run() {
+                    if (!run) return
+                    val now = System.nanoTime()
+                    run = sp.step((now - tNs) / 1e9f)
+                    tNs = now
+                    host.invalidate()
+                    if (run) host.postOnAnimation(this)
+                }
+            }
+        val value get() = sp.position
+
+        fun to(v: Float) {
+            sp.target = v
+            if (eink || !Dmc.animationsEnabled(host.context)) {
+                reset(v)
+            } else if (!run) {
+                run = true
+                tNs = System.nanoTime()
+                host.postOnAnimation(tick)
+            }
+        }
+
+        fun reset(v: Float =
+            1f) {
+                run = false
+                host.removeCallbacks(tick)
+                sp.position = v
+                sp.target = v
+                sp.velocity = 0f
+                host.invalidate()
+            }
+    }
+
+    private class OriginHold(
+        private val view: View,
+        private val canStart: () -> Boolean,
+        private val onHold: (Float) -> Unit,
+        private val onArm: (Float) -> Unit,
+        private val onMove: (Float) -> Unit,
+        private val onEnd: (Boolean) -> Unit,
+    ) {
+        private val slop = ViewConfiguration.get(view.context).scaledTouchSlop.toFloat()
+        private val lpMs = ViewConfiguration.getLongPressTimeout().toLong()
         private var ptr = -1
         private var x0 = 0f
         private var y0 = 0f
-        private var on = false
-        private val wake =
-            Runnable {
-                if (ptr >= 0 && !on) {
-                    on = true
-                    parent?.requestDisallowInterceptTouchEvent(true)
-                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    value = valAt(x0)
-                    onStart?.invoke(value)
-                    onUpdate(value, false)
-                    invalidate()
+        private var armed = false
+        private var downMs = 0L
+        private val tick =
+            object : Runnable {
+                override fun run() {
+                    if (ptr < 0 || armed) return
+                    val e = nowMs() - downMs
+                    onHold((e.toFloat() / lpMs).coerceIn(0f, 1f))
+                    if (e >= lpMs) {
+                        armed = true
+                        view.lock(true)
+                        onArm(x0)
+                    } else {
+                        view.postOnAnimation(this)
+                    }
                 }
             }
 
-        fun setValue(v: Int) {
-            if (!on) {
-                value = v.coerceIn(0, max)
-                invalidate()
-            }
-        }
-
-        private fun valAt(x: Float): Int {
-            val r = 15f * d
-            return (((x - r) / (width - 2f * r).coerceAtLeast(1f)).coerceIn(0f, 1f) * max).roundToInt()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val cy = height / 2f
-            val trH = 16f * d
-            val frac = if (max > 0) value.toFloat() / max else 0f
-            val cx = 15f * d + (width - 30f * d).coerceAtLeast(1f) * frac
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = trH
-            paint.color = S.clCard2(context)
-            canvas.drawLine(trH / 2f, cy, width - trH / 2f, cy, paint)
-            if (frac > 0f) {
-                paint.color = BLUE
-                canvas.drawLine(trH / 2f, cy, cx, cy, paint)
-            }
-            paint.style = Paint.Style.FILL
-            val r = (if (on) 15f else 12f) * d
-            paint.color = Color.WHITE
-            canvas.drawCircle(cx, cy, r, paint)
-            paint.color = BLUE
-            canvas.drawCircle(cx, cy, r - 2f * d, paint)
-            val txt = fmt(value)
-            paint.color = Color.WHITE
-            paint.textSize = (if (txt.length <= 2) 11f else if (txt.length == 3) 10f else 8.5f) * d
-            canvas.drawText(txt, cx, cy - (paint.ascent() + paint.descent()) / 2f, paint)
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(e: MotionEvent): Boolean {
+        fun onTouch(e: Me): Boolean {
+            if (!canStart() && !armed) return false
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    removeCallbacks(wake)
+                Me.ACTION_DOWN -> {
+                    view.removeCallbacks(tick)
                     ptr = e.getPointerId(0)
                     x0 = e.x
                     y0 = e.y
-                    on = false
-                    postDelayed(wake, ViewConfiguration.getLongPressTimeout().toLong())
+                    armed = false
+                    downMs = nowMs()
+                    view.postOnAnimation(tick)
                 }
-                MotionEvent.ACTION_MOVE -> {
+                Me.ACTION_MOVE -> {
                     val i = e.findPointerIndex(ptr)
                     if (i < 0) return false
-                    if (!on) {
+                    if (!armed) {
                         if (hypot(e.getX(i) - x0, e.getY(i) - y0) > slop) {
-                            removeCallbacks(wake)
-                            ptr = -1
+                            cancel()
                             return false
                         }
                         return true
                     }
-                    val next = valAt(e.getX(i))
-                    if (next != value) {
-                        value = next
-                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onUpdate(value, false)
-                        invalidate()
-                    }
+                    onMove(e.getX(i))
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    removeCallbacks(wake)
-                    if (on) {
-                        on = false
-                        parent?.requestDisallowInterceptTouchEvent(false)
-                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        onUpdate(value, true)
-                        invalidate()
-                    }
+                Me.ACTION_UP, Me.ACTION_CANCEL -> {
+                    view.removeCallbacks(tick)
+                    val was = armed
+                    armed = false
+                    if (was) view.lock(false)
+                    onEnd(was)
                     ptr = -1
                 }
             }
             return true
         }
 
+        fun cancel() {
+            view.removeCallbacks(tick)
+            ptr = -1
+            armed = false
+            onHold(0f)
+        }
+    }
+
+    private class HotZoneStrip(
+        c: Context,
+        private val pct: () -> Float,
+        enabled: () -> Boolean,
+        onPress: (Float) -> Unit,
+        onDrag: (Float) -> Unit,
+        onRelease: () -> Unit,
+        onHold: (Float) -> Unit,
+    ) : View(c) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val loc = IntArray(2)
+        private val hold =
+            OriginHold(
+                this,
+                enabled,
+                onHold,
+                {
+                    getLocationInWindow(loc)
+                    onPress(loc[0] + it)
+                },
+                {
+                    getLocationInWindow(loc)
+                    onDrag(loc[0] + it)
+                },
+                { if (it) onRelease() else onHold(0f) },
+            )
+
+        init {
+            clip10(this, c)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            p.style = Paint.Style.FILL
+            p.color = ColorUtils.setAlphaComponent(S.clCard2(context), 140)
+            canvas.drawRect(0f, 0f, w, h, p)
+            val x = w * pct().coerceIn(0f, 100f) / 100f
+            p.color = ACCENT_BLUE
+            canvas.drawRect(0f, 0f, x, h, p)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 2f * d
+            canvas.drawLine(x, 0f, x, h, p)
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: Me) = hold.onTouch(e)
+
         override fun onDetachedFromWindow() {
-            removeCallbacks(wake)
+            hold.cancel()
             super.onDetachedFromWindow()
         }
     }
 
-    private class DividerOverlay(
-        ctx: Context,
-        private val eink: Boolean,
-    ) : View(ctx) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var percent = 0
-        private var active = false
+    private class GlobalSlider(
+        c: Context,
+        private val min: Float,
+        private val max: Float,
+        init: Float,
+        eink: Boolean,
+        private val fmt: (Float) -> String,
+        onBusy: (Boolean) -> Unit,
+        onSave: (Float) -> Unit,
+    ) : View(c) {
+        private val p =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                strokeCap = Paint.Cap.ROUND
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
+        private val jelly = Jelly(this, eink)
+        private var draft = init.coerceIn(min, max)
+        private var lastTxt = ""
+        private var lastHapMs = 0L
+        private val hold =
+            OriginHold(
+                this,
+                { true },
+                { jelly.to(1f + 0.15f * it) },
+                {
+                    hap(H_LONG)
+                    onBusy(true)
+                    setDraft(valAt(it))
+                    jelly.to(1.25f)
+                },
+                { setDraft(valAt(it)) },
+                { armed ->
+                    if (armed) {
+                        hap(H_TICK)
+                        onSave(draft)
+                        onBusy(false)
+                    }
+                    jelly.to(1f)
+                },
+            )
 
-        init {
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
+        private fun valAt(x: Float) = min + ((x - 15f * d) / (width - 30f * d).coerceAtLeast(1f)).coerceIn(0f, 1f) * (max - min)
 
-        fun show(
-            value: Int,
-            visible: Boolean,
-        ) {
-            percent = TouchZoneConfig.clampPercent(value)
-            active = visible
+        private fun setDraft(v: Float) {
+            draft = v.coerceIn(min, max)
+            val t = fmt(draft)
+            if (t != lastTxt) {
+                lastTxt = t
+                val now = nowMs()
+                if (now - lastHapMs >= STEP_HAPTIC_MS) {
+                    lastHapMs = now
+                    hap(H_TICK)
+                }
+            }
             invalidate()
         }
 
         override fun onDraw(canvas: Canvas) {
-            if (!active || width <= 0) return
-            val x = width * percent / 100f
-            if (!eink && x > 0f) {
-                paint.style = Paint.Style.FILL
-                paint.color = 0x24006BFF
-                canvas.drawRect(0f, 0f, x, height.toFloat(), paint)
+            val w = width.toFloat()
+            val cy = height / 2f
+            val trH = 16f * d
+            val frac = ((draft - min) / (max - min)).coerceIn(0f, 1f)
+            val cx = 15f * d + (w - 30f * d).coerceAtLeast(1f) * frac
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = trH
+            p.color = S.clCard2(context)
+            canvas.drawLine(trH / 2f, cy, w - trH / 2f, cy, p)
+            if (frac > 0f) {
+                p.color = ACCENT_BLUE
+                canvas.drawLine(trH / 2f, cy, cx, cy, p)
             }
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = (if (eink) 3f else 2.5f) * resources.displayMetrics.density
-            paint.color = BLUE
-            canvas.drawLine(x, 0f, x, height.toFloat(), paint)
+            p.style = Paint.Style.FILL
+            p.color = ACCENT_BLUE
+            canvas.drawCircle(w - 6f * d, cy, 2f * d, p)
+            val r = 12f * d * jelly.value
+            p.color = Color.WHITE
+            canvas.drawCircle(cx, cy, r, p)
+            p.color = ACCENT_BLUE
+            canvas.drawCircle(cx, cy, r - 2f * d, p)
+            val t = fmt(draft)
+            p.color = Color.WHITE
+            p.textSize = (if (t.length <= 2) 11f else if (t.length == 3) 10f else 8.5f) * d
+            canvas.drawText(t, cx, cy - (p.ascent() + p.descent()) / 2f, p)
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: Me) = hold.onTouch(e)
+
+        override fun onDetachedFromWindow() {
+            hold.cancel()
+            jelly.reset()
+            super.onDetachedFromWindow()
         }
     }
 
-    private class SpringBar(
-        ctx: Context,
-        private val label: String,
-        private val eink: Boolean,
-    ) : View(ctx) {
-        private val d get() = resources.displayMetrics.density
-        private val paint =
+    private class SwipeLineOverlay(c: Context, private val eink: Boolean) : View(c) {
+        private val p =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = Typeface.DEFAULT_BOLD
                 textAlign = Paint.Align.CENTER
             }
-        private val spring = DrawerMotionController.Spring()
+        private val gp = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val path = Path()
+        private val gc = IntArray(3)
+        private val gs = floatArrayOf(0f, 0f, 1f)
+        private val loc = IntArray(2)
+        private val oLoc = IntArray(2)
+        private val jelly = Jelly(this, eink)
+        private var gEdge = -1f
+        private var gC16 = 0
+        private var hasS = false
+        private var sL = 0f
+        private var sR = 0f
+        private var sW = 0f
+        private var bCy = 0f
+        private var topY = 0f
+        private var shown = Cfg.DEFAULT_ZONE_PERCENT.toFloat()
+        private var start = shown
+        private var drag = false
+        private var hold = 0f
+        private var fade = 0f
+        private var fadeMs = 0L
+        private var lx = 0f
+        private var bulge = 0f
+        private var edge = 0f
+        private val fadeTick =
+            object : Runnable {
+                override fun run() {
+                    if (drag) return
+                    fade = (1f - (nowMs() - fadeMs) / GLOW_FADE_MS.toFloat()).coerceIn(0f, 1f)
+                    syncGlow()
+                    invalidate()
+                    if (fade > 0f) postOnAnimation(this)
+                }
+            }
+
+        init {
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        fun reset() {
+            removeCallbacks(fadeTick)
+            drag = false
+            fade = 0f
+            hold = 0f
+            jelly.reset()
+        }
+
+        fun update(strip: View?, sc: View, sh: Float, st: Float, dr: Boolean, hd: Float) {
+            shown = sh
+            start = st
+            hold = hd
+            getLocationInWindow(oLoc)
+            sc.getLocationInWindow(loc)
+            topY = (loc[1] - oLoc[1]).toFloat().coerceAtLeast(0f)
+            hasS = strip != null && strip.isShown && strip.width > 0 && strip.height > 0
+            if (hasS && strip != null) {
+                strip.getLocationInWindow(loc)
+                sL = (loc[0] - oLoc[0]).toFloat()
+                sW = strip.width.toFloat()
+                sR = sL + sW
+                bCy = (loc[1] - oLoc[1]) + strip.height / 2f
+            }
+            if (dr) {
+                removeCallbacks(fadeTick)
+                drag = true
+                fade = 1f
+                jelly.to(1.2f)
+            } else if (drag) {
+                drag = false
+                jelly.to(1f)
+                if (eink || !Dmc.animationsEnabled(context)) {
+                    fade = 0f
+                } else {
+                    fadeMs = nowMs()
+                    postOnAnimation(fadeTick)
+                }
+            }
+            syncGlow()
+            invalidate()
+        }
+
+        private fun syncGlow() {
+            val ga = if (drag) 1f else fade
+            lx = if (hasS) sL + sW * shown / 100f else width * shown / 100f
+            if (ga <= 0f || width <= 0) {
+                edge = 0f
+                return
+            }
+            val pull = 24f * d + abs(shown - start) / 100f * width
+            val cap = 56f * d
+            bulge = cap * (1f - 1f / (0.55f * pull / cap + 1f)) * ga
+            edge = lx + bulge
+            if (edge <= 0f) return
+            val c16 = ((0.16f * ga * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or GLOW_RGB
+            if (gp.shader == null || gEdge != edge || gC16 != c16) {
+                gc[0] = c16
+                gc[1] = c16
+                gc[2] = GLOW_RGB
+                gs[1] = 0.85f * lx / edge
+                gp.shader = LinearGradient(0f, 0f, edge, 0f, gc, gs, Shader.TileMode.CLAMP)
+                gEdge = edge
+                gC16 = c16
+            }
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            syncGlow()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val h = height.toFloat()
+            if (width <= 0 || h <= 0f) return
+            val ga = if (drag) 1f else fade
+            if (ga > 0f) {
+                if (!eink && edge > 0f && gp.shader != null) {
+                    path.reset()
+                    path.moveTo(0f, 0f)
+                    path.lineTo(lx, 0f)
+                    if (bulge > 0f) path.cubicTo(edge, h * 0.3f, edge, h * 0.7f, lx, h) else path.lineTo(lx, h)
+                    path.lineTo(0f, h)
+                    path.close()
+                    canvas.drawPath(path, gp)
+                }
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = 2f * d
+                p.color = ColorUtils.setAlphaComponent(ACCENT_BLUE, (ga * 255f).roundToInt().coerceIn(0, 255))
+                canvas.drawLine(lx, 0f, lx, h, p)
+            }
+            if (hasS) {
+                canvas.save()
+                canvas.clipRect(sL, topY, sR, h)
+                val r = 13f * d * jelly.value * (if (drag) 1f else 1f + 0.3f * hold)
+                p.style = Paint.Style.FILL
+                p.color = Color.WHITE
+                canvas.drawCircle(lx, bCy, r, p)
+                p.color = ACCENT_BLUE
+                canvas.drawCircle(lx, bCy, r - 2f * d, p)
+                p.color = Color.WHITE
+                p.textSize = 11f * d
+                canvas.drawText("${shown.roundToInt()}", lx, bCy - (p.ascent() + p.descent()) / 2f, p)
+                canvas.restore()
+            }
+        }
+    }
+
+    private class SpringBar(c: Context, private val label: String, private val eink: Boolean, private val onBusy: (Boolean) -> Unit) : View(c) {
+        private val p =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = S.semiboldTypeface()
+                textAlign = Paint.Align.CENTER
+            }
+        private val sp = Dmc.Spring()
         private val rect = RectF()
         private var grab = 0f
-        private var running = false
-        private var lastNs = 0L
+        private var run = false
+        private var tNs = 0L
         private var vt: VelocityTracker? = null
         private val tick =
             object : Runnable {
                 override fun run() {
-                    if (!running) return
+                    if (!run) return
                     val now = System.nanoTime()
-                    running = spring.step((now - lastNs) / 1e9f)
-                    lastNs = now
+                    run = sp.step((now - tNs) / 1e9f)
+                    tNs = now
                     invalidate()
-                    if (running) postOnAnimation(this)
+                    if (run) postOnAnimation(this)
                 }
             }
 
-        fun set(
-            zeta: Float,
-            omega: Float,
-        ) {
-            spring.zeta = zeta
-            spring.omega = omega
+        fun set(z: Float, w: Float) {
+            sp.zeta = z
+            sp.omega = w
         }
 
         private fun dropVt() {
@@ -503,62 +852,65 @@ class TouchZoneSettingsFragment : Fragment() {
         }
 
         fun stop() {
-            running = false
+            run = false
             removeCallbacks(tick)
             dropVt()
-            spring.position = 0f
-            spring.velocity = 0f
+            sp.position = 0f
+            sp.velocity = 0f
             invalidate()
         }
 
         private fun hw() = (width * 0.38f).coerceAtLeast(64f * d)
 
-        private fun tr() = (width - hw()).coerceAtLeast(1f)
+        private fun tr() = (width * 0.6f).coerceAtMost(width - hw()).coerceAtLeast(1f)
 
         override fun onDraw(canvas: Canvas) {
-            val rad = RD_10 * d
+            val py = 4f * d
+            val rad = CARD_RADIUS_DP * d
             val w = hw()
-            val kx = (spring.position * tr()).coerceIn(0f, tr())
-            rect.set(0f, 0f, width.toFloat(), height.toFloat())
-            paint.color = S.clCard2(context)
-            canvas.drawRoundRect(rect, rad, rad, paint)
-            rect.set(kx, 0f, kx + w, height.toFloat())
-            paint.color = BLUE
-            canvas.drawRoundRect(rect, rad, rad, paint)
-            paint.color = Color.WHITE
-            paint.textSize = 12f * d
-            canvas.drawText(label, kx + w / 2f, height / 2f - (paint.ascent() + paint.descent()) / 2f, paint)
+            val kx = (sp.position * tr()).coerceIn(0f, tr())
+            rect.set(0f, py, width.toFloat(), height - py)
+            p.color = S.clCard2(context)
+            canvas.drawRoundRect(rect, rad, rad, p)
+            rect.set(kx, py, kx + w, height - py)
+            p.color = ACCENT_BLUE
+            canvas.drawRoundRect(rect, rad, rad, p)
+            p.color = Color.WHITE
+            p.textSize = 11f * d
+            canvas.drawText(label, kx + w / 2f, height / 2f - (p.ascent() + p.descent()) / 2f, p)
         }
 
         @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(event: MotionEvent): Boolean {
+        override fun onTouchEvent(e: Me): Boolean {
             val t = tr()
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    parent?.requestDisallowInterceptTouchEvent(true)
-                    running = false
+            when (e.actionMasked) {
+                Me.ACTION_DOWN -> {
+                    lock(true)
+                    onBusy(true)
+                    run = false
                     removeCallbacks(tick)
                     dropVt()
-                    vt = VelocityTracker.obtain().apply { addMovement(event) }
-                    grab = event.x - spring.position * t
+                    vt = VelocityTracker.obtain().apply { addMovement(e) }
+                    grab = e.x - sp.position * t
                 }
-                MotionEvent.ACTION_MOVE -> {
-                    vt?.addMovement(event)
-                    spring.position = ((event.x - grab) / t).coerceIn(0f, 1f)
+                Me.ACTION_MOVE -> {
+                    vt?.addMovement(e)
+                    sp.position = ((e.x - grab) / t).coerceIn(0f, 1f)
                     invalidate()
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    parent?.requestDisallowInterceptTouchEvent(false)
-                    vt?.addMovement(event)
-                    vt?.computeCurrentVelocity(1000, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX * 3f)
-                    spring.velocity = (vt?.xVelocity ?: 0f) / t
+                Me.ACTION_UP, Me.ACTION_CANCEL -> {
+                    lock(false)
+                    onBusy(false)
+                    vt?.addMovement(e)
+                    vt?.computeCurrentVelocity(1000, Cfg.MAX_RELEASE_VELOCITY_PX * 3f)
+                    sp.velocity = (vt?.xVelocity ?: 0f) / t
                     dropVt()
-                    spring.target = 0f
-                    if (eink || !DrawerMotionController.animationsEnabled(context)) {
+                    sp.target = 0f
+                    if (eink || !Dmc.animationsEnabled(context)) {
                         stop()
                     } else {
-                        running = true
-                        lastNs = System.nanoTime()
+                        run = true
+                        tNs = System.nanoTime()
                         postOnAnimation(tick)
                     }
                 }
@@ -568,8 +920,40 @@ class TouchZoneSettingsFragment : Fragment() {
     }
 
     companion object {
-        private const val BLUE = TouchZoneConfig.ACCENT_BLUE
-        private const val RD_10 = 10f
-        private const val OP_DIS = 0.38f
+        const val ACCENT_BLUE = Cfg.ACCENT_BLUE
+        const val CARD_RADIUS_DP = 10f
+        const val CARD_GAP_DP = 10
+        const val CARD_SELECTED_ELEVATION_DP = 6f
+        const val STRIP_HEIGHT_DP = 48
+        const val DESC_GAP_DP = 4
+        const val GLOW_FADE_MS = 300L
+        const val STEP_HAPTIC_MS = 45L
+        const val NO_SELECTION = "__none__"
+        private const val GLOW_RGB = 0x0000BEFF
+        private const val MP = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WC = ViewGroup.LayoutParams.WRAP_CONTENT
+        private const val H_LONG = HapticFeedbackConstants.LONG_PRESS
+        private const val H_TICK = HapticFeedbackConstants.CLOCK_TICK
+
+        private fun nowMs() = SystemClock.uptimeMillis()
+
+        private fun View.hap(k: Int) = performHapticFeedback(k)
+
+        private fun View.lock(on: Boolean) = parent?.requestDisallowInterceptTouchEvent(on)
+
+        private val View.d get() = resources.displayMetrics.density
+
+        fun formatZeta(v: Float): String = "${(v * 100f).roundToInt() / 100.0}"
+
+        fun formatOmega(v: Float): String = "${(v * 10f).roundToInt() / 10.0}"
+
+        private fun clip10(v: View, c: Context) {
+            val r = CARD_RADIUS_DP * c.resources.displayMetrics.density
+            v.clipToOutline = true
+            v.outlineProvider =
+                object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, out: Outline) = out.setRoundRect(0, 0, view.width, view.height, r)
+                }
+        }
     }
 }

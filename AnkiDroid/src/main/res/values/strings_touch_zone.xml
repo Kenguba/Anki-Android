@@ -2,17 +2,22 @@
 <resources>
     <string name="tz_entry">Touch zone</string>
     <string name="tz_title">Swipe divider</string>
-    <string name="tz_global">Global swipe zone</string>
-    <string name="tz_off">0％ (Off)</string>
-    <string name="tz_sens">Swipe sensitivity</string>
-    <string name="tz_spring">Spring feel</string>
-    <string name="tz_zeta">Damping (ζ)</string>
-    <string name="tz_omega">Stiffness (ω)</string>
+    <string name="tz_global">Global default</string>
+    <string name="tz_global_desc">Swipe right left of line to open drawer; long-press strip to adjust</string>
+    <string name="tz_spring">Spring</string>
     <string name="tz_test">Drag me, release to test bounce</string>
-    <string name="tz_pages">Per-page override</string>
+    <string name="tz_sens">Sensitivity</string>
+    <string name="tz_sens_desc">How far and fast to open or close the drawer; shared across all pages</string>
+    <string name="tz_zone">Touch zone</string>
+    <string name="tz_zone_desc">Long-press strip to drag; left of line opens the drawer, right does not</string>
+    <string name="tz_zeta">ζ Damping</string>
+    <string name="tz_omega">ω Stiffness</string>
+    <string name="tz_spring_desc">ζ=1 is critically damped, lower is bouncier; higher ω snaps faster. Takes effect on release</string>
     <string name="tz_p_decks">Decks</string>
     <string name="tz_p_rev">Reviewer</string>
     <string name="tz_p_brow">Card browser</string>
+    <string name="tz_sample_decks">Swipe right from left of the divider to open the drawer</string>
+    <string name="tz_sample_rev">Swipe right of the divider stays inside the reviewer</string>
+    <string name="tz_sample_brow">Divider decides gesture ownership only at touch start</string>
     <string name="tz_reset">Follow global</string>
-    <string name="tz_follow">Global (%1$d%%)</string>
 </resources>
