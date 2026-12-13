@@ -22,6 +22,7 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
+import android.view.MotionEvent as Me
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
