@@ -83,15 +83,17 @@ class BackupLimitsDialogTest : RobolectricTest() {
         return controller.get()
     }
 
-    private inline fun <reified T : View> collectViews(root: View): List<T> {
-        val out = mutableListOf<T>()
-        fun walk(v: View) {
-            if (v is T) out.add(v)
-            if (v is ViewGroup) {
-                for (i in 0 until v.childCount) walk(v.getChildAt(i))
-            }
+    private inline fun <reified T : View> collectViews(root: View): List<T> =
+        mutableListOf<T>().also { walk(root, T::class.java, it) }
+
+    private fun <T : View> walk(
+        v: View,
+        cls: Class<T>,
+        out: MutableList<T>,
+    ) {
+        if (cls.isInstance(v)) out.add(cls.cast(v))
+        if (v is ViewGroup) {
+            for (i in 0 until v.childCount) walk(v.getChildAt(i), cls, out)
         }
-        walk(root)
-        return out
     }
 }

@@ -34,7 +34,7 @@ class TouchZoneSettingsFragmentTest : RobolectricTest() {
         val zh = targetContext.createConfigurationContext(cfg).resources
         assertThat(zh.getString(R.string.tz_global), equalTo("全局默认"))
         assertThat(zh.getString(R.string.tz_spring), equalTo("弹簧"))
-        assertThat(zh.getString(R.string.tz_zone), equalTo("触控热区"))
+        assertThat(zh.getString(R.string.tz_entry), equalTo("触控热区"))
         assertThat(zh.getString(R.string.tz_reset), equalTo("恢复跟随全局"))
     }
 }
