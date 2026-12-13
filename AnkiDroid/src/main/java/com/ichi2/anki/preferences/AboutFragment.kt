@@ -112,7 +112,6 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                         isCheckable = false
                         setEnsureMinTouchTargetSize(true)
                         chipMinHeight = 32f * d
-                        chipCornerRadius = S.RD_FULL * d
                         chipBackgroundColor = priSoft
                         setTextColor(onPri)
                         typeface = tf

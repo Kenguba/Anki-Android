@@ -201,8 +201,8 @@ class BackupLimitsPresenter(private val host: Fragment) {
                 minus.alpha = if (dec) 1f else S.OP_DIS
                 plus.isEnabled = inc
                 plus.alpha = if (inc) 1f else S.OP_DIS
-                minus.setOnClickListener(if (dec) View.OnClickListener { step(v!! - 1) } else null)
-                plus.setOnClickListener(if (inc) View.OnClickListener { step(v!! + 1) } else null)
+                minus.setOnClickListener(if (dec) View.OnClickListener { step(v - 1) } else null)
+                plus.setOnClickListener(if (inc) View.OnClickListener { step(v + 1) } else null)
             }
         }
 

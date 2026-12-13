@@ -355,12 +355,12 @@ class NestedOverflowPopup(
         val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }
         val prev = drawer?.drawerListener
         val dl = object : SpringDrawerLayout.DrawerListener {
-            override fun onDrawerSlide(v: View, o: Float) { prev?.onDrawerSlide(v, o) }
-            override fun onDrawerOpened(v: View) { prev?.onDrawerOpened(v) }
-            override fun onDrawerClosed(v: View) { prev?.onDrawerClosed(v) }
-            override fun onDrawerActiveChanged(a: Boolean) {
-                prev?.onDrawerActiveChanged(a)
-                if (a) dismiss()
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) { prev?.onDrawerSlide(drawerView, slideOffset) }
+            override fun onDrawerOpened(drawerView: View) { prev?.onDrawerOpened(drawerView) }
+            override fun onDrawerClosed(drawerView: View) { prev?.onDrawerClosed(drawerView) }
+            override fun onDrawerActiveChanged(active: Boolean) {
+                prev?.onDrawerActiveChanged(active)
+                if (active) dismiss()
             }
         }
         val lo = LifecycleEventObserver { _, e ->
