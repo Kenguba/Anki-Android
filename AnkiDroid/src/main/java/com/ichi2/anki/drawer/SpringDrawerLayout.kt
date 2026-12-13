@@ -306,6 +306,11 @@ class SpringDrawerLayout : FrameLayout {
             seamView.alpha = 1f
         }
 
+        glowView.translationX = content.translationX
+        glowView.pivotX = content.pivotX
+        glowView.pivotY = height / 2f - glowView.top
+        glowView.scaleX = content.scaleX
+        glowView.scaleY = content.scaleY
         glowView.setActive(draggingFromClosed && motion.isDragging() && visible && !isEink, drawerW * progress.coerceIn(0f, 1f))
 
         dismissView.isVisible = visible
