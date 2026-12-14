@@ -33,6 +33,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withClip
 import androidx.fragment.app.Fragment
 import com.ichi2.anki.R
 import com.ichi2.anki.drawer.TouchZonePage
@@ -802,8 +803,7 @@ class TouchZoneSettingsFragment : Fragment() {
                 canvas.drawLine(lx, 0f, lx, h, p)
             }
             if (hasS) {
-                canvas.save()
-                canvas.clipRect(sL, topY, sR, h)
+                canvas.withClip(sL, topY, sR, h) {
                 val r = 13f * d * jelly.value * (if (drag) 1f else 1f + 0.3f * hold)
                 p.style = Paint.Style.FILL
                 p.color = Color.WHITE
@@ -813,7 +813,7 @@ class TouchZoneSettingsFragment : Fragment() {
                 p.color = Color.WHITE
                 p.textSize = 11f * d
                 canvas.drawText("${shown.roundToInt()}", lx, bCy - (p.ascent() + p.descent()) / 2f, p)
-                canvas.restore()
+                }
             }
         }
     }

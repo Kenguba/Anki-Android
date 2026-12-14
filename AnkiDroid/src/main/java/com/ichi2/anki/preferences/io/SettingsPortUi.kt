@@ -11,11 +11,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.snackbar.showSnackbar
+import com.ichi2.utils.openInputStreamSafe
 import com.ichi2.utils.show
 import kotlinx.coroutines.launch
 import android.R.attr as A
@@ -99,12 +101,12 @@ class SettingsPortUi(private val host: Fragment) {
             gd.setColor(bg)
             if (sw > 0) gd.setStroke(sw, S.widgetStrokeColor(c))
             g.background = gd
-            body.addView(g, mw().apply { if (body.childCount > 0) topMargin = top })
+            body.addView(g, mw().apply { if (body.isNotEmpty()) topMargin = top })
             return g
         }
 
         fun LinearLayout.row(icon: Int, title: String, sub: Int, on: Boolean = true, fn: () -> Unit) {
-            if (childCount > 0) addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Lp(-1, S.bd05Px(c)).apply { setMargins(dp(56), 0, pd, 0) })
+            if (isNotEmpty()) addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Lp(-1, S.bd05Px(c)).apply { setMargins(dp(56), 0, pd, 0) })
             val r = LinearLayout(c)
             r.gravity = 16
             r.minimumHeight = dp(56)
@@ -172,6 +174,6 @@ class SettingsPortUi(private val host: Fragment) {
         object : LocalSettingsCarrier {
             override fun write(json: String) = runCatching { ctx.contentResolver.openOutputStream(u)!!.bufferedWriter().use { it.write(json) } }
 
-            override fun read() = runCatching { ctx.contentResolver.openInputStream(u)!!.bufferedReader().use { it.readText() } }
+            override fun read() = runCatching { ctx.contentResolver.openInputStreamSafe(u)!!.bufferedReader().use { it.readText() } }
         }
 }

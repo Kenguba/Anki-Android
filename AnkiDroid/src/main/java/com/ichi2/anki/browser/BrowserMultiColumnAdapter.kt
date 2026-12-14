@@ -22,6 +22,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.widget.ThemeUtils
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import anki.search.BrowserRow.Color
@@ -137,7 +138,7 @@ class BrowserMultiColumnAdapter(
                             tv.ellipsize = TextUtils.TruncateAt.END
                             tv.layoutParams =
                                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                                    if (binding.rowFooterLine.childCount > 0) {
+                                    if (binding.rowFooterLine.isNotEmpty()) {
                                         marginStart = 8.dp.toPx(context)
                                     }
                                 }
@@ -148,8 +149,8 @@ class BrowserMultiColumnAdapter(
                     views += tv
                 }
                 columnViews.replaceWith(views)
-                binding.rowSecondaryLine.isVisible = binding.rowSecondaryLine.childCount > 0
-                binding.rowFooterLine.isVisible = binding.rowFooterLine.childCount > 0
+                binding.rowSecondaryLine.isVisible = binding.rowSecondaryLine.isNotEmpty()
+                binding.rowFooterLine.isVisible = binding.rowFooterLine.isNotEmpty()
             }
 
         private fun styleAsDeckChip(tv: TextView) {
@@ -170,7 +171,7 @@ class BrowserMultiColumnAdapter(
             tv.setPaddingRelative(padH, padV, padH, padV)
             tv.layoutParams =
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    if (binding.rowFooterLine.childCount > 0) {
+                    if (binding.rowFooterLine.isNotEmpty()) {
                         marginStart = 8.dp.toPx(context)
                     }
                 }

@@ -16,6 +16,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.text.parseAsHtml
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -80,7 +81,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         binding.appLogo.setOnClickListener(DeveloperOptionsSecretClickListener(this))
 
         fun LinearLayout.addDivider() {
-            if (childCount > 0) {
+            if (isNotEmpty()) {
                 addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Lp(-1, S.bd05Px(c)).apply { setMargins(pd, 0, pd, 0) })
             }
         }
@@ -118,6 +119,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                         textSize = S.FS_CAP
                         chipStrokeWidth = sw
                         chipStrokeColor = sc
+                        shapeAppearanceModel = shapeAppearanceModel.withCornerSize(S.RD_FULL * d)
                         setOnClickListener { openUrl(urlRes) }
                     },
                 )

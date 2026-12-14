@@ -31,7 +31,6 @@ import com.ichi2.themes.Themes
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.JSONObject
 import timber.log.Timber
-import java.util.Locale
 
 class Statistics : PageFragment(R.layout.page_statistics) {
     override val pagePath: String = "graphs"
@@ -201,7 +200,7 @@ internal class StatisticsWebViewClient(
 
         @VisibleForTesting
         internal fun buildThemeCssVariables(context: Context): String {
-            fun hex(c: Int) = String.format(Locale.ROOT, "#%06X", c and 0xFFFFFF)
+            fun hex(c: Int) = "#${(c and 0xFFFFFF).toString(16).uppercase().padStart(6, '0')}"
             val bd = hex(ShareStyleTokens.clLn(context))
             return ":root,:root.night-mode,body.night-mode,body.nightMode,html.night-mode{" +
                 "--anki-bg:${hex(ShareStyleTokens.clBg(context))};" +

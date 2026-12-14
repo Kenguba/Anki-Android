@@ -18,6 +18,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.LruCache
+import androidx.core.graphics.createBitmap
 import com.ichi2.anki.libanki.DeckId
 import kotlin.math.abs
 
@@ -49,7 +50,7 @@ class BookCoverDrawable(
         val key = "$deckId|$title|$badge|$w|$h|$isNight"
         val bmp =
             bitmapCache.get(key)?.takeIf { !it.isRecycled }
-                ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+                ?: createBitmap(w, h).also {
                     render(Canvas(it), w.toFloat(), h.toFloat())
                     bitmapCache.put(key, it)
                 }

@@ -17,9 +17,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.MenuItemCompat
+import androidx.core.view.forEach
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -230,7 +232,7 @@ class MyTopAppBarView @JvmOverloads constructor(
             if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, out, true) &&
                 out.resourceId != 0
             ) {
-                context.getDrawable(out.resourceId)
+                AppCompatResources.getDrawable(context, out.resourceId)
             } else {
                 null
             }
@@ -275,8 +277,7 @@ class MyTopAppBarView @JvmOverloads constructor(
             context: Context,
         ) {
             val tint = ColorStateList.valueOf(ShareStyleTokens.clTx(context))
-            for (i in 0 until menu.size()) {
-                val item = menu.getItem(i)
+            menu.forEach { item ->
                 if (item.icon != null) MenuItemCompat.setIconTintList(item, tint)
             }
         }

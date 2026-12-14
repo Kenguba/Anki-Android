@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.ichi2.anki.preferences.io
 
+import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONException
@@ -49,6 +50,7 @@ class SharedPreferencesStoreAdapter(
     override fun knownKeys() = knownKeySet
     override fun schemaRules() = rules
 
+    @SuppressLint("UseKtx")
     override fun applyAtomic(updates: Map<String, Any?>, removals: Set<String>): Boolean {
         val ed = prefs.edit()
         removals.forEach(ed::remove)
