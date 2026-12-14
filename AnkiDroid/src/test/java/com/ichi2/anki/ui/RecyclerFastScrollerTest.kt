@@ -4,6 +4,9 @@
 package com.ichi2.anki.ui
 
 import android.app.Activity
+import android.graphics.Rect
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -65,6 +68,28 @@ class RecyclerFastScrollerTest {
         assertThat(list.isLayoutRequested, equalTo(false))
         assertThat(list.isScrollerHidden, equalTo(false))
     }
+
+    @Test
+    fun `visible scrollbar is 2px hairline while keeping 24dp touch target and soft alpha`() {
+        val list = FastScrollerTestList(evenRows(200))
+        val barPadding = Rect()
+        val barDrawable = list.barBackground as InsetDrawable
+        barDrawable.getPadding(barPadding)
+
+        assertThat(list.touchTargetWidth - barPadding.left, equalTo(2))
+        assertThat(list.hiddenTranslationX, equalTo(2))
+        // ColorDrawable.setAlpha premultiplies by baseAlpha (255 * 38 >> 8 == 37)
+        assertThat(barDrawable.alpha, equalTo(37))
+
+        val handleStates = list.handleBackground as StateListDrawable
+        handleStates.state = IntArray(0)
+        val normalHandle = handleStates.current as InsetDrawable
+        val handlePadding = Rect()
+        normalHandle.getPadding(handlePadding)
+        assertThat(list.touchTargetWidth - handlePadding.left, equalTo(2))
+        // ColorDrawable.setAlpha premultiplies by baseAlpha (255 * 115 >> 8 == 114)
+        assertThat(normalHandle.drawable!!.alpha, equalTo(114))
+    }
 }
 
 private const val ROW_HEIGHT = 150
@@ -97,6 +122,14 @@ private class FastScrollerTestList(
     val isScrollerHidden: Boolean get() = scroller.translationX == scroller.hiddenTranslationX.toFloat()
 
     val isLayoutRequested: Boolean get() = scroller.isLayoutRequested
+
+    val touchTargetWidth: Int get() = scroller.touchTargetWidth
+
+    val hiddenTranslationX: Int get() = scroller.hiddenTranslationX
+
+    val barBackground get() = scroller.bar.background
+
+    val handleBackground get() = scroller.handle.background
 
     init {
         scroller.attachRecyclerView(recyclerView)
