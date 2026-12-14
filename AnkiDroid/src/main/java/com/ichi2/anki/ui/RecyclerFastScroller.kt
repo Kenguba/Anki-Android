@@ -142,8 +142,7 @@ class RecyclerFastScroller
             set(touchTargetWidth) {
                 field = touchTargetWidth
 
-                val eightDp: Int = 8.dp.toPx(context)
-                barInset = touchTargetWidth - eightDp
+                barInset = (touchTargetWidth - BAR_WIDTH_PX).coerceAtLeast(0)
 
                 val fortyEightDp: Int = 48.dp.toPx(context)
                 if (touchTargetWidth > fortyEightDp) {
@@ -179,9 +178,8 @@ class RecyclerFastScroller
             // execute the setter logic
             touchTargetWidth = 24.dp.toPx(context)
 
-            val eightDp: Int = 8.dp.toPx(context)
             hiddenTranslationX =
-                (if (isRtl()) -1 else 1) * eightDp
+                (if (isRtl()) -1 else 1) * BAR_WIDTH_PX
             hide =
                 Runnable {
                     if (!handle.isPressed) {
@@ -218,6 +216,7 @@ class RecyclerFastScroller
 
         private fun updateHandleColorsAndInset() {
             val drawable = StateListDrawable()
+            val normal = handleNormalColor.toDrawable().apply { alpha = 115 }
 
             if (!isRtl()) {
                 drawable.addState(
@@ -226,7 +225,7 @@ class RecyclerFastScroller
                 )
                 drawable.addState(
                     EMPTY_STATE_SET,
-                    InsetDrawable(handleNormalColor.toDrawable(), barInset, 0, 0, 0),
+                    InsetDrawable(normal, barInset, 0, 0, 0),
                 )
             } else {
                 drawable.addState(
@@ -235,7 +234,7 @@ class RecyclerFastScroller
                 )
                 drawable.addState(
                     EMPTY_STATE_SET,
-                    InsetDrawable(handleNormalColor.toDrawable(), 0, 0, barInset, 0),
+                    InsetDrawable(normal, 0, 0, barInset, 0),
                 )
             }
             handle.background = drawable
@@ -248,7 +247,7 @@ class RecyclerFastScroller
                 } else {
                     InsetDrawable(barColor.toDrawable(), 0, 0, barInset, 0)
                 }
-            drawable.alpha = 57
+            drawable.alpha = 38
             bar.background = drawable
         }
 
@@ -482,6 +481,7 @@ class RecyclerFastScroller
 
         companion object {
             private val DEFAULT_AUTO_HIDE_DELAY = 1500.milliseconds
+            private const val BAR_WIDTH_PX = 2
         }
     }
 
