@@ -2060,7 +2060,7 @@ class DeckPickerTest : RobolectricTest() {
             val ids = menu.visibleOverflowItems().map { it.itemId }
             assertThat(R.id.checks in ids, equalTo(true))
             assertThat(R.id.action_undo in ids, equalTo(false))
-            assertThat(menu.findItem(R.id.checks).subMenu?.size(), equalTo(3))
+            assertThat(menu.findItem(R.id.checks).subMenu?.size, equalTo(3))
         }
 
     internal class DeckPickerEx : DeckPicker() {

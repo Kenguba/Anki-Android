@@ -122,7 +122,8 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.clipToOutline, equalTo(true))
         assertThat(drawer.clipBounds, nullValue())
         val scrim = host.getChildAt(1)
-        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
+        assertThat(scrim.background, nullValue())
+        assertThat(scrim.isLongClickable, equalTo(false))
         assertThat(scrim.translationX.toDouble(), closeTo(180.0, 0.01))
         assertThat(host.getChildAt(2).isVisible, equalTo(false))
 
@@ -130,11 +131,11 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.scaleX, equalTo(1f))
         assertThat(content.translationX.toDouble(), closeTo(360.0, 0.01))
         assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(25.2 * dp, 0.1))
-        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
+        assertThat(scrim.background, nullValue())
 
         host.applyProgress(1.3f, notify = false)
         assertThat(content.scaleX, equalTo(1f))
-        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
+        assertThat(scrim.background, nullValue())
 
         host.applyProgress(0f, notify = false)
         assertThat(host.background, nullValue())
@@ -143,7 +144,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `overlay mode sinks by 1-0_14r with screen corner radius and 25 percent black mask`() {
+    fun `overlay mode sinks by 1-0_14r with screen corner radius and transparent click mask`() {
         val (host, content, _) = createHost(mode = DrawerMode.OVERLAY, ratioPercent = 90)
         val dp =
             host.resources.displayMetrics.density
@@ -159,12 +160,12 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.translationX, equalTo(0f))
         assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(25.2 * dp, 0.1))
         val scrim = host.getChildAt(1)
-        assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
+        assertThat(scrim.background, nullValue())
         assertThat(scrim.scaleX.toDouble(), closeTo(0.874, 0.0001))
     }
 
     @Test
-    fun `full page mode translates at 1x scale with rounded corners and unified 25 percent black mask`() {
+    fun `full page mode translates at 1x scale with rounded corners and unified transparent click mask`() {
         val (host, content, drawer) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
         host.applyProgress(0.5f, notify = false)
         assertThat(content.scaleX, equalTo(1f))
@@ -173,7 +174,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.elevation, equalTo(0f))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(drawer.translationZ, equalTo(0f))
-        assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
+        assertThat(host.getChildAt(1).background, nullValue())
         assertThat(host.getChildAt(2).isVisible, equalTo(false))
     }
 
@@ -292,7 +293,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(host.getChildAt(2).alpha, equalTo(1f))
         assertThat(host.getChildAt(2).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
         assertThat(host.getChildAt(3).isVisible, equalTo(false))
-        assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(Color.TRANSPARENT))
+        assertThat(host.getChildAt(1).background, nullValue())
     }
 
     @Test

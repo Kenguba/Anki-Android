@@ -3,7 +3,7 @@
 package com.ichi2.anki.drawer
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import kotlin.test.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

@@ -70,6 +70,9 @@ class NestedOverflowPopupTest : RobolectricTest() {
         val rootScroller = popup.currentScroller!!
         assertThat(rootList.childCount, equalTo(2))
 
+        rootList.minimumHeight = 2000
+        rootScroller.layout(0, 0, 200, 40)
+        rootList.layout(0, 0, 200, 2000)
         rootScroller.scrollTo(0, 42)
         val hostBefore = popup.overlayHost
         rootList.getChildAt(0).performClick()
@@ -291,6 +294,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
         amv.menu.add(0, R.id.action_create_backup, 0, "Create backup")
         val amvBtn = View(activity).apply { contentDescription = overflowDesc }
         amv.addView(amvBtn)
+        amv.removeAllViews()
         val amvPopup = NestedOverflowPopup.attach(activity, amv, onItemSelected = {
             _, item ->
             selectedFromAmv = item.itemId

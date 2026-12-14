@@ -2,6 +2,8 @@
 
 package com.ichi2.anki.browser
 
+import android.annotation.SuppressLint
+
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
@@ -85,6 +87,7 @@ class BrowserMultiColumnAdapterRowsTest : RobolectricTest() {
         }
 
     @Test
+    @SuppressLint("NewApi")
     fun `eink highlighted row preserves readable contrast between card fill and text`() =
         runCardBrowserViewModelTest(notes = 1) {
             val einkContext = ContextThemeWrapper(targetContext, CommonR.style.Theme_AnkiDroid_Eink)

@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.destinations.PreferencesDestination
@@ -19,16 +20,25 @@ import org.robolectric.Robolectric
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class BackupLimitsDialogTest : RobolectricTest() {
     @Test
-    fun `dialog renders four rows and steps interval by 1 minute`() {
-        val initial = col.backend.getPreferences().backups.minimumIntervalMins
+    fun `dialog renders four rows and steps interval by 1 minute`() =
+        runTest {
+            CollectionManager.getCollectionDirectory().mkdirs()
+            val initial = col.backend.getPreferences().backups.minimumIntervalMins
         val activity = launchPreferences()
         val fragment = activity.fragment as PreferencesFragment
         val dialog = BackupLimitsPresenter(fragment).openDialog()
-        advanceRobolectricLooper()
+            advanceUntilIdle()
+            advanceRobolectricLooper()
+            advanceUntilIdle()
+            advanceRobolectricLooper()
 
         assertTrue(dialog.isShowing)
         val root = dialog.window!!.decorView
@@ -41,16 +51,22 @@ class BackupLimitsDialogTest : RobolectricTest() {
 
         val plusButtons = collectViews<ImageView>(root).filter { it.contentDescription == "+" }
         assertEquals(4, plusButtons.size)
+        assertTrue(plusButtons[0].isEnabled)
         plusButtons[0].performClick()
-        advanceRobolectricLooper()
+            advanceUntilIdle()
+            advanceRobolectricLooper()
+            advanceUntilIdle()
+            advanceRobolectricLooper()
 
         assertEquals(initial + 1, col.backend.getPreferences().backups.minimumIntervalMins)
         dialog.dismiss()
-    }
+        }
 
     @Test
-    fun `minus button disables at minimum boundary`() {
-        val prefs = col.backend.getPreferences()
+    fun `minus button disables at minimum boundary`() =
+        runTest {
+            CollectionManager.getCollectionDirectory().mkdirs()
+            val prefs = col.backend.getPreferences()
         val updated =
             prefs.toBuilder()
                 .setBackups(prefs.backups.toBuilder().setMinimumIntervalMins(5).setDaily(0).build())
@@ -60,16 +76,22 @@ class BackupLimitsDialogTest : RobolectricTest() {
         val activity = launchPreferences()
         val fragment = activity.fragment as PreferencesFragment
         val dialog: AlertDialog = BackupLimitsPresenter(fragment).openDialog()
-        advanceRobolectricLooper()
+            advanceUntilIdle()
+            advanceRobolectricLooper()
+            advanceUntilIdle()
+            advanceRobolectricLooper()
 
-        val minusButtons = collectViews<ImageView>(dialog.window!!.decorView).filter { it.contentDescription == "-" }
+        val root = dialog.window!!.decorView
+        val minusButtons = collectViews<ImageView>(root).filter { it.contentDescription == "-" }
+        val plusButtons = collectViews<ImageView>(root).filter { it.contentDescription == "+" }
         assertEquals(4, minusButtons.size)
+        assertTrue(plusButtons[0].isEnabled)
         assertFalse(minusButtons[0].isEnabled)
         assertEquals(ShareStyleTokens.OP_DIS, minusButtons[0].alpha)
         assertFalse(minusButtons[1].isEnabled)
         assertEquals(ShareStyleTokens.OP_DIS, minusButtons[1].alpha)
         dialog.dismiss()
-    }
+        }
 
     private fun launchPreferences(): PreferencesActivity {
         val intent = PreferencesDestination.Root.toIntent(targetContext)

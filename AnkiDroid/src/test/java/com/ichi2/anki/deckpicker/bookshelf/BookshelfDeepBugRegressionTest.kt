@@ -3,7 +3,6 @@
 package com.ichi2.anki.deckpicker.bookshelf
 
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.view.View
@@ -11,6 +10,8 @@ import android.view.View.MeasureSpec
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -25,8 +26,8 @@ import com.ichi2.anki.libanki.sched.DeckNode
 import com.ichi2.anki.setIntroductionSlidesShown
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import kotlin.test.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -256,16 +257,16 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
             val drawable = BookCoverDrawable(targetContext, 1001L, "Test Book", "12", isNight = isNight)
             drawable.setBounds(0, 0, 120, 168)
 
-            val first = Bitmap.createBitmap(120, 168, Bitmap.Config.ARGB_8888)
+            val first = createBitmap(120, 168)
             drawable.draw(Canvas(first))
 
             BookCoverDrawable.clearCache()
 
-            val second = Bitmap.createBitmap(120, 168, Bitmap.Config.ARGB_8888)
+            val second = createBitmap(120, 168)
             drawable.draw(Canvas(second))
 
             assertTrue("isNight=$isNight: re-rendered cover must match initial render", first.sameAs(second))
-            assertEquals("isNight=$isNight: cover center pixel must stay opaque", 255, Color.alpha(second.getPixel(60, 84)))
+            assertEquals("isNight=$isNight: cover center pixel must stay opaque", 255, Color.alpha(second[60, 84]))
         }
     }
 

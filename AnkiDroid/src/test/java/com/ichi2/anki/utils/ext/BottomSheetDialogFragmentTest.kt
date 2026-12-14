@@ -6,7 +6,7 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.RectF
-import android.graphics.drawable.ColorDrawable
+import androidx.core.graphics.drawable.toDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
@@ -81,7 +81,7 @@ class BottomSheetDialogFragmentTest {
         TestBottomSheetFragment(null).applyDynamicTopCornerRadius()
         TestBottomSheetFragment(Dialog(context)).applyDynamicTopCornerRadius()
 
-        val colorBg = ColorDrawable(Color.WHITE)
+        val colorBg = Color.WHITE.toDrawable()
         val dialog = dialogWithSheet(colorBg)
         TestBottomSheetFragment(dialog).applyDynamicTopCornerRadius()
         assertSame(colorBg, dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet).background)
