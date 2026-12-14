@@ -78,6 +78,7 @@ class SpringDrawerLayout : FrameLayout {
     private var modeProvider: () -> DrawerMode = { DrawerMode.FULL_PAGE }
     private var onViewportChanged: (() -> Unit)? = null
     private var surfaceDimColor = 0xFFF4F5F9.toInt()
+    private var surfaceRgb = 0xFFFFFF
     private var isEink = false
     private var pageBorder = 0
     private var hostBgActive = false
@@ -173,6 +174,7 @@ class SpringDrawerLayout : FrameLayout {
         isEink: Boolean,
     ) {
         surfaceDimColor = surfaceDim
+        surfaceRgb = surface and 0xFFFFFF
         this.isEink = isEink
         pageBorder = if (isEink) einkStroke else 0
         contentPageBg.setColor(surface)
@@ -536,9 +538,9 @@ class SpringDrawerLayout : FrameLayout {
             val edge = stripW + bulge
             if (edge <= 0f) return
             val h = height.toFloat()
-            val c16 = ((0.16f * fade * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or GLOW_RGB
+            val c16 = ((0.14f * fade * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or surfaceRgb
             if (grad == null || gradEdge != edge || gradC16 != c16) {
-                grad = LinearGradient(0f, 0f, edge, 0f, intArrayOf(c16, c16, GLOW_RGB), floatArrayOf(0f, 0.85f * stripW / edge, 1f), Shader.TileMode.CLAMP)
+                grad = LinearGradient(0f, 0f, edge, 0f, intArrayOf(surfaceRgb, c16, surfaceRgb), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
                 gradEdge = edge
                 gradC16 = c16
             }
@@ -561,6 +563,5 @@ class SpringDrawerLayout : FrameLayout {
 
     companion object {
         const val PULL_ZONE_DP = 36f
-        private const val GLOW_RGB = 0x00BEFF
     }
 }
