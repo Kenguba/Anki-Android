@@ -481,7 +481,7 @@ class RecyclerFastScroller
 
         companion object {
             private val DEFAULT_AUTO_HIDE_DELAY = 1500.milliseconds
-            private const val BAR_WIDTH_PX = 2
+            private const val BAR_WIDTH_PX = 1
         }
     }
 
