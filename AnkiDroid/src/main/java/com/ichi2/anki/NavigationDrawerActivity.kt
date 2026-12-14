@@ -252,7 +252,7 @@ abstract class NavigationDrawerActivity(
                 val eink = Themes.currentTheme == DayTheme.EINK || Themes.currentTheme == NightTheme.EINK
                 drawerLayout.configureTheme(
                     themeColor(MaterialR.attr.colorSurfaceDim, 0),
-                    themeColor(MaterialR.attr.colorSurface, Color.WHITE),
+                    themeColor(android.R.attr.colorBackground, Color.WHITE),
                     themeColor(androidx.appcompat.R.attr.colorPrimary, Color.TRANSPARENT),
                     themeColor(CommonR.attr.widgetStrokeColor, if (night) Color.WHITE else Color.BLACK),
                     night,
