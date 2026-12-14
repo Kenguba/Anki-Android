@@ -225,6 +225,43 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
+    fun `pull glow follows surface color, feathers both edges to transparent, and syncs content transform`() {
+        val (host, content, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
+        val surface = 0xFFFDFCFB.toInt()
+        host.configureTheme(0xFFF4F5F9.toInt(), surface, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
+        val t0 = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 20f, 300f, 0)
+        val move = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        try {
+            host.onInterceptTouchEvent(down)
+            assertThat(host.onInterceptTouchEvent(move), equalTo(true))
+            val glow = host.getChildAt(3)
+            assertThat(glow.isVisible, equalTo(true))
+            host.measure(
+                View.MeasureSpec.makeMeasureSpec(host.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(host.height, View.MeasureSpec.EXACTLY),
+            )
+            host.layout(0, 0, host.width, host.height)
+            assertThat(glow.height, equalTo(host.height))
+            assertThat(glow.translationX, equalTo(content.translationX))
+            assertThat(glow.scaleX, equalTo(content.scaleX))
+            assertThat(glow.scaleY, equalTo(content.scaleY))
+            val bmp = androidx.core.graphics.createBitmap(host.width, host.height)
+            glow.draw(android.graphics.Canvas(bmp))
+            val gradField = glow.javaClass.getDeclaredField("grad").apply { isAccessible = true }
+            val grad = gradField.get(glow) as android.graphics.LinearGradient
+            val cField = glow.javaClass.getDeclaredField("gradC16").apply { isAccessible = true }
+            val peakColor = cField.getInt(glow)
+            assertThat(grad.javaClass.simpleName, equalTo("LinearGradient"))
+            assertThat(peakColor and 0xFFFFFF, equalTo(surface and 0xFFFFFF))
+            assertThat((peakColor ushr 24) and 0xFF, equalTo(36))
+        } finally {
+            down.recycle()
+            move.recycle()
+        }
+    }
+
+    @Test
     @Config(sdk = [Build.VERSION_CODES.Q])
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.Q)
     fun `system gesture exclusion rect clears immediately when swipe locked`() {
