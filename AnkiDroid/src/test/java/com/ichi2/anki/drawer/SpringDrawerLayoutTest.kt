@@ -226,9 +226,9 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `pull glow follows surface color, feathers both edges to transparent, and syncs content transform`() {
+    fun `pull glow renders feathered blue 0x00BEFF and syncs content transform`() {
         val (host, content, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
-        val surface = 0xFFFDFCFB.toInt()
+        val surface = 0xFFEEF3F1.toInt()
         host.configureTheme(0xFFF4F5F9.toInt(), surface, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
         val t0 = SystemClock.uptimeMillis()
         val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 20f, 300f, 0)
@@ -254,12 +254,30 @@ class SpringDrawerLayoutTest : RobolectricTest() {
             val cField = glow.javaClass.getDeclaredField("gradC16").apply { isAccessible = true }
             val peakColor = cField.getInt(glow)
             assertThat(grad.javaClass.simpleName, equalTo("LinearGradient"))
-            assertThat(peakColor and 0xFFFFFF, equalTo(surface and 0xFFFFFF))
-            assertThat((peakColor ushr 24) and 0xFF, equalTo(36))
+            assertThat(peakColor and 0xFFFFFF, equalTo(0x00BEFF))
+            assertThat((peakColor ushr 24) and 0xFF, equalTo(41))
         } finally {
             down.recycle()
             move.recycle()
         }
+    }
+
+    @Test
+    fun `drawer content background matches window colorBackground with zero white-jump or gray-flash`() {
+        setIntroductionSlidesShown(true)
+        val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
+        val activity = controller.get()
+        val ta = activity.obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+        val expectedBg = ta.getColor(0, Color.WHITE)
+        ta.recycle()
+        val host = activity.drawerLayout
+        val content = host.getChildAt(0)
+        assertThat(content.background, nullValue())
+        host.applyProgress(0.5f, notify = false)
+        val pageBg = content.background as GradientDrawable
+        assertThat(pageBg.color?.defaultColor, equalTo(expectedBg))
+        host.applyProgress(0f, notify = false)
+        assertThat(content.background, nullValue())
     }
 
     @Test
