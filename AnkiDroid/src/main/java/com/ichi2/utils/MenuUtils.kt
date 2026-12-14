@@ -9,6 +9,7 @@ import android.view.MenuItem
 import androidx.annotation.DrawableRes
 import androidx.appcompat.view.menu.MenuBuilder
 import androidx.appcompat.view.menu.MenuItemImpl
+import androidx.core.view.children
 import androidx.core.view.forEach
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.common.utils.dp
@@ -27,13 +28,7 @@ private fun Menu.itemsRecursive(): Sequence<MenuItem> =
 /** Returns visible non-action items at this [Menu] level without recursing into submenus. */
 fun Menu.visibleOverflowItems(): List<MenuItem> {
     (this as? MenuBuilder)?.flagActionItems()
-    return buildList {
-        forEach { item ->
-            if (item.isVisible && (item as? MenuItemImpl)?.isActionButton != true) {
-                add(item)
-            }
-        }
-    }
+    return children.filter { it.isVisible && (it as? MenuItemImpl)?.isActionButton != true }.toList()
 }
 
 private fun Menu.overflowItemsRecursive(): Sequence<MenuItem> =
