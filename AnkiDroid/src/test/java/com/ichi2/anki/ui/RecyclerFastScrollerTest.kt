@@ -70,14 +70,14 @@ class RecyclerFastScrollerTest {
     }
 
     @Test
-    fun `visible scrollbar is 2px hairline while keeping 24dp touch target and soft alpha`() {
+    fun `visible scrollbar is 1px hairline while keeping 24dp touch target and soft alpha`() {
         val list = FastScrollerTestList(evenRows(200))
         val barPadding = Rect()
         val barDrawable = list.barBackground as InsetDrawable
         barDrawable.getPadding(barPadding)
 
-        assertThat(list.touchTargetWidth - barPadding.left, equalTo(2))
-        assertThat(list.hiddenTranslationX, equalTo(2))
+        assertThat(list.touchTargetWidth - barPadding.left, equalTo(1))
+        assertThat(list.hiddenTranslationX, equalTo(1))
         // ColorDrawable.setAlpha premultiplies by baseAlpha (255 * 38 >> 8 == 37)
         assertThat(barDrawable.alpha, equalTo(37))
 
@@ -86,7 +86,7 @@ class RecyclerFastScrollerTest {
         val normalHandle = handleStates.current as InsetDrawable
         val handlePadding = Rect()
         normalHandle.getPadding(handlePadding)
-        assertThat(list.touchTargetWidth - handlePadding.left, equalTo(2))
+        assertThat(list.touchTargetWidth - handlePadding.left, equalTo(1))
         // ColorDrawable.setAlpha premultiplies by baseAlpha (255 * 115 >> 8 == 114)
         assertThat(normalHandle.drawable!!.alpha, equalTo(114))
     }
