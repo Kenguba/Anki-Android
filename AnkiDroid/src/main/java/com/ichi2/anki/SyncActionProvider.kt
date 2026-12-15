@@ -11,7 +11,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.view.isVisible
-import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.compat.setTooltipTextCompat
 import com.ichi2.ui.RtlCompliantActionProvider.Companion.unwrapContext
@@ -21,7 +21,7 @@ class SyncActionProvider(
 ) : ActionProviderCompat(context) {
     val activity: Activity = unwrapContext(context)
 
-    private var progressIndicator: LinearProgressIndicator? = null
+    private var progressIndicator: CircularProgressIndicator? = null
     private var syncButton: AppCompatImageButton? = null
 
     val isProgressShown: Boolean

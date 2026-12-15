@@ -262,7 +262,13 @@ abstract class NavigationDrawerActivity(
             window.isStatusBarContrastEnforced = false
         }
         drawerLayout.fitsSystemWindows = false
-        (drawerLayout.parent as? View)?.let { if (it.paddingTop > 0) it.updatePadding(top = 0) }
+        // 抽屉宿主须从 y=0 连片伸进状态栏：清掉祖先链被系统加的顶部 padding 并重派 insets
+        var ancestor: View? = drawerLayout
+        while (ancestor != null) {
+            if (ancestor.paddingTop > 0) ancestor.updatePadding(top = 0)
+            ancestor = ancestor.parent as? View
+        }
+        ViewCompat.requestApplyInsets(window.decorView)
         navigationDrawerContainer =
             drawerLayout.findViewById<View>(R.id.navdrawer_items_container).apply {
                 drawerLayout.bindDrawer(this, { Prefs.drawerMode }) { applyDrawerConfig(this) }

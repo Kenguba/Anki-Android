@@ -29,6 +29,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup.MarginLayoutParams
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -777,7 +778,7 @@ open class DeckPicker :
         val tb = findViewById<Toolbar>(R.id.toolbar); val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }
         fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD) }
         syncSlot = LinearLayout(this)
-        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(hdr("⋯", 18f, textColor).apply { gravity = 17; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)); setStroke(s.bd05Px(this@DeckPicker), s.clLn(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz)) }, 0)
+        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(ImageButton(this).apply { setImageResource(R.drawable.ic_more_horizontal); setColorFilter(textColor); scaleType = android.widget.ImageView.ScaleType.CENTER; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)); setStroke(s.bd05Px(this@DeckPicker), s.clLn(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz)) }, 0)
         shelfSub = hdr("", 13f, mutedColor).apply { setPadding(px, 0, px, 0); fontFeatureSettings = s.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
         b.bookshelfSearchInput.apply {
             background = pillBg(pillColor, 10f)

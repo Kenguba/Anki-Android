@@ -142,6 +142,7 @@ class SpringDrawerLayout : FrameLayout {
             gestureLeft = g.left
             gestureRight = g.right
             bottomInset = max(b.bottom, ime.bottom)
+            if (paddingTop > 0) setPadding(paddingLeft, 0, paddingRight, paddingBottom)
             screenCornerPx = -1f
             insets
         }
