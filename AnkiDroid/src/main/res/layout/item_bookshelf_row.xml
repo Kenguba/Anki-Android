@@ -2,6 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:paddingTop="10dp" android:paddingBottom="8dp">
+    <TextView android:id="@+id/bookshelf_section_header"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp" android:paddingBottom="6dp"
+        android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/shelf_books_recycler"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:clipToPadding="false" android:nestedScrollingEnabled="false"

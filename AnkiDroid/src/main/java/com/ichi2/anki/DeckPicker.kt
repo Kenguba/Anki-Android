@@ -753,6 +753,13 @@ open class DeckPicker :
     private fun setupBookshelf() {
         val b = deckPickerBinding
         val night = Themes.isNightTheme
+        shelfAdapter = BookshelfAdapter(
+            this,
+            night,
+            { n, a -> bookOverlay.showFloatingCard(n.deckNode, a) },
+            { n, a -> bookOverlay.showFullPage(n.deckNode, a) },
+            { onDeckClick(it, DeckSelectionType.DEFAULT) },
+        ).apply { loadOverrides(sharedPrefs()) }
         bookOverlay = BookExpandOverlayController(
             b.bookExpandOverlayHost,
             night,
@@ -760,13 +767,8 @@ open class DeckPicker :
             { onDeckClick(it, DeckSelectionType.DEFAULT) },
             { viewModel.requestContextMenu(it) },
             { overlayBackCallback.isEnabled = it },
-        )
-        shelfAdapter = BookshelfAdapter(
-            this,
-            night,
-            { n, a -> bookOverlay.showFloatingCard(n.deckNode, a) },
-            { n, a -> bookOverlay.showFullPage(n.deckNode, a) },
-            { viewModel.requestContextMenu(it) },
+            { did, n -> shelfAdapter.showLangDialog(did, n, sharedPrefs()) { bookOverlay.refresh(dueTree) } },
+            { did, n -> shelfAdapter.langLabelFor(did, n) },
         )
         b.bookshelfRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@DeckPicker)

@@ -62,27 +62,30 @@ class BookCoverDrawable(
         w: Float,
         h: Float,
     ) {
-        rect.set(0f, 0f, w, h)
+        val bw = BASE_W_DP * d
+        val bh = BASE_H_DP * d
+        rect.set(0f, 0f, bw, bh)
         clipPath.reset()
         clipPath.addRoundRect(rect, radii, Path.Direction.CW)
         c.save()
+        c.scale(w / bw, h / bh)
         c.clipPath(clipPath)
         paint.alpha = 255
         paint.style = Paint.Style.FILL
-        paint.shader = LinearGradient(0f, 0f, w * 0.85f, h, pal.first, pal.second, CLAMP)
+        paint.shader = LinearGradient(0f, 0f, bw * 0.85f, bh, pal.first, pal.second, CLAMP)
         c.drawRect(rect, paint)
         val spineW = 11f * d
         paint.shader = LinearGradient(0f, 0f, spineW, 0f, intArrayOf(0x21000000, 0x14FFFFFF, 0), floatArrayOf(0f, 0.55f, 1f), CLAMP)
-        c.drawRect(0f, 0f, spineW, h, paint)
+        c.drawRect(0f, 0f, spineW, bh, paint)
         paint.shader =
-            LinearGradient(0f, 0f, w * 0.65f, h * 0.45f, intArrayOf(0x0AFFFFFF, 0x03FFFFFF, 0), floatArrayOf(0f, 0.48f, 1f), CLAMP)
+            LinearGradient(0f, 0f, bw * 0.65f, bh * 0.45f, intArrayOf(0x0AFFFFFF, 0x03FFFFFF, 0), floatArrayOf(0f, 0.48f, 1f), CLAMP)
         c.drawRect(rect, paint)
         paint.shader = null
         paint.color = 0x26FFFFFF
         paint.strokeWidth = 1f
-        c.drawLine(w - 1.5f, 0f, w - 1.5f, h, paint)
+        c.drawLine(bw - 1.5f, 0f, bw - 1.5f, bh, paint)
         val l = 14f * d
-        val r = w - 10f * d
+        val r = bw - 10f * d
         tp.clearShadowLayer()
         tp.color = 0xB3FFFFFF.toInt()
         tp.textSize = 7.5f * sd
@@ -94,7 +97,7 @@ class BookCoverDrawable(
         c.drawLine(l, 23f * d + 2f, r, 23f * d + 2f, paint)
         val clean = stripEmoji(title).ifBlank { title }
         val top = 31f * d
-        val botY = h - 22f * d
+        val botY = bh - 22f * d
         val maxH = (botY - top - 4f * d).coerceAtLeast(16f * d)
         val availW = (r - l).toInt().coerceAtLeast(1)
         tp.color = -1
@@ -111,7 +114,7 @@ class BookCoverDrawable(
             tp.clearShadowLayer()
             tp.color = 0xB8FFFFFF.toInt()
             tp.textSize = 8.5f * sd
-            c.drawText(badge, l, h - 9f * d, tp)
+            c.drawText(badge, l, bh - 9f * d, tp)
         }
         if (isNight) {
             paint.style = Paint.Style.STROKE
@@ -157,6 +160,9 @@ class BookCoverDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
+        const val BASE_W_DP = 104f
+        const val BASE_H_DP = 148f
+
         private val PALETTE =
             arrayOf(
                 0xFF2B5CE6.toInt() to 0xFF173A8F.toInt(),

@@ -3,6 +3,7 @@
 package com.ichi2.anki.deckpicker.bookshelf
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -15,6 +16,9 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.edit
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -38,17 +42,39 @@ class BookshelfAdapter(
         val index: Int,
         val books: List<DisplayDeckNode>,
         val isLast: Boolean = false,
+        val sectionTitle: String? = null,
     )
 
     private val pool = RecyclerView.RecycledViewPool().apply { setMaxRecycledViews(0, 24) }
     private val handler = Handler(Looper.getMainLooper())
     private var tapDeckId: DeckId? = null
     private var tapRunnable: Runnable? = null
+    private var lastDecks: List<DisplayDeckNode> = emptyList()
+    private val overrides = mutableMapOf<DeckId, String>()
 
-    fun submitDecks(
-        flatDecks: List<DisplayDeckNode>,
-        perShelf: Int = DEFAULT_BOOKS_PER_SHELF,
-    ) = submitList(groupTopLevelDecksIntoShelves(flatDecks, perShelf))
+    fun loadOverrides(prefs: SharedPreferences) {
+        overrides.clear()
+        overrides.putAll(parseLangOverrides(prefs.getString(PREF_LANG_OVERRIDES, null)))
+    }
+
+    fun langLabelFor(did: DeckId, name: String): String = langDisplayName(resolveDeckLanguage(did, name, overrides))
+
+    fun showLangDialog(did: DeckId, name: String, prefs: SharedPreferences, onChanged: () -> Unit) {
+        val items = arrayOf("自动识别（${langDisplayName(detectDeckLanguage(name))}）") + LANG_ORDER.map { it.second }.toTypedArray()
+        val cur = overrides[did]?.let { c -> LANG_ORDER.indexOfFirst { it.first == c } + 1 } ?: 0
+        AlertDialog.Builder(ctx).setTitle("更改书架分类").setSingleChoiceItems(items, cur) { dlg, w ->
+            if (w == 0) overrides.remove(did) else overrides[did] = LANG_ORDER[w - 1].first
+            prefs.edit { putString(PREF_LANG_OVERRIDES, encodeLangOverrides(overrides)) }
+            submitList(groupTopLevelDecksIntoShelves(lastDecks, DEFAULT_BOOKS_PER_SHELF, overrides))
+            onChanged()
+            dlg.dismiss()
+        }.show()
+    }
+
+    fun submitDecks(flatDecks: List<DisplayDeckNode>, perShelf: Int = DEFAULT_BOOKS_PER_SHELF) {
+        lastDecks = flatDecks
+        submitList(groupTopLevelDecksIntoShelves(flatDecks, perShelf, overrides))
+    }
 
     fun cancelPendingTap() {
         tapRunnable?.let(handler::removeCallbacks)
@@ -56,25 +82,17 @@ class BookshelfAdapter(
         tapDeckId = null
     }
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int,
-    ) = ShelfVH(LayoutInflater.from(parent.context).inflate(R.layout.item_bookshelf_row, parent, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        ShelfVH(LayoutInflater.from(parent.context).inflate(R.layout.item_bookshelf_row, parent, false))
 
-    override fun onBindViewHolder(
-        holder: ShelfVH,
-        pos: Int,
-    ) = holder.bind(getItem(pos), pos == itemCount - 1)
+    override fun onBindViewHolder(holder: ShelfVH, pos: Int) = holder.bind(getItem(pos), pos == itemCount - 1)
 
     override fun onDetachedFromRecyclerView(rv: RecyclerView) {
         super.onDetachedFromRecyclerView(rv)
         cancelPendingTap()
     }
 
-    private fun handleTap(
-        node: DisplayDeckNode,
-        anchor: View,
-    ) {
+    private fun handleTap(node: DisplayDeckNode, anchor: View) {
         if (tapDeckId == node.did && tapRunnable != null) {
             cancelPendingTap()
             onDoubleTap(node, anchor)
@@ -82,60 +100,49 @@ class BookshelfAdapter(
         }
         cancelPendingTap()
         tapDeckId = node.did
-        tapRunnable =
-            Runnable {
-                tapDeckId = null
-                tapRunnable = null
-                onSingleTap(node, anchor)
-            }.also { handler.postDelayed(it, DOUBLE_TAP_WINDOW_MS) }
+        tapRunnable = Runnable {
+            tapDeckId = null
+            tapRunnable = null
+            onSingleTap(node, anchor)
+        }.also { handler.postDelayed(it, DOUBLE_TAP_WINDOW_MS) }
     }
 
-    inner class ShelfVH(
-        v: View,
-    ) : RecyclerView.ViewHolder(v) {
+    inner class ShelfVH(v: View) : RecyclerView.ViewHolder(v) {
+        private val header: TextView = v.findViewById(R.id.bookshelf_section_header)
         private val rv: RecyclerView = v.findViewById(R.id.shelf_books_recycler)
         private val board: View = v.findViewById(R.id.shelf_board)
         private val rowAdapter = BookRowAdapter()
 
         init {
-            rv.layoutManager =
-                LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply {
-                    initialPrefetchItemCount = 4
-                }
+            rv.layoutManager = LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply { initialPrefetchItemCount = 4 }
             rv.setRecycledViewPool(pool)
             rv.adapter = rowAdapter
             rv.addOnItemTouchListener(TouchDisambiguator(v.context))
             val c = if (isNight) intArrayOf(S.clCard2(v.context), S.clCard(v.context)) else intArrayOf(0xFFEAE5DC.toInt(), 0xFFD3CCC0.toInt())
-            board.background =
-                GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c).apply {
-                    cornerRadius = S.RD_6 * v.resources.displayMetrics.density
-                }
+            board.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c).apply {
+                cornerRadius = S.RD_6 * v.resources.displayMetrics.density
+            }
         }
 
-        fun bind(
-            row: ShelfRow,
-            isLast: Boolean,
-        ) {
+        fun bind(row: ShelfRow, isLast: Boolean) {
+            header.isVisible = !row.sectionTitle.isNullOrEmpty()
+            if (header.isVisible) {
+                header.text = row.sectionTitle
+                header.setTextColor(S.clTx2(header.context))
+            }
             rowAdapter.submitList(row.books)
             board.visibility = if (isLast) View.GONE else View.VISIBLE
         }
     }
 
     inner class BookRowAdapter : ListAdapter<DisplayDeckNode, BookVH>(BOOK_DIFF) {
-        override fun onCreateViewHolder(
-            parent: ViewGroup,
-            viewType: Int,
-        ) = BookVH(LayoutInflater.from(parent.context).inflate(R.layout.item_book_card, parent, false))
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            BookVH(LayoutInflater.from(parent.context).inflate(R.layout.item_book_card, parent, false))
 
-        override fun onBindViewHolder(
-            holder: BookVH,
-            pos: Int,
-        ) = holder.bind(getItem(pos))
+        override fun onBindViewHolder(holder: BookVH, pos: Int) = holder.bind(getItem(pos))
     }
 
-    inner class BookVH(
-        v: View,
-    ) : RecyclerView.ViewHolder(v) {
+    inner class BookVH(v: View) : RecyclerView.ViewHolder(v) {
         private val cover: View = v.findViewById(R.id.book_cover)
         private val title: TextView = v.findViewById(R.id.book_title)
         private val counts: TextView = v.findViewById(R.id.book_counts)
@@ -162,17 +169,12 @@ class BookshelfAdapter(
         }
     }
 
-    private class TouchDisambiguator(
-        ctx: Context,
-    ) : RecyclerView.SimpleOnItemTouchListener() {
+    private class TouchDisambiguator(ctx: Context) : RecyclerView.SimpleOnItemTouchListener() {
         private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
         private var sx = 0f
         private var sy = 0f
 
-        override fun onInterceptTouchEvent(
-            rv: RecyclerView,
-            e: MotionEvent,
-        ): Boolean {
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
             if (e.actionMasked == MotionEvent.ACTION_DOWN) {
                 sx = e.x
                 sy = e.y
@@ -196,22 +198,56 @@ class BookshelfAdapter(
         const val COLOR_LEARN = 0xFFFF9500.toInt()
         const val COLOR_REVIEW = 0xFF34C759.toInt()
         const val COLOR_MUTED = 0xFF8E8E93.toInt()
+        const val PREF_LANG_OVERRIDES = "bookshelf_lang_overrides"
+
+        val LANG_ORDER = listOf("en" to "英语", "ja" to "日语", "fr" to "法语", "zh" to "中文", "ko" to "韩语", "de" to "德语", "es" to "西语", "other" to "其他")
+        private val CODES = LANG_ORDER.map { it.first }.toSet()
+        private val PREFIX_RE = Regex("^\\s*\\[(en|ja|fr|zh|ko|de|es)]", RegexOption.IGNORE_CASE)
+        private val RULES = arrayOf(
+            "ja" to Regex("(?i)[぀-ヿ]|jlpt|日本語|日[语文]|jlab|みんな|五十音|\\bn[1-5]\\b"),
+            "ko" to Regex("(?i)[가-힯]|korean|韩[语文]|topik"),
+            "fr" to Regex("(?i)[éèêëàâçùûôîïœ]|french|français|法[语文]|d[ae]lf"),
+            "de" to Regex("(?i)[äöüß]|german|deutsch|德语|goethe|testdaf"),
+            "es" to Regex("(?i)[ñ¿¡]|spanish|español|西班牙语|西语|\\bdele\\b"),
+            "en" to Regex("(?i)english|英[语文]|\\b(gre|toefl|ielts|sat|cet)\\b|红宝书|words?|vocab"),
+            "zh" to Regex("(?i)chinese|中文|汉语|\\bhsk\\b|语文|古诗"),
+        )
+
+        fun langDisplayName(code: String) = LANG_ORDER.firstOrNull { it.first == code }?.second ?: "其他"
+
+        fun detectDeckLanguage(name: String) =
+            PREFIX_RE.find(name)?.groupValues?.get(1)?.lowercase() ?: RULES.firstOrNull { it.second.containsMatchIn(name) }?.first ?: "other"
+
+        fun resolveDeckLanguage(did: DeckId, name: String, overrides: Map<DeckId, String> = emptyMap()) =
+            overrides[did]?.takeIf { it in CODES } ?: detectDeckLanguage(name)
+
+        fun parseLangOverrides(raw: String?) =
+            raw.orEmpty().split(';').mapNotNull { e ->
+                val p = e.split('=')
+                p.getOrNull(0)?.toLongOrNull()?.let { d -> p.getOrNull(1)?.takeIf { it in CODES }?.let { d to it } }
+            }.toMap(mutableMapOf())
+
+        fun encodeLangOverrides(map: Map<DeckId, String>) =
+            map.entries.filter { it.value in CODES }.joinToString(";") { "${it.key}=${it.value}" }
 
         fun groupTopLevelDecksIntoShelves(
             flat: List<DisplayDeckNode>,
             perShelf: Int = DEFAULT_BOOKS_PER_SHELF,
+            overrides: Map<DeckId, String> = emptyMap(),
         ): List<ShelfRow> {
-            val top = flat.filter { it.depth == 0 }
-            val rows = top.chunked(perShelf.coerceAtLeast(1))
-            return rows.mapIndexed { i, l -> ShelfRow(i, l, i == rows.lastIndex) }
+            val byLang = flat.filter { it.depth == 0 }.groupBy { resolveDeckLanguage(it.did, it.lastDeckNameComponent, overrides) }
+            val step = perShelf.coerceAtLeast(1)
+            val rows = mutableListOf<ShelfRow>()
+            for ((code, label) in LANG_ORDER) {
+                val list = byLang[code] ?: continue
+                list.chunked(step).forEachIndexed { j, chunk ->
+                    rows += ShelfRow(rows.size, chunk, false, if (j == 0) "$label · ${list.size} 本" else null)
+                }
+            }
+            return rows.mapIndexed { i, r -> if (i == rows.lastIndex) r.copy(isLast = true) else r }
         }
 
-        fun formatSemanticCounts(
-            newC: Int,
-            lrnC: Int,
-            revC: Int,
-            isNight: Boolean = false,
-        ): CharSequence {
+        fun formatSemanticCounts(newC: Int, lrnC: Int, revC: Int, isNight: Boolean = false): CharSequence {
             if (newC <= 0 && lrnC <= 0 && revC <= 0) {
                 return SpannableStringBuilder("已完成").apply {
                     setSpan(ForegroundColorSpan(COLOR_MUTED), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -219,12 +255,7 @@ class BookshelfAdapter(
             }
             val fmt = NumberFormat.getIntegerInstance()
             val sb = SpannableStringBuilder()
-
-            fun add(
-                label: String,
-                v: Int,
-                c: Int,
-            ) {
+            fun add(label: String, v: Int, c: Int) {
                 if (v <= 0) return
                 if (sb.isNotEmpty()) sb.append(" · ")
                 val s = sb.length
@@ -237,34 +268,16 @@ class BookshelfAdapter(
             return sb
         }
 
-        private fun sameBook(
-            a: DisplayDeckNode,
-            b: DisplayDeckNode,
-        ) = a == b && a.deckNode.node == b.deckNode.node
+        private fun sameBook(a: DisplayDeckNode, b: DisplayDeckNode) = a == b && a.deckNode.node == b.deckNode.node
 
-        private val SHELF_DIFF =
-            object : DiffUtil.ItemCallback<ShelfRow>() {
-                override fun areItemsTheSame(
-                    a: ShelfRow,
-                    b: ShelfRow,
-                ) = a.index == b.index
-
-                override fun areContentsTheSame(
-                    a: ShelfRow,
-                    b: ShelfRow,
-                ) = a.isLast == b.isLast && a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
-            }
-        private val BOOK_DIFF =
-            object : DiffUtil.ItemCallback<DisplayDeckNode>() {
-                override fun areItemsTheSame(
-                    a: DisplayDeckNode,
-                    b: DisplayDeckNode,
-                ) = a.did == b.did
-
-                override fun areContentsTheSame(
-                    a: DisplayDeckNode,
-                    b: DisplayDeckNode,
-                ) = sameBook(a, b)
-            }
+        private val SHELF_DIFF = object : DiffUtil.ItemCallback<ShelfRow>() {
+            override fun areItemsTheSame(a: ShelfRow, b: ShelfRow) = a.index == b.index
+            override fun areContentsTheSame(a: ShelfRow, b: ShelfRow) =
+                a.isLast == b.isLast && a.sectionTitle == b.sectionTitle && a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
+        }
+        private val BOOK_DIFF = object : DiffUtil.ItemCallback<DisplayDeckNode>() {
+            override fun areItemsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = a.did == b.did
+            override fun areContentsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = sameBook(a, b)
+        }
     }
 }
