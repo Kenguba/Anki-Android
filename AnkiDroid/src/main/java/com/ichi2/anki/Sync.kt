@@ -3,6 +3,17 @@
 
 package com.ichi2.anki
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
@@ -14,6 +25,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CollectionManager.withColExclusive
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.dialogs.SyncErrorDialog
 import com.ichi2.anki.observability.ChangeManager.notifySubscribersAllValuesChanged
@@ -31,6 +43,7 @@ import com.ichi2.anki.worker.SyncMediaWorker
 import com.ichi2.preferences.VersatileTextWithASwitchPreference
 import com.ichi2.utils.NetworkUtils
 import com.ichi2.utils.dismissSafely
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,7 +54,6 @@ import net.ankiweb.rsdroid.Backend
 import net.ankiweb.rsdroid.exceptions.BackendInterruptedException
 import net.ankiweb.rsdroid.exceptions.BackendSyncException
 import timber.log.Timber
-import kotlin.time.Duration.Companion.milliseconds
 
 object SyncPreferences {
     const val PREF_CURRENT_SYNC_URI = "currentSyncUri"
@@ -366,46 +378,188 @@ suspend fun monitorMediaSync(deckPicker: DeckPicker) {
 
     suspend fun showMessage(msg: () -> String) = withContext(Dispatchers.Main) { deckPicker.showSnackbar(msg(), Snackbar.LENGTH_SHORT) }
 
-    fun startPolling(dialog: AlertDialog) =
-        deckPicker.lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                while (true) {
-                    // this will throw if the sync exited with an error
-                    val resp = backend.mediaSyncStatus()
-                    if (!resp.active) {
-                        break
+    withContext(Dispatchers.Main) {
+        val d = deckPicker.resources.displayMetrics.density
+        fun dp(v: Int) = (v * d).toInt()
+        fun pill(fill: Int, stroke: Int = 0) =
+            GradientDrawable().apply {
+                cornerRadius = S.RD_FULL * d
+                setColor(fill)
+                if (stroke != 0) setStroke(dp(1).coerceAtLeast(1), stroke)
+            }
+
+        val root =
+            LinearLayout(deckPicker).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(20), dp(20), dp(20), dp(20))
+                background =
+                    GradientDrawable().apply {
+                        cornerRadius = S.RD_24 * d
+                        setColor(S.clBg(deckPicker))
                     }
-                    val text = resp.progress.run { "$added\n$removed\n$checked" }
-                    withContext(Dispatchers.Main) { dialog.setMessage(text) }
-                    delay(100.milliseconds)
+            }
+
+        val header =
+            LinearLayout(deckPicker).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        val iconBadge =
+            FrameLayout(deckPicker).apply {
+                background = pill(S.clPriSoft(deckPicker))
+                addView(
+                    ImageView(deckPicker).apply {
+                        setImageResource(R.drawable.ic_sync)
+                        setColorFilter(S.clPri(deckPicker))
+                    },
+                    FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER),
+                )
+            }
+        header.addView(iconBadge, LinearLayout.LayoutParams(dp(40), dp(40)))
+        header.addView(
+            TextView(deckPicker).apply {
+                text = with(deckPicker) { TR.sentenceCase.mediaSyncLog }
+                textSize = 18f
+                typeface = S.semiboldTypeface()
+                setTextColor(S.clTx(deckPicker))
+            },
+            LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
+        )
+        header.addView(
+            TextView(deckPicker).apply {
+                text = deckPicker.getString(CommonString.syncing_media)
+                textSize = S.FS_CAP
+                typeface = S.semiboldTypeface()
+                setTextColor(S.clPri(deckPicker))
+                background = pill(S.clPriSoft(deckPicker))
+                setPadding(dp(10), dp(4), dp(10), dp(4))
+            },
+        )
+        root.addView(header)
+
+        val rowsCard =
+            LinearLayout(deckPicker).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(6), dp(16), dp(6))
+                background =
+                    GradientDrawable().apply {
+                        cornerRadius = S.RD_16 * d
+                        setColor(S.clCard(deckPicker))
+                        setStroke(S.bd05Px(deckPicker), S.clLn(deckPicker))
+                    }
+            }
+        val rowPairs =
+            List(3) { idx ->
+                if (idx > 0) {
+                    rowsCard.addView(
+                        View(deckPicker).apply { setBackgroundColor(S.clLn(deckPicker)) },
+                        LinearLayout.LayoutParams(MATCH_PARENT, S.bd05Px(deckPicker)),
+                    )
                 }
-                showMessage { if (isAborted) TR.syncMediaAborted() else TR.syncMediaComplete() }
-            } catch (_: BackendInterruptedException) {
-                showMessage { TR.syncMediaAborted() }
-            } catch (_: CancellationException) {
-                // do nothing
-            } catch (_: Exception) {
-                showMessage { TR.syncMediaFailed() }
-            } finally {
-                dialog.dismissSafely()
+                val labelView =
+                    TextView(deckPicker).apply {
+                        textSize = 13f
+                        setTextColor(S.clTx2(deckPicker))
+                    }
+                val valueView =
+                    TextView(deckPicker).apply {
+                        textSize = 14f
+                        typeface = S.semiboldTypeface()
+                        setTextColor(S.clTx(deckPicker))
+                        fontFeatureSettings = S.FONT_FEATURE_TNUM
+                        gravity = Gravity.END
+                    }
+                val row =
+                    LinearLayout(deckPicker).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(0, dp(10), 0, dp(10))
+                        addView(labelView, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+                        addView(valueView, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
+                    }
+                rowsCard.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                labelView to valueView
+            }
+        root.addView(rowsCard, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(16) })
+
+        val actions =
+            LinearLayout(deckPicker).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+        lateinit var dialog: AlertDialog
+        val abortBtn =
+            TextView(deckPicker).apply {
+                text = TR.syncAbortButton()
+                textSize = 14f
+                typeface = S.semiboldTypeface()
+                setTextColor(S.clTx(deckPicker))
+                gravity = Gravity.CENTER
+                background = pill(S.clCard(deckPicker), S.clLn(deckPicker))
+                setOnClickListener {
+                    isAborted = true
+                    cancelMediaSync(backend)
+                    dialog.dismissSafely()
+                }
+            }
+        val continueBtn =
+            TextView(deckPicker).apply {
+                text = deckPicker.getString(CommonString.dialog_continue)
+                textSize = 14f
+                typeface = S.semiboldTypeface()
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = pill(S.clPri(deckPicker))
+                setOnClickListener {
+                    job?.cancel()
+                    dialog.dismissSafely()
+                }
+            }
+        actions.addView(abortBtn, LinearLayout.LayoutParams(0, dp(S.HT_44), 1f).apply { marginEnd = dp(10) })
+        actions.addView(continueBtn, LinearLayout.LayoutParams(0, dp(S.HT_44), 1f))
+        root.addView(actions, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(18) })
+
+        dialog =
+            AlertDialog
+                .Builder(deckPicker)
+                .setView(root)
+                .setOnCancelListener { job?.cancel() }
+                .show()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        fun bindRow(pair: Pair<TextView, TextView>, raw: String) {
+            val sep = raw.indexOfAny(charArrayOf('：', ':'))
+            if (sep > 0) {
+                pair.first.text = raw.substring(0, sep).trim()
+                pair.second.text = raw.substring(sep + 1).trim()
+            } else {
+                pair.first.text = raw
+                pair.second.text = ""
             }
         }
 
-    withContext(Dispatchers.Main) {
-        val dialog =
-            AlertDialog
-                .Builder(deckPicker)
-                .setTitle(with(deckPicker) { TR.sentenceCase.mediaSyncLog })
-                .setMessage("")
-                .setPositiveButton(CommonString.dialog_continue) { _, _ ->
-                    job?.cancel()
-                }.setNegativeButton(TR.syncAbortButton()) { _, _ ->
-                    isAborted = true
-                    cancelMediaSync(backend)
-                }.setOnCancelListener {
-                    job?.cancel()
-                }.show()
-        job = startPolling(dialog)
+        job =
+            deckPicker.lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    while (true) {
+                        val resp = backend.mediaSyncStatus()
+                        if (!resp.active) break
+                        val lines = listOf(resp.progress.added, resp.progress.removed, resp.progress.checked)
+                        withContext(Dispatchers.Main) {
+                            lines.forEachIndexed { i, line -> bindRow(rowPairs[i], line) }
+                        }
+                        delay(100.milliseconds)
+                    }
+                    showMessage { if (isAborted) TR.syncMediaAborted() else TR.syncMediaComplete() }
+                } catch (_: BackendInterruptedException) {
+                    showMessage { TR.syncMediaAborted() }
+                } catch (_: CancellationException) {
+                    // do nothing
+                } catch (_: Exception) {
+                    showMessage { TR.syncMediaFailed() }
+                } finally {
+                    dialog.dismissSafely()
+                }
+            }
     }
 }
 

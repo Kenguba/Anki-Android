@@ -8,12 +8,15 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.LinearLayout as LL
 import android.widget.TextView
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
@@ -33,15 +36,18 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
+import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.NoteEditorFragment.Companion.NoteEditorCaller
+import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.common.android.animationEnabled
 import com.ichi2.anki.common.destinations.BrowserDestination
 import com.ichi2.anki.common.destinations.DeferredNavigation
@@ -51,11 +57,10 @@ import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.grantedStoragePermissions
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.drawer.TouchZonePage
-import android.widget.LinearLayout as LL
-import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.preferences.TouchZoneSettingsFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DayTheme
@@ -64,8 +69,6 @@ import com.ichi2.anki.settings.enums.NightTheme
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.themes.Themes
 import timber.log.Timber
-import com.google.android.material.R as MaterialR
-import com.ichi2.anki.common.android.R as CommonR
 
 abstract class NavigationDrawerActivity(
     @LayoutRes contentLayoutId: Int? = null,
@@ -246,7 +249,20 @@ abstract class NavigationDrawerActivity(
     protected fun initNavigationDrawer(mainView: View = findViewById(android.R.id.content)) {
         // Create inherited navigation drawer layout here so that it can be used by parent class
         drawerLayout = mainView.findViewById(R.id.drawer_layout)
-        window.statusBarColor = getColor(CommonR.color.transparent)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes =
+                window.attributes.apply {
+                    layoutInDisplayCutoutMode =
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+        }
+        drawerLayout.fitsSystemWindows = false
+        (drawerLayout.parent as? View)?.let { if (it.paddingTop > 0) it.updatePadding(top = 0) }
         navigationDrawerContainer =
             drawerLayout.findViewById<View>(R.id.navdrawer_items_container).apply {
                 drawerLayout.bindDrawer(this, { Prefs.drawerMode }) { applyDrawerConfig(this) }
@@ -345,7 +361,6 @@ abstract class NavigationDrawerActivity(
 
     /** Edge to edge: extend drawer surface under system bars while keeping cards inside safe insets. */
     private fun setupDrawerInsets(container: View) {
-        if (fitsSystemWindows()) return
         val content = container.findViewById<View>(R.id.navdrawer_content)
         val cardMargin = resources.getDimensionPixelSize(R.dimen.nav_drawer_card_margin)
         ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->

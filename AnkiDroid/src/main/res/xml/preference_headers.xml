@@ -16,7 +16,7 @@
 
     <com.ichi2.anki.preferences.AccountHeaderPreference />
 
-    <!-- Group 1: Sync & Backups (Backup placed immediately after Sync) -->
+    <!-- Group 1: Sync -->
     <PreferenceCategory android:title="@string/pref_cat_sync">
         <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.SyncSettingsFragment"
@@ -26,33 +26,14 @@
             app:summaryEntries="@array/sync_summary_entries" />
 
         <com.ichi2.preferences.HeaderPreference
-            android:icon="@drawable/ic_backup_restore"
-            android:key="@string/pref_backup_limits_screen_key"
-            app:summaryEntries="@array/backup_limits_summary_entries"
-            tools:title="Backups" />
-
-        <com.ichi2.preferences.HeaderPreference
-            android:icon="@drawable/ic_export_file"
-            android:key="@string/pref_settings_io_screen_key"
-            android:summary="@string/sio_summary"
-            android:title="@string/sio_title" />
-
-        <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.profiles.SwitchProfilesFragment"
             android:icon="@drawable/ic_switch_profile"
             android:key="@string/pref_switch_profile_screen_key"
             android:title="@string/switch_profile" />
     </PreferenceCategory>
 
-    <!-- Group 2: Study & Reviewing -->
-    <PreferenceCategory android:title="@string/pref_cat_reviewing">
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.ReviewerOptionsFragment"
-            android:icon="@drawable/ic_cards_star"
-            android:key="@string/new_reviewer_options_key"
-            android:title="@string/pref_cat_reviewer"
-            app:summaryEntries="@array/study_screen_summary_entries" />
-
+    <!-- Group 2: Study -->
+    <PreferenceCategory android:title="@string/pref_group_study">
         <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.ReviewingSettingsFragment"
             android:icon="@drawable/ic_flashcard_black"
@@ -61,11 +42,27 @@
             app:summaryEntries="@array/reviewing_summary_entries" />
 
         <com.ichi2.preferences.HeaderPreference
+            android:fragment="com.ichi2.anki.preferences.ReviewerOptionsFragment"
+            android:icon="@drawable/ic_cards_star"
+            android:key="@string/new_reviewer_options_key"
+            android:title="@string/pref_cat_reviewer"
+            app:summaryEntries="@array/study_screen_summary_entries" />
+
+        <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.ControlsSettingsFragment"
             android:icon="@drawable/ic_touch"
             android:key="@string/pref_controls_screen_key"
             android:title="@string/pref_cat_controls"
             app:summaryEntries="@array/controls_summary_entries" />
+    </PreferenceCategory>
+
+    <!-- Group 3: Interface -->
+    <PreferenceCategory android:title="@string/pref_group_interface">
+        <com.ichi2.preferences.HeaderPreference
+            android:fragment="com.ichi2.anki.preferences.AppearanceSettingsFragment"
+            android:icon="@drawable/ic_color_lens_white_24dp"
+            android:key="@string/pref_appearance_screen_key"
+            app:summaryEntries="@array/appearance_summary_entries" />
 
         <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.NotificationsSettingsFragment"
@@ -80,22 +77,6 @@
             android:key="@string/pref_review_reminders_screen_key"
             android:title="@string/review_reminders_title"
             app:summaryEntries="@array/review_reminders_summary_entries" />
-    </PreferenceCategory>
-
-    <!-- Group 3: Appearance & General -->
-    <PreferenceCategory android:title="@string/pref_cat_general">
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.AppearanceSettingsFragment"
-            android:icon="@drawable/ic_color_lens_white_24dp"
-            android:key="@string/pref_appearance_screen_key"
-            app:summaryEntries="@array/appearance_summary_entries" />
-
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.GeneralSettingsFragment"
-            android:icon="@drawable/ic_settings_black"
-            android:key="@string/pref_general_screen_key"
-            android:title="@string/pref_cat_general"
-            app:summaryEntries="@array/general_summary_entries" />
 
         <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.AccessibilitySettingsFragment"
@@ -105,7 +86,29 @@
             app:summaryEntries="@array/accessibility_summary_entries" />
     </PreferenceCategory>
 
-    <!-- Group 4: Advanced & About -->
+    <!-- Group 4: General -->
+    <PreferenceCategory android:title="@string/pref_cat_general">
+        <com.ichi2.preferences.HeaderPreference
+            android:fragment="com.ichi2.anki.preferences.GeneralSettingsFragment"
+            android:icon="@drawable/ic_settings_black"
+            android:key="@string/pref_general_screen_key"
+            android:title="@string/pref_cat_general"
+            app:summaryEntries="@array/general_summary_entries" />
+
+        <com.ichi2.preferences.HeaderPreference
+            android:icon="@drawable/ic_backup_restore"
+            android:key="@string/pref_backup_limits_screen_key"
+            app:summaryEntries="@array/backup_limits_summary_entries"
+            tools:title="Backups" />
+
+        <com.ichi2.preferences.HeaderPreference
+            android:icon="@drawable/ic_export_file"
+            android:key="@string/pref_settings_io_screen_key"
+            android:summary="@string/sio_summary"
+            android:title="@string/sio_title" />
+    </PreferenceCategory>
+
+    <!-- Group 5: Advanced -->
     <PreferenceCategory android:title="@string/pref_cat_advanced">
         <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.AdvancedSettingsFragment"

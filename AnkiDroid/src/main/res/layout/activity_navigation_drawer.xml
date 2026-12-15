@@ -2,7 +2,6 @@
 <com.ichi2.anki.drawer.SpringDrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
     <include layout="@layout/include_navigation_drawer" />
 </com.ichi2.anki.drawer.SpringDrawerLayout>

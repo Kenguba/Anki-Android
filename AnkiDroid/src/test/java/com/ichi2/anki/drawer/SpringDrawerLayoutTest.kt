@@ -179,18 +179,30 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `zero touch zone truly disables closed edge swipe`() {
+    fun `zero touch zone falls back to minimal edge strip to prevent lockout`() {
         val (host, _, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
         host.touchZonePercent = 0
         val t0 = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 10f, 300f, 0)
-        val move = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        // Edge swipe just inside predictive back guard still opens drawer (anti-lockout)
+        val edgeDown = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 20f, 300f, 0)
+        val edgeMove = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        // Mid-screen swipe remains ignored when touchZonePercent is 0
+        val midDown = MotionEvent.obtain(t0 + 100, t0 + 100, MotionEvent.ACTION_DOWN, 200f, 300f, 0)
+        val midMove = MotionEvent.obtain(t0 + 100, t0 + 116, MotionEvent.ACTION_MOVE, 360f, 300f, 0)
         try {
-            host.onInterceptTouchEvent(down)
-            assertThat(host.onInterceptTouchEvent(move), equalTo(false))
+            host.onInterceptTouchEvent(edgeDown)
+            assertThat(host.onInterceptTouchEvent(edgeMove), equalTo(true))
         } finally {
-            down.recycle()
-            move.recycle()
+            edgeDown.recycle()
+            edgeMove.recycle()
+        }
+        host.closeDrawer(false)
+        try {
+            host.onInterceptTouchEvent(midDown)
+            assertThat(host.onInterceptTouchEvent(midMove), equalTo(false))
+        } finally {
+            midDown.recycle()
+            midMove.recycle()
         }
     }
 

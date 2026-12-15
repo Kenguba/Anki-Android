@@ -1447,7 +1447,6 @@ open class DeckPicker :
         menu.findItem(R.id.action_empty_cards)?.title = TR.sentenceCase.emptyCards
         menu.findItem(R.id.action_deck_rename)?.title = TR.sentenceCase.renameDeck
         menu.findItem(R.id.action_deck_delete)?.title = TR.sentenceCase.deleteDeck
-        menu.add(CommonString.drawer_open).setOnMenuItemClickListener { if (!isDrawerOpen) toggleDrawer(); true }
         menu.findItem(R.id.action_sync)?.let { si -> (MenuItemCompat.getActionProvider(si) as? SyncActionProvider)?.let { p -> val v = si.actionView ?: p.onCreateActionView(si).also { si.actionView = it }; si.isVisible = false; (v.parent as? android.view.ViewGroup)?.removeView(v); syncSlot.removeAllViews(); syncSlot.addView(v) } }
         setupMediaSyncMenuItem(menu)
         // redraw menu synchronously to avoid flicker

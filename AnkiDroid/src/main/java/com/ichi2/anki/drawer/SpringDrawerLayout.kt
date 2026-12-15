@@ -361,8 +361,13 @@ class SpringDrawerLayout : FrameLayout {
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun updateGestureExclusion() {
         val guard = TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX.toInt()
-        val zonePx = (width * touchZonePercent / 100f + 0.5f).toInt()
-        if (!swipeEnabled || touchZonePercent <= 0 || width <= 0 || height <= 0 || zonePx <= guard) {
+        val zonePx =
+            if (touchZonePercent <= 0) {
+                guard + (24f * resources.displayMetrics.density).toInt()
+            } else {
+                (width * touchZonePercent / 100f + 0.5f).toInt()
+            }
+        if (!swipeEnabled || width <= 0 || height <= 0 || zonePx <= guard) {
             systemGestureExclusionRects = emptyList()
             return
         }
@@ -429,8 +434,12 @@ class SpringDrawerLayout : FrameLayout {
             val onDrawer = if (rtl) e.x >= width - visW else e.x <= visW
             return onDrawer && e.x > max(guard, gestureLeft.toFloat()) && e.x < width - max(guard, gestureRight.toFloat())
         }
-        if (touchZonePercent <= 0) return false
-        val zone = if (fullScreenSwipe) width.toFloat() else width * touchZonePercent / 100f
+        val zone =
+            when {
+                touchZonePercent <= 0 -> guard + 24f * resources.displayMetrics.density
+                fullScreenSwipe -> width.toFloat()
+                else -> width * touchZonePercent / 100f
+            }
         return if (rtl) e.x <= width - guard && e.x >= width - zone else e.x >= guard && e.x <= zone
     }
 

@@ -3,7 +3,15 @@
 package com.ichi2.preferences
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.TypedArray
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
 import android.widget.TextView
@@ -11,8 +19,10 @@ import androidx.core.content.res.getIntOrThrow
 import androidx.core.content.withStyledAttributes
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
+import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import com.ichi2.anki.R
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.utils.getFormattedStringOrPlurals
 
 /**
@@ -115,10 +125,33 @@ class SliderPreference(
         super.onBindViewHolder(holder)
 
         val slider = holder.findViewById(R.id.slider) as Slider
+        val density = context.resources.displayMetrics.density
+        val primaryColor = S.clPri(context)
         slider.valueFrom = valueFrom.toFloat()
         slider.valueTo = valueTo.toFloat()
         slider.stepSize = stepSize
+        slider.clearOnChangeListeners()
         slider.value = value.toFloat()
+        slider.trackHeight = (16f * density).toInt()
+        slider.trackActiveTintList =
+            ColorStateList(
+                arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+                intArrayOf(S.clCard2(context), primaryColor),
+            )
+        slider.trackInactiveTintList = ColorStateList.valueOf(S.clCard2(context))
+        slider.thumbTrackGapSize = 0
+        slider.tickActiveRadius = 0
+        slider.tickInactiveRadius = 0
+        slider.labelBehavior = LabelFormatter.LABEL_GONE
+
+        val thumb =
+            (slider.getTag(R.id.value_display) as? CircularValueThumbDrawable)
+                ?.apply { updateTheme(primaryColor) }
+                ?: CircularValueThumbDrawable(density, primaryColor).also {
+                    slider.setTag(R.id.value_display, it)
+                    slider.setCustomThumbDrawable(it)
+                }
+        thumb.label = value.toString()
 
         // set the listener once: avoid any method-level closures
         slider.setOnSliderTouchListenerOnce(onTouchListener)
@@ -131,10 +164,24 @@ class SliderPreference(
 
         val displayValueTextView = holder.findViewById(R.id.value_display) as TextView
         if (displayValue) {
+            displayValueTextView.visibility = View.VISIBLE
             displayValueTextView.text = displayFormat?.let { String.format(it, value) }
                 ?: value.toString()
         } else {
             displayValueTextView.visibility = View.GONE
+        }
+
+        slider.addOnChangeListener { s, newValue, _ ->
+            val intVal = newValue.toInt()
+            thumb.label = intVal.toString()
+            s.invalidate()
+            summaryFormatResource?.let {
+                summaryView.text = context.getFormattedStringOrPlurals(it, intVal)
+            }
+            if (displayValue) {
+                displayValueTextView.text = displayFormat?.let { String.format(it, intVal) }
+                    ?: intVal.toString()
+            }
         }
     }
 
@@ -150,6 +197,64 @@ class SliderPreference(
             onPreferenceChangeListener(newValue)
             true
         }
+    }
+
+
+    private class CircularValueThumbDrawable(
+        private val density: Float,
+        private var primaryColor: Int,
+    ) : Drawable() {
+        var label: String = ""
+        private val paint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+            }
+
+        fun updateTheme(color: Int) {
+            primaryColor = color
+        }
+
+        override fun getIntrinsicWidth(): Int = (24f * density).toInt()
+
+        override fun getIntrinsicHeight(): Int = (24f * density).toInt()
+
+        override fun draw(canvas: Canvas) {
+            val b = bounds
+            val cx = b.exactCenterX()
+            val cy = b.exactCenterY()
+            val r = 12f * density
+            val a = paint.alpha
+            paint.style = Paint.Style.FILL
+            paint.color = Color.WHITE
+            paint.alpha = a
+            canvas.drawCircle(cx, cy, r, paint)
+            paint.color = primaryColor
+            paint.alpha = a
+            canvas.drawCircle(cx, cy, r - 2f * density, paint)
+            paint.color = Color.WHITE
+            paint.alpha = a
+            paint.textSize = (if (label.length <= 2) 11f else if (label.length == 3) 10f else 8.5f) * density
+            canvas.drawText(label, cx, cy - (paint.ascent() + paint.descent()) / 2f, paint)
+        }
+
+        override fun setAlpha(alpha: Int) {
+            paint.alpha = alpha
+        }
+
+        override fun setColorFilter(colorFilter: ColorFilter?) {
+            paint.colorFilter = colorFilter
+        }
+
+        override fun getConstantState(): ConstantState =
+            object : ConstantState() {
+                override fun newDrawable(): Drawable = this@CircularValueThumbDrawable
+
+                override fun getChangingConfigurations(): Int = 0
+            }
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
     companion object {

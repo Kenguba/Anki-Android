@@ -108,6 +108,6 @@
     <string name="sort_pill_a11y_descending" comment="SortPill accessibility: descending half">降序</string>
     <string name="sort_pill_a11y_selected" comment="SortPill accessibility: state announcement when this half is the active sort direction">已选中</string>
     <string name="card_browser_order_section_unavailable" comment="Header: browser columns that cannot be sorted (e.g. Question)">不可用</string>
-    <string name="card_browser_order_subtitle_use_sort_field" comment="Fix for when the \'Question/Answer\' column is not sortable.">无法排序卡片内容。使用排序字段</string>
+    <string name="card_browser_order_subtitle_use_sort_field" comment="Fix for when the \'Question/Answer\' column is not sortable.">无法排序卡片内容；使用排序字段</string>
     <string name="card_browser_order_subtitle_cards_mode_only" comment="Fix for trying to sort on FSRS columns in Notes mode">仅在卡片模式下可用</string>
 </resources>

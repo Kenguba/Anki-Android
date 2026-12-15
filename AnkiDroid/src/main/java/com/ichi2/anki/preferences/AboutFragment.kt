@@ -25,8 +25,6 @@ import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
-import com.ichi2.anki.common.destinations.ChangelogDestination
-import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.databinding.FragmentAboutBinding
 import com.ichi2.anki.launchCatchingTask
@@ -90,6 +88,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             @StringRes titleRes: Int,
             desc: String,
             links: List<Pair<String, Int>>,
+            singleLine: Boolean = false,
         ) {
             addDivider()
             val sec = LinearLayout(c).apply {
@@ -101,7 +100,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                 TextView(c).apply { text = desc; textSize = 13f; setTextColor(tx2) },
                 Lp(-1, -2).apply { topMargin = (S.SP_4 * d).toInt() },
             )
-            val cg = ChipGroup(c).apply { chipSpacingHorizontal = (S.SP_8 * d).toInt(); chipSpacingVertical = 0 }
+            val cg = ChipGroup(c).apply { isSingleLine = singleLine; chipSpacingHorizontal = (S.SP_8 * d).toInt(); chipSpacingVertical = 0 }
             val priSoft = ColorStateList.valueOf(S.clPriSoft(c))
             val onPri = S.clOnPriContainer(c)
             val sw = S.widgetStrokeWidthPx(c).toFloat()
@@ -143,9 +142,9 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             listOf(
                 "GPL-3.0" to R.string.licence_wiki,
                 "AGPL-3.0" to R.string.link_agpl_wiki,
-                "GitHub" to R.string.link_source,
                 getString(CommonString.license) to R.string.dependency_license_wiki,
             ),
+            singleLine = true,
         )
         if (BuildConfig.SHOW_DONATE_LINKS) {
             binding.infoCardBody.addSection(
@@ -179,7 +178,6 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         binding.actionsCardBody.addActionRow(getString(CommonString.info_rate)) {
             IntentUtil.tryOpenIntent(requireActivity(), AnkiDroidApp.getMarketIntent(c))
         }
-        binding.actionsCardBody.addActionRow(getString(CommonString.open_changelog)) { navigate(ChangelogDestination) }
         binding.actionsCardBody.addActionRow(TR.sentenceCase.copyDebugInfo) { copyDebugInfo() }
     }
 

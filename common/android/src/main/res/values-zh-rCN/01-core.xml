@@ -92,15 +92,15 @@
     <string name="search_deck" comment="Deck search for selecting it">牌组搜索</string>
     <string name="empty_deck">此牌组为空</string>
     <string name="invalid_deck_name">无效的牌组名称</string>
-    <string name="studyoptions_congrats_finished">恭喜！你已经完成了今天的学习任务。</string>
+    <string name="studyoptions_congrats_finished">恭喜！你已经完成了今天的学习任务</string>
     <string name="studyoptions_congrats_next_due_in" comment="The param will be replaced with \'The next card will be ready in X time\'">牌组目前已完成！%s</string>
-    <string name="studyoptions_no_cards_due">没有卡片待复习。</string>
+    <string name="studyoptions_no_cards_due">没有卡片待复习</string>
     <string name="sd_card_not_mounted">未连接储存设备</string>
     <string name="button_sync" comment="Text of the sync button" maxLength="28">同步</string>
     <string name="cancel_sync_confirm" tools:ignore="UnusedResources">你想要取消同步吗？</string>
     <string name="continue_sync" tools:ignore="UnusedResources">继续同步</string>
     <string name="sync_cancelled" tools:ignore="UnusedResources">同步已取消</string>
-    <string name="sync_cancel_message" tools:ignore="UnusedResources">正在取消&#8230;\n这可能需要一点时间。</string>
+    <string name="sync_cancel_message" tools:ignore="UnusedResources">正在取消&#8230;\n这可能需要一点时间</string>
     <string name="syncing_media">同步媒体中</string>
     <string name="export_deck" maxLength="28">导出牌组</string>
     <string name="export_collection">导出集合</string>
@@ -111,14 +111,14 @@
     <string name="card_template_editor_select_field">选择字段</string>
     <string name="card_template_editor_cant_delete">至少需要保留一个卡片类型</string>
     <plurals name="card_template_editor_confirm_add">
-        <item quantity="other">这将创建 %1$d 张卡片。是否继续？</item>
+        <item quantity="other">这将创建 %1$d 张卡片；是否继续？</item>
     </plurals>
     <plurals name="card_template_editor_confirm_delete">
         <item quantity="other">确定删除“%2$s”卡片模板和它包含的 %1$d 张卡片吗？</item>
     </plurals>
     <string name="card_template_editor_save_error">无法保存卡片模板更改：%s</string>
     <string name="card_template_editor_changes_saved">已保存更改</string>
-    <string name="template_for_current_card_deleted">当前卡片的模板已被删除。</string>
+    <string name="template_for_current_card_deleted">当前卡片的模板已被删除</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">读取并写入 AnkiDroid 数据库</string>
     <string name="read_write_permission_description">创建或访问现有的笔记、卡片、笔记模板和牌组</string>
@@ -126,7 +126,7 @@
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">卡片浏览器</string>
     <string name="context_menu_anki_card_label">Anki 卡片</string>
     <!-- Sync conflict -->
-    <string name="sync_conflict_message_new">集合无法合并。\n您想要保留哪个集合？</string>
+    <string name="sync_conflict_message_new">集合无法合并\n您想要保留哪个集合？</string>
     <string name="sync_conflict_keep_local_new" comment="Select AnkiDroid files to keep while syncing">AnkiDroid</string>
     <string name="sync_conflict_keep_remote_new" comment="Select AnkiWeb files to keep while syncing">AnkiWeb</string>
     <string name="sync_conflict_remote_confirm_new">用来自 AnkiWeb 的集合替换 AnkiDroid 上的集合吗？</string>
@@ -136,8 +136,8 @@
     <!-- Generic errors -->
     <string name="error__etc__cannot_write_to_or_create_file">无法写入或创建文件 %s</string>
     <string name="directory_inaccessible_after_uninstall" comment="Dialog title if AnkiDroid can\'t access the collection once the app is installed">无法访问集合</string>
-    <string name="directory_inaccessible_after_uninstall_summary" comment="the parameter is the path to the AnkiDroid folder. Typically /storage/emulated/0/AnkiDroid">由于 Play Store 政策更改，卸载 AnkiDroid 后我们无法访问您的集合\n\n您的数据是安全的，可以恢复。数据位于\n%s\n\n选择下方的一个选项进行恢复：</string>
-    <string name="directory_revoked_after_inactivity" comment="the first parameter is WRITE_EXTERNAL_STORAGE the second parameter is the path to the AnkiDroid folder. Typically /storage/emulated/0/AnkiDroid">由于长期未使用应用，系统撤销了 AnkiDroid 的 %1$s 权限。\n\n您的数据是安全的，可以恢复。 数据位于\n%2$s\n\n选择下方的一个选项来进行恢复：</string>
+    <string name="directory_inaccessible_after_uninstall_summary" comment="the parameter is the path to the AnkiDroid folder. Typically /storage/emulated/0/AnkiDroid">由于 Play Store 政策更改，卸载 AnkiDroid 后我们无法访问您的集合\n\n您的数据是安全的，可以恢复；数据位于\n%s\n\n选择下方的一个选项进行恢复：</string>
+    <string name="directory_revoked_after_inactivity" comment="the first parameter is WRITE_EXTERNAL_STORAGE the second parameter is the path to the AnkiDroid folder. Typically /storage/emulated/0/AnkiDroid">由于长期未使用应用，系统撤销了 AnkiDroid 的 %1$s 权限\n\n您的数据是安全的，可以恢复；数据位于\n%2$s\n\n选择下方的一个选项来进行恢复：</string>
     <string name="restore_data_from_ankiweb">从 AnkiWeb 还原（推荐）</string>
     <string name="install_non_play_store_ankidroid_recommended">恢复对文件夹的访问权限（推荐）</string>
     <string name="install_non_play_store_ankidroid">恢复对文件夹的访问权限（高级）</string>

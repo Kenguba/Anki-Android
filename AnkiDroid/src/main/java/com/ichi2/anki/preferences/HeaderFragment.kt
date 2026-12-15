@@ -135,8 +135,10 @@ class HeaderFragment : SettingsFragment() {
                 setHistoryEnabled(true)
                 setFragmentContainerViewId(android.R.id.list_container)
 
+                val studyGroup = activity.getString(CommonString.pref_group_study)
+                val uiGroup = activity.getString(CommonString.pref_group_interface)
                 index(R.xml.preferences_general)
-                index(R.xml.preferences_reviewing)
+                index(R.xml.preferences_reviewing).addBreadcrumb(studyGroup)
                 index(R.xml.preferences_sync)
                 index(R.xml.preferences_custom_sync_server)
                     .addBreadcrumb(CommonString.pref_cat_sync)
@@ -147,23 +149,27 @@ class HeaderFragment : SettingsFragment() {
                         .withTitle(activity.getString(CommonString.review_reminders_title))
                         .withResId(R.xml.preferences_review_reminders)
                         .withSummary(activity.getString(CommonString.notification_pref))
+                        .addBreadcrumb(uiGroup)
                 } else {
-                    index(R.xml.preferences_notifications)
+                    index(R.xml.preferences_notifications).addBreadcrumb(uiGroup)
                 }
 
-                index(R.xml.preferences_appearance)
+                index(R.xml.preferences_appearance).addBreadcrumb(uiGroup)
                 if (!Prefs.isNewStudyScreenEnabled) {
                     index(R.xml.preferences_custom_buttons)
+                        .addBreadcrumb(uiGroup)
                         .addBreadcrumb(TR.preferencesAppearance())
                 }
-                index(R.xml.preferences_controls)
+                index(R.xml.preferences_controls).addBreadcrumb(studyGroup)
                 index(R.xml.preferences_reviewer_controls)
+                    .addBreadcrumb(studyGroup)
                     .addBreadcrumb(activity.getString(CommonString.pref_cat_controls))
                     .addBreadcrumb(activity.getString(CommonString.pref_controls_reviews_tab))
                 index(R.xml.preferences_previewer_controls)
+                    .addBreadcrumb(studyGroup)
                     .addBreadcrumb(activity.getString(CommonString.pref_cat_controls))
                     .addBreadcrumb(activity.getString(CommonString.pref_controls_previews_tab))
-                index(R.xml.preferences_accessibility)
+                index(R.xml.preferences_accessibility).addBreadcrumb(uiGroup)
                 indexItem()
                     .withKey(activity.getString(R.string.pref_backup_limits_screen_key))
                     .withTitle(TR.preferencesBackups())

@@ -30,7 +30,7 @@
     <string name="menu_get_shared_decks">获取共享牌组</string>
     <string name="connection_error_message">网络错误</string>
     <string name="not_logged_in_title">登录到AnkiWeb</string>
-    <string name="login_create_account_message">您必须登录到第三方账户以使用云同步服务。您可以在下一步创建一个账户。</string>
+    <string name="login_create_account_message">您必须登录到第三方账户以使用云同步服务；您可以在下一步创建一个账户</string>
     <!-- MyAccount.kt -->
     <string name="username">电子邮件地址</string>
     <string name="password">密码</string>
@@ -45,14 +45,14 @@
     <string name="sync_title">同步</string>
     <string name="sync_log_uploading_message">从本地完全同步</string>
     <string name="sync_database_acknowledge">集合同步完成</string>
-    <string name="col_synced_media_in_background">集合已同步。正在后台同步媒体文件。</string>
-    <string name="sync_corrupt_database">您的数据库已损坏。请修复后再尝试同步。\n\n查阅%s关于修复数据库的信息。</string>
+    <string name="col_synced_media_in_background">集合已同步；正在后台同步媒体文件</string>
+    <string name="sync_corrupt_database">您的数据库已损坏；请修复后再尝试同步\n\n查阅%s关于修复数据库的信息</string>
     <!-- Please run ‘Check database’ before syncing -->
     <string name="sync_sanity_local">本地</string>
     <string name="sync_sanity_remote">远程</string>
     <string name="one_way_sync_title" maxLength="41">单向同步</string>
     <string name="one_way_sync_confirmation">请求进行一次同步</string>
-    <string name="full_sync_confirmation">所做的修改要求在下次同步集合时完整上传数据库。若其他设备存在尚未同步至此的复习记录或其他更改，那些数据将会丢失。是否继续？</string>
+    <string name="full_sync_confirmation">所做的修改要求在下次同步集合时完整上传数据库；若其他设备存在尚未同步至此的复习记录或其他更改，那些数据将会丢失；是否继续？</string>
     <!-- Deck Picker Sync Icon -->
     <string name="sync_menu_title_one_way_sync">同步 (单向)</string>
     <string name="sync_menu_title_no_account">同步（登录）</string>

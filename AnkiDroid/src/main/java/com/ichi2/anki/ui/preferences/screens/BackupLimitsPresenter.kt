@@ -3,6 +3,7 @@
 package com.ichi2.anki.ui.preferences.screens
 
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -181,12 +182,12 @@ class BackupLimitsPresenter(private val host: Fragment) {
                 setPadding(pd, dp(S.SP_8), dp(S.SP_8), dp(S.SP_8))
                 setOnClickListener { snack(viewModel.flowOfState.value) }
             }
-            r.addView(tv(host.getString(spec.title), S.FS_16), Lp(0, -2, 1f).apply { marginEnd = dp(S.SP_8) })
+            r.addView(tv(host.getString(spec.title), S.FS_16).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, Lp(0, -2, 1f).apply { marginEnd = dp(S.SP_8) })
             val minus = iconBtn(CommonR.drawable.ic_remove, tx, "-")
-            val valueTv = tv("—", S.FS_16).apply { fontFeatureSettings = S.FONT_FEATURE_TNUM; gravity = Gravity.CENTER; minWidth = dp(40) }
+            val valueTv = tv("—", S.FS_16).apply { fontFeatureSettings = S.FONT_FEATURE_TNUM; gravity = Gravity.CENTER }
             val plus = iconBtn(CommonR.drawable.ic_add, tx, "+")
             r.addView(minus, Lp(tp, tp))
-            r.addView(valueTv, Lp(-2, -2))
+            r.addView(valueTv, Lp(dp(56), -2))
             r.addView(plus, Lp(tp, tp))
             card.addView(r, mw())
 
