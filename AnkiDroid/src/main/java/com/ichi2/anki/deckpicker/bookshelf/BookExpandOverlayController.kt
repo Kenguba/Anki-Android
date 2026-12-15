@@ -206,7 +206,6 @@ class BookExpandOverlayController(
             v.pivotX = cL.toFloat()
             v.pivotY = cT.toFloat()
         }
-        setHwLayers(View.LAYER_TYPE_HARDWARE)
 
         fun apply(v: View, f: FrameState, a: Float) {
             v.isVisible = true; v.alpha = a; v.scaleX = f.scale; v.scaleY = f.scale
@@ -233,13 +232,10 @@ class BookExpandOverlayController(
                 addListener(
                     object : AnimatorListenerAdapter() {
                         override fun onAnimationEnd(a: Animator) {
-                            setHwLayers(View.LAYER_TYPE_NONE)
                             if (gen != token) return
                             animator = null
                             if (opening) resetLayers(1f) else closeNow()
                         }
-
-                        override fun onAnimationCancel(a: Animator) = setHwLayers(View.LAYER_TYPE_NONE)
                     },
                 )
                 start()
@@ -255,15 +251,7 @@ class BookExpandOverlayController(
             content.animate().cancel()
             content.alpha = 1f
             content.translationX = 0f
-            setHwLayers(View.LAYER_TYPE_NONE)
         }
-    }
-
-    private fun setHwLayers(type: Int) {
-        if (!ready) return
-        shell.setLayerType(type, null)
-        mask.setLayerType(type, null)
-        if (!fullPage || type == View.LAYER_TYPE_NONE) shadowLayer.setLayerType(type, null)
     }
 
     private fun resetLayers(alpha: Float) {
@@ -453,8 +441,8 @@ class BookExpandOverlayController(
     private fun dp(v: Int) = (v * d + 0.5f).toInt()
 
     companion object {
-        const val CARD_COVER_W_DP = 116
-        const val CARD_COVER_H_DP = 165
+        const val CARD_COVER_W_DP = 104
+        const val CARD_COVER_H_DP = 148
         const val OPEN_DURATION_MS = 340L
         const val CLOSE_DURATION_MS = 280L
         const val TOC_TRANSITION_MS = 200L
