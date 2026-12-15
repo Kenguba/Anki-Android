@@ -49,6 +49,8 @@ class BookshelfAdapter(
     private var tapRunnable: Runnable? = null
     private var lastDecks: List<DisplayDeckNode> = emptyList()
     private val overrides = mutableMapOf<DeckId, String>()
+    private var pal = emptyMap<DeckId, Int>()
+    fun paletteIndexFor(did: DeckId) = pal[did]
 
     fun loadOverrides(prefs: SharedPreferences) {
         overrides.clear()
@@ -71,6 +73,7 @@ class BookshelfAdapter(
 
     fun submitDecks(flatDecks: List<DisplayDeckNode>, perShelf: Int = DEFAULT_BOOKS_PER_SHELF) {
         lastDecks = flatDecks
+        pal = BookCoverDrawable.assignPaletteIndices(flatDecks.filter { it.depth == 0 }.map { it.did to it.lastDeckNameComponent })
         submitList(groupTopLevelDecksIntoShelves(flatDecks, perShelf, overrides))
     }
 
@@ -149,11 +152,8 @@ class BookshelfAdapter(
             val name = node.lastDeckNameComponent
             val sub = node.deckNode.children.size
             val badge = if (sub > 0) "$sub 册" else ""
-            val key = "${node.did}|$name|$badge|$isNight"
-            if (boundKey != key) {
-                boundKey = key
-                cover.background = BookCoverDrawable(ctx, node.did, name, badge, isNight)
-            }
+            val pi = pal[node.did]; val key = "${node.did}|$name|$badge|$isNight|$pi"
+            if (boundKey != key) { boundKey = key; cover.background = BookCoverDrawable(ctx, node.did, name, badge, isNight, pi) }
             title.text = name
             title.setTextColor(S.clTx(ctx))
             counts.fontFeatureSettings = S.FONT_FEATURE_TNUM

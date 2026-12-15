@@ -20,7 +20,6 @@ import android.text.TextPaint
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import com.ichi2.anki.libanki.DeckId
-import kotlin.math.abs
 
 /** Programmatic Book 003 ("柔圆精装") cover renderer with 6 MB offscreen [LruCache]. */
 class BookCoverDrawable(
@@ -29,10 +28,11 @@ class BookCoverDrawable(
     private val title: String,
     private val badge: String,
     private val isNight: Boolean,
+    paletteIndex: Int? = null,
 ) : Drawable() {
     private val d = ctx.resources.displayMetrics.density
-    private val sd = ctx.resources.displayMetrics.density * ctx.resources.configuration.fontScale
-    private val pal = paletteFor(deckId, title)
+    private val sd = d * ctx.resources.configuration.fontScale
+    private val pal = paletteFor(deckId, title, paletteIndex)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clipPath = Path()
     private val rect = RectF()
@@ -47,7 +47,7 @@ class BookCoverDrawable(
         if (bounds.width() <= 0 || bounds.height() <= 0) return
         val bw = (BASE_W_DP * d + 0.5f).toInt().coerceAtLeast(1)
         val bh = (BASE_H_DP * d + 0.5f).toInt().coerceAtLeast(1)
-        val key = "$deckId|$title|$badge|$isNight"
+        val key = "$deckId|$title|$badge|$isNight|${pal.first}"
         val bmp =
             bitmapCache.get(key)?.takeIf { !it.isRecycled }
                 ?: createBitmap(bw, bh).also {
@@ -179,12 +179,11 @@ class BookCoverDrawable(
                 ): Int = value.allocationByteCount
             }
 
-        fun paletteFor(
-            deckId: DeckId,
-            name: String,
-        ): Pair<Int, Int> {
-            val h = if (deckId != 0L) deckId.hashCode() else name.hashCode()
-            return PALETTE[abs(h) % PALETTE.size]
+        fun paletteFor(deckId: DeckId, name: String, paletteIndex: Int? = null) =
+            PALETTE[Math.floorMod(paletteIndex ?: if (deckId != 0L) deckId.hashCode() else name.hashCode(), PALETTE.size)]
+        fun assignPaletteIndices(decks: List<Pair<DeckId, String>>): Map<DeckId, Int> {
+            val u = HashSet<Int>()
+            return decks.associate { (d, n) -> var i = Math.floorMod(if (d != 0L) d.hashCode() else n.hashCode(), PALETTE.size); while (u.size < PALETTE.size && !u.add(i)) i = (i + 1) % PALETTE.size; d to i }
         }
 
         fun accentColorFor(

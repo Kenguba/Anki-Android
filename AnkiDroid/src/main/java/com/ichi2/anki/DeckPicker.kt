@@ -29,6 +29,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup.MarginLayoutParams
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
@@ -317,6 +318,7 @@ open class DeckPicker :
     private lateinit var decksLayoutManager: LinearLayoutManager
     private lateinit var shelfAdapter: BookshelfAdapter
     private lateinit var bookOverlay: BookExpandOverlayController
+    private lateinit var shelfSub: TextView
     private var viewMode = DeckPickerViewMode.SHELF
     private val overlayBackCallback =
         object : OnBackPressedCallback(false) {
@@ -593,7 +595,7 @@ open class DeckPicker :
         }
         setupBottomNavigation()
         setupEdgeToEdge()
-        title = resources.getString(R.string.app_name)
+        title = ""
 
         deckPickerBinding.deckPickerContent.visibility = View.GONE
         deckPickerBinding.noDecksPlaceholder.visibility = View.GONE
@@ -761,23 +763,21 @@ open class DeckPicker :
             { onDeckClick(it, DeckSelectionType.DEFAULT) },
         ).apply { loadOverrides(sharedPrefs()) }
         bookOverlay = BookExpandOverlayController(
-            android.widget.FrameLayout(this).apply { elevation = 16f * resources.displayMetrics.density }.also { findViewById<android.view.ViewGroup>(R.id.root_layout).addView(it, -1, -1) },
-            night,
-            { !animationDisabled() },
-            { onDeckClick(it, DeckSelectionType.DEFAULT) },
-            { viewModel.requestContextMenu(it) },
-            { overlayBackCallback.isEnabled = it },
+            b.bookExpandOverlayHost, night, { !animationDisabled() },
+            { onDeckClick(it, DeckSelectionType.DEFAULT) }, { viewModel.requestContextMenu(it) }, { overlayBackCallback.isEnabled = it },
             { did, n -> shelfAdapter.showLangDialog(did, n, sharedPrefs()) { bookOverlay.refresh(dueTree) } },
-            { did, n -> shelfAdapter.langLabelFor(did, n) },
+            { did, n -> shelfAdapter.langLabelFor(did, n) }, { shelfAdapter.paletteIndexFor(it) },
         )
-        b.bookshelfRecyclerView.apply {
-            layoutManager = LinearLayoutManager(this@DeckPicker)
-            adapter = shelfAdapter
-            setHasFixedSize(true)
-        }
-        val pillColor = ShareStyleTokens.clCard2(this)
-        val textColor = ShareStyleTokens.clTx(this)
-        val mutedColor = ShareStyleTokens.clTx2(this)
+        b.bookshelfRecyclerView.apply { layoutManager = LinearLayoutManager(this@DeckPicker); adapter = shelfAdapter; setHasFixedSize(true) }
+        val pillColor = if (night) ShareStyleTokens.clCard2(this) else 0xFFF1F5F9.toInt(); val textColor = ShareStyleTokens.clTx(this); val mutedColor = ShareStyleTokens.clTx2(this)
+        val px = (16 * resources.displayMetrics.density).toInt()
+        if (!night) { b.deckpickerView.setBackgroundColor(-1); binding.toolbarContainer.setBackgroundColor(-1) }
+        val tb = findViewById<Toolbar>(R.id.toolbar).apply { title = ""; overflowIcon = null }
+        val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }; tb.setOnLongClickListener(more)
+        fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, 1); setPadding(px, 0, px, 0) }
+        b.deckpickerView.addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, 0)
+        shelfSub = hdr("", 13f, mutedColor).apply { fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
+        findViewById<LinearLayout>(R.id.navdrawer_content)?.addView(hdr("⋯ 更多操作", 14f, textColor).apply { setPadding(px, px, px, px); setOnClickListener { toggleDrawer(); tb.post { more(tb) } } })
         b.bookshelfSearchInput.apply {
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
@@ -1053,11 +1053,7 @@ open class DeckPicker :
                 return
             }
 
-            supportActionBar?.apply {
-                subtitle = if (dueCount == 0) null else resources.getQuantityString(CommonPlurals.widget_cards_due, dueCount, dueCount)
-                val toolbar = findViewById<Toolbar>(R.id.toolbar)
-                TooltipCompat.setTooltipText(toolbar, toolbar.subtitle)
-            }
+            supportActionBar?.subtitle = null
         }
 
         fun onStudyOptionsVisibilityChanged(collectionHasNoCards: Boolean) {
@@ -1094,6 +1090,8 @@ open class DeckPicker :
         fun onDeckListChanged(deckList: FlattenedDeckList) {
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
             shelfAdapter.submitDecks(deckList.data)
+            val top = deckList.data.filter { it.depth == 0 }
+            shelfSub.text = "${top.size} 本书 · 今日待复习 %,d 张".format(top.sumOf { it.newCount + it.lrnCount + it.revCount })
             bookOverlay.refresh(dueTree)
             deckListAdapter.submit(
                 data = deckList.data,
@@ -1469,7 +1467,7 @@ open class DeckPicker :
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean =
-        super.onPrepareOptionsMenu(menu).also { MyTopAppBarView.tintMenuIcons(menu, this) }
+        super.onPrepareOptionsMenu(menu).also { MyTopAppBarView.tintMenuIcons(menu, this); findViewById<Toolbar>(R.id.toolbar)?.overflowIcon = null }
 
     fun setupMediaSyncMenuItem(menu: Menu) {
         // shouldn't be necessary, but `invalidateOptionsMenu()` is called way more than necessary
@@ -1592,9 +1590,7 @@ open class DeckPicker :
     }
 
     private fun updateSearchVisibilityFromState(menu: Menu) {
-        viewModel.optionsMenuState?.run {
-            menu.findItem(R.id.deck_picker_action_filter)?.isVisible = searchIcon
-        }
+        menu.findItem(R.id.deck_picker_action_filter)?.isVisible = false
     }
 
     private fun updateUndoLabelFromState(

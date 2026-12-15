@@ -62,57 +62,41 @@ class BookshelfDualViewTest {
     }
 
     @Test
-    fun `unified single-phase computeFrame keeps exact 1x scale and pixel-exact anchor alignment across all frames`() {
-        assertEquals(104, BookExpandOverlayController.CARD_COVER_W_DP)
-        assertEquals(148, BookExpandOverlayController.CARD_COVER_H_DP)
-        assertEquals(340L, BookExpandOverlayController.OPEN_DURATION_MS)
-        assertEquals(280L, BookExpandOverlayController.CLOSE_DURATION_MS)
+    fun `restored 4-stage overlay keeps 600-500ms timeline, 116x165 cover, and collision-free 8-color palette`() {
+        assertEquals(116, BookExpandOverlayController.CARD_COVER_W_DP)
+        assertEquals(165, BookExpandOverlayController.CARD_COVER_H_DP)
+        assertEquals(600L, BookExpandOverlayController.OPEN_DURATION_MS)
+        assertEquals(500L, BookExpandOverlayController.CLOSE_DURATION_MS)
+        assertEquals(380L, BookExpandOverlayController.EXPAND_DURATION_MS)
+        assertEquals(320L, BookExpandOverlayController.COLLAPSE_DURATION_MS)
 
-        val shellLeft = 60
-        val shellTop = 200
-        val shellWidth = 880
-        val shellHeight = 1200
-        val coverL = 48
-        val coverT = 30
-        val coverW = 312
-        val coverH = 444
+        val openStart = BookExpandOverlayController.computeStageState(0L, true)
+        assertEquals(0f, openStart.fly, 0.0001f)
+        assertEquals(0f, openStart.panel, 0.0001f)
+        val openMid = BookExpandOverlayController.computeStageState(200L, true)
+        assertEquals(1f, openMid.fly, 0.0001f)
+        assertEquals(0f, openMid.panel, 0.0001f)
+        val openEnd = BookExpandOverlayController.computeStageState(600L, true)
+        assertEquals(1f, openEnd.toc, 0.0001f)
+        assertEquals(1f, openEnd.mask, 0.0001f)
 
-        val testAnchors =
-            listOf(
-                Rect(120, 320, 120 + coverW, 320 + coverH),
-                Rect(16, 40, 16 + coverW, 40 + coverH),
-                Rect(740, 1300, 740 + coverW, 1300 + coverH),
-            )
+        val closeEnd = BookExpandOverlayController.computeStageState(500L, false)
+        assertEquals(0f, closeEnd.fly, 0.0001f)
+        assertEquals(0f, closeEnd.panel, 0.0001f)
 
-        val hostW = 1000
-        val hostH = 1600
-        for (anchor in testAnchors) {
-            for (p in floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
-                val f =
-                    BookExpandOverlayController.computeFrame(
-                        progress = p,
-                        src = anchor,
-                        shellL = shellLeft,
-                        shellT = shellTop,
-                        shellW = shellWidth,
-                        shellH = shellHeight,
-                        hostW = hostW,
-                        hostH = hostH,
-                        coverL = coverL,
-                        coverT = coverT,
-                        coverW = coverW,
-                    )
-                assertEquals("scale must stay 1.0 at p=$p to prevent font resampling", 1f, f.scale, 0.0001f)
-                assertEquals(p, f.maskAlpha, 0.0001f)
-                assertEquals(p, f.contentAlpha, 0.0001f)
-                assertTrue("panel left must never clip off-screen at p=$p", shellLeft + f.tx >= -0.5f)
-                assertTrue("panel right must never clip off-screen at p=$p", shellLeft + f.tx + shellWidth <= hostW + 0.5f)
-                if (p == 1f) {
-                    assertEquals(0f, f.tx, 0.0001f)
-                    assertEquals(0f, f.ty, 0.0001f)
-                }
-            }
-        }
+        val g = BookExpandOverlayController.computeAnimationGeometry(Rect(120, 320, 432, 764), 60, 200, 880, 1200)
+        assertEquals(60, g.clipLeft)
+        assertEquals(120, g.clipTop)
+        assertEquals(0f, g.startTranslationX, 0.0001f)
+        val a0 = BookExpandOverlayController.computeLayerAlphas(0f)
+        val a1 = BookExpandOverlayController.computeLayerAlphas(1f)
+        assertEquals(0f, a0.maskAlpha, 0.0001f)
+        assertEquals(1f, a1.shellAlpha, 0.0001f)
+
+        // 5 decks whose IDs collide modulo 8 must receive 5 distinct palette slots
+        val colliding = listOf(8L to "A", 16L to "B", 24L to "C", 32L to "D", 40L to "E")
+        val assigned = BookCoverDrawable.assignPaletteIndices(colliding)
+        assertEquals(5, assigned.values.toSet().size)
     }
 
     @Test

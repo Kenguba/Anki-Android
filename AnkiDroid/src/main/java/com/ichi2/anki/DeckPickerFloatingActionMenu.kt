@@ -41,8 +41,8 @@ class DeckPickerFloatingActionMenu(
     private val studyOptionsFrame: View? = homescreenBinding.studyoptionsFrame
 
     // Colors values obtained from attributes
-    private val fabNormalColor = MaterialColors.getColor(binding.fabMain, CommonR.attr.fabNormalColor)
-    private val fabPressedColor = MaterialColors.getColor(binding.fabMain, CommonR.attr.fabPressedColor)
+    private val fabNormalColor = 0xFF007AFF.toInt()
+    private val fabPressedColor = 0xFF0066D6.toInt()
 
     // Add Note Drawable Icon
     private val addNoteIcon: Int = R.drawable.ic_add_note

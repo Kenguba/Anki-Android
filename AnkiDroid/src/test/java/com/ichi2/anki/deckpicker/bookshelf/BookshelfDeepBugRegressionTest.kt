@@ -165,13 +165,13 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
     }
 
     @Test
-    fun `unified overlay uses 104x148 cover, avoids hardware layer resampling, restores anchor alpha, and supports fullPage`() {
+    fun `restored 4-stage overlay uses 116x165 cover, avoids hardware layer resampling, restores anchor alpha, and supports fullPage`() {
         val act = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { saveControllerForCleanup(it) }.get()
         val parent = FrameLayout(act).also { act.setContentView(it) }
         val host = FrameLayout(act)
         val d = targetContext.resources.displayMetrics.density
-        val expectedW = (104 * d + 0.5f).toInt()
-        val expectedH = (148 * d + 0.5f).toInt()
+        val expectedW = (116 * d + 0.5f).toInt()
+        val expectedH = (165 * d + 0.5f).toInt()
         val anchor1 = View(act)
         val anchor2 = View(act)
         parent.addView(anchor1, FrameLayout.LayoutParams(expectedW, expectedH))
@@ -193,7 +193,7 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         val book2 = makeNode("Book B", 11L, 1)
 
         controller.showFloatingCard(book1, anchor1)
-        assertEquals(3, host.childCount)
+        assertEquals(4, host.childCount)
         val mask = host.getChildAt(0)
         assertEquals(View.VISIBLE, mask.visibility)
         assertTrue(mask.isClickable)
@@ -268,6 +268,9 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         deckPicker.deckPickerBinding.modeListBtn.performClick()
         advanceRobolectricLooper()
         assertTrue(deckPicker.deckPickerBinding.pullToSyncWrapper.isEnabled)
+        assertEquals(0xFF007AFF.toInt(), deckPicker.floatingActionButtonBinding.fabMain.backgroundTintList?.defaultColor)
+        assertFalse(deckPicker.floatingActionButtonBinding.fabMain.isExtended)
+        assertEquals(View.GONE, deckPicker.deckPickerBinding.bookExpandOverlayHost.visibility)
     }
 
     @Test
