@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -45,8 +46,10 @@ class BookshelfAdapter(
 
     private val pool = RecyclerView.RecycledViewPool().apply { setMaxRecycledViews(0, 24) }
     private val handler = Handler(Looper.getMainLooper())
-    private var tapDeckId: DeckId? = null
-    private var tapRunnable: Runnable? = null
+    private val touchSlop = ViewConfiguration.get(ctx).scaledTouchSlop
+    private var lastTapDeckId: DeckId? = null
+    private var lastTapUpMs = 0L
+    private var lpRunnable: Runnable? = null
     private var lastDecks: List<DisplayDeckNode> = emptyList()
     private val overrides = mutableMapOf<DeckId, String>()
     private var pal = emptyMap<DeckId, Int>()
@@ -78,9 +81,10 @@ class BookshelfAdapter(
     }
 
     fun cancelPendingTap() {
-        tapRunnable?.let(handler::removeCallbacks)
-        tapRunnable = null
-        tapDeckId = null
+        lpRunnable?.let(handler::removeCallbacks)
+        lpRunnable = null
+        lastTapDeckId = null
+        lastTapUpMs = 0L
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -94,18 +98,16 @@ class BookshelfAdapter(
     }
 
     private fun handleTap(node: DisplayDeckNode, anchor: View) {
-        if (tapDeckId == node.did && tapRunnable != null) {
-            cancelPendingTap()
+        val now = SystemClock.uptimeMillis()
+        if (lastTapDeckId == node.did && (now - lastTapUpMs) in 0..DOUBLE_TAP_WINDOW_MS) {
+            lastTapDeckId = null
+            lastTapUpMs = 0L
             onDoubleTap(node, anchor)
             return
         }
-        cancelPendingTap()
-        tapDeckId = node.did
-        tapRunnable = Runnable {
-            tapDeckId = null
-            tapRunnable = null
-            onSingleTap(node, anchor)
-        }.also { handler.postDelayed(it, DOUBLE_TAP_WINDOW_MS) }
+        lastTapDeckId = node.did
+        lastTapUpMs = now
+        onSingleTap(node, anchor)
     }
 
     inner class ShelfVH(v: View) : RecyclerView.ViewHolder(v) {
@@ -159,10 +161,32 @@ class BookshelfAdapter(
             counts.fontFeatureSettings = S.FONT_FEATURE_TNUM
             counts.text = formatSemanticCounts(node.newCount, node.lrnCount, node.revCount, isNight)
             itemView.setOnClickListener { handleTap(node, cover) }
-            itemView.setOnLongClickListener {
-                cancelPendingTap()
-                onLongPress(node.did)
-                true
+            itemView.setOnLongClickListener(null)
+            itemView.isLongClickable = false
+            var dx = 0f; var dy = 0f; var moved = false; var lpFired = false
+            itemView.setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        dx = e.x; dy = e.y; moved = false; lpFired = false
+                        lpRunnable?.let(handler::removeCallbacks); lpRunnable = null
+                        val recentTap = lastTapDeckId == node.did && (SystemClock.uptimeMillis() - lastTapUpMs) in 0..DOUBLE_TAP_WINDOW_MS
+                        if (!recentTap) {
+                            lpRunnable = Runnable { lpRunnable = null; lpFired = true; onLongPress(node.did) }
+                                .also { handler.postDelayed(it, LONG_PRESS_TIMEOUT_MS) }
+                        }
+                    }
+                    MotionEvent.ACTION_MOVE -> if (!moved && (abs(e.x - dx) > touchSlop || abs(e.y - dy) > touchSlop)) {
+                        moved = true; lpRunnable?.let(handler::removeCallbacks); lpRunnable = null
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        lpRunnable?.let(handler::removeCallbacks); lpRunnable = null
+                        if (lpFired) { lpFired = false; return@setOnTouchListener true }
+                        if (!moved) { v.performClick(); return@setOnTouchListener true }
+                        v.isPressed = false; return@setOnTouchListener true
+                    }
+                    MotionEvent.ACTION_CANCEL -> { lpRunnable?.let(handler::removeCallbacks); lpRunnable = null; lpFired = false }
+                }
+                false
             }
         }
     }
@@ -191,6 +215,7 @@ class BookshelfAdapter(
 
     companion object {
         const val DOUBLE_TAP_WINDOW_MS = 300L
+        const val LONG_PRESS_TIMEOUT_MS = 500L
         const val DEFAULT_BOOKS_PER_SHELF = 3
         const val COLOR_NEW = 0xFF0B6B53.toInt()
         const val COLOR_LEARN = 0xFFB45309.toInt()

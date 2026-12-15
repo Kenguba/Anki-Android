@@ -67,32 +67,32 @@ class BookshelfDualViewTest {
         assertEquals(165, BookExpandOverlayController.CARD_COVER_H_DP)
         assertEquals(5f, BookExpandOverlayController.BOOK_SPINE_R_DP, 0.0001f)
         assertEquals(12f, BookExpandOverlayController.BOOK_OUTER_R_DP, 0.0001f)
-        assertEquals(600L, BookExpandOverlayController.OPEN_DURATION_MS)
-        assertEquals(480L, BookExpandOverlayController.CLOSE_DURATION_MS)
+        assertEquals(450L, BookExpandOverlayController.OPEN_DURATION_MS)
+        assertEquals(360L, BookExpandOverlayController.CLOSE_DURATION_MS)
         assertEquals(380L, BookExpandOverlayController.EXPAND_DURATION_MS)
         assertEquals(320L, BookExpandOverlayController.COLLAPSE_DURATION_MS)
 
         val openStart = BookExpandOverlayController.computeStageState(0L, true)
         assertEquals(0f, openStart.fly, 0.0001f)
         assertEquals(0f, openStart.panel, 0.0001f)
-        for (ms in listOf(0L, 100L, 200L, 300L, 440L, 600L)) {
+        for (ms in listOf(0L, 90L, 180L, 270L, 360L, 450L)) {
             val st = BookExpandOverlayController.computeStageState(ms, true)
             assertEquals(st.fly, st.panel, 0.0001f)
             assertEquals(st.fly, st.mask, 0.0001f)
         }
         val open100 = BookExpandOverlayController.computeStageState(100L, true)
-        assertTrue(open100.fly in 0.15f..0.18f && open100.info == 0f)
+        assertTrue(open100.fly in 0.21f..0.24f && open100.info == 0f)
         val open300 = BookExpandOverlayController.computeStageState(300L, true)
-        assertTrue(open300.fly in 0.48f..0.52f && open300.info > 0f)
-        val openEnd = BookExpandOverlayController.computeStageState(600L, true)
+        assertTrue(open300.fly in 0.65f..0.68f && open300.info > 0f)
+        val openEnd = BookExpandOverlayController.computeStageState(450L, true)
         assertEquals(1f, openEnd.toc, 0.0001f)
         assertEquals(1f, openEnd.mask, 0.0001f)
 
         val close150 = BookExpandOverlayController.computeStageState(150L, false)
         assertEquals(0f, close150.info, 0.0001f)
         assertEquals(close150.fly, close150.panel, 0.0001f)
-        assertTrue(close150.fly in 0.65f..0.72f)
-        val closeEnd = BookExpandOverlayController.computeStageState(480L, false)
+        assertTrue(close150.fly in 0.56f..0.60f)
+        val closeEnd = BookExpandOverlayController.computeStageState(360L, false)
         assertEquals(0f, closeEnd.fly, 0.0001f)
         assertEquals(0f, closeEnd.panel, 0.0001f)
 
@@ -109,6 +109,7 @@ class BookshelfDualViewTest {
         val colliding = listOf(8L to "A", 16L to "B", 24L to "C", 32L to "D", 40L to "E")
         val assigned = BookCoverDrawable.assignPaletteIndices(colliding)
         assertEquals(5, assigned.values.toSet().size)
+        assertEquals(500L, BookshelfAdapter.LONG_PRESS_TIMEOUT_MS)
     }
 
     @Test

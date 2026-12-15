@@ -5,7 +5,10 @@ package com.ichi2.anki.deckpicker.bookshelf
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.View.MeasureSpec
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -137,8 +140,8 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         assertEquals((2200 * 0.68f).toInt(), shell.layoutParams.height)
         assertTrue(controller.isOpen)
         assertTrue(shadowLayer.isVisible)
-        assertTrue(shadowLayer.elevation > 0f)
-        assertTrue(shell.z > shadowLayer.z)
+        assertEquals(0f, shadowLayer.elevation, 0f)
+        assertEquals(0f, shell.elevation, 0f)
         assertNull(shell.outlineProvider)
 
         val bookRenamed = makeNode("Book A (Updated)", 10L, 1, children = emptyList())
@@ -199,7 +202,8 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         assertTrue(mask.isClickable)
         val shadowLayer = host.getChildAt(1)
         val shell = host.getChildAt(2) as LinearLayout
-        assertTrue(shell.z > shadowLayer.z)
+        assertEquals(0f, shell.elevation, 0f)
+        assertEquals(0f, shadowLayer.elevation, 0f)
 
         val content = shell.getChildAt(0) as LinearLayout
         val header = content.getChildAt(1) as LinearLayout
@@ -323,5 +327,96 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         rv.layout(0, 0, 1080, 1600)
         val row0 = rv.getChildAt(0) as LinearLayout
         assertEquals(2, row0.childCount)
+    }
+
+    @Test
+    fun `bookshelf touch disambiguates single tap 0ms, double tap no long-press, stationary 500ms long-press, and move cancel`() {
+        var singleTaps = 0
+        var doubleTaps = 0
+        var longPresses = 0
+        val adapter =
+            BookshelfAdapter(
+                ctx = targetContext,
+                isNight = false,
+                onSingleTap = { _, _ -> singleTaps++ },
+                onDoubleTap = { _, _ -> doubleTaps++ },
+                onLongPress = { longPresses++ },
+            )
+        val rv =
+            RecyclerView(targetContext).apply {
+                layoutManager = LinearLayoutManager(targetContext)
+                this.adapter = adapter
+            }
+        val d = DisplayDeckNode.from(makeNode("English Book", 501L, 1), matchesSearchOrChild = true, selectedDeckId = 501L)
+        adapter.submitDecks(listOf(d))
+        advanceRobolectricLooperUntil { adapter.itemCount == 1 }
+        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(800, MeasureSpec.EXACTLY))
+        rv.layout(0, 0, 1080, 800)
+        val shelfRv = rv.getChildAt(0).findViewById<RecyclerView>(com.ichi2.anki.R.id.shelf_books_recycler)
+        @Suppress("UNCHECKED_CAST")
+        val rowAdapter = shelfRv.adapter as ListAdapter<DisplayDeckNode, *>
+        advanceRobolectricLooperUntil { rowAdapter.currentList.size == 1 }
+        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(800, MeasureSpec.EXACTLY))
+        rv.layout(0, 0, 1080, 800)
+        val card = shelfRv.getChildAt(0)
+        val slop = ViewConfiguration.get(targetContext).scaledTouchSlop.toFloat()
+
+        fun ev(action: Int, x: Float, y: Float): MotionEvent {
+            val t = SystemClock.uptimeMillis()
+            return MotionEvent.obtain(t, t, action, x, y, 0)
+        }
+
+        // 1) Single tap: fires immediately (0ms delay), zero long-press
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_DOWN, 40f, 40f))
+        ShadowLooper.idleMainLooper(80L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_UP, 40f, 40f))
+        assertEquals("Single tap must fire immediately without waiting for double-tap window", 1, singleTaps)
+        assertEquals(0, doubleTaps)
+        assertEquals(0, longPresses)
+
+        // 2) Double tap (2nd tap within 300ms, even if held slightly longer): never triggers long-press
+        ShadowLooper.idleMainLooper(120L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_DOWN, 40f, 40f))
+        ShadowLooper.idleMainLooper(120L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_UP, 40f, 40f))
+        assertEquals(1, doubleTaps)
+        assertEquals(0, longPresses)
+
+        // 3) Move > touchSlop during hold: cancels long-press and does not fire tap
+        ShadowLooper.idleMainLooper(400L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_DOWN, 40f, 40f))
+        ShadowLooper.idleMainLooper(150L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_MOVE, 40f + slop + 10f, 40f))
+        ShadowLooper.idleMainLooper(600L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_UP, 40f + slop + 10f, 40f))
+        assertEquals("Move > touchSlop must cancel long-press", 0, longPresses)
+        assertEquals("Move > touchSlop must not trigger single tap", 1, singleTaps)
+
+        // 4) Genuine stationary hold >= 500ms: triggers long-press cleanly, no tap on release
+        ShadowLooper.idleMainLooper(400L, TimeUnit.MILLISECONDS)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_DOWN, 40f, 40f))
+        ShadowLooper.idleMainLooper(450L, TimeUnit.MILLISECONDS)
+        assertEquals("Must not fire before 500ms", 0, longPresses)
+        ShadowLooper.idleMainLooper(80L, TimeUnit.MILLISECONDS)
+        assertEquals("Must fire at 500ms stationary hold", 1, longPresses)
+        card.dispatchTouchEvent(ev(MotionEvent.ACTION_UP, 40f, 40f))
+        assertEquals("Release after long-press must not trigger tap", 1, singleTaps)
+    }
+
+    @Test
+    fun `overlay white card has zero elevation and zero shadow residue on all layers`() {
+        val parent = FrameLayout(targetContext)
+        val host = FrameLayout(targetContext)
+        val anchor = View(targetContext)
+        parent.addView(anchor, FrameLayout.LayoutParams(200, 280))
+        parent.addView(host, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        parent.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
+        parent.layout(0, 0, 1080, 2200)
+        val controller = BookExpandOverlayController(host, false, { false }, {}, {}, {})
+        val book = makeNode("Shadow Check", 601L, 1)
+        controller.showFloatingCard(book, anchor)
+        for (i in 0 until host.childCount) {
+            assertEquals("Overlay child $i must have 0f elevation", 0f, host.getChildAt(i).elevation, 0.0001f)
+        }
     }
 }

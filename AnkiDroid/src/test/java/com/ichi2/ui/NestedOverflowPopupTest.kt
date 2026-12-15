@@ -158,7 +158,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
 
             popup.currentList!!.getChildAt(0).performClick()
             assertThat(popup.stackDepth, equalTo(2))
-            assertThat(popup.currentScroller!!.translationX, equalTo(0f))
+            assertThat(kotlin.math.abs(popup.currentScroller!!.translationX), equalTo(0f))
 
             popup.overlayHost.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ESCAPE))
             assertThat(popup.isShowing, equalTo(true))
@@ -292,9 +292,9 @@ class NestedOverflowPopupTest : RobolectricTest() {
         var selectedFromAmv = -1
         val amv = ActionMenuView(activity)
         amv.menu.add(0, R.id.action_create_backup, 0, "Create backup")
+        amv.removeAllViews()
         val amvBtn = View(activity).apply { contentDescription = overflowDesc }
         amv.addView(amvBtn)
-        amv.removeAllViews()
         val amvPopup = NestedOverflowPopup.attach(activity, amv, onItemSelected = {
             _, item ->
             selectedFromAmv = item.itemId
@@ -305,5 +305,44 @@ class NestedOverflowPopupTest : RobolectricTest() {
         amvPopup.currentList!!.getChildAt(0).performClick()
         assertThat(selectedFromAmv, equalTo(R.id.action_create_backup))
         amvPopup.detach()
+    }
+
+    @Test
+    fun `submenu transition uses opaque page surface and frame-0 offset without double-layer overlap`() {
+        val activity = createActivity()
+        val anchor = View(activity)
+        activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
+
+        val menu = MenuBuilder(activity)
+        val sub = menu.addSubMenu(0, R.id.checks, 0, "检查")
+        sub.add(0, R.id.action_check_database, 0, "检查数据库")
+        sub.add(0, R.id.action_check_media, 1, "检查媒体文件")
+        sub.add(0, R.id.action_empty_cards, 2, "空卡片")
+        menu.add(0, R.id.action_create_backup, 1, "创建备份")
+        menu.add(0, 1002, 2, "导出")
+
+        val popup = NestedOverflowPopup(activity)
+        popup.show(anchor, menu)
+        val rootScroller = popup.currentScroller!!
+        assertThat(rootScroller.background, notNullValue())
+        assertThat((rootScroller.background as android.graphics.drawable.ColorDrawable).alpha, equalTo(255))
+
+        // Enter submenu: incoming scroller must be opaque and start at lockedWidth (no frame-0 text overlap)
+        popup.currentList!!.getChildAt(0).performClick()
+        val subScroller = popup.currentScroller!!
+        assertThat(subScroller.background, notNullValue())
+        assertThat((subScroller.background as android.graphics.drawable.ColorDrawable).alpha, equalTo(255))
+        assertThat(subScroller.translationX, equalTo(popup.lockedWidth.toFloat()))
+
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        assertThat(subScroller.translationX, equalTo(0f))
+        assertThat(popup.stackDepth, equalTo(2))
+
+        // Back to root: settles cleanly to single layer
+        popup.handleBack()
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        assertThat(popup.stackDepth, equalTo(1))
+        assertThat(kotlin.math.abs(popup.currentScroller!!.translationX), equalTo(0f))
+        popup.dismiss()
     }
 }

@@ -178,8 +178,7 @@ class NestedOverflowPopup(
     }
 
     fun dismiss() {
-        anim?.cancel()
-        anim = null
+        anim.also { anim = null }?.cancel()
         cardContainer.animate().cancel()
         (overlayHost.parent as? ViewGroup)?.removeView(overlayHost)
         stage.removeAllViews()
@@ -197,8 +196,7 @@ class NestedOverflowPopup(
     }
 
     private fun swap(under: Page, over: Page, fwd: Boolean, fid: Int) {
-        anim?.cancel()
-        anim = null
+        anim.also { anim = null }?.cancel()
         val dst = if (fwd) over else under
         val fromH = cardContainer.layoutParams.height
         val toH = measH(dst, maxH)
@@ -210,17 +208,18 @@ class NestedOverflowPopup(
             put(scrim)
             put(over.sv)
             val s = if (rtl) -1f else 1f
+            fun f(p: Float) {
+                val t = if (fwd) p else 1f - p
+                over.sv.translationX = s * lockedWidth * (1f - t)
+                under.sv.translationX = -s * 0.28f * lockedWidth * t
+                scrim.alpha = 0.16f * t
+                applyH((fromH + (toH - fromH) * p).toInt())
+            }
+            f(0f)
             anim = ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = Tok.DU_300
                 interpolator = Tok.ezMain()
-                addUpdateListener {
-                    val p = it.animatedValue as Float
-                    val t = if (fwd) p else 1f - p
-                    over.sv.translationX = s * lockedWidth * (1f - t)
-                    under.sv.translationX = -s * 0.28f * lockedWidth * t
-                    scrim.alpha = 0.16f * t
-                    applyH((fromH + (toH - fromH) * p).toInt())
-                }
+                addUpdateListener { f(it.animatedValue as Float) }
                 doOnEnd { if (anim === it) settle(dst, toH) }
                 start()
             }
@@ -248,6 +247,7 @@ class NestedOverflowPopup(
     private fun page(m: Menu, t: CharSequence?, id: Int, back: Boolean): Page {
         val l = list(m, t, back)
         val sv = ScrollView(ctx)
+        sv.setBackgroundColor(Tok.clDialog(ctx))
         sv.isVerticalScrollBarEnabled = false
         sv.overScrollMode = View.OVER_SCROLL_NEVER
         sv.addView(l, lp(WRAP_CONTENT))

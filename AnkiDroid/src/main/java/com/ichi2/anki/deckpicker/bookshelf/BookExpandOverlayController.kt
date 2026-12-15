@@ -44,26 +44,17 @@ class BookExpandOverlayController(
     data class LayerAlphas(val maskAlpha: Float, val shadowAlpha: Float, val shellAlpha: Float)
     data class StageState(val fly: Float, val panel: Float, val mask: Float, val info: Float, val toc: Float)
 
-    private class WhiteCardView(ctx: Context, private val d: Float) : View(ctx) {
+    private class WhiteCardView(ctx: Context) : View(ctx) {
         private val fillP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f }
-        private val shP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-        private val rect = RectF(); private val shRect = RectF(); private val path = Path(); private val radii = FloatArray(8)
-        private var hasStroke = false; private var shAlpha = 0f
-        fun update(l: Float, t: Float, r: Float, b: Float, rS: Float, rO: Float, bg: Int, stroke: Int, shadowA: Float) {
+        private val rect = RectF(); private val path = Path(); private val radii = FloatArray(8)
+        private var hasStroke = false
+        fun update(l: Float, t: Float, r: Float, b: Float, rS: Float, rO: Float, bg: Int, stroke: Int) {
             rect.set(l, t, r, b); radii[0] = rS; radii[1] = rS; radii[2] = rO; radii[3] = rO; radii[4] = rO; radii[5] = rO; radii[6] = rS; radii[7] = rS
-            fillP.color = bg; fillP.alpha = 255; hasStroke = stroke != 0; if (hasStroke) strokeP.color = stroke; shAlpha = shadowA; invalidate()
+            fillP.color = bg; fillP.alpha = 255; hasStroke = stroke != 0; if (hasStroke) strokeP.color = stroke; invalidate()
         }
         override fun onDraw(c: Canvas) {
             if (rect.width() <= 0f || rect.height() <= 0f) return
-            if (shAlpha > 0.01f) {
-                for (i in 1..2) {
-                    val spread = i * 3.5f * d; val dy = i * 4f * d
-                    shRect.set(rect.left - spread, rect.top - spread * 0.4f + dy, rect.right + spread, rect.bottom + spread + dy)
-                    shP.color = ((if (i == 1) 26 else 14) * shAlpha).toInt().coerceIn(0, 255) shl 24 or 0x0F142D
-                    path.reset(); path.addRoundRect(shRect, radii, Path.Direction.CW); c.drawPath(path, shP)
-                }
-            }
             path.reset(); path.addRoundRect(rect, radii, Path.Direction.CW); c.drawPath(path, fillP)
             if (hasStroke) c.drawPath(path, strokeP)
         }
@@ -131,10 +122,9 @@ class BookExpandOverlayController(
             fun dim(s: Int, r: Float, m: Int) = (s * r).toInt().coerceAtLeast(dp(m)).let { if (s > 0) it.coerceAtMost(s) else it }
             FrameLp(dim(hw, 0.88f, 300), dim(hh, 0.68f, 320), Gravity.CENTER)
         }
-        val el = if (full) 0f else dp(10).toFloat()
         shadowLayer.apply { elevation = 0f; isVisible = !full }
-        shell.apply { layoutParams = lp; elevation = if (full) 0f else el + 1f; background = shape(cardBg, cardRad, cardStroke) }
-        flyingCover.elevation = if (full) 0f else el + 2f
+        shell.apply { layoutParams = lp; elevation = 0f; background = shape(cardBg, cardRad, cardStroke) }
+        flyingCover.elevation = 0f
         bind(0); resetLayers(0f); onActiveChanged(true)
         if (!animOn()) { curP = 1f; resetLayers(1f); host.isVisible = true; return }
         shell.visibility = View.INVISIBLE; host.isVisible = true
@@ -194,7 +184,7 @@ class BookExpandOverlayController(
             val rS = BOOK_SPINE_R_DP * d + (cardRad - BOOK_SPINE_R_DP * d) * p
             val rO = BOOK_OUTER_R_DP * d + (cardRad - BOOK_OUTER_R_DP * d) * p
             shadowLayer.isVisible = true; shadowLayer.alpha = 1f
-            shadowLayer.update(cL, cT, cL + cW, cT + cH, rS, rO, cardBg, cardStroke, p)
+            shadowLayer.update(cL, cT, cL + cW, cT + cH, rS, rO, cardBg, cardStroke)
             shell.visibility = View.VISIBLE; shell.background?.alpha = if (flying) 0 else 255
             shell.translationX = 0f; shell.translationY = 0f; shell.alpha = 1f; shell.clipBounds = null
             if (flying) shell.setRoundClip(cL - shell.left, cT - shell.top, cL + cW - shell.left, cT + cH - shell.top, rS, rO) else shell.clearRoundClip()
@@ -221,7 +211,7 @@ class BookExpandOverlayController(
         if (ready) return; ready = true; host.isVisible = false
         mask = View(ctx).apply { setBackgroundColor(if (isNight) 0x61000000 else 0x2E000000); setOnClickListener { dismiss() } }
         host.addView(mask, FrameLp(MATCH_PARENT, MATCH_PARENT))
-        shadowLayer = WhiteCardView(ctx, d).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        shadowLayer = WhiteCardView(ctx).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         host.addView(shadowLayer, FrameLp(MATCH_PARENT, MATCH_PARENT))
         shell = RoundedClipLayout(ctx).apply { orientation = LinearLayout.VERTICAL; isClickable = true; outlineProvider = null }; content = col()
         crumbRow = row().apply { padDp(16, 12, 16, 8) }
@@ -293,14 +283,14 @@ class BookExpandOverlayController(
     companion object {
         const val CARD_COVER_W_DP = 116; const val CARD_COVER_H_DP = 165
         const val BOOK_SPINE_R_DP = 5f; const val BOOK_OUTER_R_DP = 12f
-        const val OPEN_DURATION_MS = 600L; const val CLOSE_DURATION_MS = 480L
+        const val OPEN_DURATION_MS = 450L; const val CLOSE_DURATION_MS = 360L
         const val EXPAND_DURATION_MS = 380L; const val COLLAPSE_DURATION_MS = 320L
         const val TOC_TRANSITION_MS = 200L; const val TOC_SLIDE_OFFSET_DP = 24
         fun levelBadgeForDepth(depth: Int) = when (depth) { 0 -> "书"; 1 -> "册"; 2 -> "章"; else -> "节" }
         fun computeStageState(ms: Long, open: Boolean): StageState {
             fun seg(a: Int, b: Int) = ((ms - a).toFloat() / (b - a)).coerceIn(0f, 1f)
-            return if (open) { val u = seg(0, 600); StageState(u, u, u, seg(280, 480), seg(340, 600)) }
-            else { val u = 1f - seg(0, 480); val c = 1f - seg(0, 140); StageState(u, u, u, c, c) }
+            return if (open) { val u = seg(0, 450); StageState(u, u, u, seg(210, 360), seg(255, 450)) }
+            else { val u = 1f - seg(0, 360); val c = 1f - seg(0, 105); StageState(u, u, u, c, c) }
         }
         fun computeAnimationGeometry(anchorRect: Rect, shellLeft: Int, shellTop: Int, shellWidth: Int, shellHeight: Int): AnimationGeometry {
             val sw = shellWidth.coerceAtLeast(1); val sh = shellHeight.coerceAtLeast(1)
