@@ -352,9 +352,10 @@ abstract class NavigationDrawerActivity(
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val isRtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
             val startInset = if (isRtl) bars.right else bars.left
-            val l = cardMargin + if (isRtl) 0 else startInset; val r = cardMargin + if (isRtl) startInset else 0; content.updatePadding(l, bars.top, r, cardMargin); container.findViewById<View>(R.id.navdrawer_bottom_bar)?.updatePadding(l, 0, r, cardMargin + bars.bottom); lastStartInset = startInset; applyDrawerConfig(view)
+            val l = cardMargin + if (isRtl) 0 else startInset; val r = cardMargin + if (isRtl) startInset else 0; val b = maxOf(bars.bottom, insets.getInsets(WindowInsetsCompat.Type.tappableElement() or WindowInsetsCompat.Type.mandatorySystemGestures()).bottom); content.updatePadding(l, bars.top, r, cardMargin); container.findViewById<View>(R.id.navdrawer_bottom_bar)?.updatePadding(l, (S.SP_8 * resources.displayMetrics.density).toInt(), r, cardMargin + b); lastStartInset = startInset; applyDrawerConfig(view)
             insets
         }
+        ViewCompat.requestApplyInsets(container)
     }
 
     @ColorInt

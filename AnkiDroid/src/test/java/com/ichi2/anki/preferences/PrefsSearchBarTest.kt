@@ -141,4 +141,13 @@ class PrefsSearchBarTest : RobolectricTest() {
         saveControllerForCleanup(controller)
         return controller.get()
     }
+
+    @Test fun `open_search synchronous and back to settings`() {
+        val c = Robolectric.buildActivity(PreferencesActivity::class.java, PreferencesDestination.Root.toIntent(targetContext).putExtra("open_search", true)).create().start().resume()
+        saveControllerForCleanup(c); val a = c.get()
+        assertEquals(1, a.supportFragmentManager.backStackEntryCount)
+        a.onBackPressedDispatcher.onBackPressed(); advanceRobolectricLooper()
+        assertEquals(0, a.supportFragmentManager.backStackEntryCount)
+        assertIs<HeaderFragment>((a.fragment as PreferencesFragment).childFragmentManager.findFragmentById(R.id.settings_container))
+    }
 }

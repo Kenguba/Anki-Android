@@ -58,6 +58,7 @@ import androidx.core.view.WindowInsetsCompat.Type.displayCutout
 import androidx.core.view.WindowInsetsCompat.Type.ime
 import androidx.core.view.WindowInsetsCompat.Type.navigationBars
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -772,11 +773,11 @@ open class DeckPicker :
         b.bookshelfRecyclerView.apply { layoutManager = LinearLayoutManager(this@DeckPicker); adapter = shelfAdapter; setHasFixedSize(true) }
         val s = ShareStyleTokens; val pillColor = if (night) s.clCard2(this) else 0xFFF1F5F9.toInt(); val textColor = s.clTx(this); val mutedColor = s.clTx2(this)
         val d = resources.displayMetrics.density; val px = (s.PD_16 * d).toInt(); val sz = (s.HT_44 * d + 0.5f).toInt()
-        if (!night) b.deckpickerView.setBackgroundColor(-1)
+        val pageBg = if (night) s.clBg(this) else -1; b.deckpickerView.setBackgroundColor(pageBg); binding.root.setBackgroundColor(pageBg); window.decorView.setBackgroundColor(pageBg); WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !night
         val tb = findViewById<Toolbar>(R.id.toolbar); val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }
         fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD) }
         syncSlot = LinearLayout(this)
-        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(hdr("⋯", 18f, textColor).apply { gravity = 17; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)); setStroke(s.bd05Px(this@DeckPicker), s.clLn(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(syncSlot, LinearLayout.LayoutParams(-2, -2)) }, 0)
+        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(hdr("⋯", 18f, textColor).apply { gravity = 17; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)); setStroke(s.bd05Px(this@DeckPicker), s.clLn(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz)) }, 0)
         shelfSub = hdr("", 13f, mutedColor).apply { setPadding(px, 0, px, 0); fontFeatureSettings = s.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
         b.bookshelfSearchInput.apply {
             background = pillBg(pillColor, 10f)

@@ -90,7 +90,7 @@ class HeaderFragment : SettingsFragment() {
             startActivity(AccountActivity.getIntent(requireContext()))
             true
         }
-        if (savedInstanceState == null && activity?.intent?.getBooleanExtra("open_search", false) == true) { activity?.intent?.removeExtra("open_search"); view.post { requirePreference<SearchPreference>(R.string.search_preference_key).searchConfiguration.showSearchFragment() } }
+        if (savedInstanceState == null && activity?.intent?.getBooleanExtra("open_search", false) == true) { activity?.intent?.removeExtra("open_search"); requirePreference<SearchPreference>(R.string.search_preference_key).searchConfiguration.showSearchFragment() }
     }
 
     override fun onResume() {

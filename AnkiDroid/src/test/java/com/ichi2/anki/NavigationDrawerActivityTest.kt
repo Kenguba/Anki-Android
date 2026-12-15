@@ -180,4 +180,19 @@ class NavigationDrawerActivityTest : RobolectricTest() {
             )
             assertThat(container.measuredWidth, equalTo(width))
         }
+
+    @Test fun `drawer bottom bar padding and inset`() = deckPicker {
+        val bar = findViewById<View>(R.id.navdrawer_bottom_bar); val m = resources.getDimensionPixelSize(R.dimen.nav_drawer_card_margin)
+        assertThat(bar.paddingBottom, equalTo(m))
+        ViewCompat.dispatchApplyWindowInsets(findViewById(R.id.navdrawer_items_container), WindowInsetsCompat.Builder().setInsets(navigationBars(), insetsOf(bottom = 48.dp)).build())
+        assertThat(bar.paddingLeft, equalTo(m)); assertThat(bar.paddingRight, equalTo(m)); assertThat(bar.paddingBottom, equalTo(m + 48.dp.toPx(this)))
+    }
+    @Test fun `sync before more and light page background`() = deckPicker {
+        val row = findViewById<android.widget.LinearLayout>(R.id.deckpicker_view).getChildAt(0) as android.widget.LinearLayout
+        val more = row.getChildAt(2) as android.widget.TextView
+        assertThat(more.text.toString(), equalTo("⋯"))
+        assertThat((row.getChildAt(1).layoutParams as android.widget.LinearLayout.LayoutParams).marginEnd > 0, equalTo(true))
+        assertThat((more.layoutParams as android.widget.LinearLayout.LayoutParams).marginEnd, equalTo(0))
+        assertThat((window.decorView.background as? android.graphics.drawable.ColorDrawable)?.color, equalTo(-1))
+    }
 }
