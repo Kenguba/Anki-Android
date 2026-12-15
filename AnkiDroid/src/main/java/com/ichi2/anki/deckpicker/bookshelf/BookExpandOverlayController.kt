@@ -43,7 +43,7 @@ class BookExpandOverlayController(
     private val d = ctx.resources.displayMetrics.density
     private val clipRect = Rect()
     private val srcRect = Rect()
-    private val ease = PathInterpolator(0.32f, 0.72f, 0.24f, 1f)
+    private val ease = PathInterpolator(0.32f, 0.72f, 0f, 1f)
     private val stack = ArrayDeque<DeckNode>()
     private val fg get() = S.clTx(ctx)
     private val accent get() = S.clPri(ctx)
@@ -112,7 +112,6 @@ class BookExpandOverlayController(
         val cx = clipRect.left; val cy = clipRect.top
         val sx = if (srcRect.width() > 0) srcRect.width().toFloat() / cw else 1f
         val sy = if (srcRect.height() > 0) srcRect.height().toFloat() / ch else 1f
-        val cL = (cx - shell.left).coerceIn(0, w); val cT = (cy - shell.top).coerceIn(0, h)
         val dur = if (fullPage) if (opening) EXPAND_DURATION_MS else COLLAPSE_DURATION_MS else if (opening) OPEN_DURATION_MS else CLOSE_DURATION_MS
         val from = if (!fullPage || opening) 0f else 1f; val to = if (!fullPage) dur.toFloat() else if (opening) 1f else 0f
         fun step(v: Float) {
@@ -126,12 +125,23 @@ class BookExpandOverlayController(
             val s = computeStageState(v.toLong(), opening)
             fun e(x: Float) = ease.getInterpolation(x)
             val fly = e(s.fly); val p = e(s.panel)
-            mask.alpha = e(s.mask); shadowLayer.alpha = p; info.alpha = e(s.info); scroll.alpha = e(s.toc)
+            mask.alpha = e(s.mask); info.alpha = e(s.info); scroll.alpha = e(s.toc)
+            val fx = srcRect.left + (cx - srcRect.left) * fly; val fy = srcRect.top + (cy - srcRect.top) * fly
+            val fsx = sx + (1f - sx) * fly; val fsy = sy + (1f - sy) * fly
             val flying = s.fly < 1f
             flyingCover.visibility = if (flying) View.VISIBLE else View.INVISIBLE
-            if (flying) flyingCover.apply { translationX = srcRect.left + (cx - srcRect.left) * fly; translationY = srcRect.top + (cy - srcRect.top) * fly; scaleX = sx + (1f - sx) * fly; scaleY = sy + (1f - sy) * fly }
-            coverView.alpha = if (flying) 0f else 1f; shell.visibility = if (s.panel > 0f) View.VISIBLE else View.INVISIBLE; if (s.panel > 0f) {
-                shell.alpha = 1f; clipRect.set(lerp(cL, 0, p), lerp(cT, 0, p), lerp((cL + cw).coerceAtMost(w), w, p), lerp((cT + ch).coerceAtMost(h), h, p)); shell.clipBounds = clipRect
+            if (flying) flyingCover.apply { translationX = fx; translationY = fy; scaleX = fsx; scaleY = fsy }
+            coverView.alpha = if (flying) 0f else 1f
+            val tx = (fx - cx) * (1f - p); val ty = (fy - cy) * (1f - p)
+            val show = s.panel > 0f
+            shell.visibility = if (show) View.VISIBLE else View.INVISIBLE; shadowLayer.alpha = if (show) p else 0f
+            if (show) {
+                val curL = fx + (shell.left - fx) * p; val curT = fy + (shell.top - fy) * p
+                val curR = fx + cw * fsx + (shell.left + w - (fx + cw * fsx)) * p; val curB = fy + ch * fsy + (shell.top + h - (fy + ch * fsy)) * p
+                val cl = (curL - shell.left - tx).toInt().coerceIn(0, w); val ct = (curT - shell.top - ty).toInt().coerceIn(0, h)
+                clipRect.set(cl, ct, (curR - shell.left - tx).toInt().coerceIn(cl, w), (curB - shell.top - ty).toInt().coerceIn(ct, h))
+                shell.apply { translationX = tx; translationY = ty; alpha = (p / 0.28f).coerceIn(0f, 1f); clipBounds = clipRect }
+                shadowLayer.apply { translationX = tx; translationY = ty; clipBounds = clipRect }
             }
         }
         step(from); if (fullPage) shell.isVisible = true
@@ -147,7 +157,7 @@ class BookExpandOverlayController(
     private fun cancelAnim() { token++; animator?.cancel(); animator = null; anchorRef?.get()?.alpha = 1f; if (ready) { content.animate().cancel(); content.alpha = 1f; content.translationX = 0f } }
     private fun resetLayers(a: Float) {
         shell.apply { clipBounds = null; translationX = 0f; translationY = 0f; alpha = a; if (a > 0f) isVisible = true }
-        mask.alpha = a; shadowLayer.alpha = if (fullPage) 0f else a; info.alpha = 1f; scroll.alpha = 1f; coverView.alpha = 1f; flyingCover.visibility = View.INVISIBLE
+        mask.alpha = a; shadowLayer.apply { clipBounds = null; translationX = 0f; translationY = 0f; alpha = if (fullPage) 0f else a }; info.alpha = 1f; scroll.alpha = 1f; coverView.alpha = 1f; flyingCover.visibility = View.INVISIBLE
     }
     private fun closeNow() { anchorRef?.get()?.alpha = 1f; closing = false; openId = null; anchorRef = null; stack.clear(); if (ready) resetLayers(0f); host.isVisible = false; onActiveChanged(false) }
     private fun inertView() = View(ctx).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -232,8 +242,8 @@ class BookExpandOverlayController(
         fun levelBadgeForDepth(depth: Int) = when (depth) { 0 -> "书"; 1 -> "册"; 2 -> "章"; else -> "节" }
         fun computeStageState(ms: Long, open: Boolean): StageState {
             fun seg(a: Int, b: Int) = ((ms - a).toFloat() / (b - a)).coerceIn(0f, 1f)
-            return if (open) StageState(seg(0, 200), seg(170, 440), seg(300, 520), seg(360, 530), seg(430, 600))
-            else { val c = 1f - seg(0, 110); StageState(1f - seg(310, 500), 1f - seg(120, 330), 1f - seg(70, 220), c, c) }
+            return if (open) StageState(seg(0, 420), seg(50, 470), seg(0, 420), seg(280, 500), seg(350, 600))
+            else { val c = 1f - seg(0, 140); StageState(1f - seg(120, 500), 1f - seg(90, 430), 1f - seg(90, 420), c, c) }
         }
         fun computeAnimationGeometry(anchorRect: Rect, shellLeft: Int, shellTop: Int, shellWidth: Int, shellHeight: Int): AnimationGeometry {
             val sw = shellWidth.coerceAtLeast(1); val sh = shellHeight.coerceAtLeast(1)
