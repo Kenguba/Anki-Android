@@ -44,31 +44,28 @@ class BookCoverDrawable(
         }
 
     override fun draw(canvas: Canvas) {
-        val w = bounds.width()
-        val h = bounds.height()
-        if (w <= 0 || h <= 0) return
-        val key = "$deckId|$title|$badge|$w|$h|$isNight"
+        if (bounds.width() <= 0 || bounds.height() <= 0) return
+        val bw = (BASE_W_DP * d + 0.5f).toInt().coerceAtLeast(1)
+        val bh = (BASE_H_DP * d + 0.5f).toInt().coerceAtLeast(1)
+        val key = "$deckId|$title|$badge|$isNight"
         val bmp =
             bitmapCache.get(key)?.takeIf { !it.isRecycled }
-                ?: createBitmap(w, h).also {
-                    render(Canvas(it), w.toFloat(), h.toFloat())
+                ?: createBitmap(bw, bh).also {
+                    render(Canvas(it), bw.toFloat(), bh.toFloat())
                     bitmapCache.put(key, it)
                 }
-        canvas.drawBitmap(bmp, bounds.left.toFloat(), bounds.top.toFloat(), null)
+        canvas.drawBitmap(bmp, null, bounds, null)
     }
 
     private fun render(
         c: Canvas,
-        w: Float,
-        h: Float,
+        bw: Float,
+        bh: Float,
     ) {
-        val bw = BASE_W_DP * d
-        val bh = BASE_H_DP * d
         rect.set(0f, 0f, bw, bh)
         clipPath.reset()
         clipPath.addRoundRect(rect, radii, Path.Direction.CW)
         c.save()
-        c.scale(w / bw, h / bh)
         c.clipPath(clipPath)
         paint.alpha = 255
         paint.style = Paint.Style.FILL
