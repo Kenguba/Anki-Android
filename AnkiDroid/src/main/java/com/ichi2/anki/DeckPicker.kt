@@ -81,7 +81,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import anki.collection.OpChanges
 import com.google.android.material.behavior.HideViewOnScrollBehavior
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
 import com.ichi2.anki.BottomNavController.NavigationItem
@@ -1479,7 +1478,7 @@ open class DeckPicker :
         val syncItem = menu.findItem(R.id.action_sync)
         val progressIndicator =
             syncItem.actionView
-                ?.findViewById<LinearProgressIndicator>(R.id.progress_indicator)
+                ?.findViewById<View>(R.id.progress_indicator)
 
         val workManager = WorkManager.getInstance(this)
         val flow = workManager.getWorkInfosForUniqueWorkFlow(UniqueWorkNames.SYNC_MEDIA)
