@@ -292,7 +292,8 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
     }
 
     @Test
-    fun `shelf board is hidden on last row, visible between rows, and restores across recycling and row count changes`() {
+    fun `case 20 bookshelf uses 3-column rows, removes horizontal shelf bar, and keeps unclipped overlay`() {
+        assertEquals(3, BookshelfAdapter.DEFAULT_BOOKS_PER_SHELF)
         val adapter =
             BookshelfAdapter(
                 ctx = targetContext,
@@ -306,37 +307,18 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
                 layoutManager = LinearLayoutManager(targetContext)
                 this.adapter = adapter
             }
-        val d1 = DisplayDeckNode.from(makeNode("Book 1", 101L, 1), matchesSearchOrChild = true, selectedDeckId = 101L)
-        val d2 = DisplayDeckNode.from(makeNode("Book 2", 102L, 1), matchesSearchOrChild = true, selectedDeckId = 101L)
-
-        fun layout(expectedRows: Int) {
-            advanceRobolectricLooperUntil { adapter.itemCount == expectedRows }
-            rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY))
-            rv.layout(0, 0, 1080, 1600)
+        val decks = (1..4).map { i ->
+            DisplayDeckNode.from(makeNode("English Book $i", 100L + i, 1), matchesSearchOrChild = true, selectedDeckId = 101L)
         }
-
-        // Single row: last row hides shelf_board with View.GONE
-        adapter.submitDecks(listOf(d1), perShelf = 1)
-        layout(1)
-        assertEquals(View.GONE, rv.getChildAt(0).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
-
-        // Expand to 2 rows without changing row 0's books: row 0 restores VISIBLE, row 1 is GONE
-        adapter.submitDecks(listOf(d1, d2), perShelf = 1)
-        layout(2)
-        assertEquals(View.VISIBLE, rv.getChildAt(0).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
-        assertEquals(View.GONE, rv.getChildAt(1).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
-
-        // Direct ViewHolder recycling check: last -> non-last -> last
-        val holder = adapter.onCreateViewHolder(rv, 0)
-        val board = holder.itemView.findViewById<View>(com.ichi2.anki.R.id.shelf_board)
-        adapter.onBindViewHolder(holder, 1)
-        assertEquals(View.GONE, board.visibility)
-        adapter.onBindViewHolder(holder, 0)
-        assertEquals(View.VISIBLE, board.visibility)
-
-        // Shrink back to 1 row without changing row 0's books: row 0 returns to GONE
-        adapter.submitDecks(listOf(d1), perShelf = 1)
-        layout(1)
-        assertEquals(View.GONE, rv.getChildAt(0).findViewById<View>(com.ichi2.anki.R.id.shelf_board).visibility)
+        adapter.submitDecks(decks)
+        advanceRobolectricLooperUntil { adapter.itemCount == 2 }
+        assertEquals(3, adapter.currentList[0].books.size)
+        assertEquals(1, adapter.currentList[1].books.size)
+        assertEquals("英语 · 4 本", adapter.currentList[0].sectionTitle)
+        assertNull(adapter.currentList[1].sectionTitle)
+        rv.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(1600, MeasureSpec.EXACTLY))
+        rv.layout(0, 0, 1080, 1600)
+        val row0 = rv.getChildAt(0) as LinearLayout
+        assertEquals(2, row0.childCount)
     }
 }

@@ -41,13 +41,11 @@ class BookExpandOverlayController(
 ) {
     data class FrameState(
         val scale: Float, val tx: Float, val ty: Float,
-        val clipLeft: Int, val clipTop: Int, val clipRight: Int, val clipBottom: Int,
         val maskAlpha: Float, val contentAlpha: Float,
     )
 
     private val ctx = host.context
     private val d = ctx.resources.displayMetrics.density
-    private val clipRect = Rect()
     private val srcRect = Rect()
     private val coverRect = Rect()
     private val ease = PathInterpolator(0.42f, 0f, 0.16f, 1f)
@@ -197,11 +195,9 @@ class BookExpandOverlayController(
         }
         val gen = ++token
         val cw = if (coverView.width > 0) coverView.width else dp(CARD_COVER_W_DP)
-        val ch = if (coverView.height > 0) coverView.height else dp(CARD_COVER_H_DP)
         if (coverView.isLaidOut) locInHost(coverView, coverRect) else coverRect.set(shell.left + dp(16), shell.top + dp(10), 0, 0)
         val cL = (coverRect.left - shell.left).coerceIn(0, w)
         val cT = (coverRect.top - shell.top).coerceIn(0, h)
-        anchorRef?.get()?.alpha = 0f
         for (v in arrayOf(shell, shadowLayer)) {
             v.pivotX = cL.toFloat()
             v.pivotY = cT.toFloat()
@@ -209,16 +205,13 @@ class BookExpandOverlayController(
 
         fun apply(v: View, f: FrameState, a: Float) {
             v.isVisible = true; v.alpha = a; v.scaleX = f.scale; v.scaleY = f.scale
-            v.translationX = f.tx; v.translationY = f.ty; v.clipBounds = clipRect
+            v.translationX = f.tx; v.translationY = f.ty; v.clipBounds = null
         }
 
         fun step(p: Float) {
-            val f = computeFrame(p, srcRect, shell.left, shell.top, w, h, cL, cT, cw, ch)
+            val f = computeFrame(p, srcRect, shell.left, shell.top, w, h, host.width, host.height, cL, cT, cw)
             mask.alpha = f.maskAlpha
-            info.alpha = f.contentAlpha
-            scroll.alpha = f.contentAlpha
-            clipRect.set(f.clipLeft, f.clipTop, f.clipRight, f.clipBottom)
-            apply(shell, f, 1f)
+            apply(shell, f, f.maskAlpha)
             if (!fullPage) apply(shadowLayer, f, f.maskAlpha)
         }
         val from = if (opening) 0f else 1f
@@ -450,25 +443,15 @@ class BookExpandOverlayController(
 
         fun levelBadgeForDepth(depth: Int) = when (depth) { 0 -> "书"; 1 -> "册"; 2 -> "章"; else -> "节" }
 
-        private fun lerpInt(a: Int, b: Int, t: Float) = (a + (b - a) * t).toInt()
-
         fun computeFrame(
             progress: Float, src: Rect, shellL: Int, shellT: Int, shellW: Int, shellH: Int,
-            coverL: Int, coverT: Int, coverW: Int, coverH: Int,
+            hostW: Int, hostH: Int, coverL: Int, coverT: Int, coverW: Int,
         ): FrameState {
             val p = progress.coerceIn(0f, 1f)
             val s0 = if (src.width() > 0 && coverW > 0) src.width().toFloat() / coverW else 1f
-            return FrameState(
-                s0 + (1f - s0) * p,
-                (src.left - (shellL + coverL)) * (1f - p),
-                (src.top - (shellT + coverT)) * (1f - p),
-                lerpInt(coverL, 0, p),
-                lerpInt(coverT, 0, p),
-                lerpInt((coverL + coverW).coerceAtMost(shellW), shellW, p),
-                lerpInt((coverT + coverH).coerceAtMost(shellH), shellH, p),
-                p,
-                ((p - 0.15f) / 0.70f).coerceIn(0f, 1f),
-            )
+            val dx = (src.left - (shellL + coverL)).toFloat().let { if (hostW > 0) it.coerceIn((-shellL).coerceAtMost(0).toFloat(), (hostW - shellL - shellW).coerceAtLeast(0).toFloat()) else it }
+            val dy = (src.top - (shellT + coverT)).toFloat().let { if (hostH > 0) it.coerceIn((-shellT).coerceAtMost(0).toFloat(), (hostH - shellT - shellH).coerceAtLeast(0).toFloat()) else it }
+            return FrameState(s0 + (1f - s0) * p, dx * (1f - p), dy * (1f - p), p, p)
         }
     }
 }

@@ -113,5 +113,4 @@
         android:id="@+id/floating_action_button"
         layout="@layout/include_floating_add_button"/>
 
-    <FrameLayout android:id="@+id/book_expand_overlay_host" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="16dp" android:visibility="gone" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

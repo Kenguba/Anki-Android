@@ -96,13 +96,13 @@ class DrawerSettingsFragment : Fragment() {
         val sh = config.screenHeightDp
         val narrow = sw <= 365
         val root = column()
-        root.setBackgroundColor(DrawerPalette.color(context, DrawerPalette.PAGE))
+        root.setBackgroundColor(ShareStyleTokens.clBg(context))
         val topBar =
             MyTopAppBarView(context).apply {
                 id = R.id.my_top_app_bar
                 applyStatusBarInsets = false
                 title = getString(CommonR.string.drawer_page_title)
-                setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
+                setNavigationMode(MyTopAppBarTokens.NavMode.CLOSE)
                 setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
             }
         root.addView(topBar, LinearLayout.LayoutParams(-1, -2))

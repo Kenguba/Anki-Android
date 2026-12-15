@@ -761,7 +761,7 @@ open class DeckPicker :
             { onDeckClick(it, DeckSelectionType.DEFAULT) },
         ).apply { loadOverrides(sharedPrefs()) }
         bookOverlay = BookExpandOverlayController(
-            b.bookExpandOverlayHost,
+            android.widget.FrameLayout(this).apply { elevation = 16f * resources.displayMetrics.density }.also { findViewById<android.view.ViewGroup>(R.id.root_layout).addView(it, -1, -1) },
             night,
             { !animationDisabled() },
             { onDeckClick(it, DeckSelectionType.DEFAULT) },

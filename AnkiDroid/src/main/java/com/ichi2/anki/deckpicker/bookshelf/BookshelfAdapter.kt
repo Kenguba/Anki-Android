@@ -4,7 +4,6 @@ package com.ichi2.anki.deckpicker.bookshelf
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.text.SpannableStringBuilder
@@ -41,7 +40,6 @@ class BookshelfAdapter(
     data class ShelfRow(
         val index: Int,
         val books: List<DisplayDeckNode>,
-        val isLast: Boolean = false,
         val sectionTitle: String? = null,
     )
 
@@ -85,7 +83,7 @@ class BookshelfAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         ShelfVH(LayoutInflater.from(parent.context).inflate(R.layout.item_bookshelf_row, parent, false))
 
-    override fun onBindViewHolder(holder: ShelfVH, pos: Int) = holder.bind(getItem(pos), pos == itemCount - 1)
+    override fun onBindViewHolder(holder: ShelfVH, pos: Int) = holder.bind(getItem(pos))
 
     override fun onDetachedFromRecyclerView(rv: RecyclerView) {
         super.onDetachedFromRecyclerView(rv)
@@ -110,28 +108,27 @@ class BookshelfAdapter(
     inner class ShelfVH(v: View) : RecyclerView.ViewHolder(v) {
         private val header: TextView = v.findViewById(R.id.bookshelf_section_header)
         private val rv: RecyclerView = v.findViewById(R.id.shelf_books_recycler)
-        private val board: View = v.findViewById(R.id.shelf_board)
         private val rowAdapter = BookRowAdapter()
 
         init {
-            rv.layoutManager = LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply { initialPrefetchItemCount = 4 }
+            rv.layoutManager = LinearLayoutManager(v.context, LinearLayoutManager.HORIZONTAL, false).apply { initialPrefetchItemCount = 3 }
             rv.setRecycledViewPool(pool)
             rv.adapter = rowAdapter
             rv.addOnItemTouchListener(TouchDisambiguator(v.context))
-            val c = if (isNight) intArrayOf(S.clCard2(v.context), S.clCard(v.context)) else intArrayOf(0xFFEAE5DC.toInt(), 0xFFD3CCC0.toInt())
-            board.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, c).apply {
-                cornerRadius = S.RD_6 * v.resources.displayMetrics.density
-            }
+            header.fontFeatureSettings = S.FONT_FEATURE_TNUM
         }
 
-        fun bind(row: ShelfRow, isLast: Boolean) {
-            header.isVisible = !row.sectionTitle.isNullOrEmpty()
-            if (header.isVisible) {
-                header.text = row.sectionTitle
-                header.setTextColor(S.clTx2(header.context))
+        fun bind(row: ShelfRow) {
+            val sec = row.sectionTitle
+            header.isVisible = !sec.isNullOrEmpty()
+            if (sec != null) {
+                val idx = sec.indexOf(" · ")
+                header.text = if (idx > 0) SpannableStringBuilder(sec).apply {
+                    setSpan(ForegroundColorSpan(S.clTx(header.context)), 0, idx, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(ForegroundColorSpan(COLOR_MUTED), idx, sec.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                } else sec
             }
             rowAdapter.submitList(row.books)
-            board.visibility = if (isLast) View.GONE else View.VISIBLE
         }
     }
 
@@ -159,6 +156,7 @@ class BookshelfAdapter(
             }
             title.text = name
             title.setTextColor(S.clTx(ctx))
+            counts.fontFeatureSettings = S.FONT_FEATURE_TNUM
             counts.text = formatSemanticCounts(node.newCount, node.lrnCount, node.revCount, isNight)
             itemView.setOnClickListener { handleTap(node, cover) }
             itemView.setOnLongClickListener {
@@ -193,11 +191,11 @@ class BookshelfAdapter(
 
     companion object {
         const val DOUBLE_TAP_WINDOW_MS = 300L
-        const val DEFAULT_BOOKS_PER_SHELF = 6
-        const val COLOR_NEW = 0xFF007AFF.toInt()
-        const val COLOR_LEARN = 0xFFFF9500.toInt()
-        const val COLOR_REVIEW = 0xFF34C759.toInt()
-        const val COLOR_MUTED = 0xFF8E8E93.toInt()
+        const val DEFAULT_BOOKS_PER_SHELF = 3
+        const val COLOR_NEW = 0xFF0B6B53.toInt()
+        const val COLOR_LEARN = 0xFFB45309.toInt()
+        const val COLOR_REVIEW = 0xFF64748B.toInt()
+        const val COLOR_MUTED = 0xFF94A3B8.toInt()
         const val PREF_LANG_OVERRIDES = "bookshelf_lang_overrides"
 
         val LANG_ORDER = listOf("en" to "英语", "ja" to "日语", "fr" to "法语", "zh" to "中文", "ko" to "韩语", "de" to "德语", "es" to "西语", "other" to "其他")
@@ -241,10 +239,10 @@ class BookshelfAdapter(
             for ((code, label) in LANG_ORDER) {
                 val list = byLang[code] ?: continue
                 list.chunked(step).forEachIndexed { j, chunk ->
-                    rows += ShelfRow(rows.size, chunk, false, if (j == 0) "$label · ${list.size} 本" else null)
+                    rows += ShelfRow(rows.size, chunk, if (j == 0) "$label · ${list.size} 本" else null)
                 }
             }
-            return rows.mapIndexed { i, r -> if (i == rows.lastIndex) r.copy(isLast = true) else r }
+            return rows
         }
 
         fun formatSemanticCounts(newC: Int, lrnC: Int, revC: Int, isNight: Boolean = false): CharSequence {
@@ -257,14 +255,17 @@ class BookshelfAdapter(
             val sb = SpannableStringBuilder()
             fun add(label: String, v: Int, c: Int) {
                 if (v <= 0) return
-                if (sb.isNotEmpty()) sb.append(" · ")
+                if (sb.isNotEmpty()) {
+                    val d = sb.length; sb.append(" · ")
+                    sb.setSpan(ForegroundColorSpan(COLOR_MUTED), d, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
                 val s = sb.length
                 sb.append(label).append(' ').append(fmt.format(v))
                 sb.setSpan(ForegroundColorSpan(c), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
-            add("新", newC, if (isNight) 0xFF0A84FF.toInt() else COLOR_NEW)
-            add("学", lrnC, if (isNight) 0xFFFF9F0A.toInt() else COLOR_LEARN)
-            add("复", revC, if (isNight) 0xFF30D158.toInt() else COLOR_REVIEW)
+            add("新", newC, if (isNight) 0xFF4FD1A5.toInt() else COLOR_NEW)
+            add("学", lrnC, if (isNight) 0xFFF59E0B.toInt() else COLOR_LEARN)
+            add("复", revC, if (isNight) 0xFF94A3B8.toInt() else COLOR_REVIEW)
             return sb
         }
 
@@ -273,7 +274,7 @@ class BookshelfAdapter(
         private val SHELF_DIFF = object : DiffUtil.ItemCallback<ShelfRow>() {
             override fun areItemsTheSame(a: ShelfRow, b: ShelfRow) = a.index == b.index
             override fun areContentsTheSame(a: ShelfRow, b: ShelfRow) =
-                a.isLast == b.isLast && a.sectionTitle == b.sectionTitle && a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
+                a.sectionTitle == b.sectionTitle && a.books.size == b.books.size && a.books.indices.all { sameBook(a.books[it], b.books[it]) }
         }
         private val BOOK_DIFF = object : DiffUtil.ItemCallback<DisplayDeckNode>() {
             override fun areItemsTheSame(a: DisplayDeckNode, b: DisplayDeckNode) = a.did == b.did

@@ -84,6 +84,8 @@ class BookshelfDualViewTest {
                 Rect(740, 1300, 740 + coverW, 1300 + coverH),
             )
 
+        val hostW = 1000
+        val hostH = 1600
         for (anchor in testAnchors) {
             for (p in floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
                 val f =
@@ -94,28 +96,20 @@ class BookshelfDualViewTest {
                         shellT = shellTop,
                         shellW = shellWidth,
                         shellH = shellHeight,
+                        hostW = hostW,
+                        hostH = hostH,
                         coverL = coverL,
                         coverT = coverT,
                         coverW = coverW,
-                        coverH = coverH,
                     )
                 assertEquals("scale must stay 1.0 at p=$p to prevent font resampling", 1f, f.scale, 0.0001f)
                 assertEquals(p, f.maskAlpha, 0.0001f)
-                if (p == 0f) {
-                    assertEquals(anchor.left, shellLeft + f.tx.toInt() + f.clipLeft)
-                    assertEquals(anchor.top, shellTop + f.ty.toInt() + f.clipTop)
-                    assertEquals(anchor.right, shellLeft + f.tx.toInt() + f.clipRight)
-                    assertEquals(anchor.bottom, shellTop + f.ty.toInt() + f.clipBottom)
-                    assertEquals(0f, f.contentAlpha, 0.0001f)
-                }
+                assertEquals(p, f.contentAlpha, 0.0001f)
+                assertTrue("panel left must never clip off-screen at p=$p", shellLeft + f.tx >= -0.5f)
+                assertTrue("panel right must never clip off-screen at p=$p", shellLeft + f.tx + shellWidth <= hostW + 0.5f)
                 if (p == 1f) {
                     assertEquals(0f, f.tx, 0.0001f)
                     assertEquals(0f, f.ty, 0.0001f)
-                    assertEquals(0, f.clipLeft)
-                    assertEquals(0, f.clipTop)
-                    assertEquals(shellWidth, f.clipRight)
-                    assertEquals(shellHeight, f.clipBottom)
-                    assertEquals(1f, f.contentAlpha, 0.0001f)
                 }
             }
         }
