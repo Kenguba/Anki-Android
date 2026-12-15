@@ -5,7 +5,12 @@ package com.ichi2.anki.deckpicker.bookshelf
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils.TruncateAt
@@ -28,7 +33,7 @@ import android.widget.FrameLayout.LayoutParams as FrameLp
 import android.widget.LinearLayout.LayoutParams as LinearLp
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 
-/** Original 4-stage floating book card & full-page overlay. */
+/** Single-progress synchronous book + rounded white card overlay. */
 class BookExpandOverlayController(
     private val host: FrameLayout, private val isNight: Boolean, private val animOn: () -> Boolean,
     private val onStudy: (DeckId) -> Unit, private val onLongPress: (DeckId) -> Unit,
@@ -38,6 +43,45 @@ class BookExpandOverlayController(
     data class AnimationGeometry(val clipLeft: Int, val clipTop: Int, val clipRight: Int, val clipBottom: Int, val startTranslationX: Float, val startTranslationY: Float)
     data class LayerAlphas(val maskAlpha: Float, val shadowAlpha: Float, val shellAlpha: Float)
     data class StageState(val fly: Float, val panel: Float, val mask: Float, val info: Float, val toc: Float)
+
+    private class WhiteCardView(ctx: Context, private val d: Float) : View(ctx) {
+        private val fillP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f }
+        private val shP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val rect = RectF(); private val shRect = RectF(); private val path = Path(); private val radii = FloatArray(8)
+        private var hasStroke = false; private var shAlpha = 0f
+        fun update(l: Float, t: Float, r: Float, b: Float, rS: Float, rO: Float, bg: Int, stroke: Int, shadowA: Float) {
+            rect.set(l, t, r, b); radii[0] = rS; radii[1] = rS; radii[2] = rO; radii[3] = rO; radii[4] = rO; radii[5] = rO; radii[6] = rS; radii[7] = rS
+            fillP.color = bg; fillP.alpha = 255; hasStroke = stroke != 0; if (hasStroke) strokeP.color = stroke; shAlpha = shadowA; invalidate()
+        }
+        override fun onDraw(c: Canvas) {
+            if (rect.width() <= 0f || rect.height() <= 0f) return
+            if (shAlpha > 0.01f) {
+                for (i in 1..2) {
+                    val spread = i * 3.5f * d; val dy = i * 4f * d
+                    shRect.set(rect.left - spread, rect.top - spread * 0.4f + dy, rect.right + spread, rect.bottom + spread + dy)
+                    shP.color = ((if (i == 1) 26 else 14) * shAlpha).toInt().coerceIn(0, 255) shl 24 or 0x0F142D
+                    path.reset(); path.addRoundRect(shRect, radii, Path.Direction.CW); c.drawPath(path, shP)
+                }
+            }
+            path.reset(); path.addRoundRect(rect, radii, Path.Direction.CW); c.drawPath(path, fillP)
+            if (hasStroke) c.drawPath(path, strokeP)
+        }
+    }
+
+    private class RoundedClipLayout(ctx: Context) : LinearLayout(ctx) {
+        private val clipPath = Path(); private val clipF = RectF(); private val radii = FloatArray(8); private var clipOn = false
+        fun setRoundClip(l: Float, t: Float, r: Float, b: Float, rS: Float, rO: Float) {
+            clipOn = true; clipF.set(l, t, r, b)
+            radii[0] = rS; radii[1] = rS; radii[2] = rO; radii[3] = rO; radii[4] = rO; radii[5] = rO; radii[6] = rS; radii[7] = rS
+            clipPath.reset(); clipPath.addRoundRect(clipF, radii, Path.Direction.CW); invalidate()
+        }
+        fun clearRoundClip() { if (clipOn) { clipOn = false; invalidate() } }
+        override fun draw(canvas: Canvas) {
+            if (!clipOn) { super.draw(canvas); return }
+            val sc = canvas.save(); canvas.clipPath(clipPath); super.draw(canvas); canvas.restoreToCount(sc)
+        }
+    }
 
     private val ctx = host.context
     private val d = ctx.resources.displayMetrics.density
@@ -50,20 +94,21 @@ class BookExpandOverlayController(
     private var ready = false; private var fullPage = false; private var closing = false
     private var openId: DeckId? = null; private var anchorRef: WeakReference<View>? = null
     private var animator: ValueAnimator? = null; private var token = 0
-    private lateinit var mask: View; private lateinit var shadowLayer: View; private lateinit var shell: LinearLayout
+    private var curP = 0f; private var cardBg = 0; private var cardStroke = 0; private var cardRad = 0f
+    private lateinit var mask: View; private lateinit var shadowLayer: WhiteCardView; private lateinit var shell: RoundedClipLayout
     private lateinit var flyingCover: View; private lateinit var content: LinearLayout; private lateinit var crumbRow: LinearLayout
     private lateinit var crumbTv: TextView; private lateinit var coverView: View; private lateinit var info: LinearLayout
     private lateinit var titleTv: TextView; private lateinit var moreBtn: TextView; private lateinit var countsTv: TextView
     private lateinit var studyBtn: TextView; private lateinit var langBtn: TextView; private lateinit var scroll: ScrollView; private lateinit var tocBox: LinearLayout
 
     val isOpen: Boolean get() = openId != null
-    fun showFloatingCard(node: DeckNode, anchor: View) { if (openId == node.did && !fullPage) dismiss() else open(node, anchor, false) }
+    fun showFloatingCard(node: DeckNode, anchor: View) { if (openId == node.did && !fullPage && !closing) dismiss() else open(node, anchor, false) }
     fun showFullPage(node: DeckNode, anchor: View) = open(node, anchor, true)
     fun handleBack(): Boolean { if (!isOpen) return false; if (stack.size > 1) { stack.removeLast(); bind(-1) } else dismiss(); return true }
     fun dismiss(immediate: Boolean = false) {
         if (!isOpen || (closing && !immediate)) return
         if (!immediate && animOn() && host.isLaidOut) resampleAnchor()
-        cancelAnim()
+        cancelAnim(restoreAnchor = immediate || !animOn() || !host.isLaidOut)
         if (immediate || !animOn() || !host.isLaidOut) closeNow() else { closing = true; runAnim(false) }
     }
     fun refresh(tree: DeckNode?) {
@@ -73,9 +118,13 @@ class BookExpandOverlayController(
     }
 
     private fun open(node: DeckNode, anchor: View, full: Boolean) {
-        initViews(); cancelAnim(); closing = false; fullPage = full; openId = node.did
+        initViews()
+        if (openId == node.did && closing && !full && !fullPage && animOn() && host.isLaidOut) {
+            cancelAnim(restoreAnchor = false); closing = false; resampleAnchor(); runAnim(true); return
+        }
+        cancelAnim(restoreAnchor = true); closing = false; fullPage = full; openId = node.did; curP = 0f
         anchorRef = WeakReference(anchor); stack.clear(); stack.addLast(node); locInHost(anchor, srcRect)
-        val bg = S.clDialog(ctx); val rad = if (full) 0f else S.dialogCornerPx(ctx, host.rootWindowInsets)
+        cardBg = S.clDialog(ctx); cardStroke = if (full) 0 else S.clLn(ctx); cardRad = if (full) 0f else S.dialogCornerPx(ctx, host.rootWindowInsets)
         val lp = if (full) FrameLp(MATCH_PARENT, MATCH_PARENT) else {
             val p = host.parent as? View
             val hw = if (host.width > 0) host.width else p?.width ?: 0; val hh = if (host.height > 0) host.height else p?.height ?: 0
@@ -83,11 +132,11 @@ class BookExpandOverlayController(
             FrameLp(dim(hw, 0.88f, 300), dim(hh, 0.68f, 320), Gravity.CENTER)
         }
         val el = if (full) 0f else dp(10).toFloat()
-        shadowLayer.apply { layoutParams = FrameLp(lp); elevation = el; background = shape(bg, rad); isVisible = !full }
-        shell.apply { layoutParams = lp; elevation = if (full) 0f else el + 1f; background = shape(bg, rad, if (full) 0 else S.clLn(ctx)) }
+        shadowLayer.apply { elevation = 0f; isVisible = !full }
+        shell.apply { layoutParams = lp; elevation = if (full) 0f else el + 1f; background = shape(cardBg, cardRad, cardStroke) }
         flyingCover.elevation = if (full) 0f else el + 2f
         bind(0); resetLayers(0f); onActiveChanged(true)
-        if (!animOn()) { resetLayers(1f); host.isVisible = true; return }
+        if (!animOn()) { curP = 1f; resetLayers(1f); host.isVisible = true; return }
         shell.visibility = View.INVISIBLE; host.isVisible = true
         val gen = ++token
         shell.post { if (gen == token && isOpen) { resampleAnchor(); runAnim(true) } }
@@ -101,7 +150,7 @@ class BookExpandOverlayController(
 
     private fun runAnim(opening: Boolean) {
         val w = shell.width; val h = shell.height
-        if (w <= 0 || h <= 0) { if (opening) resetLayers(1f) else closeNow(); return }
+        if (w <= 0 || h <= 0) { if (opening) { curP = 1f; resetLayers(1f) } else closeNow(); return }
         val gen = ++token
         val g = if (fullPage) computeAnimationGeometry(srcRect, shell.left, shell.top, w, h) else null
         val cw = dp(CARD_COVER_W_DP); val ch = dp(CARD_COVER_H_DP)
@@ -110,64 +159,71 @@ class BookExpandOverlayController(
             flyingCover.background = coverView.background; anchorRef?.get()?.alpha = 0f
         }
         val cx = clipRect.left; val cy = clipRect.top
-        val sx = if (srcRect.width() > 0) srcRect.width().toFloat() / cw else 1f
-        val sy = if (srcRect.height() > 0) srcRect.height().toFloat() / ch else 1f
-        val dur = if (fullPage) if (opening) EXPAND_DURATION_MS else COLLAPSE_DURATION_MS else if (opening) OPEN_DURATION_MS else CLOSE_DURATION_MS
-        val from = if (!fullPage || opening) 0f else 1f; val to = if (!fullPage) dur.toFloat() else if (opening) 1f else 0f
-        fun step(v: Float) {
+        val s0 = if (srcRect.width() > 0 && srcRect.height() > 0) ((srcRect.width().toFloat() / cw) + (srcRect.height().toFloat() / ch)) * 0.5f else 1f
+        val srcCx = srcRect.left + srcRect.width() * 0.5f; val srcCy = srcRect.top + srcRect.height() * 0.5f
+        val dstCx = cx + cw * 0.5f; val dstCy = cy + ch * 0.5f
+        val startP = curP; val targetP = if (opening) 1f else 0f
+        val baseDur = if (fullPage) if (opening) EXPAND_DURATION_MS else COLLAPSE_DURATION_MS else if (opening) OPEN_DURATION_MS else CLOSE_DURATION_MS
+        val span = kotlin.math.abs(targetP - startP).coerceIn(0.05f, 1f)
+        val dur = (baseDur * span).toLong().coerceAtLeast(1L)
+        fun step(t: Float) {
+            val p = startP + (targetP - startP) * ease.getInterpolation(t)
+            curP = p
             if (fullPage) {
-                val a = computeLayerAlphas(v); mask.alpha = a.maskAlpha
+                val a = computeLayerAlphas(p); mask.alpha = a.maskAlpha
                 shell.apply {
-                    alpha = a.shellAlpha; translationX = g!!.startTranslationX * (1f - v); translationY = g.startTranslationY * (1f - v)
-                    clipRect.set(lerp(g.clipLeft, 0, v), lerp(g.clipTop, 0, v), lerp(g.clipRight, w, v), lerp(g.clipBottom, h, v)); clipBounds = clipRect
+                    alpha = a.shellAlpha; translationX = g!!.startTranslationX * (1f - p); translationY = g.startTranslationY * (1f - p)
+                    clipRect.set(lerp(g.clipLeft, 0, p), lerp(g.clipTop, 0, p), lerp(g.clipRight, w, p), lerp(g.clipBottom, h, p)); clipBounds = clipRect
                 }; return
             }
-            val s = computeStageState(v.toLong(), opening)
-            fun e(x: Float) = ease.getInterpolation(x)
-            val u = if (opening) e(s.fly) else 1f - e(1f - s.fly)
-            mask.alpha = u; info.alpha = e(s.info); scroll.alpha = e(s.toc)
-            val fx = srcRect.left + (cx - srcRect.left) * u; val fy = srcRect.top + (cy - srcRect.top) * u
-            val fsx = sx + (1f - sx) * u; val fsy = sy + (1f - sy) * u
-            val flying = s.fly < 1f
-            flyingCover.visibility = if (flying) View.VISIBLE else View.INVISIBLE
-            if (flying) flyingCover.apply { translationX = fx; translationY = fy; scaleX = fsx; scaleY = fsy }
-            coverView.alpha = if (flying) 0f else 1f
-            val cW = srcRect.width() + (w - srcRect.width()) * u; val cH = srcRect.height() + (h - srcRect.height()) * u
-            val cL = srcRect.left + (shell.left - srcRect.left) * u; val cT = srcRect.top + (shell.top - srcRect.top) * u
-            val show = true
-            shadowLayer.visibility = if (show) View.VISIBLE else View.INVISIBLE; shell.visibility = if (show) View.VISIBLE else View.INVISIBLE
-            if (show) {
-                shadowLayer.apply { translationX = cL - shell.left; translationY = cT - shell.top; scaleX = cW / w; scaleY = cH / h; alpha = 1f }
-                val cl = (cL - shell.left).toInt().coerceIn(0, w); val ct = (cT - shell.top).toInt().coerceIn(0, h)
-                clipRect.set(cl, ct, (cL + cW - shell.left).toInt().coerceIn(cl, w), (cT + cH - shell.top).toInt().coerceIn(ct, h))
-                shell.background?.alpha = if (flying) 0 else 255
-                shell.apply { translationX = 0f; translationY = 0f; alpha = 1f; clipBounds = if (flying) clipRect else null }
+            mask.alpha = p
+            if (opening) {
+                info.alpha = ((p - 0.52f) / 0.36f).coerceIn(0f, 1f)
+                scroll.alpha = ((p - 0.64f) / 0.36f).coerceIn(0f, 1f)
+            } else {
+                val c = ((p - 0.68f) / 0.32f).coerceIn(0f, 1f); info.alpha = c; scroll.alpha = c
             }
+            val fs = s0 + (1f - s0) * p
+            val bCx = srcCx + (dstCx - srcCx) * p; val bCy = srcCy + (dstCy - srcCy) * p
+            val flying = p < 0.9995f
+            flyingCover.visibility = if (flying) View.VISIBLE else View.INVISIBLE
+            if (flying) flyingCover.apply { translationX = bCx - cw * fs * 0.5f; translationY = bCy - ch * fs * 0.5f; scaleX = fs; scaleY = fs }
+            coverView.alpha = if (flying) 0f else 1f
+            val cW = srcRect.width() + (w - srcRect.width()) * p; val cH = srcRect.height() + (h - srcRect.height()) * p
+            val cL = srcRect.left + (shell.left - srcRect.left) * p; val cT = srcRect.top + (shell.top - srcRect.top) * p
+            val rS = BOOK_SPINE_R_DP * d + (cardRad - BOOK_SPINE_R_DP * d) * p
+            val rO = BOOK_OUTER_R_DP * d + (cardRad - BOOK_OUTER_R_DP * d) * p
+            shadowLayer.isVisible = true; shadowLayer.alpha = 1f
+            shadowLayer.update(cL, cT, cL + cW, cT + cH, rS, rO, cardBg, cardStroke, p)
+            shell.visibility = View.VISIBLE; shell.background?.alpha = if (flying) 0 else 255
+            shell.translationX = 0f; shell.translationY = 0f; shell.alpha = 1f; shell.clipBounds = null
+            if (flying) shell.setRoundClip(cL - shell.left, cT - shell.top, cL + cW - shell.left, cT + cH - shell.top, rS, rO) else shell.clearRoundClip()
         }
-        step(from); if (fullPage) shell.isVisible = true
-        animator = ValueAnimator.ofFloat(from, to).apply {
-            duration = dur; interpolator = if (fullPage) ease else null
+        step(0f); if (fullPage) shell.isVisible = true
+        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = dur; interpolator = null
             addUpdateListener { u -> if (gen == token) step(u.animatedValue as Float) }
             addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(a: Animator) { if (gen != token) return; animator = null; if (opening) resetLayers(1f) else closeNow() }
+                override fun onAnimationEnd(a: Animator) { if (gen != token) return; animator = null; if (opening) { curP = 1f; resetLayers(1f) } else closeNow() }
             }); start()
         }
     }
 
-    private fun cancelAnim() { token++; animator?.cancel(); animator = null; anchorRef?.get()?.alpha = 1f; if (ready) { content.animate().cancel(); content.alpha = 1f; content.translationX = 0f } }
+    private fun cancelAnim(restoreAnchor: Boolean = true) { token++; animator?.cancel(); animator = null; if (restoreAnchor) anchorRef?.get()?.alpha = 1f; if (ready) { content.animate().cancel(); content.alpha = 1f; content.translationX = 0f } }
     private fun resetLayers(a: Float) {
-        shell.apply { clipBounds = null; translationX = 0f; translationY = 0f; background?.alpha = 255; alpha = a; if (a > 0f) isVisible = true }
-        mask.alpha = a; shadowLayer.apply { translationX = 0f; translationY = 0f; scaleX = 1f; scaleY = 1f; alpha = if (fullPage) 0f else a; if (!fullPage) isVisible = a > 0f }; info.alpha = 1f; scroll.alpha = 1f; coverView.alpha = 1f; flyingCover.visibility = View.INVISIBLE
+        shell.apply { clipBounds = null; clearRoundClip(); translationX = 0f; translationY = 0f; background?.alpha = 255; alpha = a; if (a > 0f) isVisible = true }
+        mask.alpha = a; shadowLayer.apply { alpha = if (fullPage) 0f else a; if (!fullPage) isVisible = a > 0f }; info.alpha = 1f; scroll.alpha = 1f; coverView.alpha = 1f; flyingCover.visibility = View.INVISIBLE
     }
-    private fun closeNow() { anchorRef?.get()?.alpha = 1f; closing = false; openId = null; anchorRef = null; stack.clear(); if (ready) resetLayers(0f); host.isVisible = false; onActiveChanged(false) }
+    private fun closeNow() { anchorRef?.get()?.alpha = 1f; curP = 0f; closing = false; openId = null; anchorRef = null; stack.clear(); if (ready) resetLayers(0f); host.isVisible = false; onActiveChanged(false) }
     private fun inertView() = View(ctx).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
 
     private fun initViews() {
         if (ready) return; ready = true; host.isVisible = false
         mask = View(ctx).apply { setBackgroundColor(if (isNight) 0x61000000 else 0x2E000000); setOnClickListener { dismiss() } }
         host.addView(mask, FrameLp(MATCH_PARENT, MATCH_PARENT))
-        shadowLayer = inertView().apply { pivotX = 0f; pivotY = 0f }; host.addView(shadowLayer)
-        shell = col().apply { isClickable = true; outlineProvider = null }; content = col()
+        shadowLayer = WhiteCardView(ctx, d).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        host.addView(shadowLayer, FrameLp(MATCH_PARENT, MATCH_PARENT))
+        shell = RoundedClipLayout(ctx).apply { orientation = LinearLayout.VERTICAL; isClickable = true; outlineProvider = null }; content = col()
         crumbRow = row().apply { padDp(16, 12, 16, 8) }
         crumbRow.addView(tv("‹ 返回", 14f, accent).apply { setOnClickListener { handleBack() } })
         crumbTv = tv("", 12f, COLOR_MUTED).apply { maxLines = 1; ellipsize = TruncateAt.START; padDp(10, 0, 0, 0) }
@@ -236,13 +292,14 @@ class BookExpandOverlayController(
 
     companion object {
         const val CARD_COVER_W_DP = 116; const val CARD_COVER_H_DP = 165
+        const val BOOK_SPINE_R_DP = 5f; const val BOOK_OUTER_R_DP = 12f
         const val OPEN_DURATION_MS = 600L; const val CLOSE_DURATION_MS = 480L
         const val EXPAND_DURATION_MS = 380L; const val COLLAPSE_DURATION_MS = 320L
         const val TOC_TRANSITION_MS = 200L; const val TOC_SLIDE_OFFSET_DP = 24
         fun levelBadgeForDepth(depth: Int) = when (depth) { 0 -> "书"; 1 -> "册"; 2 -> "章"; else -> "节" }
         fun computeStageState(ms: Long, open: Boolean): StageState {
             fun seg(a: Int, b: Int) = ((ms - a).toFloat() / (b - a)).coerceIn(0f, 1f)
-            return if (open) { val u = seg(0, 480); StageState(u, u, u, seg(260, 480), seg(330, 600)) }
+            return if (open) { val u = seg(0, 600); StageState(u, u, u, seg(280, 480), seg(340, 600)) }
             else { val u = 1f - seg(0, 480); val c = 1f - seg(0, 140); StageState(u, u, u, c, c) }
         }
         fun computeAnimationGeometry(anchorRect: Rect, shellLeft: Int, shellTop: Int, shellWidth: Int, shellHeight: Int): AnimationGeometry {

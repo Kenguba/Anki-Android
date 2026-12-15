@@ -65,6 +65,8 @@ class BookshelfDualViewTest {
     fun `restored 4-stage overlay keeps 600-500ms timeline, 116x165 cover, and collision-free 8-color palette`() {
         assertEquals(116, BookExpandOverlayController.CARD_COVER_W_DP)
         assertEquals(165, BookExpandOverlayController.CARD_COVER_H_DP)
+        assertEquals(5f, BookExpandOverlayController.BOOK_SPINE_R_DP, 0.0001f)
+        assertEquals(12f, BookExpandOverlayController.BOOK_OUTER_R_DP, 0.0001f)
         assertEquals(600L, BookExpandOverlayController.OPEN_DURATION_MS)
         assertEquals(480L, BookExpandOverlayController.CLOSE_DURATION_MS)
         assertEquals(380L, BookExpandOverlayController.EXPAND_DURATION_MS)
@@ -79,9 +81,9 @@ class BookshelfDualViewTest {
             assertEquals(st.fly, st.mask, 0.0001f)
         }
         val open100 = BookExpandOverlayController.computeStageState(100L, true)
-        assertTrue(open100.fly in 0.18f..0.24f && open100.info == 0f)
+        assertTrue(open100.fly in 0.15f..0.18f && open100.info == 0f)
         val open300 = BookExpandOverlayController.computeStageState(300L, true)
-        assertTrue(open300.fly in 0.60f..0.65f && open300.info > 0f)
+        assertTrue(open300.fly in 0.48f..0.52f && open300.info > 0f)
         val openEnd = BookExpandOverlayController.computeStageState(600L, true)
         assertEquals(1f, openEnd.toc, 0.0001f)
         assertEquals(1f, openEnd.mask, 0.0001f)
