@@ -43,7 +43,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
-import androidx.appcompat.widget.TooltipCompat
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.OnRequestPermissionsResultCallback
 import androidx.core.content.edit
@@ -774,7 +773,7 @@ open class DeckPicker :
         if (!night) { b.deckpickerView.setBackgroundColor(-1); binding.toolbarContainer.setBackgroundColor(-1) }
         val tb = findViewById<Toolbar>(R.id.toolbar).apply { title = ""; overflowIcon = null }
         val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }; tb.setOnLongClickListener(more)
-        fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, 1); setPadding(px, 0, px, 0) }
+        fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD); setPadding(px, 0, px, 0) }
         b.deckpickerView.addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, 0)
         shelfSub = hdr("", 13f, mutedColor).apply { fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
         findViewById<LinearLayout>(R.id.navdrawer_content)?.addView(hdr("⋯ 更多操作", 14f, textColor).apply { setPadding(px, px, px, px); setOnClickListener { toggleDrawer(); tb.post { more(tb) } } })

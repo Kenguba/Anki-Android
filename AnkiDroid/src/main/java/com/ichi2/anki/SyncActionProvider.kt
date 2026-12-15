@@ -6,13 +6,13 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import com.ichi2.anki.common.style.ShareStyleTokens as S
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.view.isVisible
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.compat.setTooltipTextCompat
 import com.ichi2.ui.RtlCompliantActionProvider.Companion.unwrapContext
 
@@ -41,7 +41,7 @@ class SyncActionProvider(
         syncButton =
             view.findViewById<AppCompatImageButton>(R.id.button).apply {
                 val sz = (36 * resources.displayMetrics.density + 0.5f).toInt(); layoutParams.width = sz; layoutParams.height = sz
-                background = GradientDrawable().apply { shape = 1; setColor(S.clCard(context)); setStroke(1, S.clLn(context)) }
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(S.clCard(context)); setStroke(1, S.clLn(context)) }
                 setOnClickListener {
                     if (!forItem.isEnabled) {
                         return@setOnClickListener
