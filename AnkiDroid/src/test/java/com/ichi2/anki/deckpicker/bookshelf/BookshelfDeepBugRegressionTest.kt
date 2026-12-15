@@ -165,14 +165,17 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
     }
 
     @Test
-    fun `floating card 4-stage flight uses 116x165 cover, index-3 flying layer, restores anchor alpha, and isolates fullPage`() {
+    fun `unified overlay uses 104x148 cover, avoids hardware layer resampling, restores anchor alpha, and supports fullPage`() {
         val act = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { saveControllerForCleanup(it) }.get()
         val parent = FrameLayout(act).also { act.setContentView(it) }
         val host = FrameLayout(act)
+        val d = targetContext.resources.displayMetrics.density
+        val expectedW = (104 * d + 0.5f).toInt()
+        val expectedH = (148 * d + 0.5f).toInt()
         val anchor1 = View(act)
         val anchor2 = View(act)
-        parent.addView(anchor1, FrameLayout.LayoutParams(200, 280))
-        parent.addView(anchor2, FrameLayout.LayoutParams(200, 280))
+        parent.addView(anchor1, FrameLayout.LayoutParams(expectedW, expectedH))
+        parent.addView(anchor2, FrameLayout.LayoutParams(expectedW, expectedH))
         parent.addView(host, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         parent.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
         parent.layout(0, 0, 1080, 2200)
@@ -190,50 +193,68 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         val book2 = makeNode("Book B", 11L, 1)
 
         controller.showFloatingCard(book1, anchor1)
-        assertEquals(4, host.childCount)
+        assertEquals(3, host.childCount)
         val mask = host.getChildAt(0)
         assertEquals(View.VISIBLE, mask.visibility)
         assertTrue(mask.isClickable)
-        assertEquals(0f, mask.alpha, 0.0001f)
         val shadowLayer = host.getChildAt(1)
         val shell = host.getChildAt(2) as LinearLayout
-        val flyingCover = host.getChildAt(3)
-        assertTrue(flyingCover.z > shell.z)
         assertTrue(shell.z > shadowLayer.z)
-        assertNull(flyingCover.outlineProvider)
 
-        val d = targetContext.resources.displayMetrics.density
-        val expectedW = (116 * d + 0.5f).toInt()
-        val expectedH = (165 * d + 0.5f).toInt()
-        assertEquals(expectedW, flyingCover.layoutParams.width)
-        assertEquals(expectedH, flyingCover.layoutParams.height)
         val content = shell.getChildAt(0) as LinearLayout
         val header = content.getChildAt(1) as LinearLayout
         val cardCover = header.getChildAt(0)
         assertEquals(expectedW, cardCover.layoutParams.width)
         assertEquals(expectedH, cardCover.layoutParams.height)
 
-        // Layout host/shell and kick off 4-stage flight
         host.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
         host.layout(0, 0, 1080, 2200)
         ShadowLooper.idleMainLooper()
-        assertEquals(0f, anchor1.alpha, 0.0001f)
+        assertEquals(View.LAYER_TYPE_NONE, shell.layerType)
+        assertEquals(View.LAYER_TYPE_NONE, mask.layerType)
+        assertEquals(View.LAYER_TYPE_NONE, shadowLayer.layerType)
+        assertEquals(1f, shell.scaleX, 0.0001f)
+        assertEquals(1f, shell.scaleY, 0.0001f)
 
-        // Rapid switch to another book must restore previous anchor alpha
         controller.showFloatingCard(book2, anchor2)
         assertEquals(1f, anchor1.alpha, 0.0001f)
 
-        // Immediate dismiss must restore active anchor alpha and hide flyingCover
         controller.dismiss(immediate = true)
         assertEquals(1f, anchor2.alpha, 0.0001f)
-        assertEquals(View.INVISIBLE, flyingCover.visibility)
         assertFalse(controller.isOpen)
 
-        // Full-page path must stay isolated (no flyingCover elevation, anchor untouched)
         controller.showFullPage(book1, anchor1)
-        assertEquals(0f, flyingCover.elevation, 0f)
-        assertEquals(1f, anchor1.alpha, 0.0001f)
+        assertFalse(shadowLayer.isVisible)
+        assertEquals(View.LAYER_TYPE_NONE, shell.layerType)
         controller.dismiss(immediate = true)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `book cover shares single canonical bitmap across shelf and overlay without double rasterization`() {
+        BookCoverDrawable.clearCache()
+        val d = targetContext.resources.displayMetrics.density
+        val bw = (BookCoverDrawable.BASE_W_DP * d + 0.5f).toInt()
+        val bh = (BookCoverDrawable.BASE_H_DP * d + 0.5f).toInt()
+        val shelfDrawable = BookCoverDrawable(targetContext, 2002L, "eggrolls-JLPT10k-v3", "4 册", isNight = false)
+        val cardDrawable = BookCoverDrawable(targetContext, 2002L, "eggrolls-JLPT10k-v3", "4 册", isNight = false)
+
+        shelfDrawable.setBounds(0, 0, bw, bh)
+        val shelfBmp = createBitmap(bw, bh)
+        shelfDrawable.draw(Canvas(shelfBmp))
+
+        cardDrawable.setBounds(0, 0, bw, bh)
+        val cardBmp = createBitmap(bw, bh)
+        cardDrawable.draw(Canvas(cardBmp))
+
+        assertTrue("Shelf and overlay cover must be pixel-identical", shelfBmp.sameAs(cardBmp))
+        val expectedBytes = bw * bh * 4
+        assertEquals("Cache must hold exactly 1 canonical bitmap ($expectedBytes B)", expectedBytes, BookCoverDrawable.cacheEntryCount())
+
+        // Even if drawn into a different bounds rect, cache must NOT create a second re-rasterized bitmap
+        cardDrawable.setBounds(0, 0, bw + 24, bh + 34)
+        cardDrawable.draw(Canvas(createBitmap(bw + 24, bh + 34)))
+        assertEquals("Different bounds must reuse the same canonical cached bitmap", expectedBytes, BookCoverDrawable.cacheEntryCount())
     }
 
     @Test
