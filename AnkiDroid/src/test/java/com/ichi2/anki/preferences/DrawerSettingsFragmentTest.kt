@@ -94,7 +94,6 @@ class DrawerSettingsFragmentTest : RobolectricTest() {
         val zhConfig = Configuration(targetContext.resources.configuration).apply { setLocale(Locale.SIMPLIFIED_CHINESE) }
         val zhRes = targetContext.createConfigurationContext(zhConfig).resources
         assertThat(zhRes.getString(CommonR.string.drawer_page_title), equalTo("侧边栏模式"))
-        assertThat(zhRes.getString(CommonR.string.drawer_live_preview_title), equalTo("动态交互预览"))
         assertThat(zhRes.getString(CommonR.string.drawer_mode_full_page_title), equalTo("整页展开"))
         assertThat(zhRes.getString(CommonR.string.drawer_mode_overlay_title), equalTo("覆盖展开"))
         assertThat(zhRes.getString(CommonR.string.drawer_mode_push_title), equalTo("推动展开"))

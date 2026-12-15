@@ -90,6 +90,7 @@ class HeaderFragment : SettingsFragment() {
             startActivity(AccountActivity.getIntent(requireContext()))
             true
         }
+        if (savedInstanceState == null && activity?.intent?.getBooleanExtra("open_search", false) == true) { activity?.intent?.removeExtra("open_search"); view.post { requirePreference<SearchPreference>(R.string.search_preference_key).searchConfiguration.showSearchFragment() } }
     }
 
     override fun onResume() {
@@ -167,6 +168,7 @@ class HeaderFragment : SettingsFragment() {
                     .withKey(activity.getString(R.string.pref_backup_limits_screen_key))
                     .withTitle(TR.preferencesBackups())
                     .withResId(R.xml.preference_headers)
+                for ((k, t, b) in listOf(Triple("s_drawer", CommonString.drawer_page_title, TR.preferencesAppearance()), Triple("s_tz", R.string.tz_entry, activity.getString(CommonString.pref_cat_controls)))) indexItem().withKey(k).withTitle(activity.getString(t)).withResId(R.xml.preference_headers).addBreadcrumb(b)
                 indexItem()
                     .withKey(activity.getString(R.string.reschedule_command_key))
                     .withTitle(setDuePreferenceTitle)
@@ -308,7 +310,7 @@ class HeaderFragment : SettingsFragment() {
                 is ScheduleRemindersFragment -> R.string.pref_review_reminders_screen_key
                 is AppearanceSettingsFragment, is CustomButtonsSettingsFragment, is DrawerSettingsFragment ->
                     R.string.pref_appearance_screen_key
-                is ControlsSettingsFragment -> R.string.pref_controls_screen_key
+                is ControlsSettingsFragment, is TouchZoneSettingsFragment -> R.string.pref_controls_screen_key
                 is AccessibilitySettingsFragment -> R.string.pref_accessibility_screen_key
                 is AdvancedSettingsFragment -> R.string.pref_advanced_screen_key
                 is ReviewerOptionsFragment, is ReviewerMenuSettingsFragment, is AnswerButtonsSettingsFragment ->

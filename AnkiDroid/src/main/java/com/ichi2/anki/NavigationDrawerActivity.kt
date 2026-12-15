@@ -54,6 +54,8 @@ import com.ichi2.anki.common.storage.grantedStoragePermissions
 import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.drawer.TouchZonePage
+import android.widget.LinearLayout as LL
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.preferences.TouchZoneSettingsFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DayTheme
@@ -296,7 +298,12 @@ abstract class NavigationDrawerActivity(
             false,
         )
         bindRow(container, R.id.nav_touch_zone_settings, R.id.nav_touch_zone_settings, R.drawable.ic_touch, getString(R.string.tz_entry), false)
-        bindRow(container, R.id.nav_settings, R.id.nav_settings, R.drawable.ic_settings_black, getString(CommonString.settings), false)
+        container.findViewById<LL>(R.id.navdrawer_bottom_bar)?.apply {
+            val a = this@NavigationDrawerActivity; val d = a.resources.displayMetrics.density; val h = (S.HT_44 * d).toInt(); val sp = (S.SP_8 * d).toInt(); val tx2 = S.clTx2(a)
+            fun bg() = android.graphics.drawable.GradientDrawable().apply { cornerRadius = S.RD_FULL * d; setColor(S.clCard2(a)); setStroke(S.bd05Px(a), S.clLn(a)) }
+            addView(ImageView(a).apply { id = R.id.nav_settings; contentDescription = getString(CommonString.settings); scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_settings_black); setColorFilter(S.clTx(a)); background = bg(); setOnClickListener { openSettings() } }, LL.LayoutParams(h, h))
+            addView(TextView(a).apply { text = "${TR.actionsSearch()} ${getString(CommonString.settings)}"; textSize = 14f; gravity = 16; setTextColor(tx2); setPadding(sp * 2, 0, sp * 2, 0); background = bg(); compoundDrawablePadding = sp; getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(tx2); setBounds(0, 0, sp * 2, sp * 2); setCompoundDrawablesRelative(this, null, null, null) }; setOnClickListener { startActivity(PreferencesDestination.Root.toIntent(a).putExtra("open_search", true)) } }, LL.LayoutParams(0, h, 1f).apply { marginStart = sp })
+        }
         bindRow(container, R.id.nav_help, R.id.nav_help, R.drawable.ic_help_black, getString(CommonString.help), false)
     }
 
@@ -345,14 +352,7 @@ abstract class NavigationDrawerActivity(
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val isRtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
             val startInset = if (isRtl) bars.right else bars.left
-            content.updatePadding(
-                left = cardMargin + if (isRtl) 0 else startInset,
-                top = bars.top,
-                right = cardMargin + if (isRtl) startInset else 0,
-                bottom = cardMargin + bars.bottom,
-            )
-            lastStartInset = startInset
-            applyDrawerConfig(view)
+            val l = cardMargin + if (isRtl) 0 else startInset; val r = cardMargin + if (isRtl) startInset else 0; content.updatePadding(l, bars.top, r, cardMargin); container.findViewById<View>(R.id.navdrawer_bottom_bar)?.updatePadding(l, 0, r, cardMargin + bars.bottom); lastStartInset = startInset; applyDrawerConfig(view)
             insets
         }
     }
@@ -558,11 +558,6 @@ abstract class NavigationDrawerActivity(
             R.id.nav_touch_zone_settings -> {
                 Timber.i("Navigating to touch zone settings")
                 startActivity(SingleFragmentActivity.getIntent(this, TouchZoneSettingsFragment::class))
-            }
-
-            R.id.nav_settings -> {
-                Timber.i("Navigating to settings")
-                openSettings()
             }
 
             R.id.nav_help -> {

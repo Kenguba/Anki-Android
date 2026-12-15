@@ -236,7 +236,6 @@
     <string name="drawer_mode_full_page_summary">Menu slides in across the full page while the home page moves right, like turning a page</string>
     <string name="drawer_mode_full_page_tag_first" maxLength="41">Full-width swipe</string>
     <string name="drawer_mode_full_page_tag_second" maxLength="41">Original width</string>
-    <string name="drawer_live_preview_title" maxLength="41">Interactive preview</string>
     <string name="drawer_live_preview_hint">Swipe sideways to preview · Long-press the slider to save the width</string>
     <string name="drawer_page_title" maxLength="41">Drawer opening style</string>
     <string name="drawer_choose_style_title" maxLength="41">Choose opening style</string>

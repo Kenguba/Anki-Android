@@ -45,7 +45,7 @@ import com.google.android.material.color.MaterialColors
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
-import com.ichi2.anki.common.style.ShareStyleTokens
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.drawer.DrawerMotionController
 import com.ichi2.anki.drawer.DrawerPalette
 import com.ichi2.anki.drawer.DrawerPreviewView
@@ -96,13 +96,13 @@ class DrawerSettingsFragment : Fragment() {
         val sh = config.screenHeightDp
         val narrow = sw <= 365
         val root = column()
-        root.setBackgroundColor(ShareStyleTokens.clBg(context))
+        root.setBackgroundColor(S.clBg(context))
         val topBar =
             MyTopAppBarView(context).apply {
                 id = R.id.my_top_app_bar
                 applyStatusBarInsets = false
                 title = getString(CommonR.string.drawer_page_title)
-                setNavigationMode(MyTopAppBarTokens.NavMode.CLOSE)
+                setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
                 setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
             }
         root.addView(topBar, LinearLayout.LayoutParams(-1, -2))
@@ -110,18 +110,11 @@ class DrawerSettingsFragment : Fragment() {
         scroll.isVerticalScrollBarEnabled = false
         scroll.isFillViewport = true
         val content = column()
-        content.setPadding(dp(12), dp(8), dp(12), dp(16))
-        val heading = LinearLayout(context)
-        heading.gravity = Gravity.CENTER_VERTICAL
-        heading.addView(
-            text(getString(CommonR.string.drawer_live_preview_title), 14, DrawerPalette.INK, true),
-            LinearLayout.LayoutParams(0, -2, 1f),
-        )
-        content.addView(heading, margins(-1, -2, 0, 0, 0, 12))
+        content.setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.PD_16))
         val eink = isEink(context)
         val stage = FrameLayout(context)
-        stage.background = DrawerPalette.shape(context, DrawerPalette.STAGE, ShareStyleTokens.RD_24.toFloat(), DrawerPalette.LINE).apply {
-            if (eink) setStroke(ShareStyleTokens.widgetStrokeWidthPx(context), ShareStyleTokens.widgetStrokeColor(context))
+        stage.background = DrawerPalette.shape(context, DrawerPalette.STAGE, S.RD_24.toFloat(), DrawerPalette.LINE).apply {
+            if (eink) setStroke(S.widgetStrokeWidthPx(context), S.widgetStrokeColor(context))
         }
         stage.clipToOutline = true
         preview = DrawerPreviewView(context, true)
@@ -261,7 +254,7 @@ class DrawerSettingsFragment : Fragment() {
         checks[i] = check
         check.gravity = Gravity.CENTER
         check.background = DrawerPalette.shape(context, DrawerPalette.ACCENT_PALE, 100f, 0).apply {
-            setStroke(if (isEink(context)) ShareStyleTokens.widgetStrokeWidthPx(context) else dp(1).coerceAtLeast(1), accent)
+            setStroke(if (isEink(context)) S.widgetStrokeWidthPx(context) else dp(1).coerceAtLeast(1), accent)
         }
         check.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         titleLine.addView(check, LinearLayout.LayoutParams(dp(19), dp(19)))
@@ -421,7 +414,7 @@ class DrawerSettingsFragment : Fragment() {
             paint.color = (a and 0xffffff) or 0x18000000
             canvas.drawCircle(x, y, dp(20).toFloat(), paint)
             if (!eink) paint.setShadowLayer(dp(3).toFloat(), 0f, dp(2).toFloat(), 0x48000000)
-            paint.color = if (eink) ShareStyleTokens.clBg(context) else 0xfff9fcff.toInt()
+            paint.color = if (eink) S.clBg(context) else 0xfff9fcff.toInt()
             canvas.drawCircle(x, y, dp(16).toFloat(), paint)
             paint.clearShadowLayer()
             paint.color = a
@@ -656,7 +649,7 @@ class DrawerSettingsFragment : Fragment() {
             if (gradient == null || dark != DrawerPalette.isDark(panelContext)) colors()
             val b = bounds
             val eink = isEink(panelContext)
-            val stroke = if (eink) ShareStyleTokens.widgetStrokeWidthPx(panelContext).toFloat() else dp(1).toFloat()
+            val stroke = if (eink) S.widgetStrokeWidthPx(panelContext).toFloat() else dp(1).toFloat()
             val inset = stroke / 2f
             val radius = dp(if (button) CTA_RADIUS_DP else CARD_RADIUS_DP).toFloat()
             brush.style = Paint.Style.FILL
@@ -665,7 +658,7 @@ class DrawerSettingsFragment : Fragment() {
             brush.shader = null
             brush.style = Paint.Style.STROKE
             brush.strokeWidth = stroke
-            brush.color = if (eink) ShareStyleTokens.widgetStrokeColor(panelContext) else if (selected) ACCENT_BLUE else DrawerPalette.color(panelContext, DrawerPalette.LINE)
+            brush.color = if (eink) S.widgetStrokeColor(panelContext) else if (selected) ACCENT_BLUE else DrawerPalette.color(panelContext, DrawerPalette.LINE)
             if (selected && !button && !eink) {
                 brush.setShadowLayer(dp(3).toFloat(), 0f, 0f, (ACCENT_BLUE and 0xffffff) or 0x65000000)
             }
@@ -775,11 +768,11 @@ class DrawerSettingsFragment : Fragment() {
         internal const val LONG_PRESS_MS = 700L
         internal const val AUTOSAVE_PREFIX = "● "
 
-        private fun isEink(context: Context): Boolean = ShareStyleTokens.widgetStrokeWidthPx(context) > 0
+        private fun isEink(context: Context): Boolean = S.widgetStrokeWidthPx(context) > 0
 
-        private fun accent(context: Context): Int = if (isEink(context)) ShareStyleTokens.clPri(context) else ACCENT_BLUE
+        private fun accent(context: Context): Int = if (isEink(context)) S.clPri(context) else ACCENT_BLUE
 
-        private fun onAccent(context: Context): Int = if (isEink(context)) ShareStyleTokens.clBg(context) else DrawerPalette.ACCENT_INK
+        private fun onAccent(context: Context): Int = if (isEink(context)) S.clBg(context) else DrawerPalette.ACCENT_INK
 
         internal fun englishName(mode: DrawerMode): String =
             when (mode) {

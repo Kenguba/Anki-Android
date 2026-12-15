@@ -138,6 +138,7 @@ class PreferencesFragment :
             openPreferencesFragmentFromSearch(TimeboxSettingsFragment())
             return
         }
+        when (result.key) { "s_drawer" -> DrawerSettingsFragment(); "s_tz" -> TouchZoneSettingsFragment(); else -> null }?.let { return openPreferencesFragmentFromSearch(it) }
 
         val answerButtonsKeys =
             listOf(

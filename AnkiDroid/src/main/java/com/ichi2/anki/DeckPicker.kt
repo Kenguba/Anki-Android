@@ -318,6 +318,7 @@ open class DeckPicker :
     private lateinit var shelfAdapter: BookshelfAdapter
     private lateinit var bookOverlay: BookExpandOverlayController
     private lateinit var shelfSub: TextView
+    private lateinit var syncSlot: LinearLayout
     private var viewMode = DeckPickerViewMode.SHELF
     private val overlayBackCallback =
         object : OnBackPressedCallback(false) {
@@ -581,6 +582,7 @@ open class DeckPicker :
         initNavigationDrawer()
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         MyTopAppBarView.applyShareStyle(toolbar, binding.toolbarContainer)
+        binding.toolbarContainer.visibility = View.GONE
         overflowPopup =
             NestedOverflowPopup.attach(this, toolbar, drawerLayout) {
                 onPrepareOptionsMenu(toolbar.menu)
@@ -768,15 +770,14 @@ open class DeckPicker :
             { did, n -> shelfAdapter.langLabelFor(did, n) }, { shelfAdapter.paletteIndexFor(it) },
         )
         b.bookshelfRecyclerView.apply { layoutManager = LinearLayoutManager(this@DeckPicker); adapter = shelfAdapter; setHasFixedSize(true) }
-        val pillColor = if (night) ShareStyleTokens.clCard2(this) else 0xFFF1F5F9.toInt(); val textColor = ShareStyleTokens.clTx(this); val mutedColor = ShareStyleTokens.clTx2(this)
-        val px = (16 * resources.displayMetrics.density).toInt()
-        if (!night) { b.deckpickerView.setBackgroundColor(-1); binding.toolbarContainer.setBackgroundColor(-1) }
-        val tb = findViewById<Toolbar>(R.id.toolbar).apply { title = ""; overflowIcon = null }
-        val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }; tb.setOnLongClickListener(more)
-        fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD); setPadding(px, 0, px, 0) }
-        b.deckpickerView.addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, 0)
-        shelfSub = hdr("", 13f, mutedColor).apply { fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
-        findViewById<LinearLayout>(R.id.navdrawer_content)?.addView(hdr("⋯ 更多操作", 14f, textColor).apply { setPadding(px, px, px, px); setOnClickListener { toggleDrawer(); tb.post { more(tb) } } })
+        val s = ShareStyleTokens; val pillColor = if (night) s.clCard2(this) else 0xFFF1F5F9.toInt(); val textColor = s.clTx(this); val mutedColor = s.clTx2(this)
+        val d = resources.displayMetrics.density; val px = (s.PD_16 * d).toInt(); val sz = (s.HT_44 * d + 0.5f).toInt()
+        if (!night) b.deckpickerView.setBackgroundColor(-1)
+        val tb = findViewById<Toolbar>(R.id.toolbar); val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }
+        fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD) }
+        syncSlot = LinearLayout(this)
+        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(hdr("⋯", 18f, textColor).apply { gravity = 17; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)); setStroke(s.bd05Px(this@DeckPicker), s.clLn(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(syncSlot, LinearLayout.LayoutParams(-2, -2)) }, 0)
+        shelfSub = hdr("", 13f, mutedColor).apply { setPadding(px, 0, px, 0); fontFeatureSettings = s.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
         b.bookshelfSearchInput.apply {
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
@@ -872,9 +873,9 @@ open class DeckPicker :
 
         deckPickerBinding.decksFadeWrapper.setup(window)
         deckPickerBinding.decksFadeWrapper.anchorView = deckPickerBinding.reviewSummaryTextView
-        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbarContainer) { toolbar, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(deckPickerBinding.deckpickerView) { v, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout())
-            toolbar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            v.updatePadding(left = bars.left, top = bars.top + (ShareStyleTokens.SP_8 * resources.displayMetrics.density).toInt(), right = bars.right)
             insets
         }
         // Bottom padding is used. wrap_content meant margin wasn't viable
@@ -1445,6 +1446,8 @@ open class DeckPicker :
         menu.findItem(R.id.action_empty_cards)?.title = TR.sentenceCase.emptyCards
         menu.findItem(R.id.action_deck_rename)?.title = TR.sentenceCase.renameDeck
         menu.findItem(R.id.action_deck_delete)?.title = TR.sentenceCase.deleteDeck
+        menu.add(CommonString.drawer_open).setOnMenuItemClickListener { if (!isDrawerOpen) toggleDrawer(); true }
+        menu.findItem(R.id.action_sync)?.let { si -> (MenuItemCompat.getActionProvider(si) as? SyncActionProvider)?.let { p -> val v = si.actionView ?: p.onCreateActionView(si).also { si.actionView = it }; si.isVisible = false; (v.parent as? android.view.ViewGroup)?.removeView(v); syncSlot.removeAllViews(); syncSlot.addView(v) } }
         setupMediaSyncMenuItem(menu)
         // redraw menu synchronously to avoid flicker
         updateMenuFromState(menu)

@@ -43,7 +43,7 @@ class BookExpandOverlayController(
     private val d = ctx.resources.displayMetrics.density
     private val clipRect = Rect()
     private val srcRect = Rect()
-    private val ease = PathInterpolator(0.42f, 0f, 0.16f, 1f)
+    private val ease = PathInterpolator(0.32f, 0.72f, 0.24f, 1f)
     private val stack = ArrayDeque<DeckNode>()
     private val fg get() = S.clTx(ctx)
     private val accent get() = S.clPri(ctx)
@@ -124,14 +124,13 @@ class BookExpandOverlayController(
                 }; return
             }
             val s = computeStageState(v.toLong(), opening)
-            fun e(x: Float) = if (opening) ease.getInterpolation(x) else 1f - ease.getInterpolation(1f - x)
+            fun e(x: Float) = ease.getInterpolation(x)
             val fly = e(s.fly); val p = e(s.panel)
             mask.alpha = e(s.mask); shadowLayer.alpha = p; info.alpha = e(s.info); scroll.alpha = e(s.toc)
             val flying = s.fly < 1f
             flyingCover.visibility = if (flying) View.VISIBLE else View.INVISIBLE
             if (flying) flyingCover.apply { translationX = srcRect.left + (cx - srcRect.left) * fly; translationY = srcRect.top + (cy - srcRect.top) * fly; scaleX = sx + (1f - sx) * fly; scaleY = sy + (1f - sy) * fly }
-            coverView.alpha = if (flying) 0f else 1f; shell.visibility = if (flying) View.INVISIBLE else View.VISIBLE
-            if (!flying) {
+            coverView.alpha = if (flying) 0f else 1f; shell.visibility = if (s.panel > 0f) View.VISIBLE else View.INVISIBLE; if (s.panel > 0f) {
                 shell.alpha = 1f; clipRect.set(lerp(cL, 0, p), lerp(cT, 0, p), lerp((cL + cw).coerceAtMost(w), w, p), lerp((cT + ch).coerceAtMost(h), h, p)); shell.clipBounds = clipRect
             }
         }
@@ -233,8 +232,8 @@ class BookExpandOverlayController(
         fun levelBadgeForDepth(depth: Int) = when (depth) { 0 -> "书"; 1 -> "册"; 2 -> "章"; else -> "节" }
         fun computeStageState(ms: Long, open: Boolean): StageState {
             fun seg(a: Int, b: Int) = ((ms - a).toFloat() / (b - a)).coerceIn(0f, 1f)
-            return if (open) StageState(seg(0, 200), seg(200, 440), seg(380, 600), seg(360, 530), seg(430, 600))
-            else { val c = 1f - seg(0, 110); StageState(1f - seg(340, 500), 1f - seg(140, 340), 1f - seg(0, 180), c, c) }
+            return if (open) StageState(seg(0, 200), seg(170, 440), seg(300, 520), seg(360, 530), seg(430, 600))
+            else { val c = 1f - seg(0, 110); StageState(1f - seg(310, 500), 1f - seg(120, 330), 1f - seg(70, 220), c, c) }
         }
         fun computeAnimationGeometry(anchorRect: Rect, shellLeft: Int, shellTop: Int, shellWidth: Int, shellHeight: Int): AnimationGeometry {
             val sw = shellWidth.coerceAtLeast(1); val sh = shellHeight.coerceAtLeast(1)

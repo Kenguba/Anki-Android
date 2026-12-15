@@ -75,7 +75,7 @@ class BookshelfDualViewTest {
         assertEquals(0f, openStart.panel, 0.0001f)
         val openMid = BookExpandOverlayController.computeStageState(200L, true)
         assertEquals(1f, openMid.fly, 0.0001f)
-        assertEquals(0f, openMid.panel, 0.0001f)
+        assertEquals(30f/270f, openMid.panel, 0.0001f)
         val openEnd = BookExpandOverlayController.computeStageState(600L, true)
         assertEquals(1f, openEnd.toc, 0.0001f)
         assertEquals(1f, openEnd.mask, 0.0001f)

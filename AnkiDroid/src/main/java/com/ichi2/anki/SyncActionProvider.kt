@@ -40,8 +40,8 @@ class SyncActionProvider(
         progressIndicator = view.findViewById(R.id.progress_indicator)
         syncButton =
             view.findViewById<AppCompatImageButton>(R.id.button).apply {
-                val sz = (36 * resources.displayMetrics.density + 0.5f).toInt(); layoutParams.width = sz; layoutParams.height = sz
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(S.clCard(context)); setStroke(1, S.clLn(context)) }
+                val sz = (S.HT_44 * resources.displayMetrics.density + 0.5f).toInt(); layoutParams.width = sz; layoutParams.height = sz
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(S.clCard(context)); setStroke(S.bd05Px(context), S.clLn(context)) }; setColorFilter(S.clTx(context))
                 setOnClickListener {
                     if (!forItem.isEnabled) {
                         return@setOnClickListener
