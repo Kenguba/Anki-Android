@@ -62,143 +62,63 @@ class BookshelfDualViewTest {
     }
 
     @Test
-    fun `overlay animation geometry returns pixel-exact to anchor even when anchor is outside shell`() {
+    fun `unified single-phase computeFrame keeps exact 1x scale and pixel-exact anchor alignment across all frames`() {
+        assertEquals(104, BookExpandOverlayController.CARD_COVER_W_DP)
+        assertEquals(148, BookExpandOverlayController.CARD_COVER_H_DP)
+        assertEquals(340L, BookExpandOverlayController.OPEN_DURATION_MS)
+        assertEquals(280L, BookExpandOverlayController.CLOSE_DURATION_MS)
+
         val shellLeft = 60
         val shellTop = 200
         val shellWidth = 880
         val shellHeight = 1200
+        val coverL = 48
+        val coverT = 30
+        val coverW = 312
+        val coverH = 444
 
         val testAnchors =
             listOf(
-                // Inside shell (middle shelf)
-                Rect(120, 320, 328, 616),
-                // Above and left of shell (top-left book)
-                Rect(16, 40, 224, 336),
-                // Below and right of shell (bottom-right book)
-                Rect(840, 1300, 1048, 1596),
+                Rect(120, 320, 120 + coverW, 320 + coverH),
+                Rect(16, 40, 16 + coverW, 40 + coverH),
+                Rect(740, 1300, 740 + coverW, 1300 + coverH),
             )
 
         for (anchor in testAnchors) {
-            val geom =
-                BookExpandOverlayController.computeAnimationGeometry(
-                    anchorRect = anchor,
-                    shellLeft = shellLeft,
-                    shellTop = shellTop,
-                    shellWidth = shellWidth,
-                    shellHeight = shellHeight,
-                )
-            val visibleLeft = shellLeft + geom.startTranslationX.toInt() + geom.clipLeft
-            val visibleTop = shellTop + geom.startTranslationY.toInt() + geom.clipTop
-            val visibleRight = shellLeft + geom.startTranslationX.toInt() + geom.clipRight
-            val visibleBottom = shellTop + geom.startTranslationY.toInt() + geom.clipBottom
-
-            assertEquals(anchor.left, visibleLeft)
-            assertEquals(anchor.top, visibleTop)
-            assertEquals(anchor.right, visibleRight)
-            assertEquals(anchor.bottom, visibleBottom)
+            for (p in floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
+                val f =
+                    BookExpandOverlayController.computeFrame(
+                        progress = p,
+                        src = anchor,
+                        shellL = shellLeft,
+                        shellT = shellTop,
+                        shellW = shellWidth,
+                        shellH = shellHeight,
+                        coverL = coverL,
+                        coverT = coverT,
+                        coverW = coverW,
+                        coverH = coverH,
+                    )
+                assertEquals("scale must stay 1.0 at p=$p to prevent font resampling", 1f, f.scale, 0.0001f)
+                assertEquals(p, f.maskAlpha, 0.0001f)
+                if (p == 0f) {
+                    assertEquals(anchor.left, shellLeft + f.tx.toInt() + f.clipLeft)
+                    assertEquals(anchor.top, shellTop + f.ty.toInt() + f.clipTop)
+                    assertEquals(anchor.right, shellLeft + f.tx.toInt() + f.clipRight)
+                    assertEquals(anchor.bottom, shellTop + f.ty.toInt() + f.clipBottom)
+                    assertEquals(0f, f.contentAlpha, 0.0001f)
+                }
+                if (p == 1f) {
+                    assertEquals(0f, f.tx, 0.0001f)
+                    assertEquals(0f, f.ty, 0.0001f)
+                    assertEquals(0, f.clipLeft)
+                    assertEquals(0, f.clipTop)
+                    assertEquals(shellWidth, f.clipRight)
+                    assertEquals(shellHeight, f.clipBottom)
+                    assertEquals(1f, f.contentAlpha, 0.0001f)
+                }
+            }
         }
-    }
-
-    @Test
-    fun `overlay layer alphas reach exact zero at t=0 and exact one at t=1`() {
-        val start = BookExpandOverlayController.computeLayerAlphas(0f)
-        assertEquals(0f, start.maskAlpha, 0.0001f)
-        assertEquals(0f, start.shadowAlpha, 0.0001f)
-        assertEquals(0f, start.shellAlpha, 0.0001f)
-
-        val mid = BookExpandOverlayController.computeLayerAlphas(0.5f)
-        assertEquals(0.5f, mid.maskAlpha, 0.0001f)
-        assertEquals(0.5f, mid.shadowAlpha, 0.0001f)
-        assertEquals(1f, mid.shellAlpha, 0.0001f)
-
-        val end = BookExpandOverlayController.computeLayerAlphas(1f)
-        assertEquals(1f, end.maskAlpha, 0.0001f)
-        assertEquals(1f, end.shadowAlpha, 0.0001f)
-        assertEquals(1f, end.shellAlpha, 0.0001f)
-    }
-
-    @Test
-    fun `4-stage floating card open and reverse close timelines match approved windows`() {
-        assertEquals(116, BookExpandOverlayController.CARD_COVER_W_DP)
-        assertEquals(165, BookExpandOverlayController.CARD_COVER_H_DP)
-        assertEquals(600L, BookExpandOverlayController.OPEN_DURATION_MS)
-        assertEquals(500L, BookExpandOverlayController.CLOSE_DURATION_MS)
-
-        // Open timeline (0..600ms)
-        val o0 = BookExpandOverlayController.computeStageState(0L, true)
-        assertEquals(0f, o0.fly, 0.0001f)
-        assertEquals(0f, o0.panel, 0.0001f)
-        assertEquals(0f, o0.mask, 0.0001f)
-        assertEquals(0f, o0.info, 0.0001f)
-        assertEquals(0f, o0.toc, 0.0001f)
-
-        val o100 = BookExpandOverlayController.computeStageState(100L, true)
-        assertEquals(0.5f, o100.fly, 0.0001f)
-        assertEquals(0f, o100.panel, 0.0001f)
-        assertEquals(0f, o100.mask, 0.0001f)
-
-        // Atomic handoff at 200ms: fly completes before panel + white card + shadow start (200..440)
-        val o200 = BookExpandOverlayController.computeStageState(200L, true)
-        assertEquals(1f, o200.fly, 0.0001f)
-        assertEquals(0f, o200.panel, 0.0001f)
-        assertEquals(0f, o200.mask, 0.0001f)
-
-        // Mask tint stays 0 past panel midpoint (320ms) and begins only at 380..600ms
-        val o320 = BookExpandOverlayController.computeStageState(320L, true)
-        assertEquals(0.5f, o320.panel, 0.0001f)
-        assertEquals(0f, o320.mask, 0.0001f)
-
-        // 70ms stagger between info (360..530) and toc (430..600)
-        val o430 = BookExpandOverlayController.computeStageState(430L, true)
-        assertEquals(1f, o430.fly, 0.0001f)
-        assertTrue(o430.mask > 0.2f && o430.mask < 0.3f)
-        assertTrue(o430.info > 0.4f && o430.info < 0.5f)
-        assertEquals(0f, o430.toc, 0.0001f)
-
-        val o600 = BookExpandOverlayController.computeStageState(600L, true)
-        assertEquals(1f, o600.fly, 0.0001f)
-        assertEquals(1f, o600.panel, 0.0001f)
-        assertEquals(1f, o600.mask, 0.0001f)
-        assertEquals(1f, o600.info, 0.0001f)
-        assertEquals(1f, o600.toc, 0.0001f)
-
-        // Strict reverse close timeline (0..500ms)
-        val c0 = BookExpandOverlayController.computeStageState(0L, false)
-        assertEquals(1f, c0.fly, 0.0001f)
-        assertEquals(1f, c0.panel, 0.0001f)
-        assertEquals(1f, c0.mask, 0.0001f)
-        assertEquals(1f, c0.info, 0.0001f)
-        assertEquals(1f, c0.toc, 0.0001f)
-
-        val c90 = BookExpandOverlayController.computeStageState(90L, false)
-        assertTrue(c90.info > 0.1f && c90.info < 0.25f)
-        assertEquals(0.5f, c90.mask, 0.0001f)
-        assertEquals(1f, c90.panel, 0.0001f)
-        assertEquals(1f, c90.fly, 0.0001f)
-
-        val c180 = BookExpandOverlayController.computeStageState(180L, false)
-        assertEquals(0f, c180.info, 0.0001f)
-        assertEquals(0f, c180.toc, 0.0001f)
-        assertEquals(0f, c180.mask, 0.0001f)
-        assertEquals(0.8f, c180.panel, 0.0001f)
-        assertEquals(1f, c180.fly, 0.0001f)
-
-        // Atomic reverse handoff at 340ms: panel collapses to cover before fly-back (340..500)
-        val c340 = BookExpandOverlayController.computeStageState(340L, false)
-        assertEquals(0f, c340.mask, 0.0001f)
-        assertEquals(0f, c340.panel, 0.0001f)
-        assertEquals(1f, c340.fly, 0.0001f)
-
-        val c420 = BookExpandOverlayController.computeStageState(420L, false)
-        assertEquals(0f, c420.panel, 0.0001f)
-        assertEquals(0.5f, c420.fly, 0.0001f)
-
-        val c500 = BookExpandOverlayController.computeStageState(500L, false)
-        assertEquals(0f, c500.fly, 0.0001f)
-        assertEquals(0f, c500.panel, 0.0001f)
-        assertEquals(0f, c500.mask, 0.0001f)
-        assertEquals(0f, c500.info, 0.0001f)
-        assertEquals(0f, c500.toc, 0.0001f)
     }
 
     @Test
