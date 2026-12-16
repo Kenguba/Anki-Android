@@ -141,8 +141,7 @@ class SyncMediaWorker(
                 // `added`, `removed` and `checked` already come translated from the
                 val notificationText = syncProgress.run { "$added $removed $checked" }
                 notify(getProgressNotification(notificationText))
-                val checked = Regex("\\d+").find(syncProgress.checked)?.value?.toIntOrNull() ?: 0
-                if (totalFiles > 0) setProgress(workDataOf("pct" to (checked * 100 / totalFiles).coerceIn(0, 100)))
+                setProgress(workDataOf(KEY_PCT to computeMediaSyncPct(syncProgress.checked, totalFiles)))
             }
             delay(NOTIFICATION_UPDATE_RATE)
         }
@@ -207,6 +206,25 @@ class SyncMediaWorker(
     }
 
     companion object {
+        internal const val KEY_PCT = "pct"
+        private val GROUPED_NUMBER_REGEX = Regex("[0-9]+(?:[,.  _][0-9]{3})*")
+
+        @VisibleForTesting
+        internal fun computeMediaSyncPct(
+            checkedText: String,
+            totalFiles: Int,
+        ): Int {
+            if (totalFiles <= 0) return -1
+            val checked =
+                GROUPED_NUMBER_REGEX
+                    .find(checkedText)
+                    ?.value
+                    ?.filter(Char::isDigit)
+                    ?.toIntOrNull()
+                    ?: return -1
+            if (checked > totalFiles) return -1
+            return (checked * 100 / totalFiles).coerceIn(0, 100)
+        }
         val NOTIFICATION_UPDATE_RATE = 500.milliseconds
 
         /** Ensure a metered network request approval only affects the intended request. */
