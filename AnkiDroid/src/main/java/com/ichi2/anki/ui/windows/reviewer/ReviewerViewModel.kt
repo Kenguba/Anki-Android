@@ -85,6 +85,7 @@ class ReviewerViewModel(
             queueState.await()?.topCard
                 ?: Card(anki.cards.Card.getDefaultInstance())
         }
+    private val isPreviewMode: Boolean = savedStateHandle.get<Boolean>(ReviewerFragment.ARG_PREVIEW_MODE) == true
     private val repository = StudyScreenRepository()
     private var isInputFocused = false
     val finishResultFlow = MutableSharedFlow<Int>()
@@ -142,7 +143,7 @@ class ReviewerViewModel(
     init {
         ChangeManager.subscribe(this)
         launchCatchingIO {
-            withCol { startTimebox() }
+            if (!isPreviewMode) withCol { startTimebox() }
             updateUndoAndRedoLabels()
             // The height of the answer buttons may increase if `Show button time` is enabled.
             // To ensure consistent height, load the times to match the height of the `Show answer`
@@ -595,22 +596,39 @@ class ReviewerViewModel(
             }
         val state = queueState.await()
         if (state == null) {
+            if (isPreviewMode) {
+                val sample =
+                    withCol {
+                        findCards("deck:current").firstOrNull()?.let { getCard(it) }
+                            ?: findCards("").firstOrNull()?.let { getCard(it) }
+                    } ?: return
+                currentCard = CompletableDeferred(sample)
+                onCardUpdatedFlow.emit(Unit)
+                showQuestion()
+                return
+            }
             finishResultFlow.emit(RESULT_NO_MORE_CARDS)
             return
         }
-        state.timeboxReached?.let {
-            timeBoxReachedFlow.emit(it)
-            return
+        if (!isPreviewMode) {
+            state.timeboxReached?.let {
+                timeBoxReachedFlow.emit(it)
+                return
+            }
         }
 
         val card = state.topCard
         currentCard = CompletableDeferred(card)
-        setupAnswerTimer(card)
-        autoAdvance.onCardChange(card)
+        if (!isPreviewMode) {
+            setupAnswerTimer(card)
+            autoAdvance.onCardChange(card)
+        }
         onCardUpdatedFlow.emit(Unit) // must be before showQuestion()
         showQuestion()
-        loadAndPlayMedia(CardSide.QUESTION)
-        startAutoAdvanceIf(!willAutoplay())
+        if (!isPreviewMode) {
+            loadAndPlayMedia(CardSide.QUESTION)
+            startAutoAdvanceIf(!willAutoplay())
+        }
         canBuryNoteFlow.emit(isBuryNoteAvailable(card))
         canSuspendNoteFlow.emit(isSuspendNoteAvailable(card))
         countsFlow.emit(StudyCounts(state))

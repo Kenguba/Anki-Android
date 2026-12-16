@@ -392,10 +392,10 @@ abstract class NavigationDrawerActivity(
         if (container.layoutParams.width != targetW) container.updateLayoutParams { width = targetW }
         if (appliedDrawerMode != mode) {
             appliedDrawerMode = mode
-            if (mode != DrawerMode.PUSH) {
+            if (mode == DrawerMode.OVERLAY) {
                 container.setBackgroundResource(R.drawable.bg_nav_drawer_surface)
             } else {
-                container.setBackgroundColor(themeColor(MaterialR.attr.colorSurfaceDim, 0))
+                container.setBackgroundColor(themeColor(android.R.attr.colorBackground, Color.WHITE))
             }
         }
         drawerLayout.configureDrawer(targetW, Prefs.drawerRatio(mode))

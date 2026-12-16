@@ -78,6 +78,7 @@ class SpringDrawerLayout : FrameLayout {
     private var modeProvider: () -> DrawerMode = { DrawerMode.FULL_PAGE }
     private var onViewportChanged: (() -> Unit)? = null
     private var surfaceDimColor = 0xFFF4F5F9.toInt()
+    private var surfaceColor = Color.WHITE
     private var isEink = false
     private var pageBorder = 0
     private var hostBgActive = false
@@ -174,11 +175,12 @@ class SpringDrawerLayout : FrameLayout {
         isEink: Boolean,
     ) {
         surfaceDimColor = surfaceDim
+        surfaceColor = surface
         this.isEink = isEink
         pageBorder = if (isEink) einkStroke else 0
         contentPageBg.setColor(surface)
         contentPageBg.setStroke(if (hostBgActive && pageBorder != 0) max(1, (resources.displayMetrics.density + 0.5f).toInt()) else 0, pageBorder)
-        if (hostBgActive) setBackgroundColor(surfaceDim)
+        if (hostBgActive) setBackgroundColor(surfaceColor)
         if (isEink) seamDrawable.setColor(einkStroke)
         applyProgress(motion.progress(), notify = false)
     }
@@ -260,7 +262,7 @@ class SpringDrawerLayout : FrameLayout {
         if (visible != hostBgActive) {
             hostBgActive = visible
             if (visible) {
-                setBackgroundColor(surfaceDimColor)
+                setBackgroundColor(surfaceColor)
                 if (pageBorder != 0) contentPageBg.setStroke(max(1, (dp + 0.5f).toInt()), pageBorder)
                 if (content.background == null) {
                     content.background = contentPageBg
@@ -286,8 +288,8 @@ class SpringDrawerLayout : FrameLayout {
         drawer.scaleY = geometry.menuScale
         drawer.elevation = 0f
 
-        val radius = if (!isEink && visible) screenCornerPx() * geometry.ratio else 0f
-        content.translationX = geometry.pageX * sign
+        val radius = if (!isEink && visible && overlay) screenCornerPx() * geometry.ratio else 0f
+        content.translationX = (if (overlay) geometry.pageX else kotlin.math.floor(geometry.pageX.toDouble()).toFloat()) * sign
         content.pivotX = content.width / 2f
         content.pivotY = height / 2f - content.top
         content.scaleX = geometry.pageScale

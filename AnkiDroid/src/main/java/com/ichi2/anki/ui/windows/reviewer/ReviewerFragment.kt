@@ -120,6 +120,7 @@ class ReviewerFragment :
     private var shakeDetector: AnkiShakeDetector? = null
     private val whiteboardFragment get() = childFragmentManager.findFragmentByTag(WhiteboardFragment::class.jvmName) as? WhiteboardFragment
     private val isBigScreen: Boolean get() = resources.configuration.smallestScreenWidthDp >= 720
+    private val isPreviewMode: Boolean get() = arguments?.getBoolean(ARG_PREVIEW_MODE, false) == true
 
     override val baseSnackbarBuilder: SnackbarBuilder = {
         anchorView =
@@ -155,7 +156,9 @@ class ReviewerFragment :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        tagsDialogFactory = TagsDialogFactory(this).attachToActivity<TagsDialogFactory>(requireActivity())
+        if (!isPreviewMode) {
+            tagsDialogFactory = TagsDialogFactory(this).attachToActivity<TagsDialogFactory>(requireActivity())
+        }
     }
 
     override fun onViewCreated(
@@ -164,37 +167,44 @@ class ReviewerFragment :
     ) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.backButton.setOnClickListener {
-            requireActivity().finish()
+        if (isPreviewMode) {
+            binding.backButton.isVisible = false
+        } else {
+            binding.backButton.setOnClickListener {
+                requireActivity().finish()
+            }
+            setupBindings()
         }
-
-        setupBindings()
         setupImmersiveMode()
         setupTypeAnswer()
         setupAnswerButtons()
         setupCounts()
         setupMenu()
         setupToolbarPosition()
-        setupAnswerTimer()
         setupMargins()
-        setupResetProgress()
-        setupCheckPronunciation()
-        setupActions()
-        setupWhiteboard()
-        setupTimebox()
+        if (!isPreviewMode) {
+            setupAnswerTimer()
+            setupResetProgress()
+            setupCheckPronunciation()
+            setupActions()
+            setupWhiteboard()
+            setupTimebox()
+        }
 
         val viewScope = viewLifecycleOwner.lifecycleScope
 
-        viewModel.finishResultFlow
-            .onEach { result ->
-                requireActivity().run {
-                    setResult(result)
-                    finish()
-                    if (result == RESULT_NO_MORE_CARDS && intent.getBooleanExtra(EXTRA_STARTED_WITH_SHORTCUT, false)) {
-                        StudyCompletionUi.displayFromShortcut(this)
+        if (!isPreviewMode) {
+            viewModel.finishResultFlow
+                .onEach { result ->
+                    requireActivity().run {
+                        setResult(result)
+                        finish()
+                        if (result == RESULT_NO_MORE_CARDS && intent.getBooleanExtra(EXTRA_STARTED_WITH_SHORTCUT, false)) {
+                            StudyCompletionUi.displayFromShortcut(this)
+                        }
                     }
-                }
-            }.launchIn(viewScope)
+                }.launchIn(viewScope)
+        }
 
         viewModel.gestureFlow.collectInViewLifecycle { rawGesture ->
             reviewerWebViewClient.onGesture(rawGesture)
@@ -451,8 +461,34 @@ class ReviewerFragment :
     }
 
     private fun setupImmersiveMode() {
+        val hideMode = Prefs.hideSystemBars
+        val minTopPadding =
+            if (Prefs.frameStyle == FrameStyle.CARD && Prefs.toolbarPosition != ToolbarPosition.TOP) {
+                8F.dp.toPx(requireContext())
+            } else {
+                0
+            }
+        if (isPreviewMode) {
+            binding.root.fitsSystemWindows = false
+            val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
+            val ignoreCutout = Prefs.ignoreDisplayCutout
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+                val statusTop = if (hideStatus) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                val cutoutTop = if (hideStatus && ignoreCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
+                val side = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                v.updatePadding(
+                    left = side.left,
+                    top = max(max(statusTop, cutoutTop), minTopPadding),
+                    right = side.right,
+                    bottom = 0,
+                )
+                insets
+            }
+            ViewCompat.requestApplyInsets(binding.root)
+            return
+        }
         val barsToHide =
-            when (Prefs.hideSystemBars) {
+            when (hideMode) {
                 HideSystemBars.NONE -> return
                 HideSystemBars.STATUS_BAR -> WindowInsetsCompat.Type.statusBars()
                 HideSystemBars.NAVIGATION_BAR -> WindowInsetsCompat.Type.navigationBars()
@@ -465,12 +501,6 @@ class ReviewerFragment :
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        val minTopPadding =
-            if (Prefs.frameStyle == FrameStyle.CARD && Prefs.toolbarPosition != ToolbarPosition.TOP) {
-                8F.dp.toPx(requireContext())
-            } else {
-                0
-            }
         val ignoreDisplayCutout = Prefs.ignoreDisplayCutout
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val defaultTypes = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
@@ -798,6 +828,13 @@ class ReviewerFragment :
     }
 
     companion object {
+        const val ARG_PREVIEW_MODE = "preview_mode"
+
+        fun newPreviewInstance(): ReviewerFragment =
+            ReviewerFragment().apply {
+                arguments = Bundle().apply { putBoolean(ARG_PREVIEW_MODE, true) }
+            }
+
         fun getIntent(context: Context): Intent = CardViewerActivity.getIntent(context, ReviewerFragment::class)
     }
 }

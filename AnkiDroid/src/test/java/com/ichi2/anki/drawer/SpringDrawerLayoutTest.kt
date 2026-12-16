@@ -108,18 +108,15 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(host.background, nullValue())
 
         host.applyProgress(0.5f, notify = false)
-        assertThat((host.background as ColorDrawable).color, equalTo(dim))
+        assertThat((host.background as ColorDrawable).color, equalTo(Color.WHITE))
         assertThat(content.background, instanceOf(GradientDrawable::class.java))
         assertThat(content.elevation, equalTo(0f))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(drawer.translationZ, equalTo(-1f))
         assertThat(content.scaleX, equalTo(1f))
         assertThat(content.translationX.toDouble(), closeTo(180.0, 0.01))
-        val dp =
-            host.resources.displayMetrics.density
-                .toDouble()
-        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(12.6 * dp, 0.1))
-        assertThat(content.clipToOutline, equalTo(true))
+        assertThat((content.background as GradientDrawable).cornerRadius, equalTo(0f))
+        assertThat(content.clipToOutline, equalTo(false))
         assertThat(drawer.clipBounds, nullValue())
         val scrim = host.getChildAt(1)
         assertThat(scrim.background, nullValue())
@@ -130,7 +127,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         host.applyProgress(1f, notify = false)
         assertThat(content.scaleX, equalTo(1f))
         assertThat(content.translationX.toDouble(), closeTo(360.0, 0.01))
-        assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(25.2 * dp, 0.1))
+        assertThat((content.background as GradientDrawable).cornerRadius, equalTo(0f))
         assertThat(scrim.background, nullValue())
 
         host.applyProgress(1.3f, notify = false)
@@ -170,7 +167,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         host.applyProgress(0.5f, notify = false)
         assertThat(content.scaleX, equalTo(1f))
         assertThat(content.translationX.toDouble(), closeTo(200.0, 0.01))
-        assertThat(content.clipToOutline, equalTo(true))
+        assertThat(content.clipToOutline, equalTo(false))
         assertThat(content.elevation, equalTo(0f))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(drawer.translationZ, equalTo(0f))
@@ -283,13 +280,11 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         val expectedBg = ta.getColor(0, Color.WHITE)
         ta.recycle()
         val host = activity.drawerLayout
-        val content = host.getChildAt(0)
-        assertThat(content.background, nullValue())
+        assertThat(host.background, nullValue())
         host.applyProgress(0.5f, notify = false)
-        val pageBg = content.background as GradientDrawable
-        assertThat(pageBg.color?.defaultColor, equalTo(expectedBg))
+        assertThat((host.background as ColorDrawable).color, equalTo(expectedBg))
         host.applyProgress(0f, notify = false)
-        assertThat(content.background, nullValue())
+        assertThat(host.background, nullValue())
     }
 
     @Test

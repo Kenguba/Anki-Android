@@ -22,6 +22,9 @@ import com.ichi2.anki.common.utils.dp
  */
 class SettingsGroupedCardDecoration(
     private val context: Context,
+    private val firstCategoryTopDp: Int? = null,
+    private val categoryGapDp: Int? = null,
+    private val categoryBottomDp: Int? = null,
 ) : RecyclerView.ItemDecoration() {
     private fun Int.px() = dp.toPx(context)
 
@@ -63,7 +66,17 @@ class SettingsGroupedCardDecoration(
                 view.background = null
             }
             is AccountHeaderPreference -> outRect.set(sideMarginPx, sp8Px, sideMarginPx, sp8Px)
-            is PreferenceCategory -> outRect.set(sideMarginPx, sp8Px, sideMarginPx, 0)
+            is PreferenceCategory -> {
+                if (firstCategoryTopDp != null || categoryGapDp != null || categoryBottomDp != null) {
+                    val isFirst = (0 until pos).none { adapter.getItem(it) is PreferenceCategory }
+                    val topPx = (if (isFirst) (firstCategoryTopDp ?: ShareStyleTokens.SP_8) else (categoryGapDp ?: ShareStyleTokens.SP_8)).px()
+                    val botPx = (categoryBottomDp ?: 0).px()
+                    view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
+                    outRect.set(sideMarginPx, topPx, sideMarginPx, botPx)
+                } else {
+                    outRect.set(sideMarginPx, sp8Px, sideMarginPx, 0)
+                }
+            }
             else -> {
                 outRect.set(sideMarginPx, 0, sideMarginPx, 0)
                 val topR = if (isCardRow(adapter, pos - 1)) 0f else cardRadiusPx
