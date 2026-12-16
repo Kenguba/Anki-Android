@@ -127,8 +127,6 @@
     <string name="sync_status_badge_summ">Mainīt vienādošanas ikonu, kad var augšupielādēt izmaiņas</string>
     <string name="metered_sync_title" maxLength="41">Ļaut vienādošanu mērāmos savienojumos</string>
     <string name="metered_sync_summary">Ja atspējots, tiks brīdināts, ja mēģināsi vienādot, kad tiek izmantots mērāms savienojums</string>
-    <string name="backup_limits_frequency">Biežums</string>
-    <string name="backup_limits_lifetime">Paturēšanas laiks</string>
     <string name="app_theme" maxLength="41">Izskats</string>
     <string name="day_theme" maxLength="41">Dienas izskats</string>
     <string name="night_theme" maxLength="41">Nakts izskats</string>

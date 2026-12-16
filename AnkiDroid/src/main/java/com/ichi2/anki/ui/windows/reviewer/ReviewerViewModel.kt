@@ -2,6 +2,8 @@
 
 package com.ichi2.anki.ui.windows.reviewer
 
+import com.ichi2.anki.utils.CollectionPreferences
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import anki.collection.OpChanges
@@ -212,6 +214,24 @@ class ReviewerViewModel(
      */
     private suspend fun showAnswerInternal() {
         Timber.v("ReviewerViewModel::onShowAnswer")
+        if (isPreviewMode) {
+            val showTimes = CollectionPreferences.getShowIntervalOnButtons()
+            val nextTimes =
+                if (showTimes) {
+                    runCatching { queueState.await()?.let { AnswerButtonsNextTime.from(it) } }.getOrNull()
+                        ?: AnswerButtonsNextTime(again = "<1m", hard = "6m", good = "10m", easy = "4d")
+                } else {
+                    null
+                }
+            answerButtonsNextTimeFlow.emit(nextTimes)
+            if (currentCard.isCompleted) {
+                showAnswer()
+            } else {
+                showingAnswer.emit(true)
+                eval.emit("_showAnswer('<div style=\'padding:24px;text-align:center\'>AnkiDroid</div>', 'card');")
+            }
+            return
+        }
         mutationSignal.await()
 
         val typedAnswerResult = CompletableDeferred<String>()
@@ -531,6 +551,15 @@ class ReviewerViewModel(
 
     private suspend fun answerCardInternal(rating: Rating) {
         Timber.v("ReviewerViewModel::answerCard")
+        if (isPreviewMode) {
+            if (currentCard.isCompleted) {
+                showQuestion()
+            } else {
+                showingAnswer.emit(false)
+                eval.emit("_showQuestion('<div style=\'padding:24px;text-align:center\'>AnkiDroid</div>', 'card');")
+            }
+            return
+        }
         mutationSignal.await()
         val state = queueState.await() ?: return
         val card = currentCard.await()

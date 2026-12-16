@@ -144,8 +144,23 @@ class StudyScreenSelectorTest : RobolectricTest() {
                     down.recycle(); move.recycle(); up.recycle()
                 }
                 val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-                assertThat(prefs.contains(ReviewerOptionsFragment.PREF_STUDY_BTN_X), equalTo(true))
-                assertThat(prefs.contains(ReviewerOptionsFragment.PREF_STUDY_BTN_Y), equalTo(true))
+                assertThat(parent, equalTo(fragment.studyOverlayHost))
+                assertThat(prefs.contains(ReviewerOptionsFragment.PREF_STUDY_BTN_X_V2), equalTo(true))
+                assertThat(prefs.contains(ReviewerOptionsFragment.PREF_STUDY_BTN_Y_V2), equalTo(true))
+
+                // Item 3: Classic preview Show Answer flips to answer buttons and tapping ease button returns to Question
+                fragment.classicTab?.performClick()
+                val classicPreview = fragment.classicPreviewHost!!
+                val flip = classicPreview.findViewById<android.view.View>(R.id.flashcard_layout_flip)
+                val ease = classicPreview.findViewById<android.view.View>(R.id.ease_buttons)
+                assertThat(flip.visibility, equalTo(android.view.View.VISIBLE))
+                assertThat(ease.visibility, equalTo(android.view.View.GONE))
+                flip.performClick()
+                assertThat(flip.visibility, equalTo(android.view.View.GONE))
+                assertThat(ease.visibility, equalTo(android.view.View.VISIBLE))
+                classicPreview.findViewById<android.view.View>(R.id.flashcard_layout_ease3).performClick()
+                assertThat(flip.visibility, equalTo(android.view.View.VISIBLE))
+                assertThat(ease.visibility, equalTo(android.view.View.GONE))
             }
         }
     }

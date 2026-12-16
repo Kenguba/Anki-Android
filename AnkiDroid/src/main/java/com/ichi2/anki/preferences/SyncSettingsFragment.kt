@@ -12,22 +12,28 @@ import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
 import com.ichi2.anki.account.AccountActivity
 import com.ichi2.anki.common.crashreporting.runCatchingWithReport
+import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
+import com.ichi2.anki.dialogs.showDatabaseErrorDialogInDeckPicker
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.utils.ext.ifNullOrEmpty
 import com.ichi2.preferences.NumberRangePreferenceCompat
+import com.ichi2.utils.applyUnifiedStyle
 import com.ichi2.utils.show
 
 /**
- * Fragment with preferences related to syncing
+ * Fragment with preferences related to syncing and local backups
  */
 class SyncSettingsFragment : SettingsFragment() {
     override val preferenceResource: Int
         get() = R.xml.preferences_sync
     override val analyticsScreenNameConstant: String
         get() = "prefs.sync"
+
+    private val backupLimitsPresenter = BackupLimitsPresenter(this)
 
     override fun initSubscreen() {
         // AnkiWeb Account
@@ -52,7 +58,8 @@ class SyncSettingsFragment : SettingsFragment() {
         requirePreference<Preference>(R.string.one_way_sync_key).apply {
             setSummary(TR.preferencesOnNextSyncForceChangesIn())
             setOnPreferenceClickListener {
-                AlertDialog.Builder(requireContext()).show {
+                val ctx = requireContext()
+                AlertDialog.Builder(ctx).show {
                     setTitle(CommonString.one_way_sync_title)
                     setMessage(TR.preferencesOnNextSyncForceChangesIn())
                     setPositiveButton(CommonString.dialog_ok) { _, _ ->
@@ -62,7 +69,7 @@ class SyncSettingsFragment : SettingsFragment() {
                         }
                     }
                     setNegativeButton(CommonString.dialog_cancel) { _, _ -> }
-                }
+                }.applyUnifiedStyle(ctx)
                 false
             }
         }
@@ -79,6 +86,18 @@ class SyncSettingsFragment : SettingsFragment() {
         // Custom sync server
         requirePreference<Preference>(R.string.custom_sync_server_key).setSummaryProvider {
             customSyncBase() ?: getString(CommonString.custom_sync_server_summary_none_of_the_two_servers_used)
+        }
+
+        // Local backup frequency
+        requirePreference<Preference>(R.string.pref_backup_limits_screen_key).setOnPreferenceClickListener {
+            backupLimitsPresenter.openDialog()
+            true
+        }
+
+        // Restore local backup
+        requirePreference<Preference>(R.string.pref_restore_backup_key).setOnPreferenceClickListener {
+            requireActivity().showDatabaseErrorDialogInDeckPicker(DatabaseErrorDialogType.DIALOG_CONFIRM_RESTORE_BACKUP)
+            true
         }
     }
 

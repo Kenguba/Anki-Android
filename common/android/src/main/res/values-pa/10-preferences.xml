@@ -126,8 +126,6 @@
     <string name="sync_status_badge_summ">ਜਦੋਂ ਤਬਦੀਲੀਆਂ ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ ਤਾਂ ਸਿੰਕ ਆਈਕਨ ਨੂੰ ਬਦਲੋ</string>
     <string name="metered_sync_title" maxLength="41">ਮੀਟਰ ਕੀਤੇ ਕਨੈਕਸ਼ਨਾਂ \'ਤੇ ਸਮਕਾਲੀਕਰਨ ਦੀ ਆਗਿਆ ਦਿਓ</string>
     <string name="metered_sync_summary">ਜੇਕਰ ਅਸਮਰੱਥ ਹੈ, ਤਾਂ ਤੁਹਾਨੂੰ ਚੇਤਾਵਨੀ ਦਿੱਤੀ ਜਾਵੇਗੀ ਜੇਕਰ ਤੁਸੀਂ ਇੱਕ ਮੀਟਰ ਕੀਤੇ ਕਨੈਕਸ਼ਨ \'ਤੇ ਸਿੰਕ ਕਰਨ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰਦੇ ਹੋ</string>
-    <string name="backup_limits_frequency">ਬਾਰੰਬਾਰਤਾ</string>
-    <string name="backup_limits_lifetime">ਜੀਵਨ ਭਰ</string>
     <string name="app_theme" maxLength="41">ਥੀਮ</string>
     <string name="day_theme" maxLength="41">ਦਿਨ ਦਾ ਥੀਮ</string>
     <string name="night_theme" maxLength="41">ਰਾਤ ਦਾ ਥੀਮ</string>

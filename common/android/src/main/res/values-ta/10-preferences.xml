@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">மாற்றங்கள் பதிவேற்றப்படும் போது ஒத்திசைவு ஐகானை மாற்றவும்</string>
     <string name="metered_sync_title" maxLength="41">அளவிடப்பட்ட இணைப்புகளில் ஒத்திசைவை அனுமதிக்கவும்</string>
     <string name="metered_sync_summary">முடக்கப்பட்டிருந்தால், நீங்கள் ஒரு மீட்டர் இணைப்பில் ஒத்திசைக்க முயற்சித்தால் எச்சரிக்கப்படுவீர்கள்</string>
-    <string name="backup_limits_frequency">அதிர்வெண்</string>
-    <string name="backup_limits_lifetime">வாழ்நாள் முழுவதும்</string>
     <string name="app_theme" maxLength="41">தீம்</string>
     <string name="day_theme" maxLength="41">அன்றைய தீம்</string>
     <string name="night_theme" maxLength="41">இரவு தீம்</string>

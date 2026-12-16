@@ -50,7 +50,7 @@
     <!-- Please run ‘Check database’ before syncing -->
     <string name="sync_sanity_local">本地</string>
     <string name="sync_sanity_remote">远程</string>
-    <string name="one_way_sync_title" maxLength="41">单向同步</string>
+    <string name="one_way_sync_title" maxLength="41">强制一次单向同步</string>
     <string name="one_way_sync_confirmation">请求进行一次同步</string>
     <string name="full_sync_confirmation">所做的修改要求在下次同步集合时完整上传数据库；若其他设备存在尚未同步至此的复习记录或其他更改，那些数据将会丢失；是否继续？</string>
     <!-- Deck Picker Sync Icon -->

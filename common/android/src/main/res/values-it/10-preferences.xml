@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Cambia l\'icona di sincronizzazione quando le modifiche possono essere caricate</string>
     <string name="metered_sync_title" maxLength="41">Consenti sincronizzazione con connessione a consumo.</string>
     <string name="metered_sync_summary">Se disabilitato, verrai avvisato se provi a sincronizzare quando usi una connessione a consumo</string>
-    <string name="backup_limits_frequency">Frequenza</string>
-    <string name="backup_limits_lifetime">Ciclo di vita</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Tema di giorno</string>
     <string name="night_theme" maxLength="41">Tema notturno</string>

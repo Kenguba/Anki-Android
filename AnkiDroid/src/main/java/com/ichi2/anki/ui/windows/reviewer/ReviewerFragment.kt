@@ -456,7 +456,7 @@ class ReviewerFragment :
     private fun setupMenu() {
         binding.reviewerMenuView.apply {
             setup(lifecycle, viewModel)
-            setOnMenuItemClickListener(this@ReviewerFragment)
+            if (!isPreviewMode) setOnMenuItemClickListener(this@ReviewerFragment)
         }
     }
 

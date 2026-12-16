@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">മാറ്റങ്ങൾ അപ്‌ലോഡ് ചെയ്യാൻ കഴിയുമ്പോൾ സമന്വയ ഐക്കൺ മാറ്റുക</string>
     <string name="metered_sync_title" maxLength="41">മീറ്റർ കണക്ഷനുകളിൽ സമന്വയം അനുവദിക്കുക</string>
     <string name="metered_sync_summary">പ്രവർത്തനരഹിതമാക്കിയാൽ, നിങ്ങൾ ഒരു മീറ്റർ കണക്ഷനിൽ സമന്വയിപ്പിക്കാൻ ശ്രമിക്കുകയാണെങ്കിൽ മുന്നറിയിപ്പ് നൽകും</string>
-    <string name="backup_limits_frequency">ആവൃത്തി</string>
-    <string name="backup_limits_lifetime">ജീവിതകാലം</string>
     <string name="app_theme" maxLength="41">തീം</string>
     <string name="day_theme" maxLength="41">ദിവസത്തെ തീം</string>
     <string name="night_theme" maxLength="41">രാത്രി തീം</string>

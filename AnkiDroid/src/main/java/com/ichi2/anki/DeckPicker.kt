@@ -358,7 +358,7 @@ open class DeckPicker :
     }
 
     private var syncMediaProgressJob: Job? = null
-    private var syncProgressIndicator: com.google.android.material.progressindicator.CircularProgressIndicator? = null
+    private var syncProgressIndicator: SyncWaterFillView? = null
 
     // flag keeping track of when the app has been paused
     var activityPaused = false
@@ -778,7 +778,7 @@ open class DeckPicker :
         val tb = findViewById<Toolbar>(R.id.toolbar); val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }
         fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD) }
         syncSlot = LinearLayout(this)
-        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(ImageButton(this@DeckPicker).apply { setImageResource(R.drawable.ic_more_horizontal); setColorFilter(textColor); scaleType = android.widget.ImageView.ScaleType.CENTER; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)); setStroke(s.bd05Px(this@DeckPicker), s.clLn(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz)) }, 0)
+        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(ImageButton(this@DeckPicker).apply { setImageResource(R.drawable.ic_more_horizontal); setColorFilter(textColor); scaleType = android.widget.ImageView.ScaleType.CENTER; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz)) }, 0)
         shelfSub = hdr("", 13f, mutedColor).apply { setPadding(px, 0, px, 0); fontFeatureSettings = s.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
         b.bookshelfSearchInput.apply {
             background = pillBg(pillColor, 10f)
@@ -1485,20 +1485,7 @@ open class DeckPicker :
         running: Boolean,
         pct: Int = -1,
     ) {
-        val ring = syncProgressIndicator ?: return
-        if (!running) {
-            if (ring.isVisible) ring.isVisible = false
-            ring.progress = 0
-            return
-        }
-        if (ring.isIndeterminate) ring.isIndeterminate = false
-        val target = if (pct in 0..100) pct else ring.progress.coerceIn(0, 100)
-        if (!ring.isVisible) {
-            ring.progress = target
-            ring.isVisible = true
-        } else {
-            ring.setProgressCompat(target, true)
-        }
+        syncProgressIndicator?.setSyncState(running, pct)
     }
 
     fun setupMediaSyncMenuItem(menu: Menu) {
@@ -1720,11 +1707,6 @@ open class DeckPicker :
             R.id.action_model_browser_open -> {
                 Timber.i("DeckPicker:: Model browser button pressed")
                 viewModel.openManageNoteTypes()
-                return true
-            }
-            R.id.action_restore_backup -> {
-                Timber.i("DeckPicker:: Restore from backup button pressed")
-                showDatabaseErrorDialog(DatabaseErrorDialogType.DIALOG_CONFIRM_RESTORE_BACKUP)
                 return true
             }
             R.id.action_deck_rename -> {

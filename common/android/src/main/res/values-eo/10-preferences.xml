@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Ŝanĝi la bildsimbolon de samtempigo kiam povas alŝuti ŝanĝojn</string>
     <string name="metered_sync_title" maxLength="41">Permesi samtempigon je tarifaj retkonektoj</string>
     <string name="metered_sync_summary">Se malaktiva, vi ricevos averton dum provi samtempigi uzante tarifan (pagendan) retkonekton</string>
-    <string name="backup_limits_frequency">Ofteco</string>
-    <string name="backup_limits_lifetime">Daŭro de konservado</string>
     <string name="app_theme" maxLength="41">Haŭto</string>
     <string name="day_theme" maxLength="41">Taga haŭto</string>
     <string name="night_theme" maxLength="41">Nokta haŭto</string>

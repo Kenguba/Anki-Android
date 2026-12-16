@@ -3,7 +3,11 @@
 package com.ichi2.anki.ui.preferences.screens
 
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -29,6 +33,7 @@ import com.ichi2.anki.ui.windows.managespace.CollectionDirectoryProvider
 import com.ichi2.anki.ui.windows.managespace.collectionDirectoryExists
 import com.ichi2.anki.ui.windows.managespace.ensureCanWriteToOrCreateCollectionDirectory
 import com.ichi2.anki.utils.getUserFriendlyErrorText
+import com.ichi2.utils.applyUnifiedStyle
 import com.ichi2.utils.show
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,6 +93,7 @@ private class LimitRow(
     @StringRes val title: Int,
     val min: Int,
     val max: Int,
+    @StringRes val unitRes: Int? = null,
     val get: (BackupLimits) -> Int,
     val set: BackupLimits.Builder.(Int) -> Unit,
 )
@@ -158,10 +164,10 @@ class BackupLimitsPresenter(private val host: Fragment) {
         }
 
         val rows = listOf(
-            LimitRow(CommonString.pref__minutes_between_automatic_backups__title, 5, 99999, { it.minimumIntervalMins }) { minimumIntervalMins = it },
-            LimitRow(CommonString.pref__daily_backups_to_keep__title, 0, 99999, { it.daily }) { daily = it },
-            LimitRow(CommonString.pref__weekly_backups_to_keep__title, 0, 99999, { it.weekly }) { weekly = it },
-            LimitRow(CommonString.pref__monthly_backups_to_keep__title, 0, 99999, { it.monthly }) { monthly = it },
+            LimitRow(CommonString.pref__minutes_between_automatic_backups__title, 5, 99999, CommonString.pref__backups__unit_minutes, { it.minimumIntervalMins }) { minimumIntervalMins = it },
+            LimitRow(CommonString.pref__daily_backups_to_keep__title, 0, 99999, null, { it.daily }) { daily = it },
+            LimitRow(CommonString.pref__weekly_backups_to_keep__title, 0, 99999, null, { it.weekly }) { weekly = it },
+            LimitRow(CommonString.pref__monthly_backups_to_keep__title, 0, 99999, null, { it.monthly }) { monthly = it },
         )
 
         fun snack(state: State) =
@@ -185,7 +191,7 @@ class BackupLimitsPresenter(private val host: Fragment) {
             val valueTv = tv("—", S.FS_16).apply { fontFeatureSettings = S.FONT_FEATURE_TNUM; gravity = Gravity.CENTER }
             val plus = iconBtn(CommonR.drawable.ic_add, tx, "+")
             r.addView(minus, Lp(tp, tp))
-            r.addView(valueTv, Lp(dp(56), -2))
+            r.addView(valueTv, Lp(dp(64), -2))
             r.addView(plus, Lp(tp, tp))
             card.addView(r, mw())
 
@@ -195,7 +201,18 @@ class BackupLimitsPresenter(private val host: Fragment) {
                 val v = (state as? State.Fetched)?.backupLimits?.let(spec.get)
                 val dec = v != null && v > spec.min
                 val inc = v != null && v < spec.max
-                valueTv.text = v?.toString() ?: "—"
+                valueTv.text =
+                    when {
+                        v == null -> "—"
+                        spec.unitRes != null ->
+                            SpannableStringBuilder(v.toString()).apply {
+                                val start = length
+                                append(" ").append(host.getString(spec.unitRes))
+                                setSpan(RelativeSizeSpan(0.72f), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                                setSpan(ForegroundColorSpan(tx2), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                            }
+                        else -> v.toString()
+                    }
                 minus.isEnabled = dec
                 minus.alpha = if (dec) 1f else S.OP_DIS
                 plus.isEnabled = inc
@@ -209,7 +226,7 @@ class BackupLimitsPresenter(private val host: Fragment) {
         sv.addView(card, mw())
         root.addView(sv, mw())
 
-        val dialog = AlertDialog.Builder(c).show { setView(root) }
+        val dialog = AlertDialog.Builder(c).show { setView(root) }.applyUnifiedStyle(c)
         val job = host.lifecycleScope.launch {
             viewModel.flowOfState.collect { state ->
                 statusTv.text = when (state) {

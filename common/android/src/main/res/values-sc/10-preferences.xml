@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Muda s\'icona de sincronizatzione cando sas modìficas si podent carrigare</string>
     <string name="metered_sync_title" maxLength="41">Permite sa sincronizatzione cun connessiones a consumu</string>
     <string name="metered_sync_summary">Si est disabilitadu, as a retzire un\'avisu si proas a sincronizare cun una connessione a consumu</string>
-    <string name="backup_limits_frequency">Frecuèntzia</string>
-    <string name="backup_limits_lifetime">Durada</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Tema pro sa die</string>
     <string name="night_theme" maxLength="41">Tema pro sa note</string>

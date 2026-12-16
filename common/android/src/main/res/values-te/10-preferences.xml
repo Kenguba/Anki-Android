@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">మార్పులు అప్‌లోడ్ చేయబడినప్పుడు సమకాలీకరణ చిహ్నాన్ని మార్చండి</string>
     <string name="metered_sync_title" maxLength="41">మీటర్ కనెక్షన్‌లలో సమకాలీకరణను అనుమతించండి</string>
     <string name="metered_sync_summary">నిలిపివేసినట్లయితే, మీరు మీటర్ కనెక్షన్ ద్వారా సమకాలీకరించడానికి ప్రయత్నిస్తే మీకు హెచ్చరిస్తారు</string>
-    <string name="backup_limits_frequency">ఫ్రీక్వెన్సీ</string>
-    <string name="backup_limits_lifetime">జీవితకాలం</string>
     <string name="app_theme" maxLength="41">థీమ్</string>
     <string name="day_theme" maxLength="41">డే థీమ్</string>
     <string name="night_theme" maxLength="41">నైట్ థీమ్</string>

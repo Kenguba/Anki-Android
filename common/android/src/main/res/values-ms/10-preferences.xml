@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Tukar ikon segerkan apabila perubahan boleh dimuat naik</string>
     <string name="metered_sync_title" maxLength="41">Benarkan penyegerakan pada sambungan bermeter</string>
     <string name="metered_sync_summary">Jika dilumpuhkan, anda akan diberi amaran jika anda cuba segerak pada sambungan bermeter</string>
-    <string name="backup_limits_frequency">Frequency</string>
-    <string name="backup_limits_lifetime">Lifetime</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Tema siang</string>
     <string name="night_theme" maxLength="41">Tema malam</string>

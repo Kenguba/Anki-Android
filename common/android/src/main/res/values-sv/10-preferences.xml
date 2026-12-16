@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Ändra synkroniseringsikon när ändringar kan laddas upp</string>
     <string name="metered_sync_title" maxLength="41">Tillåt synk på anslutningar med datagräns</string>
     <string name="metered_sync_summary">Om inaktiverad kommer du bli varnad om du försöker synkronisera på en anslutning med datagräns</string>
-    <string name="backup_limits_frequency">Frekvens</string>
-    <string name="backup_limits_lifetime">Livslängd</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Dags-tema</string>
     <string name="night_theme" maxLength="41">Natt-tema</string>

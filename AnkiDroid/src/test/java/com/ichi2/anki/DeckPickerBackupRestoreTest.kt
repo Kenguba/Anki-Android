@@ -7,6 +7,7 @@ import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.common.storage.CollectionHelper
+import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
 import com.ichi2.testutils.BackupManagerTestUtilities
 import com.ichi2.utils.positiveButton
 import org.junit.After
@@ -89,7 +90,7 @@ class DeckPickerBackupRestoreTest : RobolectricTest() {
     }
 
     private fun DeckPicker.restoreBackupAndWaitForError(backup: File) {
-        assertTrue(shadowOf(this).clickMenuItem(R.id.action_restore_backup))
+        showDatabaseErrorDialog(DatabaseErrorDialogType.DIALOG_CONFIRM_RESTORE_BACKUP)
         advanceRobolectricLooper()
         clickAlertDialogButton { positiveButton }
         val chooser = assertIs<AlertDialog>(ShadowDialog.getLatestDialog())

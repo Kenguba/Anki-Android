@@ -4,6 +4,7 @@
 package com.ichi2.preferences
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,8 @@ import com.ichi2.anki.CommonString
 import com.ichi2.anki.databinding.DialogIncrementerPreferenceBinding
 import com.ichi2.utils.NonLeadingZeroInputFilter
 import com.ichi2.utils.moveCursorToEnd
+import com.ichi2.anki.common.style.ShareStyleTokens as S
+import com.ichi2.utils.applyUnifiedStyle
 import com.ichi2.utils.positiveButton
 
 /** Marker class to be used in preferences */
@@ -68,8 +71,18 @@ class IncrementerNumberRangePreferenceCompat :
 
         override fun onStart() {
             super.onStart()
-            positiveButton = (dialog as? androidx.appcompat.app.AlertDialog)?.positiveButton
-            positiveButton?.text = TR.actionsSave()
+            val ctx = requireContext()
+            val pri = S.clPri(ctx)
+            val states = arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf())
+            val btnTint = ColorStateList(states, intArrayOf(S.clCard2(ctx), pri))
+            binding.incrementButton.backgroundTintList = btnTint
+            binding.decrementButton.backgroundTintList = btnTint
+            binding.textInputLayout.boxStrokeColor = pri
+            (dialog as? androidx.appcompat.app.AlertDialog)?.let { dlg ->
+                positiveButton = dlg.positiveButton
+                positiveButton?.text = TR.actionsSave()
+                dlg.applyUnifiedStyle(ctx)
+            }
 
             // Rerun validation now that we have the OK button reference
             updateButtonState()

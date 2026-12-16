@@ -126,8 +126,6 @@
     <string name="sync_status_badge_summ">যখন পরিবর্তনগুলি আপলোড করা যায় তখন সিঙ্ক আইকন পরিবর্তন করুন৷</string>
     <string name="metered_sync_title" maxLength="41">মিটারযুক্ত সংযোগগুলিতে সিঙ্ক করার অনুমতি দিন</string>
     <string name="metered_sync_summary">যদি অক্ষম করা হয়, আপনি একটি মিটারযুক্ত সংযোগের মাধ্যমে সিঙ্ক করার চেষ্টা করলে আপনাকে সতর্ক করা হবে৷</string>
-    <string name="backup_limits_frequency">ফ্রিকোয়েন্সি</string>
-    <string name="backup_limits_lifetime">চিরকাল</string>
     <string name="app_theme" maxLength="41">থিম</string>
     <string name="day_theme" maxLength="41">দিনের থিম</string>
     <string name="night_theme" maxLength="41">রাতের থিম</string>

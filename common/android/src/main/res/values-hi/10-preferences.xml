@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">जब बदलाव अपलोड किए जा सकें तो सिंक आइकन बदलें</string>
     <string name="metered_sync_title" maxLength="41">मीटर वाले कनेक्शनों पर समन्वयन की अनुमति दें</string>
     <string name="metered_sync_summary">यदि अक्षम है, तो मीटर वाले कनेक्शन पर सिंक करने का प्रयास करने पर आपको चेतावनी दी जाएगी</string>
-    <string name="backup_limits_frequency">फ्रीक्वेंसी</string>
-    <string name="backup_limits_lifetime">समय सीमा</string>
     <string name="app_theme" maxLength="41">थीम</string>
     <string name="day_theme" maxLength="41">दिवस थीम</string>
     <string name="night_theme" maxLength="41">रात विषय</string>

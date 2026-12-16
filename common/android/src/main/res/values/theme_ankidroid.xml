@@ -88,7 +88,7 @@
         <!-- Introduction -->
         <item name="introductionLogoTransparent">#99FFFFFF</item>
         <item name="clozeColor">#0277BD</item>
-        <item name="incrementerButtonBackground">@color/material_light_blue_500</item>
+        <item name="incrementerButtonBackground">?attr/colorPrimary</item>
         <!-- Reminder troubleshooting - check contrast before changing -->
         <item name="reminderTroubleshootingOk">@color/google_green_700</item>
         <item name="reminderTroubleshootingWarning">@color/warning_orange</item>

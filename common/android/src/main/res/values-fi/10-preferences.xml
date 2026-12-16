@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Muuttaa synkronointikuvaketta, kun muutoksia voidaan lähettää</string>
     <string name="metered_sync_title" maxLength="41">Salli synkronointi käytön mukaan laskutettavilla yhteyksillä</string>
     <string name="metered_sync_summary">Jos pois käytöstä, sinua varoitetaan, jos yrität synkronoida käytön mukaan laskutettavalla yhteydellä</string>
-    <string name="backup_limits_frequency">Aikaväli</string>
-    <string name="backup_limits_lifetime">Säilytysaika</string>
     <string name="app_theme" maxLength="41">Teema</string>
     <string name="day_theme" maxLength="41">Päiväteema</string>
     <string name="night_theme" maxLength="41">Yöteema</string>

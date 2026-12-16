@@ -124,8 +124,6 @@
     <string name="sync_status_badge_summ">変更を行い、その変更をまだアップロードしていない場合、同期ボタンに目印を付けます</string>
     <string name="metered_sync_title" maxLength="41">Wi-Fi接続時以外の同期を許可</string>
     <string name="metered_sync_summary">このオプションがオフの場合、Wi-Fi以外の方法でインターネットに接続しているときに同期しようとすると、確認メッセージが表示されます</string>
-    <string name="backup_limits_frequency">頻度</string>
-    <string name="backup_limits_lifetime">保管期間</string>
     <string name="app_theme" maxLength="41">テーマ</string>
     <string name="day_theme" maxLength="41">ライト テーマ</string>
     <string name="night_theme" maxLength="41">ダーク テーマ</string>

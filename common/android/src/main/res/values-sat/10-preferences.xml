@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">ᱡᱩᱫᱤ ᱵᱚᱫᱚᱞ ᱠᱚ ᱟᱹᱯᱞᱚᱰ ᱜᱟᱱᱚᱜ ᱠᱷᱟᱱ ᱥᱭᱸᱠ ᱟᱭᱠᱚᱱ ᱵᱚᱫᱚᱞ ᱢᱮ</string>
     <string name="metered_sync_title" maxLength="41">ᱢᱤᱴᱚᱨ ᱛᱮᱭᱟᱨ ᱟᱠᱟᱱ ᱡᱚᱱᱚᱲ ᱨᱮ ᱥᱤᱸᱠᱨᱚᱱᱤ ᱮᱢᱟ</string>
     <string name="metered_sync_summary">ᱡᱩᱫᱤ ᱱᱚᱶᱟ ᱵᱚᱫᱚᱞ ᱟᱠᱟᱱᱟ, ᱟᱢ ᱢᱤᱫ ᱢᱤᱴᱟᱨ ᱠᱟᱱᱮᱠᱥᱚᱱ ᱨᱮ ᱥᱤᱱᱠᱨᱚᱥᱚᱱ ᱞᱟᱹᱜᱤᱫ ᱮᱢᱚᱜ ᱠᱷᱟᱱ ᱟᱢᱮᱢ ᱩᱫᱩᱜ ᱦᱩᱭᱩᱜᱼᱟ</string>
-    <string name="backup_limits_frequency">ᱯᱷᱨᱤᱠᱣᱮᱱᱥ</string>
-    <string name="backup_limits_lifetime">ᱡᱤᱣᱚᱱᱚᱠᱛᱚ</string>
     <string name="app_theme" maxLength="41">ᱛᱷᱤᱢ</string>
     <string name="day_theme" maxLength="41">ᱫᱤᱱ ᱛᱟᱞ</string>
     <string name="night_theme" maxLength="41">ᱟᱹᱭᱩᱵ ᱛᱟᱞ</string>

@@ -128,8 +128,6 @@
     <string name="sync_status_badge_summ">Zmeniť ikonu synchronizácie, keď je možné odoslať zmeny</string>
     <string name="metered_sync_title" maxLength="41">Povoliť synchronizáciu na dátovo obmedzenom pripojení</string>
     <string name="metered_sync_summary">Pri vypnutej funkcii sa zobrazí varovanie o synchronizácii na dátovo obmedzenom pripojení</string>
-    <string name="backup_limits_frequency">Frekvencia</string>
-    <string name="backup_limits_lifetime">Životnosť</string>
     <string name="app_theme" maxLength="41">Režim</string>
     <string name="day_theme" maxLength="41">Denný motív</string>
     <string name="night_theme" maxLength="41">Nočný motív</string>

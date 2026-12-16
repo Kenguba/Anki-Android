@@ -90,6 +90,8 @@ import com.ichi2.utils.message
 import com.ichi2.utils.negativeButton
 import com.ichi2.utils.neutralButton
 import com.ichi2.utils.positiveButton
+import com.ichi2.utils.applyUnifiedStyle
+import com.ichi2.utils.buildUnifiedRadioListView
 import com.ichi2.utils.show
 import com.ichi2.utils.title
 import java.io.File
@@ -292,105 +294,18 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                     val dates = backups.map { formatter.getTimeOfBackupAsText(it) }
 
                     val ctx = requireContext()
-                    val d = ctx.resources.displayMetrics.density
-                    fun dp(v: Int) = (v * d).toInt()
-                    fun cardBg(selected: Boolean) =
-                        GradientDrawable().apply {
-                            cornerRadius = S.RD_16 * d
-                            setColor(if (selected) S.clPriSoft(ctx) else S.clCard(ctx))
-                            setStroke(
-                                if (selected) (1.5f * d).toInt().coerceAtLeast(2) else S.bd05Px(ctx),
-                                if (selected) S.clPri(ctx) else S.clLn(ctx),
-                            )
-                        }
-                    fun radioDot(selected: Boolean) =
-                        if (selected) {
-                            LayerDrawable(
-                                arrayOf(
-                                    GradientDrawable().apply {
-                                        shape = GradientDrawable.OVAL
-                                        setColor(Color.TRANSPARENT)
-                                        setStroke(dp(2).coerceAtLeast(2), S.clPri(ctx))
-                                    },
-                                    GradientDrawable().apply {
-                                        shape = GradientDrawable.OVAL
-                                        setColor(S.clPri(ctx))
-                                    },
-                                ),
-                            ).apply { setLayerInset(1, dp(4), dp(4), dp(4), dp(4)) }
-                        } else {
-                            GradientDrawable().apply {
-                                shape = GradientDrawable.OVAL
-                                setColor(Color.TRANSPARENT)
-                                setStroke((1.5f * d).toInt().coerceAtLeast(2), S.clLn(ctx))
-                            }
-                        }
-
-                    val listContainer =
-                        LinearLayout(ctx).apply {
-                            orientation = LinearLayout.VERTICAL
-                            setPadding(dp(20), dp(8), dp(20), dp(8))
-                        }
-                    val rowViews = mutableListOf<Pair<LinearLayout, View>>()
-                    dates.forEachIndexed { index, label ->
-                        val dot = View(ctx).apply { background = radioDot(false) }
-                        val row =
-                            LinearLayout(ctx).apply {
-                                orientation = LinearLayout.HORIZONTAL
-                                gravity = Gravity.CENTER_VERTICAL
-                                setPadding(dp(14), dp(12), dp(14), dp(12))
-                                background = cardBg(false)
-                                addView(dot, LinearLayout.LayoutParams(dp(18), dp(18)))
-                                addView(
-                                    TextView(ctx).apply {
-                                        text = label
-                                        textSize = 14f
-                                        setTextColor(S.clTx(ctx))
-                                        fontFeatureSettings = S.FONT_FEATURE_TNUM
-                                        maxLines = 1
-                                        ellipsize = TextUtils.TruncateAt.END
-                                    },
-                                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
-                                )
-                                setOnClickListener {
-                                    rowViews.forEachIndexed { i, (rv, dv) ->
-                                        rv.background = cardBg(i == index)
-                                        dv.background = radioDot(i == index)
-                                    }
-                                    if (backups[index].length() > 0) {
-                                        requireDeckPicker().restoreFromBackup(backups[index].path)
-                                        requireActivity().dismissAllDialogFragments()
-                                    } else {
-                                        AlertDialog.Builder(requireActivity()).show {
-                                            title(CommonString.vague_error)
-                                            message(CommonString.backup_invalid_file_error)
-                                            positiveButton(CommonString.dialog_ok)
-                                        }
-                                    }
-                                }
-                            }
-                        rowViews += row to dot
-                        listContainer.addView(
-                            row,
-                            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                                if (index > 0) topMargin = dp(8)
-                            },
-                        )
-                    }
                     val scrollView =
-                        ScrollView(ctx).apply {
-                            isVerticalScrollBarEnabled = true
-                            isScrollbarFadingEnabled = false
-                            scrollBarSize = 1
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                verticalScrollbarThumbDrawable =
-                                    GradientDrawable().apply {
-                                        setColor(S.clLn(ctx))
-                                        setSize(1, dp(24))
-                                    }
-                                verticalScrollbarTrackDrawable = ColorDrawable(Color.TRANSPARENT)
+                        buildUnifiedRadioListView(ctx, dates, tabularNums = true) { index ->
+                            if (backups[index].length() > 0) {
+                                requireDeckPicker().restoreFromBackup(backups[index].path)
+                                requireActivity().dismissAllDialogFragments()
+                            } else {
+                                AlertDialog.Builder(requireActivity()).show {
+                                    title(CommonString.vague_error)
+                                    message(CommonString.backup_invalid_file_error)
+                                    positiveButton(CommonString.dialog_ok)
+                                }.applyUnifiedStyle(ctx)
                             }
-                            addView(listContainer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
                         }
 
                     alertDialog
@@ -403,42 +318,7 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                         }.negativeButton(CommonString.dialog_cancel)
                 }
                 alertDialog.create().apply {
-                    if (backups.isNotEmpty()) {
-                        setOnShowListener {
-                            val ctx = requireContext()
-                            val d = ctx.resources.displayMetrics.density
-                            fun dp(v: Int) = (v * d).toInt()
-                            window?.setBackgroundDrawable(
-                                GradientDrawable().apply {
-                                    cornerRadius = S.RD_24 * d
-                                    setColor(S.clBg(ctx))
-                                },
-                            )
-                            getButton(DialogInterface.BUTTON_NEGATIVE)?.apply {
-                                isAllCaps = false
-                                typeface = S.semiboldTypeface()
-                                setTextColor(S.clTx(ctx))
-                                setPadding(dp(18), dp(10), dp(18), dp(10))
-                                background =
-                                    GradientDrawable().apply {
-                                        cornerRadius = S.RD_FULL * d
-                                        setColor(S.clCard(ctx))
-                                        setStroke(dp(1).coerceAtLeast(1), S.clLn(ctx))
-                                    }
-                            }
-                            getButton(DialogInterface.BUTTON_POSITIVE)?.apply {
-                                isAllCaps = false
-                                typeface = S.semiboldTypeface()
-                                setTextColor(Color.WHITE)
-                                setPadding(dp(18), dp(10), dp(18), dp(10))
-                                background =
-                                    GradientDrawable().apply {
-                                        cornerRadius = S.RD_FULL * d
-                                        setColor(S.clPri(ctx))
-                                    }
-                            }
-                        }
-                    }
+                    setOnShowListener { applyUnifiedStyle(requireContext()) }
                 }
             }
             DIALOG_NEW_COLLECTION -> {
@@ -486,7 +366,7 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                         showDatabaseErrorDialog(DIALOG_RESTORE_BACKUP)
                     }
                     negativeButton(CommonString.dialog_cancel)
-                }
+                }.applyUnifiedStyle(requireContext())
             }
             DIALOG_ONE_WAY_SYNC_FROM_SERVER -> {
                 // Allow user to do a full-sync from the server

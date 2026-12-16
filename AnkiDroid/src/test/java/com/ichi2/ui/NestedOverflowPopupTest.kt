@@ -354,7 +354,7 @@ class NestedOverflowPopupTest : RobolectricTest() {
         val menu = MenuBuilder(activity)
         menu.addSubMenu(1, R.id.checks, 0, "检查").add(1, R.id.action_check_database, 0, "检查数据库")
         menu.add(2, R.id.action_create_backup, 1, "创建备份")
-        menu.add(2, R.id.action_restore_backup, 2, "恢复备份")
+        menu.add(2, R.id.action_import, 2, "恢复备份")
         menu.add(3, R.id.action_model_browser_open, 3, "笔记类型")
         val popup = NestedOverflowPopup(activity)
         popup.show(anchor, menu)
@@ -380,9 +380,9 @@ class NestedOverflowPopupTest : RobolectricTest() {
         // mixed page keeps the slot so text edges stay aligned
         val mixed = MenuBuilder(activity)
         mixed.add(0, R.id.action_create_backup, 0, "有图标").icon = androidx.core.content.ContextCompat.getDrawable(activity, R.drawable.ic_baseline_check_box_24)
-        mixed.add(0, R.id.action_restore_backup, 1, "无图标")
+        mixed.add(0, R.id.action_import, 1, "无图标")
         popup.show(anchor, mixed)
-        val mixedRow = popup.currentList!!.children.first { it.tag == R.id.action_restore_backup }
+        val mixedRow = popup.currentList!!.children.first { it.tag == R.id.action_import }
         assertThat(mixedRow.findViewById<ImageView>(R.id.icon).visibility, equalTo(View.INVISIBLE))
         popup.dismiss()
     }

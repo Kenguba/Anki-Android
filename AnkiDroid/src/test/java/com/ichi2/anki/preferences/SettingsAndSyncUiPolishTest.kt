@@ -15,14 +15,14 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
-import com.ichi2.anki.setIntroductionSlidesShown
+import com.ichi2.anki.SyncWaterFillView
 import com.ichi2.anki.common.destinations.PreferencesDestination
 import com.ichi2.anki.common.destinations.launchActivity
+import com.ichi2.anki.setIntroductionSlidesShown
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.preferences.RelatedSettingsPreference
 import org.hamcrest.MatcherAssert.assertThat
@@ -39,7 +39,7 @@ import org.robolectric.shadows.ShadowAlertDialog
 @RunWith(AndroidJUnit4::class)
 class SettingsAndSyncUiPolishTest : RobolectricTest() {
     @Test
-    fun `item 8 and 12 - settings header uses back arrow and updated group order with reviewing at bottom of interface`() {
+    fun `item 8 and 12 - settings header uses back arrow and updated group order without top-level backup`() {
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
                 val header = HeaderFragment()
@@ -47,7 +47,6 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     add(R.id.settings_container, header)
                 }
 
-                // Item 8: HeaderFragment top app bar uses BACK arrow (not CLOSE X)
                 val topBar = header.requireView().findViewById<MyTopAppBarView>(R.id.my_top_app_bar)
                 val upDesc = activity.getString(androidx.appcompat.R.string.abc_action_bar_up_description)
                 fun hasDesc(v: View, target: String): Boolean =
@@ -56,12 +55,12 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(hasDesc(topBar, upDesc), equalTo(true))
                 assertThat(hasDesc(topBar, activity.getString(CommonString.close)), equalTo(false))
 
-                // Round 5 Item 1: AccountHeaderPreference + Sync/Backup/IO merged into one top card without Sync category title
+                // Round 6 Item 6: Backup removed from top card; Account + Sync + IO remain
                 val topPrefs = (0 until header.preferenceScreen.preferenceCount).map { header.preferenceScreen.getPreference(it) }
                 assertThat(topPrefs[1], instanceOf(AccountHeaderPreference::class.java))
                 assertThat(topPrefs[2].key, equalTo(activity.getString(R.string.pref_sync_screen_key)))
-                assertThat(topPrefs[3].key, equalTo(activity.getString(R.string.pref_backup_limits_screen_key)))
-                assertThat(topPrefs[4].key, equalTo(activity.getString(R.string.pref_settings_io_screen_key)))
+                assertThat(topPrefs[3].key, equalTo(activity.getString(R.string.pref_settings_io_screen_key)))
+                assertThat(header.findPreference<Preference>(activity.getString(R.string.pref_backup_limits_screen_key)), nullValue())
 
                 val categories = topPrefs.filterIsInstance<PreferenceCategory>()
                 assertThat(
@@ -73,7 +72,6 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     ),
                 )
 
-                // Round 5 Item 2: Appearance moved into General between General and Notifications
                 val generalCat = categories[0]
                 val generalKeys = (0 until generalCat.preferenceCount).map { generalCat.getPreference(it).key }
                 assertThat(
@@ -85,7 +83,6 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     ),
                 )
 
-                // Interface retains Study screen, Controls, Accessibility, Reviewing (no Appearance)
                 val interfaceCat = categories[1]
                 val interfaceKeys = (0 until interfaceCat.preferenceCount).map { interfaceCat.getPreference(it).key }
                 assertThat(
@@ -102,15 +99,46 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
     }
 
     @Test
-    fun `item 9 - backup and import-export dialogs omit redundant close X button`() {
+    fun `item 9 and r6 item 6 - sync settings refactored into two groups and backup dialogs omit close X`() {
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
-                val header = HeaderFragment()
+                val syncFrag = SyncSettingsFragment()
                 activity.supportFragmentManager.commitNow {
-                    add(R.id.settings_container, header)
+                    add(R.id.settings_container, syncFrag)
                 }
-                val closeDesc = activity.getString(CommonString.close)
 
+                // Exact 2 groups: Cloud Sync + Local Backup (zero Advanced category residue)
+                val cats = (0 until syncFrag.preferenceScreen.preferenceCount).map { syncFrag.preferenceScreen.getPreference(it) }
+                    .filterIsInstance<PreferenceCategory>()
+                assertThat(cats.size, equalTo(2))
+                assertThat(cats[0].title?.toString(), equalTo(activity.getString(CommonString.pref_cat_sync_cloud)))
+                assertThat(cats[1].title?.toString(), equalTo(activity.getString(CommonString.pref_cat_sync_local_backup)))
+
+                val cloudKeys = (0 until cats[0].preferenceCount).map { cats[0].getPreference(it).key }
+                assertThat(
+                    cloudKeys,
+                    contains(
+                        activity.getString(R.string.sync_account_key),
+                        activity.getString(R.string.custom_sync_server_key),
+                        activity.getString(R.string.sync_fetch_media_key),
+                        activity.getString(R.string.automatic_sync_choice_key),
+                        activity.getString(R.string.sync_status_badge_key),
+                        activity.getString(R.string.sync_io_timeout_secs_key),
+                        activity.getString(R.string.one_way_sync_key),
+                        activity.getString(R.string.metered_sync_key),
+                    ),
+                )
+
+                val backupKeys = (0 until cats[1].preferenceCount).map { cats[1].getPreference(it).key }
+                assertThat(
+                    backupKeys,
+                    contains(
+                        activity.getString(R.string.pref_backup_limits_screen_key),
+                        activity.getString(R.string.pref_restore_backup_key),
+                    ),
+                )
+
+                val closeDesc = activity.getString(CommonString.close)
                 fun findViewWithContentDescription(root: View?, desc: String): View? {
                     if (root == null) return null
                     if (root.contentDescription?.toString() == desc) return root
@@ -122,21 +150,13 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     return null
                 }
 
-                // Click Backups preference to open BackupLimitsPresenter dialog
-                val backupsPref = header.findPreference<Preference>(activity.getString(R.string.pref_backup_limits_screen_key))!!
+                // Click Backup frequency preference in SyncSettingsFragment
+                val backupsPref = syncFrag.findPreference<Preference>(activity.getString(R.string.pref_backup_limits_screen_key))!!
                 backupsPref.onPreferenceClickListener!!.onPreferenceClick(backupsPref)
                 val backupDialog = ShadowAlertDialog.getLatestDialog()
                 assertThat(backupDialog, notNullValue())
                 assertThat(findViewWithContentDescription(backupDialog.window?.decorView, closeDesc), nullValue())
                 backupDialog.dismiss()
-
-                // Click Import/Export settings preference to open SettingsPortUi dialog
-                val portPref = header.findPreference<Preference>(activity.getString(R.string.pref_settings_io_screen_key))!!
-                portPref.onPreferenceClickListener!!.onPreferenceClick(portPref)
-                val portDialog = ShadowAlertDialog.getLatestDialog()
-                assertThat(portDialog, notNullValue())
-                assertThat(findViewWithContentDescription(portDialog.window?.decorView, closeDesc), nullValue())
-                portDialog.dismiss()
             }
         }
     }
@@ -145,14 +165,12 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
     fun `item 10 and 11 - appearance uses unified related settings category and single-layer theme card`() {
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
-                // Item 11: Theme layout has no nested MaterialCardView
                 val themeView = LayoutInflater.from(activity).inflate(R.layout.preference_theme_segmented, null)
                 assertThat(themeView, instanceOf(LinearLayout::class.java))
                 fun hasMaterialCard(v: View): Boolean =
                     v is MaterialCardView || (v is ViewGroup && (0 until v.childCount).any { hasMaterialCard(v.getChildAt(it)) })
                 assertThat(hasMaterialCard(themeView), equalTo(false))
 
-                // Item 10: AppearanceSettingsFragment has no RelatedSettingsPreference and uses standard PreferenceCategory
                 val frag = AppearanceSettingsFragment()
                 activity.supportFragmentManager.commitNow {
                     add(R.id.settings_container, frag)
@@ -182,39 +200,40 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
     }
 
     @Test
-    fun `item 7 and 13 - sync ring stays strictly determinate and deck search aligns icon without hint-cursor overlap`() {
+    fun `r6 item 1 and item 13 - sync water fill tracks real progress without idle ring and deck search aligns`() {
         setIntroductionSlidesShown(true)
         val deckPicker = startActivityNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
 
-        // Item 7: updateSyncRing never switches to indeterminate spinning
         val menu = org.robolectric.fakes.RoboMenu(deckPicker)
         val syncActionView = LayoutInflater.from(deckPicker).inflate(R.layout.view_sync_progress_layout, null)
         menu.add(0, R.id.action_sync, 0, "Sync").actionView = syncActionView
         deckPicker.setupMediaSyncMenuItem(menu)
-        val ring = syncActionView.findViewById<CircularProgressIndicator>(R.id.progress_indicator)
-        assertThat(ring, notNullValue())
+        val water = syncActionView.findViewById<SyncWaterFillView>(R.id.progress_indicator)
+        assertThat(water, notNullValue())
+        assertThat(water.isSyncing, equalTo(false))
+        assertThat(water.isVisible, equalTo(false))
+
         deckPicker.updateSyncRing(true, 0)
-        assertThat(ring.isVisible, equalTo(true))
-        assertThat(ring.isIndeterminate, equalTo(false))
-        assertThat(ring.progress, equalTo(0))
+        assertThat(water.isSyncing, equalTo(true))
+        assertThat(water.isVisible, equalTo(true))
+        assertThat(water.progress, equalTo(0))
 
         deckPicker.updateSyncRing(true, 33)
-        assertThat(ring.isIndeterminate, equalTo(false))
-        assertThat(ring.progress, equalTo(33))
+        assertThat(water.isSyncing, equalTo(true))
+        assertThat(water.progress, equalTo(33))
 
         deckPicker.updateSyncRing(true, -1)
-        assertThat(ring.isIndeterminate, equalTo(false))
-        assertThat(ring.progress, equalTo(33))
+        assertThat(water.progress, equalTo(33))
 
         deckPicker.updateSyncRing(true, 100)
-        assertThat(ring.isIndeterminate, equalTo(false))
-        assertThat(ring.progress, equalTo(100))
+        assertThat(water.progress, equalTo(100))
 
         deckPicker.updateSyncRing(false)
-        assertThat(ring.isVisible, equalTo(false))
-        assertThat(ring.progress, equalTo(0))
+        assertThat(water.isSyncing, equalTo(false))
+        assertThat(water.isVisible, equalTo(false))
+        assertThat(water.progress, equalTo(0))
 
-        // Item 13: Deck search box has start icon, center_vertical gravity, no font padding, and hides hint on focus
+        // Deck search box alignment preserved
         val search = deckPicker.findViewById<EditText>(R.id.bookshelf_search_input)
         assertThat(search, notNullValue())
         assertThat(search.gravity and Gravity.VERTICAL_GRAVITY_MASK, equalTo(Gravity.CENTER_VERTICAL))

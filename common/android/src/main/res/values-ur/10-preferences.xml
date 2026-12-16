@@ -126,8 +126,6 @@
     <string name="sync_status_badge_summ">جب تبدیلیاں اپ لوڈ کی جا سکیں تو مطابقت پذیری کا آئیکن تبدیل کریں</string>
     <string name="metered_sync_title" maxLength="41">میٹرڈ کنکشنز پر مطابقت پذیری کی اجازت دیں</string>
     <string name="metered_sync_summary">غیر فعال ہونے پر، اگر آپ میٹرڈ کنکشن پر مطابقت پذیری کی کوشش کرتے ہیں تو آپ کو متنبہ کیا جائے گا</string>
-    <string name="backup_limits_frequency">تعدد</string>
-    <string name="backup_limits_lifetime">زندگی بھر</string>
     <string name="app_theme" maxLength="41">خیالیہ</string>
     <string name="day_theme" maxLength="41">دن کا تھیم</string>
     <string name="night_theme" maxLength="41">رات کا تھیم</string>

@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">სინქრონიზაციის ხატულის შეცვლა როცა შესაძლოა ცვლილებების ატვირთვა</string>
     <string name="metered_sync_title" maxLength="41">სინქრონიზაციის დაშვება ლიმიტირებული ტარიფის მქონე კავშირებით</string>
     <string name="metered_sync_summary">გამორთვის შემთხვევაში ყოველი სინქრონიზაციის დაწყებამდე გამაფრთხილებელ შეტყობინებას მიიღებთ, თუკი ეს ლიმიტირებული კავშირით მოხდება (მაგ. მობილური მონაცემებით)</string>
-    <string name="backup_limits_frequency">სიხშირე</string>
-    <string name="backup_limits_lifetime">არსებობის ხანგრძლივობა</string>
     <string name="app_theme" maxLength="41">იერსახე</string>
     <string name="day_theme" maxLength="41">დღის იერსახე</string>
     <string name="night_theme" maxLength="41">ღამის იერსახე</string>

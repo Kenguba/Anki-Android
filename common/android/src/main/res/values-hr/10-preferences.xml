@@ -126,8 +126,6 @@
     <string name="sync_status_badge_summ">Promijeni ikonu za sinkronizaciju kad su promjene dostupne za slanje</string>
     <string name="metered_sync_title" maxLength="41">Dopusti sinkronizaciju na ograničenim mrežama</string>
     <string name="metered_sync_summary">Ako je isključeno, bit ćete upozoreni ako pokušate sinkronizirati na ograničenoj mreži.</string>
-    <string name="backup_limits_frequency">Učestalost</string>
-    <string name="backup_limits_lifetime">Lifetime</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Dnevna tema</string>
     <string name="night_theme" maxLength="41">Noćna tema</string>

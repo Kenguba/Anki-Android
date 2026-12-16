@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat.Type.displayCutout
 import androidx.core.view.WindowInsetsCompat.Type.ime
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.updatePadding
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
@@ -27,6 +28,7 @@ import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.FragmentSettingsBinding
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.DialogFragmentProvider
+import com.ichi2.utils.UnifiedListPreferenceDialogFragmentCompat
 import dev.androidbroadcast.vbpd.viewBinding
 import timber.log.Timber
 
@@ -130,7 +132,11 @@ abstract class SettingsFragment :
     override fun onDisplayPreferenceDialog(preference: Preference) {
         val dialogFragment =
             (preference as? DialogFragmentProvider)?.makeDialogFragment()
-                ?: return super.onDisplayPreferenceDialog(preference)
+                ?: if (preference is ListPreference) {
+                    UnifiedListPreferenceDialogFragmentCompat()
+                } else {
+                    return super.onDisplayPreferenceDialog(preference)
+                }
         Timber.d("displaying custom preference: ${dialogFragment::class.simpleName}")
         dialogFragment.arguments = Bundle().apply { putString(ARG_PREFERENCE_KEY, preference.key) }
         dialogFragment.setTargetFragment(this, 0)

@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">જ્યારે ફેરફારો અપલોડ કરી શકાય ત્યારે સમન્વયન આયકન બદલો</string>
     <string name="metered_sync_title" maxLength="41">મીટર કરેલ કનેક્શન પર સમન્વય કરવાની મંજૂરી આપો</string>
     <string name="metered_sync_summary">જો અક્ષમ હોય, તો જો તમે મીટર કરેલ કનેક્શન પર સમન્વયિત કરવાનો પ્રયાસ કરશો તો તમને ચેતવણી આપવામાં આવશે</string>
-    <string name="backup_limits_frequency">આવર્તન</string>
-    <string name="backup_limits_lifetime">આજીવન</string>
     <string name="app_theme" maxLength="41">થીમ</string>
     <string name="day_theme" maxLength="41">દિવસની થીમ</string>
     <string name="night_theme" maxLength="41">નાઇટ થીમ</string>

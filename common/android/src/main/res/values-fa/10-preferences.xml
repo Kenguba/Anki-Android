@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">علامت همگام سازی را تغییر بده وقتی تغییرات در حال آپلود شدن هستند</string>
     <string name="metered_sync_title" maxLength="41">همگام سازی اجازه دارد بر روی اتصال‌های اندازه‌گیری شده انجام شود</string>
     <string name="metered_sync_summary">اگر غیرفعال شود، چنانچه شبکه شما دارای اتصال‌های اندازه گیری شده باشد، هنگام همگام کردن پیغام هشدار دریافت می‌کنید</string>
-    <string name="backup_limits_frequency">فرکانس</string>
-    <string name="backup_limits_lifetime">برای همیشه</string>
     <string name="app_theme" maxLength="41">تِم</string>
     <string name="day_theme" maxLength="41">پس زمینه روز</string>
     <string name="night_theme" maxLength="41">پس زمینه شب</string>

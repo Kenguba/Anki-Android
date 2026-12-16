@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Ubah ikon sinkronisasi saat perubahan dapat diunggah</string>
     <string name="metered_sync_title" maxLength="41">Sinkronisasi di koneksi terukur</string>
     <string name="metered_sync_summary">Jika dinonaktifkan, Anda akan diperingatkan jika mencoba untuk menyinkronkan pada koneksi terukur</string>
-    <string name="backup_limits_frequency">Frekuensi</string>
-    <string name="backup_limits_lifetime">Jangka waktu</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Tema siang</string>
     <string name="night_theme" maxLength="41">Tema malam</string>

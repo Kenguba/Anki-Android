@@ -24,7 +24,6 @@ import com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.internationalization.sentenceCase
-import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.HeaderPreference
 
@@ -35,17 +34,9 @@ class HeaderFragment : SettingsFragment() {
         get() = R.xml.preference_headers
 
     private var highlightedPreferenceKey: String = ""
-    private val backupLimitsPresenter = BackupLimitsPresenter(this)
     private val settingsPortUi = SettingsPortUi(this)
 
     override fun initSubscreen() {
-        requirePreference<HeaderPreference>(R.string.pref_backup_limits_screen_key).apply {
-            title = TR.preferencesBackups()
-            setOnPreferenceClickListener {
-                backupLimitsPresenter.openDialog()
-                true
-            }
-        }
         requirePreference<HeaderPreference>(R.string.pref_settings_io_screen_key).setOnPreferenceClickListener { settingsPortUi.openMenu(); true }
 
         requirePreference<HeaderPreference>(R.string.pref_appearance_screen_key)
@@ -172,8 +163,16 @@ class HeaderFragment : SettingsFragment() {
                 index(R.xml.preferences_accessibility).addBreadcrumb(uiGroup)
                 indexItem()
                     .withKey(activity.getString(R.string.pref_backup_limits_screen_key))
-                    .withTitle(TR.preferencesBackups())
-                    .withResId(R.xml.preference_headers)
+                    .withTitle(activity.getString(CommonString.pref_backup_frequency_title))
+                    .withResId(R.xml.preferences_sync)
+                    .addBreadcrumb(activity.getString(CommonString.pref_cat_sync))
+                    .addBreadcrumb(activity.getString(CommonString.pref_cat_sync_local_backup))
+                indexItem()
+                    .withKey(activity.getString(R.string.pref_restore_backup_key))
+                    .withTitle(activity.getString(CommonString.backup_restore))
+                    .withResId(R.xml.preferences_sync)
+                    .addBreadcrumb(activity.getString(CommonString.pref_cat_sync))
+                    .addBreadcrumb(activity.getString(CommonString.pref_cat_sync_local_backup))
                 indexItem().withKey("s_drawer").withTitle(activity.getString(CommonString.drawer_page_title)).withResId(R.xml.preference_headers).addBreadcrumb(generalGroup).addBreadcrumb(TR.preferencesAppearance())
                 indexItem().withKey("s_tz").withTitle(activity.getString(R.string.tz_entry)).withResId(R.xml.preference_headers).addBreadcrumb(uiGroup).addBreadcrumb(activity.getString(CommonString.pref_cat_controls))
                 indexItem()
@@ -233,7 +232,7 @@ class HeaderFragment : SettingsFragment() {
                     ).withSummary(TR.preferencesOnNextSyncForceChangesIn())
                     .withResId(R.xml.preferences_sync)
                     .addBreadcrumb(activity.getString(CommonString.pref_cat_sync))
-                    .addBreadcrumb(activity.getString(CommonString.pref_cat_advanced))
+                    .addBreadcrumb(activity.getString(CommonString.pref_cat_sync_cloud))
             }
 
             // Some preferences and categories are only shown conditionally,

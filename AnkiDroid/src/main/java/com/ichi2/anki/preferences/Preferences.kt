@@ -35,6 +35,8 @@ import com.ichi2.anki.common.annotations.LegacyNotifications
 import com.ichi2.anki.preferences.HeaderFragment.Companion.getHeaderKeyForFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
+import com.ichi2.anki.dialogs.showDatabaseErrorDialogInDeckPicker
 import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
@@ -130,6 +132,13 @@ class PreferencesFragment :
             Timber.i("Preferences:: Opening backup limits dialog from search result")
             parentFragmentManager.popBackStack()
             BackupLimitsPresenter(this).openDialog()
+            return
+        }
+
+        if (result.key == getString(R.string.pref_restore_backup_key)) {
+            Timber.i("Preferences:: Opening restore backup dialog from search result")
+            parentFragmentManager.popBackStack()
+            requireActivity().showDatabaseErrorDialogInDeckPicker(DatabaseErrorDialogType.DIALOG_CONFIRM_RESTORE_BACKUP)
             return
         }
 

@@ -126,8 +126,6 @@
     <string name="sync_status_badge_summ">Palitan ang icon ng pag-sync oras na may pagbabagong pwedeng i-upload</string>
     <string name="metered_sync_title" maxLength="41">Payagan ang sync sa koneksyong sinusukat</string>
     <string name="metered_sync_summary">Kung hindi paganahin, babalaan ka tuwing susubukan mo na mag-sync sa sinusukat na koneksyon</string>
-    <string name="backup_limits_frequency">Dalas</string>
-    <string name="backup_limits_lifetime">Tagal</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Day theme</string>
     <string name="night_theme" maxLength="41">Night theme</string>

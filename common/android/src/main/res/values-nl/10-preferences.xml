@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">Verander het synchronisatie-icoon wanneer wijzigingen kunnen worden geüpload</string>
     <string name="metered_sync_title" maxLength="41">Synchroniseren bij verbinding met datalimieten toestaan</string>
     <string name="metered_sync_summary">Als deze optie is uitgeschakeld, wordt u gewaarschuwd als u probeert te synchroniseren via een verbinding met een datalimiet</string>
-    <string name="backup_limits_frequency">Frequentie</string>
-    <string name="backup_limits_lifetime">Levenslang</string>
     <string name="app_theme" maxLength="41">Thema</string>
     <string name="day_theme" maxLength="41">Dag thema</string>
     <string name="night_theme" maxLength="41">Nacht thema</string>

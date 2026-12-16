@@ -125,8 +125,6 @@
     <string name="sync_status_badge_summ">ಬದಲಾವಣೆಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದಾಗ ಸಿಂಕ್ ಐಕಾನ್ ಅನ್ನು ಬದಲಾಯಿಸಿ</string>
     <string name="metered_sync_title" maxLength="41">ಮೀಟರ್ ಸಂಪರ್ಕಗಳಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲು ಅನುಮತಿಸಿ</string>
     <string name="metered_sync_summary">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿದ್ದರೆ, ನೀವು ಮೀಟರ್ ಸಂಪರ್ಕದಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲು ಪ್ರಯತ್ನಿಸಿದರೆ ನಿಮಗೆ ಎಚ್ಚರಿಕೆ ನೀಡಲಾಗುತ್ತದೆ</string>
-    <string name="backup_limits_frequency">ಆವರ್ತನ</string>
-    <string name="backup_limits_lifetime">ಜೀವಮಾನ</string>
     <string name="app_theme" maxLength="41">ಥೀಮ್</string>
     <string name="day_theme" maxLength="41">ದಿನದ ಥೀಮ್</string>
     <string name="night_theme" maxLength="41">ರಾತ್ರಿ ಥೀಮ್</string>

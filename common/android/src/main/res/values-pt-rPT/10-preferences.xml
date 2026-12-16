@@ -126,8 +126,6 @@
     <string name="sync_status_badge_summ">Alterar o ícone de sincronização quando existem alterações a sincronizar</string>
     <string name="metered_sync_title" maxLength="41">Permitir a sincro. em ligações limitadas</string>
     <string name="metered_sync_summary">Se desactivada, irá receber um aviso sempre que tentar sincronizar com uma ligação limitada</string>
-    <string name="backup_limits_frequency">Frequência</string>
-    <string name="backup_limits_lifetime">Tempo de Vida</string>
     <string name="app_theme" maxLength="41">Tema</string>
     <string name="day_theme" maxLength="41">Tema do dia</string>
     <string name="night_theme" maxLength="41">Tema noturno</string>
