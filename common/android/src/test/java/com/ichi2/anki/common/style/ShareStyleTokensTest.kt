@@ -52,7 +52,10 @@ class ShareStyleTokensTest {
         assertEquals(36, ShareStyleTokens.RD_36)
         assertEquals(ShareStyleTokens.RD_28, ShareStyleTokens.RD_DLG)
         assertEquals(999, ShareStyleTokens.RD_FULL)
+        assertEquals(12, ShareStyleTokens.SP_12)
+        assertEquals(32, ShareStyleTokens.HT_32)
         assertEquals(44, ShareStyleTokens.HT_44)
+        assertEquals(16, ShareStyleTokens.IC_16)
         assertEquals(24, ShareStyleTokens.IC_24)
         assertEquals(48, ShareStyleTokens.TP_48)
         assertEquals(17f, ShareStyleTokens.FS_17)
@@ -77,6 +80,7 @@ class ShareStyleTokensTest {
         val density = res.displayMetrics.density
         assertEquals(ShareStyleTokens.PD_16 * density, res.getDimension(R.dimen.share_style_pd16))
         assertEquals(ShareStyleTokens.SP_6 * density, res.getDimension(R.dimen.share_style_sp6))
+        assertEquals(ShareStyleTokens.SP_12 * density, res.getDimension(R.dimen.share_style_sp12))
         assertEquals(ShareStyleTokens.RD_16 * density, res.getDimension(R.dimen.share_style_rd16))
         val bd05Dimen = res.getDimension(R.dimen.share_style_bd05)
         assertEquals(0.5f * density, bd05Dimen)

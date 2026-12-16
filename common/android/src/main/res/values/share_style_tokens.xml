@@ -3,6 +3,7 @@
 <resources>
     <dimen name="share_style_pd16">16dp</dimen>
     <dimen name="share_style_sp6">6dp</dimen>
+    <dimen name="share_style_sp12">12dp</dimen>
     <dimen name="share_style_rd16">16dp</dimen>
     <dimen name="share_style_bd05">0.5dp</dimen>
 </resources>

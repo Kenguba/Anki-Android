@@ -345,4 +345,45 @@ class NestedOverflowPopupTest : RobolectricTest() {
         assertThat(kotlin.math.abs(popup.currentScroller!!.translationX), equalTo(0f))
         popup.dismiss()
     }
+
+    @Test
+    fun `no-icon page collapses icon slot, groups get hairlines, back circle centers on row axis`() {
+        val activity = createActivity()
+        val anchor = View(activity)
+        activity.setContentView(FrameLayout(activity).apply { addView(anchor) })
+        val menu = MenuBuilder(activity)
+        menu.addSubMenu(1, R.id.checks, 0, "检查").add(1, R.id.action_check_database, 0, "检查数据库")
+        menu.add(2, R.id.action_create_backup, 1, "创建备份")
+        menu.add(2, R.id.action_restore_backup, 2, "恢复备份")
+        menu.add(3, R.id.action_model_browser_open, 3, "笔记类型")
+        val popup = NestedOverflowPopup(activity)
+        popup.show(anchor, menu)
+        val list = popup.currentList!!
+        // 4 rows + 2 group hairlines
+        assertThat(list.childCount, equalTo(6))
+        assertThat(list.children.count { it.tag == null }, equalTo(2))
+        val row = list.children.first { it.tag == R.id.action_create_backup }
+        assertThat(row.findViewById<ImageView>(R.id.icon).visibility, equalTo(View.GONE))
+        list.children.first { it.tag == R.id.checks }.performClick()
+        val sub = popup.currentList!!
+        val back = sub.getChildAt(0)
+        val iv = back.findViewById<ImageView>(R.id.icon)
+        val tv = back.findViewById<TextView>(R.id.title)
+        val d = activity.resources.displayMetrics.density
+        assertThat(iv.layoutParams.width, equalTo((32 * d).toInt()))
+        assertThat(iv.paddingLeft, equalTo((8 * d).toInt()))
+        back.measure(View.MeasureSpec.makeMeasureSpec(popup.lockedWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        back.layout(0, 0, popup.lockedWidth, back.measuredHeight)
+        assertThat(kotlin.math.abs((iv.top + iv.height / 2) - back.height / 2) <= 1, equalTo(true))
+        assertThat(kotlin.math.abs((tv.top + tv.height / 2) - back.height / 2) <= 1, equalTo(true))
+        popup.dismiss()
+        // mixed page keeps the slot so text edges stay aligned
+        val mixed = MenuBuilder(activity)
+        mixed.add(0, R.id.action_create_backup, 0, "有图标").icon = androidx.core.content.ContextCompat.getDrawable(activity, R.drawable.ic_baseline_check_box_24)
+        mixed.add(0, R.id.action_restore_backup, 1, "无图标")
+        popup.show(anchor, mixed)
+        val mixedRow = popup.currentList!!.children.first { it.tag == R.id.action_restore_backup }
+        assertThat(mixedRow.findViewById<ImageView>(R.id.icon).visibility, equalTo(View.INVISIBLE))
+        popup.dismiss()
+    }
 }

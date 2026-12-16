@@ -8,6 +8,7 @@ import android.content.ContextWrapper
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
@@ -258,15 +259,19 @@ class NestedOverflowPopup(
         ll.orientation = LinearLayout.VERTICAL
         Tok.SP_8.px().let { ll.setPadding(0, it, 0, it) }
         if (back) {
-            val r = row(t ?: "", res(R.drawable.ic_baseline_chevron_left_24), null, 0, true)
+            val r = row(t ?: "", res(R.drawable.ic_baseline_chevron_left_24), null, 0, true, true)
             r.contentDescription = if (t.isNullOrEmpty()) uDesc else "$uDesc, $t"
             r.setOnClickListener { handleBack() }
             ll.addView(r)
         }
-        for (i in m.visibleOverflowItems()) {
+        val items = m.visibleOverflowItems()
+        var prev: Int? = null
+        for (i in items) {
+            if (prev != null && i.groupId != prev) ll.addView(View(ctx).apply { setBackgroundColor(Tok.clLn(ctx)); layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, Tok.bd05Px(ctx)).apply { marginStart = Tok.PD_16.px(); marginEnd = marginStart } })
+            prev = i.groupId
             val s = i.subMenu
             val tr = if (s != null) res(CommonR.drawable.ic_baseline_chevron_right_24) else if (i.isCheckable) res(if (i.isChecked) R.drawable.ic_baseline_check_box_24 else R.drawable.ic_baseline_check_box_outline_blank_24) else null
-            val r = row(i.title, i.icon, tr, if (s != null) 16 else Tok.IC_24, false)
+            val r = row(i.title, i.icon, tr, if (s != null) Tok.IC_16 else Tok.IC_24, false, items.any { it.icon != null })
             r.tag = i.itemId
             r.isEnabled = i.isEnabled
             r.alpha = if (i.isEnabled) 1f else Tok.OP_DIS
@@ -289,9 +294,16 @@ class NestedOverflowPopup(
         return ll
     }
 
-    private fun row(t: CharSequence?, ic: Drawable?, tr: Drawable?, trDp: Int, semi: Boolean) =
+    private fun row(t: CharSequence?, ic: Drawable?, tr: Drawable?, trDp: Int, semi: Boolean, keepIcon: Boolean) =
         LayoutInflater.from(ctx).inflate(R.layout.popup_nested_overflow_item, stage, false).apply {
-            bind(findViewById(R.id.icon), ic)
+            val iv = findViewById<ImageView>(R.id.icon)
+            bind(iv, ic, keepIcon)
+            if (semi) {
+                val p = Tok.SP_8.px()
+                iv.setPadding(p, p, p, p)
+                iv.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Tok.clCard2(ctx)) }
+                iv.layoutParams.apply { width = Tok.HT_32.px(); height = width; (this as ViewGroup.MarginLayoutParams).marginEnd = p }
+            }
             val tv = findViewById<TextView>(R.id.title)
             tv.text = t
             if (semi) tv.typeface = Tok.semiboldTypeface()
@@ -303,13 +315,13 @@ class NestedOverflowPopup(
             bind(ch, tr)
         }
 
-    private fun bind(v: ImageView, src: Drawable?) {
+    private fun bind(v: ImageView, src: Drawable?, keepSpace: Boolean = true) {
         val d = (src?.constantState?.newDrawable(ctx.resources, ctx.theme) ?: src)?.mutate()?.apply {
             isAutoMirrored = true
             layoutDirection = dir
             setTint(tint)
         }
-        v.visibility = if (d == null) View.INVISIBLE else View.VISIBLE
+        v.visibility = if (d != null) View.VISIBLE else if (keepSpace) View.INVISIBLE else View.GONE
         v.setImageDrawable(d)
     }
 
