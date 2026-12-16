@@ -87,8 +87,6 @@
     <string name="gestures_corner_touch" maxLength="41">9 bosiş nuqtalari</string>
     <string name="gestures_corner_touch_summary">Ekran burçaklarida bosiş işoralariga ruxsat beriş</string>
     <string name="show_keyboard_shortcuts" maxLength="41">Klaviatura yorliqlarini körsatiş</string>
-    <string name="gestures_full_screen_nav_drawer" maxLength="41">Butun ekran navigatsiya tortmasi</string>
-    <string name="gestures_fullscreen_nav_drawer_summary">Ekranning istalgan joyidan öngga surilganda navigatsiya tortmasini oçiş</string>
     <string name="gestures_none" maxLength="41" comment="No gestures">Heç qaysi</string>
     <string name="gestures_swipe_up" maxLength="41">Yuqoriga suriş</string>
     <string name="gestures_swipe_down" maxLength="41">Pastga suriş</string>

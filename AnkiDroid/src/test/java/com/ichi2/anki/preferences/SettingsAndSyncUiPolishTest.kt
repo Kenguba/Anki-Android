@@ -56,27 +56,43 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(hasDesc(topBar, upDesc), equalTo(true))
                 assertThat(hasDesc(topBar, activity.getString(CommonString.close)), equalTo(false))
 
-                // Item 12: Category order Sync -> General -> Interface -> Advanced (no Study group)
-                val categories =
-                    (0 until header.preferenceScreen.preferenceCount)
-                        .map { header.preferenceScreen.getPreference(it) }
-                        .filterIsInstance<PreferenceCategory>()
+                // Round 5 Item 1: AccountHeaderPreference + Sync/Backup/IO merged into one top card without Sync category title
+                val topPrefs = (0 until header.preferenceScreen.preferenceCount).map { header.preferenceScreen.getPreference(it) }
+                assertThat(topPrefs[1], instanceOf(AccountHeaderPreference::class.java))
+                assertThat(topPrefs[2].key, equalTo(activity.getString(R.string.pref_sync_screen_key)))
+                assertThat(topPrefs[3].key, equalTo(activity.getString(R.string.pref_backup_limits_screen_key)))
+                assertThat(topPrefs[4].key, equalTo(activity.getString(R.string.pref_settings_io_screen_key)))
+
+                val categories = topPrefs.filterIsInstance<PreferenceCategory>()
                 assertThat(
                     categories.map { it.title?.toString() },
                     contains(
-                        activity.getString(CommonString.pref_cat_sync),
                         activity.getString(CommonString.pref_cat_general),
                         activity.getString(CommonString.pref_group_interface),
                         activity.getString(CommonString.pref_cat_advanced),
                     ),
                 )
 
-                // Reviewing moved to bottom of Interface right below Accessibility
-                val interfaceCat = categories[2]
+                // Round 5 Item 2: Appearance moved into General between General and Notifications
+                val generalCat = categories[0]
+                val generalKeys = (0 until generalCat.preferenceCount).map { generalCat.getPreference(it).key }
+                assertThat(
+                    generalKeys.take(3),
+                    contains(
+                        activity.getString(R.string.pref_general_screen_key),
+                        activity.getString(R.string.pref_appearance_screen_key),
+                        activity.getString(R.string.pref_notifications_screen_key),
+                    ),
+                )
+
+                // Interface retains Study screen, Controls, Accessibility, Reviewing (no Appearance)
+                val interfaceCat = categories[1]
                 val interfaceKeys = (0 until interfaceCat.preferenceCount).map { interfaceCat.getPreference(it).key }
                 assertThat(
-                    interfaceKeys.takeLast(2),
+                    interfaceKeys,
                     contains(
+                        activity.getString(R.string.new_reviewer_options_key),
+                        activity.getString(R.string.pref_controls_screen_key),
                         activity.getString(R.string.pref_accessibility_screen_key),
                         activity.getString(R.string.pref_reviewing_screen_key),
                     ),
@@ -211,5 +227,18 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(search.hint?.toString(), equalTo(""))
         search.onFocusChangeListener?.onFocusChange(search, false)
         assertThat(search.hint?.toString(), equalTo(initialHint))
+    }
+
+    @Test
+    fun `round 5 item 3 - general settings removes redundant full-screen nav drawer toggle`() {
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                val frag = GeneralSettingsFragment()
+                activity.supportFragmentManager.commitNow {
+                    add(R.id.settings_container, frag)
+                }
+                assertThat(frag.findPreference<Preference>("gestureFullScreenNavigationDrawer"), nullValue())
+            }
+        }
     }
 }

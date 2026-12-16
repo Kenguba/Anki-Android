@@ -56,7 +56,6 @@ object AnalyticsConstants {
             // ******************************** Controls *********************************************
             R.string.gestures_preference, // Enable gestures
             R.string.gestures_corner_touch_preference, // 9-point touch
-            R.string.nav_drawer_gesture_key, // Full screen navigation drawer
             R.string.pref_swipe_sensitivity_key, // Swipe sensitivity
             R.string.show_answer_command_key,
             R.string.answer_again_command_key,

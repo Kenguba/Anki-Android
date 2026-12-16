@@ -89,8 +89,6 @@
     <string name="gestures_corner_touch" maxLength="41">9 taškų jutiklinis valdymas</string>
     <string name="gestures_corner_touch_summary">Leidimas naudoti jutiklinius gestus ekrano kampuose</string>
     <string name="show_keyboard_shortcuts" maxLength="41">Leidimas naudoti jutiklinius gestus ekrano kampuose</string>
-    <string name="gestures_full_screen_nav_drawer" maxLength="41">Viso ekrano naršymo stalčius</string>
-    <string name="gestures_fullscreen_nav_drawer_summary">Atidarykite navigacijos stalčių, kai iš bet kurios ekrano vietos braukiama į dešinę</string>
     <string name="gestures_none" maxLength="41" comment="No gestures">Nieko</string>
     <string name="gestures_swipe_up" maxLength="41">Braukiant aukštyn</string>
     <string name="gestures_swipe_down" maxLength="41">Braukiant žemyn</string>

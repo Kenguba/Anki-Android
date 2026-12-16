@@ -209,9 +209,7 @@ abstract class NavigationDrawerActivity(
     }
 
     private fun inflateDrawerHost(): SpringDrawerLayout =
-        (LayoutInflater.from(this).inflate(navigationDrawerLayout, null, false) as SpringDrawerLayout).apply {
-            fullScreenSwipe = baseContext.sharedPrefs().getBoolean(PREF_FULL_SCREEN_NAVIGATION_DRAWER, false)
-        }
+        LayoutInflater.from(this).inflate(navigationDrawerLayout, null, false) as SpringDrawerLayout
 
     override fun setViewBinding(binding: ViewBinding) {
         setContentView(inflateDrawerHost().apply { addView(binding.root, 0) })
@@ -674,7 +672,6 @@ abstract class NavigationDrawerActivity(
 
         // Intent request codes
         const val REQUEST_PREFERENCES_UPDATE = 100
-        const val PREF_FULL_SCREEN_NAVIGATION_DRAWER = "gestureFullScreenNavigationDrawer"
 
         const val EXTRA_STARTED_WITH_SHORTCUT = "com.ichi2.anki.StartedWithShortcut"
 

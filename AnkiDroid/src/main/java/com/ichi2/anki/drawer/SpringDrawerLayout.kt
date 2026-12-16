@@ -95,7 +95,6 @@ class SpringDrawerLayout : FrameLayout {
 
     var drawerListener: DrawerListener? = null
     var animationEnabled = true
-    var fullScreenSwipe = false
     var touchZonePercent: Int = TouchZoneConfig.DEFAULT_ZONE_PERCENT
         set(value) {
             field = TouchZoneConfig.clampPercent(value)
@@ -440,7 +439,6 @@ class SpringDrawerLayout : FrameLayout {
         val zone =
             when {
                 touchZonePercent <= 0 -> guard + 24f * resources.displayMetrics.density
-                fullScreenSwipe -> width.toFloat()
                 else -> width * touchZonePercent / 100f
             }
         return if (rtl) e.x <= width - guard && e.x >= width - zone else e.x >= guard && e.x <= zone
@@ -542,7 +540,7 @@ class SpringDrawerLayout : FrameLayout {
 
         override fun onDraw(canvas: Canvas) {
             if (fade <= 0f || width <= 0 || height <= 0) return
-            val stripW = if (fullScreenSwipe) width.toFloat() else width * touchZonePercent / 100f
+            val stripW = width * touchZonePercent / 100f
             val cap = 56f * resources.displayMetrics.density
             val bulge = if (pullPx > 0f) cap * (1f - 1f / (0.55f * pullPx / cap + 1f)) * fade else 0f
             val edge = stripW + bulge

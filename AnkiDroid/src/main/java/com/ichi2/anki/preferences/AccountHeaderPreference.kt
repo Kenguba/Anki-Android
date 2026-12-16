@@ -34,24 +34,14 @@ class AccountHeaderPreference @JvmOverloads constructor(
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
-        val container = holder.itemView
         val avatarBg = holder.findViewById(R.id.account_avatar_bg)
         val avatarIcon = holder.findViewById(R.id.account_avatar_icon) as ImageView
         val titleView = holder.findViewById(R.id.account_card_title) as TextView
         val subtitleView = holder.findViewById(R.id.account_card_subtitle) as TextView
         val badgeView = holder.findViewById(R.id.account_card_badge) as TextView
 
-        val strokeWidthPx = ShareStyleTokens.widgetStrokeWidthPx(context)
-        val strokeColor = ShareStyleTokens.widgetStrokeColor(context)
         val priSoft = ShareStyleTokens.clPriSoft(context)
         val onPriContainer = ShareStyleTokens.clOnPriContainer(context)
-        container.background =
-            GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = ShareStyleTokens.RD_28.dp.toPx(context).toFloat()
-                setColor(ShareStyleTokens.clCard(context))
-                if (strokeWidthPx > 0) setStroke(strokeWidthPx, strokeColor)
-            }
         avatarBg.background =
             GradientDrawable().apply {
                 shape = GradientDrawable.OVAL

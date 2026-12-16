@@ -154,10 +154,10 @@ class HeaderFragment : SettingsFragment() {
                     index(R.xml.preferences_notifications).addBreadcrumb(generalGroup)
                 }
 
-                index(R.xml.preferences_appearance).addBreadcrumb(uiGroup)
+                index(R.xml.preferences_appearance).addBreadcrumb(generalGroup)
                 if (!Prefs.isNewStudyScreenEnabled) {
                     index(R.xml.preferences_custom_buttons)
-                        .addBreadcrumb(uiGroup)
+                        .addBreadcrumb(generalGroup)
                         .addBreadcrumb(TR.preferencesAppearance())
                 }
                 index(R.xml.preferences_controls).addBreadcrumb(uiGroup)
@@ -174,7 +174,8 @@ class HeaderFragment : SettingsFragment() {
                     .withKey(activity.getString(R.string.pref_backup_limits_screen_key))
                     .withTitle(TR.preferencesBackups())
                     .withResId(R.xml.preference_headers)
-                for ((k, t, b) in listOf(Triple("s_drawer", CommonString.drawer_page_title, TR.preferencesAppearance()), Triple("s_tz", R.string.tz_entry, activity.getString(CommonString.pref_cat_controls)))) indexItem().withKey(k).withTitle(activity.getString(t)).withResId(R.xml.preference_headers).addBreadcrumb(b)
+                indexItem().withKey("s_drawer").withTitle(activity.getString(CommonString.drawer_page_title)).withResId(R.xml.preference_headers).addBreadcrumb(generalGroup).addBreadcrumb(TR.preferencesAppearance())
+                indexItem().withKey("s_tz").withTitle(activity.getString(R.string.tz_entry)).withResId(R.xml.preference_headers).addBreadcrumb(uiGroup).addBreadcrumb(activity.getString(CommonString.pref_cat_controls))
                 indexItem()
                     .withKey(activity.getString(R.string.reschedule_command_key))
                     .withTitle(setDuePreferenceTitle)
@@ -220,6 +221,7 @@ class HeaderFragment : SettingsFragment() {
                         .withTitle(
                             TR.preferencesShowPlayButtonsOnCardsWith(),
                         ).withResId(R.xml.preferences_appearance)
+                        .addBreadcrumb(generalGroup)
                         .addBreadcrumb(TR.preferencesAppearance())
                         .addBreadcrumb(activity.getString(CommonString.pref_cat_reviewer))
                 }

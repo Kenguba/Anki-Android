@@ -20,7 +20,7 @@ import com.ichi2.anki.common.utils.dp
 /**
  * Renders grouped rounded-card surfaces (24dp corner radius) with 0.5dp inset hairline dividers
  * for [HeaderFragment]'s categorized settings list, while keeping [SearchPreference] as an
- * independent full-width pill and [AccountHeaderPreference] as its own 28dp identity card.
+ * independent full-width pill and merging [AccountHeaderPreference] into the top card.
  */
 class SettingsGroupedCardDecoration(
     private val context: Context,
@@ -57,7 +57,7 @@ class SettingsGroupedCardDecoration(
     private fun isCardRow(adapter: PreferenceGroupAdapter, pos: Int): Boolean {
         if (pos < 0 || pos >= adapter.itemCount) return false
         val pref = adapter.getItem(pos) ?: return false
-        return pref !is PreferenceCategory && pref !is SearchPreference && pref !is AccountHeaderPreference
+        return pref !is PreferenceCategory && pref !is SearchPreference
     }
 
     override fun getItemOffsets(
@@ -74,7 +74,6 @@ class SettingsGroupedCardDecoration(
                 outRect.set(sideMarginPx, spBarPx, sideMarginPx, sp4Px)
                 view.background = null
             }
-            is AccountHeaderPreference -> outRect.set(sideMarginPx, sp8Px, sideMarginPx, sp8Px)
             is PreferenceCategory -> {
                 if (firstCategoryTopDp != null || categoryGapDp != null || categoryBottomDp != null) {
                     val isFirst = (0 until pos).none { adapter.getItem(it) is PreferenceCategory }
@@ -87,7 +86,8 @@ class SettingsGroupedCardDecoration(
                 }
             }
             else -> {
-                outRect.set(sideMarginPx, 0, sideMarginPx, 0)
+                val topMargin = if (pos > 0 && adapter.getItem(pos - 1) is SearchPreference) sp8Px else 0
+                outRect.set(sideMarginPx, topMargin, sideMarginPx, 0)
                 val topR = if (isCardRow(adapter, pos - 1)) 0f else cardRadiusPx
                 val botR = if (isCardRow(adapter, pos + 1)) 0f else cardRadiusPx
                 view.background =
