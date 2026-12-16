@@ -16,6 +16,7 @@
         android:tint="?attr/actionBarTextColor"
         tools:tint="?attr/colorControlNormal"
         android:contentDescription="@string/button_sync"
+        android:layout_gravity="center"
         android:focusable="true"
         />
 
@@ -26,6 +27,7 @@
         android:indeterminate="true"
         android:layout_gravity="center"
         app:indicatorSize="38dp"
+        app:indicatorInset="0dp"
         app:trackThickness="2.5dp"
         app:indicatorColor="?attr/colorSecondary"
         app:trackColor="@color/sync_progress_track_color"

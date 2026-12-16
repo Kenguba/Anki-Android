@@ -134,8 +134,8 @@ class NestedOverflowPopup(
         lockedX = if (fr.width() > lockedWidth + m * 2) rx.coerceIn(fr.left + m, fr.right - m - lockedWidth) else rx
         val y0 = loc[1]
         val y1 = y0 + anchor.height
-        val below = (fr.bottom - y1 - m).coerceAtLeast(0)
-        val above = (y0 - fr.top - m).coerceAtLeast(0)
+        val below = (fr.bottom - y1 - m * 2).coerceAtLeast(0)
+        val above = (y0 - fr.top - m * 2).coerceAtLeast(0)
         val minH = 96.px()
         val cap = (fr.height() * 0.7f).toInt().coerceAtLeast(minH)
         val rawH = measH(root, cap)
