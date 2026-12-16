@@ -94,10 +94,12 @@ class DeckPickerBackupRestoreTest : RobolectricTest() {
         advanceRobolectricLooper()
         clickAlertDialogButton { positiveButton }
         val chooser = assertIs<AlertDialog>(ShadowDialog.getLatestDialog())
-        val listView = chooser.listView
-        assertEquals(1, listView.count)
+        val custom = assertNotNull(chooser.findViewById<android.view.ViewGroup>(androidx.appcompat.R.id.custom))
+        val scroll = assertIs<android.widget.ScrollView>(custom.getChildAt(0))
+        val list = assertIs<android.widget.LinearLayout>(scroll.getChildAt(0))
+        assertEquals(1, list.childCount)
         assertTrue(
-            listView.performItemClick(listView.getChildAt(0), 0, listView.adapter.getItemId(0)),
+            list.getChildAt(0).performClick(),
             "Selecting the backup did not invoke its restore listener",
         )
 

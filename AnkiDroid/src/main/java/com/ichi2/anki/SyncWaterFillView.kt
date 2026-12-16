@@ -58,8 +58,11 @@ class SyncWaterFillView @JvmOverloads constructor(
             levelAnimator?.cancel()
             animate().cancel()
             if (isAttachedToWindow && width > 0 && visibility == VISIBLE) {
+                displayedProgress = 100f
+                invalidate()
                 animate()
                     .alpha(0f)
+                    .setStartDelay(80L)
                     .setDuration(240L)
                     .setListener(
                         object : AnimatorListenerAdapter() {
