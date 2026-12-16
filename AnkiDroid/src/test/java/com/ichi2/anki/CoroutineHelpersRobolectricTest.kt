@@ -335,4 +335,35 @@ class CoroutineHelpersRobolectricTest : RobolectricTest() {
             BackendEmulatingOpenConflict.disable()
         }
     }
+
+    @Test
+    fun `CompactProgressDialog updates determinate and indeterminate progress cleanly`() {
+        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        saveControllerForCleanup(controller)
+        val activity = controller.get()
+        var cancelled = false
+        val dialog = CompactProgressDialog(activity, cancelLabel = "Cancel") { cancelled = true }
+        dialog.show()
+
+        // Indeterminate with multi-line text (no fake percentage)
+        ProgressContext(text = "Syncing\nAdded 3").updateDialog(dialog)
+        assertEquals("Syncing", dialog.titleView.text.toString())
+        assertEquals("Added 3", dialog.detailView.text.toString())
+        assertTrue(dialog.progressBar.isIndeterminate)
+
+        // Determinate when amount has max > 0
+        ProgressContext(
+            text = "Downloading",
+            amount = ProgressContext.Amount(50L, 200L),
+        ).updateDialog(dialog)
+        assertEquals("Downloading", dialog.titleView.text.toString())
+        assertEquals("50/200", dialog.detailView.text.toString())
+        assertFalse(dialog.progressBar.isIndeterminate)
+        assertEquals(25, dialog.progressBar.progress)
+
+        // Cancel button triggers callback
+        assertNotNull(dialog.cancelButton).performClick()
+        assertTrue(cancelled)
+        dialog.dismiss()
+    }
 }
