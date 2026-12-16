@@ -1478,7 +1478,7 @@ open class DeckPicker :
         val syncItem = menu.findItem(R.id.action_sync)
         val progressIndicator =
             syncItem.actionView
-                ?.findViewById<View>(R.id.progress_indicator)
+                ?.findViewById<com.google.android.material.progressindicator.CircularProgressIndicator>(R.id.progress_indicator)
 
         val workManager = WorkManager.getInstance(this)
         val flow = workManager.getWorkInfosForUniqueWorkFlow(UniqueWorkNames.SYNC_MEDIA)
@@ -1487,6 +1487,9 @@ open class DeckPicker :
             lifecycleScope.launch {
                 flow.flowWithLifecycle(lifecycle).collectLatest {
                     val workInfo = it.lastOrNull()
+                    if (workInfo?.state == WorkInfo.State.RUNNING) {
+                        progressIndicator?.setProgressCompat(workInfo.progress.getInt("pct", 0), true)
+                    }
                     if (workInfo?.state == WorkInfo.State.RUNNING && progressIndicator?.isVisible == false) {
                         Timber.i("DeckPicker: Showing media sync progress indicator")
                         progressIndicator.isVisible = true
