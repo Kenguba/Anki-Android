@@ -191,22 +191,27 @@ private suspend fun handleNormalSync(
 ) {
     Timber.i("Sync: Normal collection sync")
     var auth2 = auth
+    deckPicker.updateSyncRing(true)
     val output =
-        deckPicker.withProgress(
-            extractProgress = {
-                if (progress.hasNormalSync()) {
-                    text = progress.normalSync.run { "$added\n$removed" }
-                }
-            },
-            onCancel = ::cancelSync,
-            manualCancelButton = CommonString.dialog_cancel,
-        ) {
-            withColExclusive(
-                operation = CollectionOperation.SYNC,
+        try {
+            deckPicker.withProgress(
+                extractProgress = {
+                    if (progress.hasNormalSync()) {
+                        text = progress.normalSync.run { "$added\n$removed" }
+                    }
+                },
                 onCancel = ::cancelSync,
+                manualCancelButton = CommonString.dialog_cancel,
             ) {
-                syncCollection(auth2, syncMedia = false) // media is synced by SyncMediaWorker
+                withColExclusive(
+                    operation = CollectionOperation.SYNC,
+                    onCancel = ::cancelSync,
+                ) {
+                    syncCollection(auth2, syncMedia = false) // media is synced by SyncMediaWorker
+                }
             }
+        } finally {
+            deckPicker.updateSyncRing(false)
         }
 
     if (output.hasNewEndpoint() && output.newEndpoint.isNotEmpty()) {
@@ -258,13 +263,19 @@ private suspend fun handleNormalSync(
     }
 }
 
-private fun fullDownloadProgress(title: String): ProgressContext.() -> Unit =
+private fun fullDownloadProgress(
+    title: String,
+    deckPicker: DeckPicker,
+): ProgressContext.() -> Unit =
     {
         fun Progress.FullSync.toAmount() = ProgressContext.Amount(transferred.toLong(), total.toLong())
 
         text = title
         if (progress.hasFullSync() && progress.fullSync.total > 0) {
-            amount = progress.fullSync.toAmount()
+            val fs = progress.fullSync
+            amount = fs.toAmount()
+            val pct = ((fs.transferred.toLong().coerceIn(0L, fs.total.toLong()) * 100L) / fs.total.toLong()).toInt()
+            deckPicker.runOnUiThread { deckPicker.updateSyncRing(true, pct) }
         }
     }
 
@@ -275,12 +286,14 @@ private suspend fun handleDownload(
     mediaNetworkType: NetworkType,
 ) {
     Timber.i("Sync: Full collection download requested")
-    deckPicker.withProgress(
-        progressContext = ProgressContext.ofBytes(context = deckPicker).copy(separator = "\n"),
-        extractProgress = fullDownloadProgress(TR.syncDownloadingFromAnkiweb()),
-        onCancel = ::cancelSync,
-        manualCancelButton = CommonString.dialog_cancel,
-    ) {
+    deckPicker.updateSyncRing(true)
+    try {
+        deckPicker.withProgress(
+            progressContext = ProgressContext.ofBytes(context = deckPicker).copy(separator = "\n"),
+            extractProgress = fullDownloadProgress(TR.syncDownloadingFromAnkiweb(), deckPicker),
+            onCancel = ::cancelSync,
+            manualCancelButton = CommonString.dialog_cancel,
+        ) {
         withColExclusive(
             operation = CollectionOperation.FULL_DOWNLOAD,
             onCancel = ::cancelSync,
@@ -310,6 +323,9 @@ private suspend fun handleDownload(
         if (mediaUsn != null) {
             SyncMediaWorker.start(deckPicker, auth, mediaNetworkType)
         }
+        }
+    } finally {
+        deckPicker.updateSyncRing(false)
     }
 
     Timber.i("Full Download Completed")
@@ -323,12 +339,14 @@ private suspend fun handleUpload(
     mediaNetworkType: NetworkType,
 ) {
     Timber.i("Sync: Full collection upload requested")
-    deckPicker.withProgress(
-        progressContext = ProgressContext.ofBytes(context = deckPicker).copy(separator = "\n"),
-        extractProgress = fullDownloadProgress(TR.syncUploadingToAnkiweb()),
-        onCancel = ::cancelSync,
-        manualCancelButton = CommonString.dialog_cancel,
-    ) {
+    deckPicker.updateSyncRing(true)
+    try {
+        deckPicker.withProgress(
+            progressContext = ProgressContext.ofBytes(context = deckPicker).copy(separator = "\n"),
+            extractProgress = fullDownloadProgress(TR.syncUploadingToAnkiweb(), deckPicker),
+            onCancel = ::cancelSync,
+            manualCancelButton = CommonString.dialog_cancel,
+        ) {
         withColExclusive(
             operation = CollectionOperation.FULL_UPLOAD,
             onCancel = ::cancelSync,
@@ -349,6 +367,9 @@ private suspend fun handleUpload(
         if (mediaUsn != null) {
             SyncMediaWorker.start(deckPicker, auth, mediaNetworkType)
         }
+        }
+    } finally {
+        deckPicker.updateSyncRing(false)
     }
     Timber.i("Full Upload Completed")
     deckPicker.showSyncLogMessage(CommonString.sync_log_uploading_message, "")
