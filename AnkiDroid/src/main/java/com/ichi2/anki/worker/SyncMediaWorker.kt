@@ -21,6 +21,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import anki.sync.MediaSyncProgress
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.TR
@@ -125,6 +126,7 @@ class SyncMediaWorker(
 
     private suspend fun monitorProgress(backend: Backend) {
         var syncProgress: MediaSyncProgress? = null
+        val totalFiles = runCatching { CollectionManager.getColUnsafe().media.dir.list()?.size ?: 0 }.getOrDefault(0)
         while (true) {
             val status = backend.mediaSyncStatus()
             if (!status.active) {
@@ -139,6 +141,8 @@ class SyncMediaWorker(
                 // `added`, `removed` and `checked` already come translated from the
                 val notificationText = syncProgress.run { "$added $removed $checked" }
                 notify(getProgressNotification(notificationText))
+                val checked = Regex("\\d+").find(syncProgress.checked)?.value?.toIntOrNull() ?: 0
+                if (totalFiles > 0) setProgress(workDataOf("pct" to (checked * 100 / totalFiles).coerceIn(0, 100)))
             }
             delay(NOTIFICATION_UPDATE_RATE)
         }
