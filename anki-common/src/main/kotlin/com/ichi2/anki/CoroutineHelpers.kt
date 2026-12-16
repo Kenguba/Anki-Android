@@ -10,7 +10,22 @@ import android.content.DialogInterface
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.net.Uri
 import android.text.format.Formatter
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.Window
 import android.view.WindowManager.BadTokenException
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.isVisible
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.ichi2.anki.common.style.ShareStyleTokens
+import com.ichi2.utils.applyDynamicCornerRadius
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
@@ -476,7 +491,6 @@ suspend fun <T> Activity.withProgress(
         context = this@withProgress,
         onCancel = null,
     ) { dialog ->
-        @Suppress("Deprecation") // ProgressDialog deprecation
         dialog.setMessage(message)
         op()
     }
@@ -502,28 +516,172 @@ suspend fun <T> Fragment.withProgress(
 /** Used to avoid showing extra progress dialogs when one already shown. */
 private var progressDialogShown = false
 
+/** Compact Material progress dialog shared by all `withProgress` operations. */
+class CompactProgressDialog(
+    context: Context,
+    cancelLabel: String? = null,
+    onCancelClick: (() -> Unit)? = null,
+) : Dialog(context) {
+    private val d = context.resources.displayMetrics.density
+    private fun Int.dp() = (this * d + 0.5f).toInt()
+
+    @VisibleForTesting val titleView: TextView
+    @VisibleForTesting val detailView: TextView
+    @VisibleForTesting val progressBar: LinearProgressIndicator
+    @VisibleForTesting val cancelButton: TextView?
+
+    init {
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val root =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(20.dp(), 20.dp(), 20.dp(), 18.dp())
+                background =
+                    GradientDrawable().apply {
+                        setColor(ShareStyleTokens.clDialog(context))
+                        cornerRadius = ShareStyleTokens.dialogCornerPx(context)
+                        val sw = ShareStyleTokens.widgetStrokeWidthPx(context)
+                        if (sw > 0) setStroke(sw, ShareStyleTokens.widgetStrokeColor(context))
+                    }
+            }
+        titleView =
+            TextView(context).apply {
+                gravity = Gravity.CENTER
+                setTextColor(ShareStyleTokens.clTx(context))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, ShareStyleTokens.FS_16)
+                typeface = ShareStyleTokens.semiboldTypeface()
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                text = context.getString(CommonString.dialog_processing)
+            }
+        detailView =
+            TextView(context).apply {
+                gravity = Gravity.CENTER
+                setTextColor(ShareStyleTokens.clTx2(context))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                fontFeatureSettings = ShareStyleTokens.FONT_FEATURE_TNUM
+                isVisible = false
+            }
+        progressBar =
+            LinearProgressIndicator(context).apply {
+                isIndeterminate = true
+                max = 100
+                trackThickness = 4.dp()
+                trackCornerRadius = 2.dp()
+                setIndicatorColor(ShareStyleTokens.clPri(context))
+                trackColor = ShareStyleTokens.clLn(context)
+            }
+        root.addView(titleView, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        root.addView(
+            detailView,
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = ShareStyleTokens.SP_6.dp() },
+        )
+        root.addView(
+            progressBar,
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 14.dp() },
+        )
+        cancelButton =
+            cancelLabel?.let { label ->
+                TextView(context).apply {
+                    text = label
+                    gravity = Gravity.CENTER
+                    setTextColor(ShareStyleTokens.clTx(context))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                    typeface = ShareStyleTokens.semiboldTypeface()
+                    minHeight = ShareStyleTokens.HT_44.dp()
+                    background =
+                        GradientDrawable().apply {
+                            setColor(ShareStyleTokens.clCard3(context))
+                            cornerRadius = ShareStyleTokens.RD_16.dp().toFloat()
+                        }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { onCancelClick?.invoke() }
+                    root.addView(
+                        this,
+                        LinearLayout.LayoutParams(MATCH_PARENT, ShareStyleTokens.HT_44.dp()).apply {
+                            topMargin = ShareStyleTokens.PD_16.dp()
+                        },
+                    )
+                }
+            }
+        setContentView(root)
+        window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    }
+
+    override fun show() {
+        super.show()
+        val width = minOf(280.dp(), context.resources.displayMetrics.widthPixels - 48.dp())
+        window?.setLayout(width, WRAP_CONTENT)
+        window?.setGravity(Gravity.CENTER)
+        applyDynamicCornerRadius()
+    }
+
+    fun setMessage(message: CharSequence?) {
+        val lines = message?.toString()?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        titleView.text = lines.firstOrNull() ?: context.getString(CommonString.dialog_processing)
+        val rest = lines.drop(1).joinToString(" · ")
+        detailView.text = rest
+        detailView.isVisible = rest.isNotEmpty()
+    }
+
+    fun update(
+        title: String?,
+        detail: String?,
+        current: Long? = null,
+        max: Long? = null,
+    ) {
+        val lines = title?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        titleView.text = lines.firstOrNull() ?: context.getString(CommonString.dialog_processing)
+        val combinedDetail =
+            listOfNotNull(
+                lines.drop(1).takeIf { it.isNotEmpty() }?.joinToString(" · "),
+                detail?.trim()?.takeIf { it.isNotEmpty() },
+            ).joinToString(" · ")
+        detailView.text = combinedDetail
+        detailView.isVisible = combinedDetail.isNotEmpty()
+        val determinate = current != null && max != null && max > 0L
+        if (progressBar.isIndeterminate == determinate) {
+            val wasVisible = progressBar.isVisible
+            if (wasVisible) progressBar.isVisible = false
+            progressBar.isIndeterminate = !determinate
+            if (wasVisible) progressBar.isVisible = true
+        }
+        if (determinate) {
+            val pct = ((current.coerceIn(0L, max) * 100L) / max).toInt()
+            progressBar.setProgressCompat(pct, true)
+        }
+    }
+}
+
 // TODO: #17551 add a lease-owned progress UI, with `CollectionLease.cancel` as its Cancel handler.
 //  Rethink `progressDialogShown` and `FLAG_NOT_TOUCHABLE`.
-@Suppress("Deprecation") // ProgressDialog deprecation
 suspend fun <T> withProgressDialog(
     context: Activity,
     onCancel: (() -> Unit)?,
     delayDuration: Duration = 600.milliseconds,
     @StringRes manualCancelButton: Int? = null,
-    op: suspend (android.app.ProgressDialog) -> T,
+    op: suspend (CompactProgressDialog) -> T,
 ): T =
     coroutineScope {
         val dialog =
-            android.app.ProgressDialog(context, CommonR.style.AppCompatProgressDialogStyle).apply {
-                setCancelable(onCancel != null)
+            CompactProgressDialog(
+                context = context,
+                cancelLabel = manualCancelButton?.let(context::getString),
+                onCancelClick =
+                    manualCancelButton?.let {
+                        {
+                            Timber.i("Progress dialog cancelled via cancel button")
+                            onCancel?.invoke()
+                        }
+                    },
+            ).apply {
                 if (manualCancelButton != null) {
                     setCancelable(false)
                     setCanceledOnTouchOutside(false)
-                    setButton(DialogInterface.BUTTON_NEGATIVE, context.getString(manualCancelButton)) { _, _ ->
-                        Timber.i("Progress dialog cancelled via cancel button")
-                        onCancel?.let { it() }
-                    }
                 } else {
+                    setCancelable(onCancel != null)
                     onCancel?.let {
                         setOnCancelListener {
                             Timber.i("Progress dialog cancelled via cancel listener")
@@ -621,14 +779,14 @@ data class ProgressContext(
     /** Separator between [text] and [amount] */
     val separator: String = " ",
 ) {
-    @Suppress("Deprecation") // ProgressDialog deprecation
-    fun updateDialog(dialog: android.app.ProgressDialog) {
-        val message =
-            listOfNotNull(
-                text,
-                amount?.let { formatAmount(it) },
-            ).joinToString(separator)
-        dialog.setMessage(message)
+    fun updateDialog(dialog: CompactProgressDialog) {
+        val amt = amount
+        dialog.update(
+            title = text,
+            detail = amt?.let(formatAmount),
+            current = amt?.current,
+            max = amt?.max,
+        )
     }
 
     companion object {
