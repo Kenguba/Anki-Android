@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.preferences
 
+import androidx.core.view.isVisible
 import androidx.fragment.app.commitNow
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
@@ -38,7 +39,7 @@ class StudyScreenSelectorTest : RobolectricTest() {
     }
 
     @Test
-    fun `reviewer options remain enabled when classic study screen is default`() {
+    fun `split reviewer options toggles classic and modern settings and hides top bar`() {
         Prefs.isNewStudyScreenEnabled = false
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
@@ -46,21 +47,23 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 activity.supportFragmentManager.commitNow {
                     add(R.id.settings_container, fragment)
                 }
-                val selector =
-                    fragment.findPreference<StudyScreenSelectorPreference>(
-                        activity.getString(R.string.new_reviewer_options_key),
-                    )
+                assertThat(fragment.requireView().findViewById<android.view.View>(R.id.my_top_app_bar).isVisible, equalTo(false))
+                assertThat(fragment.classicTab, notNullValue())
+                assertThat(fragment.modernTab, notNullValue())
+                assertThat(fragment.studyNowButton, notNullValue())
+                assertThat(fragment.backButton, notNullValue())
+
+                val classicCat = fragment.findPreference<Preference>(activity.getString(R.string.study_screen_category_key))
                 val frameStyle = fragment.findPreference<Preference>(activity.getString(R.string.reviewer_frame_style_key))
-                val cutout =
-                    fragment.findPreference<SwitchPreferenceCompat>(
-                        activity.getString(R.string.ignore_display_cutout_key),
-                    )
-                assertThat(selector, notNullValue())
-                assertThat(frameStyle?.isEnabled, equalTo(true))
+                val cutout = fragment.findPreference<SwitchPreferenceCompat>(activity.getString(R.string.ignore_display_cutout_key))
+                assertThat(classicCat?.isVisible, equalTo(true))
+                assertThat(frameStyle?.parent?.isVisible, equalTo(false))
                 assertThat(cutout?.isEnabled, equalTo(Prefs.hideSystemBars != HideSystemBars.NONE))
 
-                selector?.onSetDefault?.invoke(true)
+                fragment.modernTab?.performClick()
                 assertThat(Prefs.isNewStudyScreenEnabled, equalTo(true))
+                assertThat(classicCat?.isVisible, equalTo(false))
+                assertThat(frameStyle?.parent?.isVisible, equalTo(true))
             }
         }
     }
