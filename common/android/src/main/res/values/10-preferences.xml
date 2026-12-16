@@ -154,8 +154,8 @@
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
     <string name="show_top_bar" maxLength="41">Show top bar</string>
     <string name="show_top_bar_summary">Show card counts, answer timer, flag and mark in top bar</string>
-    <string name="show_progress" maxLength="41">Show remaining</string>
-    <string name="show_progress_summ">Show remaining card count</string>
+    <string name="show_progress" tools:ignore="UnusedResources" maxLength="41">Show remaining</string>
+    <string name="show_progress_summ" tools:ignore="UnusedResources">Show remaining card count</string>
     <string name="show_eta" maxLength="41">Show ETA</string>
     <string name="show_eta_summ">Show remaining time</string>
     <string name="use_current" maxLength="41">Deck for new cards</string>
@@ -559,14 +559,14 @@ this formatter is used if the bind only applies to the answer">A: %s</string>
     <string name="toolbar" maxLength="41">Toolbar</string>
     <string name="toolbar_actions" maxLength="41">Toolbar actions</string>
     <string name="toolbar_position" maxLength="28">Toolbar position</string>
-    <string name="new_study_screen_summ"
+    <string name="new_study_screen_summ" tools:ignore="UnusedResources"
         ><![CDATA[Improved study screen that will succeed the current one. Some features of the old screen have been changed or removed. Please report any <a href="%1$s">feedback</a> or <a href="%2$s">bugs</a>.]]></string>
     <string name="study_screen_classic_title" maxLength="41">Classic study screen</string>
-    <string name="study_screen_classic_summary">Traditional layout, legacy options</string>
+    <string name="study_screen_classic_summary" tools:ignore="UnusedResources">Traditional layout, legacy options</string>
     <string name="study_screen_modern_title" maxLength="41">Modern study screen</string>
-    <string name="study_screen_modern_summary">Streamlined redesigned layout</string>
+    <string name="study_screen_modern_summary" tools:ignore="UnusedResources">Streamlined redesigned layout</string>
     <string name="study_screen_study_now" maxLength="28">Study now</string>
-    <string name="study_screen_set_default" maxLength="28">Set as default</string>
+    <string name="study_screen_set_default" tools:ignore="UnusedResources" maxLength="28">Set as default</string>
     <string name="study_screen_current_default" maxLength="28">Current default</string>
     <string name="study_screen_default_summary">Default: %1$s</string>
     <string name="show_answer_feedback" maxLength="41">Show answer feedback</string>
