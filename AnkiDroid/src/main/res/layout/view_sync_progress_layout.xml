@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:indeterminate="true"
         android:layout_gravity="center"
-        app:indicatorSize="42dp"
+        app:indicatorSize="38dp"
         app:trackThickness="2.5dp"
         app:indicatorColor="?attr/colorSecondary"
         app:trackColor="@color/sync_progress_track_color"

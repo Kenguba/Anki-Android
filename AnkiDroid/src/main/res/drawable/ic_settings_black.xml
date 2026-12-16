@@ -1,16 +1,9 @@
-<!--
-  SPDX-License-Identifier: Apache-2.0
-  SPDX-FileCopyrightText: Google LLC
-  SPDX-FileComment: Style: Filled (historical settings geometry).
-  Source: https://raw.githubusercontent.com/google/material-design-icons/40ef0f297970f0e78bf87569f43ea90ec53d571c/action/svg/production/ic_settings_24px.svg
--->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-        android:width="24dp"
-        android:height="24dp"
-        android:tint="?attr/colorControlNormal"
-        android:viewportWidth="24.0"
-        android:viewportHeight="24.0">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M19.43,12.98c0.04,-0.32 0.07,-0.64 0.07,-0.98s-0.03,-0.66 -0.07,-0.98l2.11,-1.65c0.19,-0.15 0.24,-0.42 0.12,-0.64l-2,-3.46c-0.12,-0.22 -0.39,-0.3 -0.61,-0.22l-2.49,1c-0.52,-0.4 -1.08,-0.73 -1.69,-0.98l-0.38,-2.65C14.46,2.18 14.25,2 14,2h-4c-0.25,0 -0.46,0.18 -0.49,0.42l-0.38,2.65c-0.61,0.25 -1.17,0.59 -1.69,0.98l-2.49,-1c-0.23,-0.09 -0.49,0 -0.61,0.22l-2,3.46c-0.13,0.22 -0.07,0.49 0.12,0.64l2.11,1.65c-0.04,0.32 -0.07,0.65 -0.07,0.98s0.03,0.66 0.07,0.98l-2.11,1.65c-0.19,0.15 -0.24,0.42 -0.12,0.64l2,3.46c0.12,0.22 0.39,0.3 0.61,0.22l2.49,-1c0.52,0.4 1.08,0.73 1.69,0.98l0.38,2.65c0.03,0.24 0.24,0.42 0.49,0.42h4c0.25,0 0.46,-0.18 0.49,-0.42l0.38,-2.65c0.61,-0.25 1.17,-0.59 1.69,-0.98l2.49,1c0.23,0.09 0.49,0 0.61,-0.22l2,-3.46c0.12,-0.22 0.07,-0.49 -0.12,-0.64l-2.11,-1.65zM12,15.5c-1.93,0 -3.5,-1.57 -3.5,-3.5s1.57,-3.5 3.5,-3.5 3.5,1.57 3.5,3.5 -1.57,3.5 -3.5,3.5z"/>
+    android:width="24dp" android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.3" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M18.91,10.85L20.96,11.18L20.96,12.82L18.91,13.15A7.0,7.0 0 0 1 17.70,16.07L17.70,16.07L18.91,17.76L17.76,18.91L16.07,17.70A7.0,7.0 0 0 1 13.15,18.91L13.15,18.91L12.82,20.96L11.18,20.96L10.85,18.91A7.0,7.0 0 0 1 7.93,17.70L7.93,17.70L6.24,18.91L5.09,17.76L6.30,16.07A7.0,7.0 0 0 1 5.09,13.15L5.09,13.15L3.04,12.82L3.04,11.18L5.09,10.85A7.0,7.0 0 0 1 6.30,7.93L6.30,7.93L5.09,6.24L6.24,5.09L7.93,6.30A7.0,7.0 0 0 1 10.85,5.09L10.85,5.09L11.18,3.04L12.82,3.04L13.15,5.09A7.0,7.0 0 0 1 16.07,6.30L16.07,6.30L17.76,5.09L18.91,6.24L17.70,7.93A7.0,7.0 0 0 1 18.91,10.85ZM12,9.2a2.8,2.8 0 1,0 0,5.6a2.8,2.8 0 1,0 0,-5.6Z"/>
 </vector>

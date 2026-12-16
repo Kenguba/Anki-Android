@@ -33,7 +33,6 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle.Event
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.color.MaterialColors
@@ -142,7 +141,7 @@ class NestedOverflowPopup(
         val rawH = measH(root, cap)
         openAbove = rawH > below && above > below
         maxH = (if (openAbove) above else below).coerceIn(minH, cap)
-        anchorEdgeY = (if (openAbove) y0 else y1).coerceIn(fr.top + m, fr.bottom - m)
+        anchorEdgeY = (if (openAbove) y0 - m else y1 + m).coerceIn(fr.top + m, fr.bottom - m)
         val h = rawH.coerceAtMost(maxH)
         stack.clear()
         stack.addLast(root)
@@ -310,7 +309,7 @@ class NestedOverflowPopup(
             layoutDirection = dir
             setTint(tint)
         }
-        v.isVisible = d != null
+        v.visibility = if (d == null) View.INVISIBLE else View.VISIBLE
         v.setImageDrawable(d)
     }
 
