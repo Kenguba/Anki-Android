@@ -65,4 +65,14 @@ class SyncMediaWorkerTest {
             not(equalTo(0)),
         )
     }
+
+    @Test
+    fun `computeMediaSyncPct handles locale separators and unknown totals`() {
+        assertThat(SyncMediaWorker.computeMediaSyncPct("Checked: 50", 100), equalTo(50))
+        assertThat(SyncMediaWorker.computeMediaSyncPct("已检查：1,234", 2468), equalTo(50))
+        assertThat(SyncMediaWorker.computeMediaSyncPct("Geprüft: 1.200", 2400), equalTo(50))
+        assertThat(SyncMediaWorker.computeMediaSyncPct("Checked: 10", 0), equalTo(-1))
+        assertThat(SyncMediaWorker.computeMediaSyncPct("Checked: 150", 100), equalTo(-1))
+        assertThat(SyncMediaWorker.computeMediaSyncPct("No digits", 100), equalTo(-1))
+    }
 }
