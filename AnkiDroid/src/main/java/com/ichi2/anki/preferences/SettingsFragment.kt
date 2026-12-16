@@ -95,7 +95,7 @@ abstract class SettingsFragment :
         }
         setDivider(null)
         setDividerHeight(0)
-        listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext()))
+        listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext(), showFragmentChevron = showFragmentChevron))
 
         ViewGroupCompat.installCompatInsetsDispatch(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
@@ -117,6 +117,9 @@ abstract class SettingsFragment :
         addPreferencesFromResource(preferenceResource)
         initSubscreen()
     }
+
+    protected open val showFragmentChevron: Boolean
+        get() = false
 
     protected abstract val analyticsScreenNameConstant: String
 

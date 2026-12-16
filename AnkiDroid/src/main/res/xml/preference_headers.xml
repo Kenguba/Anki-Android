@@ -44,14 +44,28 @@
             android:title="@string/switch_profile" />
     </PreferenceCategory>
 
-    <!-- Group 2: Study -->
-    <PreferenceCategory android:title="@string/pref_group_study">
+    <!-- Group 2: General -->
+    <PreferenceCategory android:title="@string/pref_cat_general">
         <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.ReviewingSettingsFragment"
-            android:icon="@drawable/ic_flashcard_black"
-            android:key="@string/pref_reviewing_screen_key"
-            android:title="@string/pref_cat_reviewing"
-            app:summaryEntries="@array/reviewing_summary_entries" />
+            android:fragment="com.ichi2.anki.preferences.GeneralSettingsFragment"
+            android:icon="@drawable/ic_settings_black"
+            android:key="@string/pref_general_screen_key"
+            android:title="@string/pref_cat_general"
+            app:summaryEntries="@array/general_summary_entries" />
+
+        <com.ichi2.preferences.HeaderPreference
+            android:fragment="com.ichi2.anki.preferences.NotificationsSettingsFragment"
+            android:icon="@drawable/ic_notifications"
+            android:key="@string/pref_notifications_screen_key"
+            android:title="@string/notification_pref"
+            app:summaryEntries="@array/notifications_summary_entries" />
+
+        <com.ichi2.preferences.HeaderPreference
+            android:fragment="com.ichi2.anki.reviewreminders.ScheduleRemindersFragment"
+            android:icon="@drawable/ic_notifications"
+            android:key="@string/pref_review_reminders_screen_key"
+            android:title="@string/review_reminders_title"
+            app:summaryEntries="@array/review_reminders_summary_entries" />
     </PreferenceCategory>
 
     <!-- Group 3: Interface -->
@@ -82,30 +96,13 @@
             android:key="@string/pref_accessibility_screen_key"
             android:title="@string/accessibility"
             app:summaryEntries="@array/accessibility_summary_entries" />
-    </PreferenceCategory>
-
-    <!-- Group 4: General -->
-    <PreferenceCategory android:title="@string/pref_cat_general">
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.GeneralSettingsFragment"
-            android:icon="@drawable/ic_settings_black"
-            android:key="@string/pref_general_screen_key"
-            android:title="@string/pref_cat_general"
-            app:summaryEntries="@array/general_summary_entries" />
 
         <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.NotificationsSettingsFragment"
-            android:icon="@drawable/ic_notifications"
-            android:key="@string/pref_notifications_screen_key"
-            android:title="@string/notification_pref"
-            app:summaryEntries="@array/notifications_summary_entries" />
-
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.reviewreminders.ScheduleRemindersFragment"
-            android:icon="@drawable/ic_notifications"
-            android:key="@string/pref_review_reminders_screen_key"
-            android:title="@string/review_reminders_title"
-            app:summaryEntries="@array/review_reminders_summary_entries" />
+            android:fragment="com.ichi2.anki.preferences.ReviewingSettingsFragment"
+            android:icon="@drawable/ic_flashcard_black"
+            android:key="@string/pref_reviewing_screen_key"
+            android:title="@string/pref_cat_reviewing"
+            app:summaryEntries="@array/reviewing_summary_entries" />
     </PreferenceCategory>
 
     <!-- Group 5: Advanced -->

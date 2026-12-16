@@ -109,7 +109,6 @@ class BackupLimitsPresenter(private val host: Fragment) {
         val tx = S.clTx(c)
         val tx2 = S.clTx2(c)
         val bg = S.clCard2(c).takeIf { it != S.clDialog(c) } ?: S.clCard(c)
-        var dlg: AlertDialog? = null
 
         fun col() = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
 
@@ -142,8 +141,7 @@ class BackupLimitsPresenter(private val host: Fragment) {
             addView(tv(CollectionManager.TR.preferencesBackups(), S.FS_17))
             addView(tv(host.getString(CommonString.pref__backups__dialog_note), S.FS_CAP, false), mw().apply { topMargin = dp(2) })
         }
-        hdr.addView(hTxt, Lp(0, -2, 1f))
-        hdr.addView(iconBtn(CommonR.drawable.ic_close, tx2, host.getString(CommonString.close)).apply { setOnClickListener { dlg?.dismiss() } }, Lp(tp, tp))
+        hdr.addView(hTxt, mw())
         root.addView(hdr, mw())
 
         val statusTv = tv("", S.FS_CAP, false).apply { isVisible = false }
@@ -212,7 +210,6 @@ class BackupLimitsPresenter(private val host: Fragment) {
         root.addView(sv, mw())
 
         val dialog = AlertDialog.Builder(c).show { setView(root) }
-        dlg = dialog
         val job = host.lifecycleScope.launch {
             viewModel.flowOfState.collect { state ->
                 statusTv.text = when (state) {

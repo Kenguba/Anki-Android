@@ -90,27 +90,23 @@
             android:key="@string/show_answer_feedback_key"
             android:title="@string/show_answer_feedback"
             android:defaultValue="true"
-            android:icon="@drawable/ic_done"
             />
 
         <SwitchPreferenceCompat
             android:key="@string/show_progress_preference"
             tools:title="Show remaining card count"
             android:defaultValue="true"
-            android:icon="@drawable/ic_numbers"
             />
 
         <SwitchPreferenceCompat
             android:key="@string/show_audio_play_buttons_key"
             android:defaultValue="true"
             tools:title="Show play buttons on cards with audio"
-            android:icon="@drawable/ic_play_circle_white"
             />
 
         <Preference
             android:key="@string/answer_buttons_settings_key"
             android:title="@string/answer_buttons"
-            android:icon="@drawable/ic_grading"
             android:fragment="com.ichi2.anki.preferences.AnswerButtonsSettingsFragment"
             />
 
@@ -121,7 +117,6 @@
         <Preference
             android:title="@string/toolbar_actions"
             android:key="@string/reviewer_menu_settings_key"
-            android:icon="@drawable/ic_widgets"
             android:fragment="com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment"
             />
         <ListPreference
@@ -129,15 +124,18 @@
             android:entries="@array/reviewer_toolbar_position_entries"
             android:entryValues="@array/reviewer_toolbar_position_values"
             android:key="@string/reviewer_toolbar_position_key"
-            android:icon="@drawable/ic_toolbar"
             android:title="@string/toolbar_position"
             app:useSimpleSummaryProvider="true"
             app:allowDividerBelow="false"/>
     </PreferenceCategory>
 
-    <com.ichi2.preferences.RelatedSettingsPreference
-        app:relatedTitles="@array/study_screen_related_titles"
-        app:relatedFragments="@array/study_screen_related_fragments"
-        />
+    <PreferenceCategory android:title="@string/related_settings_title">
+        <Preference
+            android:title="@string/pref_cat_controls"
+            android:fragment="com.ichi2.anki.preferences.ControlsSettingsFragment" />
+        <Preference
+            android:title="@string/accessibility"
+            android:fragment="com.ichi2.anki.preferences.AccessibilitySettingsFragment" />
+    </PreferenceCategory>
 
 </androidx.preference.PreferenceScreen>

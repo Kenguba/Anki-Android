@@ -597,14 +597,19 @@ class ReviewerViewModel(
         val state = queueState.await()
         if (state == null) {
             if (isPreviewMode) {
+                countsFlow.emit(StudyCounts())
                 val sample =
                     withCol {
                         findCards("deck:current").firstOrNull()?.let { getCard(it) }
                             ?: findCards("").firstOrNull()?.let { getCard(it) }
-                    } ?: return
-                currentCard = CompletableDeferred(sample)
-                onCardUpdatedFlow.emit(Unit)
-                showQuestion()
+                    }
+                if (sample != null) {
+                    currentCard = CompletableDeferred(sample)
+                    onCardUpdatedFlow.emit(Unit)
+                    showQuestion()
+                } else {
+                    eval.emit("_showQuestion('<div style=\'padding:24px;text-align:center\'>AnkiDroid</div>', 'card');")
+                }
                 return
             }
             finishResultFlow.emit(RESULT_NO_MORE_CARDS)

@@ -34,6 +34,8 @@ class AppearanceSettingsFragment : SettingsFragment() {
     private var removeBackgroundPref: Preference? = null
     override val preferenceResource: Int
         get() = R.xml.preferences_appearance
+    override val showFragmentChevron: Boolean
+        get() = true
     override val analyticsScreenNameConstant: String
         get() = "prefs.appearance"
 

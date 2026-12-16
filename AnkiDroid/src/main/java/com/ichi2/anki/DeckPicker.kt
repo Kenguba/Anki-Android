@@ -784,6 +784,15 @@ open class DeckPicker :
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
             setHintTextColor(mutedColor)
+            val iconSz = (16 * d + 0.5f).toInt()
+            val searchIcon =
+                androidx.core.content.ContextCompat.getDrawable(this@DeckPicker, com.ichi2.anki.common.android.R.drawable.ic_search_white)?.mutate()?.apply {
+                    setTint(mutedColor)
+                    setBounds(0, 0, iconSz, iconSz)
+                }
+            setCompoundDrawablesRelative(searchIcon, null, null, null)
+            val defaultHint = hint
+            setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint }
             doAfterTextChanged {
                 val query = it?.toString().orEmpty()
                 if (hasFocus() || query.isNotEmpty()) viewModel.updateDeckFilter(query)
@@ -1479,17 +1488,17 @@ open class DeckPicker :
         val ring = syncProgressIndicator ?: return
         if (!running) {
             if (ring.isVisible) ring.isVisible = false
+            ring.progress = 0
             return
         }
-        val wantIndeterminate = pct !in 0..100
-        if (ring.isIndeterminate != wantIndeterminate) {
-            val wasVisible = ring.isVisible
-            if (wasVisible) ring.isVisible = false
-            ring.isIndeterminate = wantIndeterminate
-            if (wasVisible) ring.isVisible = true
+        if (ring.isIndeterminate) ring.isIndeterminate = false
+        val target = if (pct in 0..100) pct else ring.progress.coerceIn(0, 100)
+        if (!ring.isVisible) {
+            ring.progress = target
+            ring.isVisible = true
+        } else {
+            ring.setProgressCompat(target, true)
         }
-        if (!wantIndeterminate) ring.setProgressCompat(pct, true)
-        if (!ring.isVisible) ring.isVisible = true
     }
 
     fun setupMediaSyncMenuItem(menu: Menu) {

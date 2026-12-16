@@ -292,18 +292,6 @@
         <item>@string/pref_cat_plugins</item>
     </string-array>
 
-    <!-- Related settings -->
-    <string name="fragment_controls_preferences" tools:ignore="TranslationTypo">com.ichi2.anki.preferences.ControlsSettingsFragment</string>
-    <string name="fragment_accessibility_preferences" tools:ignore="TranslationTypo">com.ichi2.anki.preferences.AccessibilitySettingsFragment</string>
-
-    <string-array name="study_screen_related_titles">
-        <item>@string/pref_cat_controls</item>
-        <item>@string/accessibility</item>
-    </string-array>
-    <string-array name="study_screen_related_fragments">
-        <item>@string/fragment_controls_preferences</item>
-        <item>@string/fragment_accessibility_preferences</item>
-    </string-array>
 
     <string name="answer_buttons_position_preference" translatable="false">answerButtonPosition</string>
     <string-array name="answer_buttons_position" translatable="false">

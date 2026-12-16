@@ -127,6 +127,7 @@ class SyncMediaWorker(
     private suspend fun monitorProgress(backend: Backend) {
         var syncProgress: MediaSyncProgress? = null
         val totalFiles = runCatching { CollectionManager.getColUnsafe().media.dir.list()?.size ?: 0 }.getOrDefault(0)
+        setProgress(workDataOf(KEY_PCT to 0))
         while (true) {
             val status = backend.mediaSyncStatus()
             if (!status.active) {

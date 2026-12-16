@@ -23,7 +23,10 @@ import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.appcompat.widget.ThemeUtils
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -44,12 +47,14 @@ import androidx.preference.SwitchPreferenceCompat
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
+import com.ichi2.anki.Flag
 import com.ichi2.anki.NavigationDrawerActivity
 import com.ichi2.anki.R
 import com.ichi2.anki.Reviewer
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.previewer.stdHtml
+import com.ichi2.anki.reviewer.ActionButtons
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.HideSystemBars
 import com.ichi2.anki.snackbar.showSnackbar
@@ -73,13 +78,15 @@ class ReviewerOptionsFragment :
     internal var studyNowButton: TextView? = null
     internal var dividerBarView: FrameLayout? = null
     internal var segmentedBarView: LinearLayout? = null
+    internal var segmentedHeaderView: FrameLayout? = null
+    internal var classicPreviewHost: FrameLayout? = null
     private var previewContainer: FrameLayout? = null
     private var modernHost: FragmentContainerView? = null
-    private var classiclassicBox: FrameLayout? = null
     private var previewHostId: Int = View.NO_ID
     private var statusBarInsetPx: Int = 0
     private var previewDeckTitle: String = "AnkiDroid"
     private var previewCardHtml: String? = null
+    private var previewCounts: Triple<Int, Int, Int> = Triple(12, 3, 24)
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
     private var savedCutoutMode: Int? = null
@@ -125,7 +132,19 @@ class ReviewerOptionsFragment :
         for (i in listView.itemDecorationCount - 1 downTo 0) {
             if (listView.getItemDecorationAt(i) is SettingsGroupedCardDecoration) listView.removeItemDecorationAt(i)
         }
-        listView.addItemDecoration(SettingsGroupedCardDecoration(ctx, 16, 20, 8))
+        // Gap 1 = segHeader bottom padding (4dp) + firstCategoryTopDp (4dp) = 8dp == categoryGapDp (8dp)
+        listView.addItemDecoration(
+            SettingsGroupedCardDecoration(
+                ctx,
+                firstCategoryTopDp = FIRST_CAT_TOP_DP,
+                categoryGapDp = CATEGORY_GAP_DP,
+                categoryBottomDp = CATEGORY_BOTTOM_DP,
+                showFragmentChevron = true,
+            ),
+        )
+        listView.clipToPadding = true
+        listView.clipChildren = true
+        listView.updatePadding(top = 0)
 
         val root = binding.root
         val previewBox = FrameLayout(ctx).apply { clipChildren = true }
@@ -190,7 +209,7 @@ class ReviewerOptionsFragment :
 
         val existingListRoot = binding.listContainer.getChildAt(0)
         binding.listContainer.removeView(existingListRoot)
-        val bottomWrapper = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val bottomWrapper = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(S.clBg(ctx)) }
         val segContainer = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(4.dp(), 4.dp(), 4.dp(), 4.dp())
@@ -206,14 +225,18 @@ class ReviewerOptionsFragment :
         val modernButton = makeTab(CommonString.study_screen_modern_title, true)
         segContainer.addView(classicButton, LinearLayout.LayoutParams(0, 36.dp(), 1f))
         segContainer.addView(modernButton, LinearLayout.LayoutParams(0, 36.dp(), 1f))
-        bottomWrapper.addView(segContainer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            marginStart = S.PD_16.dp(); marginEnd = S.PD_16.dp(); topMargin = S.SP_4.dp()
-        })
+        val segHeader = FrameLayout(ctx).apply {
+            setBackgroundColor(S.clBg(ctx))
+            setPadding(S.PD_16.dp(), S.SP_4.dp(), S.PD_16.dp(), SEG_HEADER_BOTTOM_DP.dp())
+            elevation = 1.dp().toFloat()
+            addView(segContainer, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        }
+        bottomWrapper.addView(segHeader, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         bottomWrapper.addView(existingListRoot, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         binding.listContainer.addView(bottomWrapper, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        previewContainer = previewBox; modernHost = modernBox; classiclassicBox = classicBox
-        dividerBarView = dividerBar; segmentedBarView = segContainer
+        previewContainer = previewBox; modernHost = modernBox; classicPreviewHost = classicBox
+        dividerBarView = dividerBar; segmentedBarView = segContainer; segmentedHeaderView = segHeader
         classicTab = classicButton; modernTab = modernButton; studyNowButton = studyBtn
 
         root.post { if (root.height > 0) previewBox.updateLayoutParams { height = (root.height * previewRatio).toInt() } }
@@ -223,7 +246,7 @@ class ReviewerOptionsFragment :
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
             statusBarInsetPx = bars.top
             view.updatePadding(left = bars.left, right = bars.right)
-            listView.updatePadding(bottom = bottomSafePx + bars.bottom)
+            listView.updatePadding(top = 0, bottom = bottomSafePx + bars.bottom)
             applySavedStudyButtonPosition(studyBtn, previewBox, d)
             insets
         }
@@ -303,8 +326,8 @@ class ReviewerOptionsFragment :
 
     override fun onDestroyView() {
         restoreHostWindowBars()
-        previewContainer = null; modernHost = null; classiclassicBox = null
-        dividerBarView = null; segmentedBarView = null
+        previewContainer = null; modernHost = null; classicPreviewHost = null
+        dividerBarView = null; segmentedBarView = null; segmentedHeaderView = null
         classicTab = null; modernTab = null; studyNowButton = null
         super.onDestroyView()
     }
@@ -375,11 +398,10 @@ class ReviewerOptionsFragment :
         val ctx = context ?: return
         val d = resources.displayMetrics.density
         val isNew = Prefs.isNewStudyScreenEnabled
-        val badge = getString(CommonString.study_screen_current_default)
         fun style(tab: TextView?, active: Boolean, titleRes: Int) {
             tab ?: return
             tab.isSelected = active
-            tab.text = if (active) "${getString(titleRes)} · $badge" else getString(titleRes)
+            tab.setText(titleRes)
             tab.setTextColor(if (active) S.clOnPriContainer(ctx) else S.clTx2(ctx))
             tab.background = if (active) GradientDrawable().apply { setColor(S.clPriSoft(ctx)); cornerRadius = 12 * d } else null
         }
@@ -405,12 +427,14 @@ class ReviewerOptionsFragment :
                     val card = sched.card
                         ?: findCards("deck:current").firstOrNull()?.let { getCard(it) }
                         ?: findCards("").firstOrNull()?.let { getCard(it) }
-                    decks.current().name to card?.question(this)
+                    val c = sched.counts()
+                    Triple(decks.current().name, card?.question(this), Triple(c.new, c.lrn, c.rev))
                 }
             }.getOrNull()
             if (loaded != null && isAdded) {
                 previewDeckTitle = loaded.first.ifBlank { "AnkiDroid" }
                 previewCardHtml = loaded.second
+                previewCounts = loaded.third
                 if (!Prefs.isNewStudyScreenEnabled) refreshPreview()
             }
         }
@@ -418,7 +442,7 @@ class ReviewerOptionsFragment :
 
     private fun refreshPreview() {
         val modernBox = modernHost ?: return
-        val classicBox = classiclassicBox ?: return
+        val classicBox = classicPreviewHost ?: return
         if (!isAdded || childFragmentManager.isStateSaved) return
         if (Prefs.isNewStudyScreenEnabled) {
             classicBox.removeAllViews(); classicBox.isVisible = false; modernBox.isVisible = true
@@ -435,6 +459,7 @@ class ReviewerOptionsFragment :
     }
 
     /** Classic [Reviewer] is an Activity and cannot be embedded inside a Fragment; inflate its real XML layout directly. */
+    @SuppressLint("SetJavaScriptEnabled")
     private fun inflateRealClassicLayout(host: FrameLayout) {
         val ctx = context ?: return
         host.removeAllViews()
@@ -446,34 +471,60 @@ class ReviewerOptionsFragment :
         val btnPos = prefs.getString(getString(R.string.answer_buttons_position_preference), "bottom") ?: "bottom"
         val centerVert = prefs.getBoolean(getString(R.string.center_vertically_preference), false)
 
-        val inflated = LayoutInflater.from(ctx).inflate(R.layout.activity_reviewer, host, false)
+        val inflated = LayoutInflater.from(ctx).inflate(R.layout.activity_reviewer, host, false).apply {
+            setBackgroundColor(ThemeUtils.getThemeAttrColor(ctx, android.R.attr.colorBackground))
+        }
         host.addView(inflated, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         inflated.findViewById<View>(R.id.toolbar_container)?.apply {
             isVisible = fs != "2"
             updatePadding(top = if (fs == "0") statusBarInsetPx else 0)
         }
-        inflated.findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar)?.apply {
-            navigationIcon = null; title = if (showDeckTitle) previewDeckTitle else ""
+        inflated.findViewById<Toolbar>(R.id.toolbar)?.apply {
+            navigationIcon = null
+            title = if (showDeckTitle) previewDeckTitle else ""
+            menu.clear()
+            inflateMenu(R.menu.reviewer)
+            ActionButtons().apply { setup(prefs); setCustomButtonsStatus(menu) }
+            menu.findItem(R.id.action_mark_card)?.setIcon(R.drawable.ic_star_border_white)
+            menu.findItem(R.id.action_flag)?.setIcon(Flag.NONE.drawableRes)
+            menu.findItem(R.id.action_undo)?.setIcon(R.drawable.ic_undo_white)
         }
         inflated.findViewById<View>(R.id.top_bar)?.isVisible = showTopbar && fs != "2"
-        listOf(R.id.new_number to "12", R.id.learn_number to "3", R.id.review_number to "24").forEach { (id, txt) ->
+        listOf(
+            R.id.new_number to previewCounts.first.toString(),
+            R.id.learn_number to previewCounts.second.toString(),
+            R.id.review_number to previewCounts.third.toString(),
+        ).forEach { (id, txt) ->
             inflated.findViewById<TextView>(id)?.apply { isVisible = showProgressState; text = txt }
         }
-        inflated.findViewById<TextView>(R.id.card_time)?.apply { isVisible = showEta; text = "00:18" }
-        inflated.findViewById<View>(R.id.bottom_area_layout)?.isVisible = btnPos != "none" && fs != "2"
+        // Keep INVISIBLE (never GONE) so top_bar's match_parent icon bar stays anchored to card_time height
+        inflated.findViewById<TextView>(R.id.card_time)?.apply {
+            visibility = if (showEta) View.VISIBLE else View.INVISIBLE
+            text = "00:18"
+        }
+        val showButtons = btnPos != "none" && fs != "2"
+        inflated.findViewById<View>(R.id.bottom_area_layout)?.isVisible = showButtons
         inflated.findViewById<View>(R.id.flashcard_layout_flip)?.isVisible = false
         inflated.findViewById<View>(R.id.ease_buttons)?.isVisible = true
         listOf(R.id.nextTime1 to "<1m", R.id.nextTime2 to "6m", R.id.nextTime3 to "10m", R.id.nextTime4 to "4d").forEach { (id, txt) ->
             inflated.findViewById<TextView>(id)?.apply { isVisible = showEstimatesState; text = txt }
         }
+        listOf(R.id.flashcard, R.id.touch_layer, R.id.whiteboard).forEach { layerId ->
+            inflated.findViewById<View>(layerId)?.updateLayoutParams<RelativeLayout.LayoutParams> {
+                addRule(RelativeLayout.BELOW, R.id.mic_tool_bar_layer)
+                if (showButtons) addRule(RelativeLayout.ABOVE, R.id.bottom_area_layout)
+            }
+        }
+        val body = previewCardHtml ?: "<div style='padding:24px;text-align:center'>AnkiDroid</div>"
+        val wrapped = if (centerVert) "<div style='display:flex;align-items:center;justify-content:center;min-height:100%'>$body</div>" else body
+        val html = stdHtml(ctx, nightMode = Themes.isNightTheme).replace("<div id=\"qa\" dir=\"auto\"></div>", "<div id=\"qa\" dir=\"auto\">$wrapped</div>")
         inflated.findViewById<ViewGroup>(R.id.flashcard)?.addView(
             WebView(ctx).apply {
                 isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false
-                setBackgroundColor(Color.TRANSPARENT)
-                val body = previewCardHtml ?: "<div style='padding:16px;text-align:center'>AnkiDroid</div>"
-                val wrapped = if (centerVert) "<div style='display:flex;align-items:center;justify-content:center;min-height:100%'>$body</div>" else body
-                loadDataWithBaseURL("https://appassets.androidplatform.net/", stdHtml(ctx, nightMode = Themes.isNightTheme).replace("::content::", wrapped), "text/html", "utf-8", null)
+                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+                setBackgroundColor(ThemeUtils.getThemeAttrColor(ctx, android.R.attr.colorBackground))
+                loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "utf-8", null)
             },
             ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT),
         )
@@ -498,6 +549,10 @@ class ReviewerOptionsFragment :
         internal const val PREF_STUDY_BTN_X = "study_now_btn_x_ratio"
         internal const val PREF_STUDY_BTN_Y = "study_now_btn_y_ratio"
         internal const val DIVIDER_HEIGHT_DP = 16
+        internal const val SEG_HEADER_BOTTOM_DP = 4
+        internal const val FIRST_CAT_TOP_DP = 4
+        internal const val CATEGORY_GAP_DP = 8
+        internal const val CATEGORY_BOTTOM_DP = 8
         private const val DIVIDER_TOUCH_EXPAND_DP = 6
         private const val STUDY_BTN_MARGIN_DP = 12
         private const val DEFAULT_PREVIEW_RATIO = 0.42f

@@ -78,16 +78,7 @@ class SettingsPortUi(private val host: Fragment) {
             addView(tv(s(T.sio_title), S.FS_17))
             addView(tv(s(T.sio_subtitle), S.FS_CAP, false))
         }
-        hdr.addView(hTxt, Lp(0, -2, 1f))
-        val cls = ImageView(c)
-        cls.setImageResource(com.ichi2.anki.common.android.R.drawable.ic_close)
-        cls.setColorFilter(tx2)
-        cls.contentDescription = s(CommonString.close)
-        cls.bg(A.selectableItemBackgroundBorderless)
-        cls.setPadding(p12, p12, p12, p12)
-        cls.setOnClickListener { dlg?.dismiss() }
-        val tp = dp(S.TP_48)
-        hdr.addView(cls, Lp(tp, tp))
+        hdr.addView(hTxt, mw())
         root.addView(hdr, mw())
 
         val body = col()

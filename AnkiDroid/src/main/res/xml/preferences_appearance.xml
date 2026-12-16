@@ -79,8 +79,10 @@
             app:allowDividerBelow="false"/>
     </PreferenceCategory>
 
-    <com.ichi2.preferences.RelatedSettingsPreference
-        app:relatedTitles="@string/accessibility"
-        app:relatedFragments="com.ichi2.anki.preferences.AccessibilitySettingsFragment"
-        />
+    <PreferenceCategory android:title="@string/related_settings_title">
+        <Preference
+            android:title="@string/accessibility"
+            android:fragment="com.ichi2.anki.preferences.AccessibilitySettingsFragment"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

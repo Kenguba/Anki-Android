@@ -191,13 +191,18 @@ private suspend fun handleNormalSync(
 ) {
     Timber.i("Sync: Normal collection sync")
     var auth2 = auth
-    deckPicker.updateSyncRing(true)
+    deckPicker.updateSyncRing(true, 0)
+    var normalSyncTransferStarted = false
     val output =
         try {
             deckPicker.withProgress(
                 extractProgress = {
                     if (progress.hasNormalSync()) {
                         text = progress.normalSync.run { "$added\n$removed" }
+                        if (!normalSyncTransferStarted) {
+                            normalSyncTransferStarted = true
+                            deckPicker.runOnUiThread { deckPicker.updateSyncRing(true, 33) }
+                        }
                     }
                 },
                 onCancel = ::cancelSync,
@@ -208,6 +213,8 @@ private suspend fun handleNormalSync(
                     onCancel = ::cancelSync,
                 ) {
                     syncCollection(auth2, syncMedia = false) // media is synced by SyncMediaWorker
+                }.also {
+                    deckPicker.runOnUiThread { deckPicker.updateSyncRing(true, 67) }
                 }
             }
         } finally {
@@ -286,7 +293,7 @@ private suspend fun handleDownload(
     mediaNetworkType: NetworkType,
 ) {
     Timber.i("Sync: Full collection download requested")
-    deckPicker.updateSyncRing(true)
+    deckPicker.updateSyncRing(true, 0)
     try {
         deckPicker.withProgress(
             progressContext = ProgressContext.ofBytes(context = deckPicker).copy(separator = "\n"),
@@ -339,7 +346,7 @@ private suspend fun handleUpload(
     mediaNetworkType: NetworkType,
 ) {
     Timber.i("Sync: Full collection upload requested")
-    deckPicker.updateSyncRing(true)
+    deckPicker.updateSyncRing(true, 0)
     try {
         deckPicker.withProgress(
             progressContext = ProgressContext.ofBytes(context = deckPicker).copy(separator = "\n"),

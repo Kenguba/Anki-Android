@@ -25,7 +25,6 @@
     <string name="pref_cat_studying" maxLength="41">Studying</string>
     <string name="pref_cat_system_wide" maxLength="41">System-wide</string>
     <string name="pref_cat_reviewing" maxLength="41">Reviewing</string>
-    <string name="pref_group_study" comment="Settings group header" maxLength="41">Study</string>
     <string name="pref_group_interface" maxLength="41">Interface</string>
     <string name="pref_cat_sync" comment="title of the sync preferences category" maxLength="41">Sync</string>
     <string name="pref_cat_scheduling" maxLength="41">Scheduling</string>
@@ -567,7 +566,6 @@ this formatter is used if the bind only applies to the answer">A: %s</string>
     <string name="study_screen_modern_summary" tools:ignore="UnusedResources">Streamlined redesigned layout</string>
     <string name="study_screen_study_now" maxLength="28">Study now</string>
     <string name="study_screen_set_default" tools:ignore="UnusedResources" maxLength="28">Set as default</string>
-    <string name="study_screen_current_default" maxLength="28">Current default</string>
     <string name="study_screen_default_summary">Default: %1$s</string>
     <string name="show_answer_feedback" maxLength="41">Show answer feedback</string>
     <string name="screen" maxLength="41">Screen</string>

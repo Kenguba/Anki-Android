@@ -83,7 +83,7 @@ class HeaderFragment : SettingsFragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         binding.myTopAppBar.apply {
-            setNavigationMode(MyTopAppBarTokens.NavMode.CLOSE)
+            setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
             setOnNavigationClickListener { requireActivity().finish() }
         }
         findAccountHeaderPreference()?.setOnPreferenceClickListener {
@@ -135,11 +135,10 @@ class HeaderFragment : SettingsFragment() {
                 setHistoryEnabled(true)
                 setFragmentContainerViewId(android.R.id.list_container)
 
-                val studyGroup = activity.getString(CommonString.pref_group_study)
                 val uiGroup = activity.getString(CommonString.pref_group_interface)
                 val generalGroup = activity.getString(CommonString.pref_cat_general)
                 index(R.xml.preferences_general)
-                index(R.xml.preferences_reviewing).addBreadcrumb(studyGroup)
+                index(R.xml.preferences_reviewing).addBreadcrumb(uiGroup)
                 index(R.xml.preferences_sync)
                 index(R.xml.preferences_custom_sync_server)
                     .addBreadcrumb(CommonString.pref_cat_sync)

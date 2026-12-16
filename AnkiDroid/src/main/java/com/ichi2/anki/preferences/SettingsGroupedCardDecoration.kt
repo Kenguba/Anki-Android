@@ -8,10 +8,12 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bytehamster.lib.preferencesearch.SearchPreference
+import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
 
@@ -25,6 +27,7 @@ class SettingsGroupedCardDecoration(
     private val firstCategoryTopDp: Int? = null,
     private val categoryGapDp: Int? = null,
     private val categoryBottomDp: Int? = null,
+    private val showFragmentChevron: Boolean = false,
 ) : RecyclerView.ItemDecoration() {
     private fun Int.px() = dp.toPx(context)
 
@@ -35,6 +38,12 @@ class SettingsGroupedCardDecoration(
     private val sp4Px = ShareStyleTokens.SP_4.px()
     private val cardRadiusPx = ShareStyleTokens.RD_24.px().toFloat()
     private val iconInsetPx = 56.px()
+    private val chevronSizePx = 20.px()
+    private val chevronDrawable by lazy {
+        ContextCompat.getDrawable(context, CommonR.drawable.ic_chevron_right)?.mutate()?.apply {
+            setTint(ShareStyleTokens.clTx2(context))
+        }
+    }
 
     internal fun dividerInset(hasIcon: Boolean) = if (hasIcon) iconInsetPx else sideMarginPx
 
@@ -108,6 +117,14 @@ class SettingsGroupedCardDecoration(
                 val startX = (child.left + dividerInset(adapter.getItem(pos)?.icon != null || adapter.getItem(pos + 1)?.icon != null)).toFloat()
                 val endX = (child.right - sideMarginPx).toFloat()
                 if (endX > startX) c.drawLine(startX, y, endX, y, dividerPaint)
+            }
+            if (showFragmentChevron && isCardRow(adapter, pos) && adapter.getItem(pos)?.fragment != null) {
+                chevronDrawable?.let { d ->
+                    val r = child.right - sideMarginPx
+                    val t = (child.top + child.bottom - chevronSizePx) / 2
+                    d.setBounds(r - chevronSizePx, t, r, t + chevronSizePx)
+                    d.draw(c)
+                }
             }
         }
     }
