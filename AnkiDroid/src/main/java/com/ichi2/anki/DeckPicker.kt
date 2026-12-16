@@ -358,6 +358,7 @@ open class DeckPicker :
     }
 
     private var syncMediaProgressJob: Job? = null
+    private var syncProgressIndicator: com.google.android.material.progressindicator.CircularProgressIndicator? = null
 
     // flag keeping track of when the app has been paused
     var activityPaused = false
@@ -1471,14 +1472,34 @@ open class DeckPicker :
     override fun onPrepareOptionsMenu(menu: Menu): Boolean =
         super.onPrepareOptionsMenu(menu).also { MyTopAppBarView.tintMenuIcons(menu, this); findViewById<Toolbar>(R.id.toolbar)?.overflowIcon = null }
 
+    internal fun updateSyncRing(
+        running: Boolean,
+        pct: Int = -1,
+    ) {
+        val ring = syncProgressIndicator ?: return
+        if (!running) {
+            if (ring.isVisible) ring.isVisible = false
+            return
+        }
+        val wantIndeterminate = pct !in 0..100
+        if (ring.isIndeterminate != wantIndeterminate) {
+            val wasVisible = ring.isVisible
+            if (wasVisible) ring.isVisible = false
+            ring.isIndeterminate = wantIndeterminate
+            if (wasVisible) ring.isVisible = true
+        }
+        if (!wantIndeterminate) ring.setProgressCompat(pct, true)
+        if (!ring.isVisible) ring.isVisible = true
+    }
+
     fun setupMediaSyncMenuItem(menu: Menu) {
         // shouldn't be necessary, but `invalidateOptionsMenu()` is called way more than necessary
         syncMediaProgressJob?.cancel()
 
-        val syncItem = menu.findItem(R.id.action_sync)
-        val progressIndicator =
-            syncItem.actionView
-                ?.findViewById<com.google.android.material.progressindicator.CircularProgressIndicator>(R.id.progress_indicator)
+        syncProgressIndicator =
+            menu.findItem(R.id.action_sync)
+                ?.actionView
+                ?.findViewById(R.id.progress_indicator)
 
         val workManager = WorkManager.getInstance(this)
         val flow = workManager.getWorkInfosForUniqueWorkFlow(UniqueWorkNames.SYNC_MEDIA)
@@ -1487,16 +1508,8 @@ open class DeckPicker :
             lifecycleScope.launch {
                 flow.flowWithLifecycle(lifecycle).collectLatest {
                     val workInfo = it.lastOrNull()
-                    if (workInfo?.state == WorkInfo.State.RUNNING) {
-                        progressIndicator?.setProgressCompat(workInfo.progress.getInt("pct", 0), true)
-                    }
-                    if (workInfo?.state == WorkInfo.State.RUNNING && progressIndicator?.isVisible == false) {
-                        Timber.i("DeckPicker: Showing media sync progress indicator")
-                        progressIndicator.isVisible = true
-                    } else if (progressIndicator?.isVisible == true) {
-                        Timber.i("DeckPicker: Hiding media sync progress indicator")
-                        progressIndicator.isVisible = false
-                    }
+                    val running = workInfo?.state == WorkInfo.State.RUNNING
+                    updateSyncRing(running, if (running) workInfo.progress.getInt(SyncMediaWorker.KEY_PCT, -1) else -1)
                 }
             }
     }
