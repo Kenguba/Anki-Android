@@ -197,7 +197,9 @@ class ReviewerOptionsFragment :
         fun Int.dp() = (this * d + 0.5f).toInt()
         val isDark = ColorUtils.calculateLuminance(S.clBg(ctx)) < 0.35
 
-        binding.myTopAppBar.isVisible = false
+        val inDialog = parentFragment is SettingsDialogFragment
+        val surfaceColor = if (inDialog) S.clCard(ctx) else S.clBg(ctx)
+        binding.myTopAppBar.isVisible = inDialog
         for (i in listView.itemDecorationCount - 1 downTo 0) {
             if (listView.getItemDecorationAt(i) is SettingsGroupedCardDecoration) listView.removeItemDecorationAt(i)
         }
@@ -208,6 +210,7 @@ class ReviewerOptionsFragment :
                 categoryGapDp = CATEGORY_GAP_DP,
                 categoryBottomDp = CATEGORY_BOTTOM_DP,
                 showFragmentChevron = true,
+                cardColorOverride = if (inDialog) S.clCard2(ctx) else null,
             ),
         )
         listView.clipToPadding = false
@@ -241,7 +244,7 @@ class ReviewerOptionsFragment :
             clipToOutline = true
             val topR = S.RD_16.dp().toFloat()
             background = GradientDrawable().apply {
-                setColor(S.clBg(ctx))
+                setColor(surfaceColor)
                 cornerRadii = floatArrayOf(topR, topR, topR, topR, 0f, 0f, 0f, 0f)
             }
         }
@@ -294,7 +297,7 @@ class ReviewerOptionsFragment :
         val controlRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(S.clBg(ctx))
+            setBackgroundColor(surfaceColor)
             setPadding(S.PD_16.dp(), S.SP_4.dp(), S.PD_16.dp(), SEG_HEADER_BOTTOM_DP.dp())
             addView(segContainer, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
             addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
@@ -361,7 +364,7 @@ class ReviewerOptionsFragment :
             }
         }
 
-        val bottomSafePx = BOTTOM_SAFE_PADDING_DP.dp()
+        val bottomSafePx = (if (inDialog) S.PD_16 else BOTTOM_SAFE_PADDING_DP).dp()
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
             statusBarInsetPx = bars.top

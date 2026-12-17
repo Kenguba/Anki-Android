@@ -81,15 +81,25 @@ abstract class SettingsFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
-        view.setBackgroundColor(ShareStyleTokens.clBg(requireContext()))
+        val ctx = requireContext()
+        val inDialog = parentFragment is SettingsDialogFragment
+        view.setBackgroundColor(if (inDialog) ShareStyleTokens.clCard(ctx) else ShareStyleTokens.clBg(ctx))
         val title = preferenceManager?.preferenceScreen?.title ?: ""
         binding.myTopAppBar.apply {
             this.title = title
+            if (inDialog) {
+                applyStatusBarInsets = false
+                setBackgroundColor(ShareStyleTokens.clCard(ctx))
+            }
             setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
-            setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+            setOnNavigationClickListener {
+                if (!SettingsDialogFragment.dismissHost(this@SettingsFragment)) {
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
+            }
         }
 
-        val bottomSafePaddingPx = BOTTOM_SAFE_PADDING_DP.dp.toPx(requireContext())
+        val bottomSafePaddingPx = (if (inDialog) ShareStyleTokens.PD_16 else BOTTOM_SAFE_PADDING_DP).dp.toPx(ctx)
         listView.apply {
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
@@ -100,11 +110,12 @@ abstract class SettingsFragment :
         setDividerHeight(0)
         listView.addItemDecoration(
             SettingsGroupedCardDecoration(
-                requireContext(),
+                ctx,
                 firstCategoryTopDp = categoryGapDp,
                 categoryGapDp = categoryGapDp,
                 categoryBottomDp = categoryBottomDp,
                 showFragmentChevron = showFragmentChevron,
+                cardColorOverride = if (inDialog) ShareStyleTokens.clCard2(ctx) else null,
             ),
         )
         preferenceScreen?.let { AnchoredPreferenceDropdown.suppressDuplicateSummaries(it) }

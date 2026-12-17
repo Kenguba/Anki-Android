@@ -34,6 +34,7 @@ import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.NotificationChannel
 import com.ichi2.anki.R
+import com.ichi2.anki.preferences.SettingsDialogFragment
 import com.ichi2.anki.common.utils.android.getColorFromAttr
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.FragmentReminderTroubleshootingBinding
@@ -145,7 +146,9 @@ class ReminderTroubleshootingFragment : Fragment(R.layout.fragment_reminder_trou
     private fun setupInternalFragmentToolbar() {
         binding.troubleshootingToolbar.title = TR.errorsTroubleshootingButton()
         binding.troubleshootingToolbar.setOnNavigationClickListener {
-            parentFragmentManager.popBackStack()
+            if (!SettingsDialogFragment.dismissHost(this)) {
+                parentFragmentManager.popBackStack()
+            }
         }
     }
 

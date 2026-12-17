@@ -289,7 +289,7 @@ class DeveloperOptionsFragment : SettingsFragment() {
             setTitle(CommonString.disable_dev_options)
             setPositiveButton(CommonString.dialog_ok) { _, _ ->
                 Prefs.isDeveloperOptionsEnabled = false
-                parentFragmentManager.popBackStack()
+                if (!SettingsDialogFragment.dismissHost(this@DeveloperOptionsFragment)) parentFragmentManager.popBackStack()
                 ActivityCompat.recreate(requireActivity())
             }
             setNegativeButton(CommonString.dialog_cancel) { _, _ -> }

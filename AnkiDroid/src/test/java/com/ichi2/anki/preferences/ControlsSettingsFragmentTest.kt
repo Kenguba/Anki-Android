@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.preferences
 
+import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.matcher.ViewMatchers.assertThat
@@ -22,7 +23,7 @@ import org.hamcrest.Matchers.not
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowDialog
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
 
 @RunWith(AndroidJUnit4::class)
 class ControlsSettingsFragmentTest : RobolectricTest() {
@@ -83,7 +84,7 @@ class ControlsSettingsFragmentTest : RobolectricTest() {
 
             answerPref.setBinding(binding)
 
-            assertNull(ShadowDialog.getLatestDialog(), "no dialog should be shown")
+            assertFalse(ShadowDialog.getLatestDialog() is AlertDialog, "no AlertDialog should be shown")
             val showAnswerBindings = showAnswerPref.getMappableBindings().map { Pair(it.binding, it.side) }
             val answerBindings = answerPref.getMappableBindings().map { Pair(it.binding, it.side) }
             assertThat("binding not kept on Show answer", showAnswerBindings, hasItem(Pair(binding, CardSide.QUESTION)))
@@ -112,9 +113,7 @@ private fun withControlsSettings(block: ControlsSettingsFragment.() -> Unit) {
         scenario.onActivity { activity ->
             val preferencesFragment = activity.fragment as PreferencesFragment
             val controlsSettingsFragment =
-                preferencesFragment.childFragmentManager.findFragmentByTag(
-                    ControlsSettingsFragment::class.java.name,
-                ) as ControlsSettingsFragment
+                preferencesFragment.findHostedSettingsFragment<ControlsSettingsFragment>()!!
             controlsSettingsFragment.block()
         }
     }

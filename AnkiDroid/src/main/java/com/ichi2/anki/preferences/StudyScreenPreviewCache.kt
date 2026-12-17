@@ -99,6 +99,7 @@ internal object StudyScreenPreviewCache {
                 (existing.parent as? ViewGroup)?.removeView(existing)
                 contextWrapper?.baseContext = hostContext
                 existing.onResume()
+                existing.invalidate()
             } ?: run {
                 val wrapper = MutableContextWrapper(appCtx).also { it.baseContext = hostContext }
                 contextWrapper = wrapper

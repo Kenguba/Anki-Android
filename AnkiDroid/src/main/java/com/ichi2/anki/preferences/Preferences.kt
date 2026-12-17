@@ -17,9 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentFactory
 import androidx.fragment.app.FragmentManager
-import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -30,18 +28,12 @@ import com.bytehamster.lib.preferencesearch.SearchPreferenceResult
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener
 import com.ichi2.anki.R
 import com.ichi2.anki.SingleFragmentActivity
-import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.common.annotations.LegacyNotifications
-import com.ichi2.anki.preferences.HeaderFragment.Companion.getHeaderKeyForFragment
-import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
-import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
 import com.ichi2.anki.dialogs.showDatabaseErrorDialogInDeckPicker
+import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
+import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
-import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
-import com.ichi2.anki.ui.topbar.MyTopAppBarView
-import com.ichi2.anki.utils.isWindowCompact
-import com.ichi2.utils.FragmentFactoryUtils
 import timber.log.Timber
 import kotlin.reflect.KClass
 import kotlin.reflect.jvm.jvmName
@@ -50,50 +42,33 @@ class PreferencesFragment :
     Fragment(R.layout.fragment_preferences),
     PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
     SearchPreferenceResultListener {
-    /**
-     * Whether the Settings view is split in two.
-     * If so, the left side contains the list of all preference categories, and the right side contains the category currently opened.
-     * Otherwise, the same view is used to show the list of categories first, and then one specific category.
-     */
-    private val settingsIsSplit get() = !resources.isWindowCompact()
-
-    private val childFragmentOnBackPressedCallback =
+    private val dialogBackPressedCallback =
         object : OnBackPressedCallback(enabled = false) {
             override fun handleOnBackPressed() {
-                Timber.i("back pressed - popping child backstack")
-                childFragmentManager.popBackStack()
+                val top = topSettingsDialog()
+                if (top != null) {
+                    Timber.i("back pressed - dismissing topmost settings modal: %s", top.hostedClassName)
+                    top.dismissWithAnimation()
+                } else {
+                    isEnabled = false
+                }
             }
         }
-
-    private val childBackStackListener =
-        FragmentManager.OnBackStackChangedListener {
-            childFragmentOnBackPressedCallback.isEnabled = childFragmentManager.backStackEntryCount > 0
-        }
-
-    private var bigScreenCallbacks: FragmentManager.FragmentLifecycleCallbacks? = null
-    private var bigScreenBackStackListener: FragmentManager.OnBackStackChangedListener? = null
 
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
     ) {
-        setupBackCallbacks()
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, dialogBackPressedCallback)
+        openSettingsDialogs().forEach { dialog ->
+            dialog.onDismissedCallback = { syncDialogBackCallback(excluding = dialog) }
+        }
+        syncDialogBackCallback()
 
-        // Load initial subscreen if activity is being first created
+        // Load initial Level 1 HeaderFragment and optional deep-link modal
         if (savedInstanceState == null) {
             loadInitialSubscreen()
         }
-
-        setupBigScreenLayout()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        childFragmentManager.removeOnBackStackChangedListener(childBackStackListener)
-        bigScreenCallbacks?.let(childFragmentManager::unregisterFragmentLifecycleCallbacks)
-        bigScreenCallbacks = null
-        bigScreenBackStackListener?.let(childFragmentManager::removeOnBackStackChangedListener)
-        bigScreenBackStackListener = null
     }
 
     override fun onPreferenceStartFragment(
@@ -101,21 +76,7 @@ class PreferencesFragment :
         pref: Preference,
     ): Boolean {
         val className = pref.fragment ?: return false
-        val fragmentClass = FragmentFactory.loadFragmentClass(requireActivity().classLoader, className)
-
-        // #18963: Remove any subscreens after opening a new primary screen
-        if (settingsIsSplit && caller is HeaderFragment) {
-            childFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        }
-
-        childFragmentManager.commit {
-            setReorderingAllowed(true)
-            replace(R.id.settings_container, fragmentClass, null)
-            setFadeTransition(this)
-            if (!settingsIsSplit || caller !is HeaderFragment) {
-                addToBackStack(null)
-            }
-        }
+        openSettingsDialog(className, pref.peekExtras())
         return true
     }
 
@@ -147,7 +108,11 @@ class PreferencesFragment :
             openPreferencesFragmentFromSearch(TimeboxSettingsFragment())
             return
         }
-        when (result.key) { "s_drawer" -> DrawerSettingsFragment(); "s_tz" -> TouchZoneSettingsFragment(); else -> null }?.let { return openPreferencesFragmentFromSearch(it) }
+        when (result.key) {
+            "s_drawer" -> DrawerSettingsFragment()
+            "s_tz" -> TouchZoneSettingsFragment()
+            else -> null
+        }?.let { return openPreferencesFragmentFromSearch(it) }
 
         val answerButtonsKeys =
             listOf(
@@ -164,102 +129,67 @@ class PreferencesFragment :
         }
 
         val fragment = getFragmentFromXmlRes(result.resourceFile) ?: return
-        openPreferencesFragmentFromSearch(fragment)
-
-        if (fragment is ControlsSettingsFragment) {
-            fragment.highlightPreference(result)
-        } else {
-            result.highlight(fragment as PreferenceFragmentCompat)
-        }
+        openPreferencesFragmentFromSearch(fragment, result)
     }
 
-    private fun openPreferencesFragmentFromSearch(fragment: Fragment) {
+    internal fun openSettingsDialog(
+        fragmentClassName: String,
+        fragmentArgs: Bundle? = null,
+    ) {
+        showSettingsDialog(SettingsDialogFragment.newInstance(fragmentClassName, fragmentArgs), fragmentClassName)
+    }
+
+    internal fun openSettingsDialog(
+        fragment: Fragment,
+        highlight: SearchPreferenceResult? = null,
+    ) {
+        showSettingsDialog(SettingsDialogFragment.newInstance(fragment, highlight), fragment.javaClass.name)
+    }
+
+    internal fun openSettingsDialogs(): List<SettingsDialogFragment> =
+        childFragmentManager.fragments.filterIsInstance<SettingsDialogFragment>().filter { !it.isRemoving }
+
+    internal fun topSettingsDialog(): SettingsDialogFragment? = openSettingsDialogs().lastOrNull()
+
+    internal inline fun <reified F : Fragment> findHostedSettingsFragment(): F? =
+        openSettingsDialogs().asReversed().firstNotNullOfOrNull { it.contentFragment as? F }
+            ?: childFragmentManager.findFragmentByTag(F::class.java.name) as? F
+
+    private fun showSettingsDialog(
+        dialog: SettingsDialogFragment,
+        className: String,
+    ) {
+        val depth = openSettingsDialogs().size
+        dialog.onDismissedCallback = { syncDialogBackCallback(excluding = dialog) }
+        dialog.show(childFragmentManager, "${SettingsDialogFragment.TAG_PREFIX}${depth}_$className")
+        dialogBackPressedCallback.isEnabled = true
+    }
+
+    private fun syncDialogBackCallback(excluding: SettingsDialogFragment? = null) {
+        dialogBackPressedCallback.isEnabled = openSettingsDialogs().any { it !== excluding }
+    }
+
+    private fun openPreferencesFragmentFromSearch(
+        fragment: Fragment,
+        highlight: SearchPreferenceResult? = null,
+    ) {
         parentFragmentManager.popBackStack() // clear the search fragment from the backstack
-        childFragmentManager.commit {
-            replace(R.id.settings_container, fragment, fragment.javaClass.name)
-            setFadeTransition(this)
-            addToBackStack(fragment.javaClass.name)
-        }
-    }
-
-    private fun setupBackCallbacks() {
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, childFragmentOnBackPressedCallback)
-        childFragmentManager.addOnBackStackChangedListener(childBackStackListener)
-        childFragmentOnBackPressedCallback.isEnabled = childFragmentManager.backStackEntryCount > 0
-    }
-
-    private fun setupBigScreenLayout() {
-        if (!settingsIsSplit) return
-
-        // Configure the toolbars
-        val callbacks =
-            object : FragmentManager.FragmentLifecycleCallbacks() {
-                override fun onFragmentViewCreated(
-                    fm: FragmentManager,
-                    fragment: Fragment,
-                    view: View,
-                    savedInstanceState: Bundle?,
-                ) {
-                    // In split-screen mode, keep Back on nested subscreens and NONE on top-level detail pane
-                    if (fragment !is HeaderFragment) {
-                        val navMode =
-                            if (childFragmentManager.backStackEntryCount > 0) {
-                                MyTopAppBarTokens.NavMode.BACK
-                            } else {
-                                MyTopAppBarTokens.NavMode.NONE
-                            }
-                        view.findViewById<MyTopAppBarView>(R.id.my_top_app_bar)?.setNavigationMode(navMode)
-                    }
-                }
-
-                override fun onFragmentCreated(
-                    fm: FragmentManager,
-                    fragment: Fragment,
-                    savedInstanceState: Bundle?,
-                ) {
-                    if (fragment is HeaderFragment) return
-                    val headerFragment = childFragmentManager.findFragmentById(R.id.lateral_nav_container)
-                    val key = getHeaderKeyForFragment(fragment) ?: return
-                    (headerFragment as? HeaderFragment)?.highlightPreference(key)
-                }
-            }
-        bigScreenCallbacks = callbacks
-        childFragmentManager.registerFragmentLifecycleCallbacks(callbacks, false)
-
-        // Configure headers highlight
-        val listener =
-            FragmentManager.OnBackStackChangedListener {
-                val headerFragment = childFragmentManager.findFragmentById(R.id.lateral_nav_container)
-                if (headerFragment !is HeaderFragment) return@OnBackStackChangedListener
-                val fragment = childFragmentManager.findFragmentById(R.id.settings_container) ?: return@OnBackStackChangedListener
-                val key = getHeaderKeyForFragment(fragment) ?: return@OnBackStackChangedListener
-                headerFragment.highlightPreference(key)
-            }
-        bigScreenBackStackListener = listener
-        childFragmentManager.addOnBackStackChangedListener(listener)
-    }
-
-    private fun setFadeTransition(fragmentTransaction: FragmentTransaction) {
-        if (Animations.areAnimationsEnabled(requireContext())) {
-            fragmentTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-        }
+        openSettingsDialog(fragment, highlight)
     }
 
     /**
-     * Starts the first settings fragment, which by default is [HeaderFragment].
-     * The initial fragment may be overridden by putting the java class name
-     * of the fragment on an intent extra with the key [EXTRA_INITIAL_FRAGMENT]
+     * Always keeps Level 1 [HeaderFragment] in [R.id.settings_container].
+     * If [EXTRA_INITIAL_FRAGMENT] specifies a subscreen, opens it as a centered modal dialog
+     * stacked above [HeaderFragment].
      */
     private fun loadInitialSubscreen() {
-        val fragmentClassName = arguments?.getString(EXTRA_INITIAL_FRAGMENT)
-        val initialFragment =
-            if (fragmentClassName == null) {
-                if (!settingsIsSplit) HeaderFragment() else GeneralSettingsFragment()
-            } else {
-                FragmentFactoryUtils.instantiate<Fragment>(requireActivity(), fragmentClassName)
-            }
+        val header = HeaderFragment()
         childFragmentManager.commit {
-            replace(R.id.settings_container, initialFragment, initialFragment::class.java.name)
+            replace(R.id.settings_container, header, header::class.java.name)
+        }
+        val fragmentClassName = arguments?.getString(EXTRA_INITIAL_FRAGMENT)
+        if (!fragmentClassName.isNullOrBlank() && fragmentClassName != HeaderFragment::class.java.name) {
+            openSettingsDialog(fragmentClassName)
         }
     }
 }

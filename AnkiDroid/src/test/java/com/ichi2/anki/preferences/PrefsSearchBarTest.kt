@@ -113,7 +113,7 @@ class PrefsSearchBarTest : RobolectricTest() {
         advanceRobolectricLooper()
 
         val preferences = activity.fragment as PreferencesFragment
-        assertIs<ScheduleRemindersFragment>(preferences.childFragmentManager.findFragmentById(R.id.settings_container))
+        assertIs<ScheduleRemindersFragment>(preferences.topSettingsDialog()?.contentFragment)
     }
 
     private fun assertBackupLimitsDestination(activity: PreferencesActivity) {
