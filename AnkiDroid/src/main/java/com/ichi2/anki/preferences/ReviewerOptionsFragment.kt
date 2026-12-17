@@ -7,7 +7,6 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -18,7 +17,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -66,6 +64,7 @@ import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.CollectionPreferences
 import com.ichi2.themes.Themes
+import com.ichi2.utils.AnchoredPreferenceDropdown
 
 class ReviewerOptionsFragment :
     SettingsFragment(),
@@ -78,7 +77,7 @@ class ReviewerOptionsFragment :
     internal var modernTab: TextView? = null
     internal var studyNowButton: TextView? = null
     internal var dividerBarView: FrameLayout? = null
-    internal var segmentedBarView: LinearLayout? = null
+    internal var segmentedBarView: AnchoredPreferenceDropdown.SegmentedDirectSelectView? = null
     internal var segmentedHeaderView: LinearLayout? = null
     internal var classicPreviewHost: FrameLayout? = null
     private var previewContainer: FrameLayout? = null
@@ -91,7 +90,6 @@ class ReviewerOptionsFragment :
     private var previewCounts: Triple<Int, Int, Int> = Triple(12, 3, 24)
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
-    private var savedCutoutMode: Int? = null
     private var lastModernPreviewSignature: String? = null
     private var classicRootView: View? = null
     private var classicShowingAnswer: Boolean = false
@@ -245,23 +243,19 @@ class ReviewerOptionsFragment :
                 cornerRadii = floatArrayOf(topR, topR, topR, topR, 0f, 0f, 0f, 0f)
             }
         }
-        val segContainer = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(S.SP_4.dp(), S.SP_4.dp(), S.SP_4.dp(), S.SP_4.dp())
-            background = GradientDrawable().apply {
-                setColor(S.clCard2(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(S.bd05Px(ctx), S.clLn(ctx))
+        val segContainer =
+            AnchoredPreferenceDropdown.SegmentedDirectSelectView(ctx, multiSelect = false).apply {
+                configure(
+                    labels = listOf(getString(CommonString.study_screen_classic_title), getString(CommonString.study_screen_modern_title)),
+                    flags = listOf(!Prefs.isNewStudyScreenEnabled, Prefs.isNewStudyScreenEnabled),
+                    horizontalPadDp = S.SP_12,
+                    verticalPadDp = 0,
+                    textSizeSp = 14f,
+                    minSegHeightDp = 32,
+                ) { idx -> selectMode(idx == 1) }
             }
-        }
-        fun makeTab(titleRes: Int, useNew: Boolean) = TextView(ctx).apply {
-            setText(titleRes); gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            typeface = S.semiboldTypeface()
-            setPadding(S.SP_12.dp(), 0, S.SP_12.dp(), 0)
-            setOnClickListener { selectMode(useNew) }
-        }
-        val classicButton = makeTab(CommonString.study_screen_classic_title, false)
-        val modernButton = makeTab(CommonString.study_screen_modern_title, true)
-        segContainer.addView(classicButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
-        segContainer.addView(modernButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+        val classicButton = segContainer.segmentViews[0]
+        val modernButton = segContainer.segmentViews[1]
 
         val dividerBar = FrameLayout(ctx).apply {
             addView(
@@ -370,8 +364,8 @@ class ReviewerOptionsFragment :
             insets
         }
 
-        updateModeToggleUi()
-        applyPreviewWindowBars()
+        updateModeToggleUi(animate = false)
+        restoreHostWindowBars()
         refreshPreview()
         loadRealSampleCard()
     }
@@ -384,7 +378,7 @@ class ReviewerOptionsFragment :
 
     override fun onResume() {
         super.onResume()
-        updateModeToggleUi(); applyModeVisibility(); applyPreviewWindowBars(); refreshPreview()
+        updateModeToggleUi(animate = false); applyModeVisibility(); restoreHostWindowBars(); refreshPreview()
     }
 
     override fun onStop() { restoreHostWindowBars(); super.onStop() }
@@ -404,55 +398,13 @@ class ReviewerOptionsFragment :
         super.onSharedPreferenceChanged(sharedPreferences, key)
         if (!isAdded || key == null) return
         if (key.startsWith("classic_study_") || key.startsWith("modern_study_")) return
-        applyModeVisibility(); applyPreviewWindowBars(); refreshPreview()
+        applyModeVisibility(); refreshPreview()
     }
 
-    private fun applyPreviewWindowBars() {
-        val window = activity?.window ?: return
-        val ctrl = WindowInsetsControllerCompat(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-        val sb = WindowInsetsCompat.Type.statusBars()
-        val nb = WindowInsetsCompat.Type.navigationBars()
-        val all = WindowInsetsCompat.Type.systemBars()
-        if (Prefs.isNewStudyScreenEnabled) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val attrs = window.attributes
-                if (savedCutoutMode == null) savedCutoutMode = attrs.layoutInDisplayCutoutMode
-                attrs.layoutInDisplayCutoutMode =
-                    if (Prefs.hideSystemBars != HideSystemBars.NONE && Prefs.ignoreDisplayCutout) {
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                    } else {
-                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-                    }
-                window.attributes = attrs
-            }
-            when (Prefs.hideSystemBars) {
-                HideSystemBars.NONE -> ctrl.show(all)
-                HideSystemBars.STATUS_BAR -> { ctrl.show(nb); ctrl.hide(sb) }
-                HideSystemBars.NAVIGATION_BAR -> { ctrl.show(sb); ctrl.hide(nb) }
-                HideSystemBars.ALL -> ctrl.hide(all)
-            }
-        } else {
-            val fs = PreferenceManager.getDefaultSharedPreferences(requireContext()).getString(getString(R.string.fullscreen_mode_preference), "0")
-            when (fs) {
-                "1" -> { ctrl.show(nb); ctrl.hide(sb) }
-                "2" -> ctrl.hide(all)
-                else -> ctrl.show(all)
-            }
-        }
-        view?.let { ViewCompat.requestApplyInsets(it) }
-    }
-
+    /** Keep the host settings page's real system status/navigation bars visible at all times. */
     private fun restoreHostWindowBars() {
         val window = activity?.window ?: return
         WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            savedCutoutMode?.let { mode ->
-                window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = mode }
-            }
-            savedCutoutMode = null
-        }
     }
 
     internal fun selectMode(useNew: Boolean) {
@@ -460,23 +412,13 @@ class ReviewerOptionsFragment :
             Prefs.isNewStudyScreenEnabled = useNew
             NavigationDrawerActivity.enablePostShortcut(requireContext().applicationContext)
         }
-        updateModeToggleUi(); applyModeVisibility(); applyPreviewWindowBars(); refreshPreview()
+        updateModeToggleUi(animate = true); applyModeVisibility(); refreshPreview()
         loadAndApplyModeSettings(useNew)
     }
 
-    private fun updateModeToggleUi() {
-        val ctx = context ?: return
-        val d = resources.displayMetrics.density
+    private fun updateModeToggleUi(animate: Boolean = false) {
         val isNew = Prefs.isNewStudyScreenEnabled
-        fun style(tab: TextView?, active: Boolean, titleRes: Int) {
-            tab ?: return
-            tab.isSelected = active
-            tab.setText(titleRes)
-            tab.setTextColor(if (active) S.clOnPriContainer(ctx) else S.clTx2(ctx))
-            tab.background = if (active) GradientDrawable().apply { setColor(S.clPriSoft(ctx)); cornerRadius = (S.RD_16 - S.SP_4) * d } else null
-        }
-        style(classicTab, !isNew, CommonString.study_screen_classic_title)
-        style(modernTab, isNew, CommonString.study_screen_modern_title)
+        segmentedBarView?.updateSelection(listOf(!isNew, isNew), animate = animate)
     }
 
     private fun applyModeVisibility() {

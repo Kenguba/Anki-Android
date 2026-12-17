@@ -341,13 +341,14 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
     fun `round 8 items 5 6 and 7 - single-choice dialog omits cancel, pre-applies pd16 inset window, and uses shareStyle tokens`() {
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
-                val revFrag = ReviewerOptionsFragment()
+                val genFrag = GeneralSettingsFragment()
                 activity.supportFragmentManager.commitNow {
-                    add(R.id.settings_container, revFrag)
+                    add(R.id.settings_container, genFrag)
                 }
-                val fullscreenPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.fullscreen_mode_preference))!!
-                assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(fullscreenPref), equalTo(false))
-                revFrag.onDisplayPreferenceDialog(fullscreenPref)
+                val langPref = genFrag.findPreference<ListPreference>(activity.getString(R.string.pref_language_key))!!
+                assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(langPref), equalTo(false))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(langPref), equalTo(false))
+                genFrag.onDisplayPreferenceDialog(langPref)
                 activity.supportFragmentManager.executePendingTransactions()
 
                 val dlgFrag =
@@ -618,7 +619,8 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(framePref), equalTo(true))
                 assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(answerPref), equalTo(true))
                 assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(toolbarPref), equalTo(true))
-                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(fsPref), equalTo(false))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(fsPref), equalTo(true))
+                assertThat(AnchoredPreferenceDropdown.isFullscreenModeInline(fsPref), equalTo(true))
 
                 // Verify hideSystemBars 2-segment bitmask toggles: none(0) -> status(1) -> all(3) -> nav(2) -> none(0)
                 hidePref.value = hidePref.entryValues[0].toString()
@@ -630,22 +632,83 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 rv.layout(0, 0, 1080, 8000)
                 for (i in 0 until rv.childCount) AnchoredPreferenceDropdown.bindRow(rv, rv.getChildAt(i))
                 val hideRow = AnchoredPreferenceDropdown.findAnchorView(rv, hidePref)!!
-                val segBox = hideRow.findViewWithTag<LinearLayout>(AnchoredPreferenceDropdown.TAG_INLINE_SEGMENTED)!!
-                assertThat(segBox.childCount, equalTo(2))
-                val statusBtn = segBox.getChildAt(0) as TextView
-                val navBtn = segBox.getChildAt(1) as TextView
+                val segBox =
+                    hideRow.findViewWithTag<AnchoredPreferenceDropdown.SegmentedDirectSelectView>(
+                        AnchoredPreferenceDropdown.TAG_INLINE_SEGMENTED,
+                    )!!
+                assertThat(segBox.multiSelect, equalTo(true))
+                assertThat(segBox.slidingIndicator, nullValue())
+                assertThat(segBox.segmentViews.size, equalTo(2))
+                val statusBtn = segBox.segmentViews[0]
+                val navBtn = segBox.segmentViews[1]
                 assertThat(statusBtn.isSelected, equalTo(false))
                 assertThat(navBtn.isSelected, equalTo(false))
+                assertThat(statusBtn.foreground, nullValue())
+                assertThat(statusBtn.text.toString().contains("✓"), equalTo(false))
 
                 statusBtn.performClick()
                 assertThat(hidePref.value, equalTo(hidePref.entryValues[1].toString()))
-                (segBox.getChildAt(1) as TextView).performClick()
+                navBtn.performClick()
                 assertThat(hidePref.value, equalTo(hidePref.entryValues[3].toString()))
-                (segBox.getChildAt(0) as TextView).performClick()
+                statusBtn.performClick()
                 assertThat(hidePref.value, equalTo(hidePref.entryValues[2].toString()))
-                (segBox.getChildAt(1) as TextView).performClick()
+                navBtn.performClick()
                 assertThat(hidePref.value, equalTo(hidePref.entryValues[0].toString()))
+
+                // R17: Single-select segmented control uses one sliding indicator and no tap highlight
+                val frameRow = AnchoredPreferenceDropdown.findAnchorView(rv, framePref)!!
+                val frameSeg =
+                    frameRow.findViewWithTag<AnchoredPreferenceDropdown.SegmentedDirectSelectView>(
+                        AnchoredPreferenceDropdown.TAG_INLINE_SEGMENTED,
+                    )!!
+                assertThat(frameSeg.multiSelect, equalTo(false))
+                assertThat(frameSeg.slidingIndicator, notNullValue())
+                assertThat(frameSeg.findViewWithTag<View>(AnchoredPreferenceDropdown.TAG_SLIDING_INDICATOR), notNullValue())
+                frameSeg.segmentViews.forEach { seg ->
+                    assertThat(seg.background, nullValue())
+                    assertThat(seg.foreground, nullValue())
+                }
+                frameSeg.segmentViews[1].performClick()
+                assertThat(framePref.value, equalTo(framePref.entryValues[1].toString()))
+                assertThat(frameSeg.segmentViews[1].isSelected, equalTo(true))
+
+                // R17: Classic/Modern switcher reuses SegmentedDirectSelectView with sliding indicator
+                val modeSeg = revFrag.segmentedBarView!!
+                assertThat(modeSeg.multiSelect, equalTo(false))
+                assertThat(modeSeg.slidingIndicator, notNullValue())
+                assertThat(modeSeg.segmentViews.size, equalTo(2))
+
+                // R17: fullscreenMode inline 3-segment single-select keeps values 0/1/2
+                revFrag.selectMode(false)
+                advanceRobolectricLooper()
+                rv.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(8000, View.MeasureSpec.EXACTLY),
+                )
+                rv.layout(0, 0, 1080, 8000)
+                for (i in 0 until rv.childCount) AnchoredPreferenceDropdown.bindRow(rv, rv.getChildAt(i))
+                val fsRow = AnchoredPreferenceDropdown.findAnchorView(rv, fsPref)!!
+                val fsSeg =
+                    fsRow.findViewWithTag<AnchoredPreferenceDropdown.SegmentedDirectSelectView>(
+                        AnchoredPreferenceDropdown.TAG_INLINE_SEGMENTED,
+                    )!!
+                assertThat(fsSeg.multiSelect, equalTo(false))
+                assertThat(fsSeg.slidingIndicator, notNullValue())
+                assertThat(fsSeg.segmentViews.size, equalTo(3))
+                fsSeg.segmentViews[2].performClick()
+                assertThat(fsPref.value, equalTo("2"))
             }
         }
+    }
+
+    @Test
+    fun `r17 - preference titles omit trailing colons`() {
+        val zhConfig = android.content.res.Configuration(targetContext.resources.configuration).apply {
+            setLocale(java.util.Locale.SIMPLIFIED_CHINESE)
+        }
+        val zhCtx = targetContext.createConfigurationContext(zhConfig)
+        val toolbarTitle = zhCtx.getString(CommonString.toolbar_position)
+        assertThat(toolbarTitle.endsWith(":"), equalTo(false))
+        assertThat(toolbarTitle.endsWith("："), equalTo(false))
     }
 }

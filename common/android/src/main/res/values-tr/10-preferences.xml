@@ -131,7 +131,7 @@
     <string name="language" maxLength="41">Dil</string>
     <string name="language_system">Sistem Dili</string>
     <string name="notification_pref" maxLength="41">Bildirimler</string>
-    <string name="notification_pref_title" maxLength="41">Şu durumda bildir:</string>
+    <string name="notification_pref_title" maxLength="41">Şu durumda bildir</string>
     <string name="never_notify">Hiç bildirme</string>
     <string name="notify_when_pending">Bekleyen mesajlar olduğunda</string>
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">En az %d kartın sırası geldiğinde</string>

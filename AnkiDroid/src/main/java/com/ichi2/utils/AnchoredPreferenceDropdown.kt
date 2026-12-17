@@ -2,6 +2,8 @@
 
 package com.ichi2.utils
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -23,12 +25,14 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
@@ -51,8 +55,12 @@ object AnchoredPreferenceDropdown {
     private const val MAX_CJK_LABEL_LEN = 10
     private const val MAX_LATIN_LABEL_LEN = 30
     internal const val TAG_INLINE_SEGMENTED = "anchored_pref_inline_segmented"
+    internal const val TAG_SLIDING_INDICATOR = "segmented_sliding_indicator"
     private const val KEY_HIDE_SYSTEM_BARS = "hideSystemBars"
+    private const val KEY_FULLSCREEN_MODE = "fullscreenMode"
     private const val MAX_INLINE_SEG_OPTIONS = 3
+    private const val SLIDE_ANIM_MS = 280L
+    private const val FADE_ANIM_MS = 200L
     private const val MAX_INLINE_CJK_LEN = 3
     private const val MAX_INLINE_LATIN_LEN = 6
     private val SILENT_SUMMARY_PROVIDER = Preference.SummaryProvider<ListPreference> { null }
@@ -71,12 +79,18 @@ object AnchoredPreferenceDropdown {
             (pref.entries?.size ?: 0) >= 4 &&
             (pref.entryValues?.size ?: 0) >= 4
 
+    /** 3-option inline single-select segmented control (`关 | 系统 | 完全` / `Off | System | Full`) for `fullscreenMode`. */
+    fun isFullscreenModeInline(pref: ListPreference): Boolean =
+        pref.key == KEY_FULLSCREEN_MODE &&
+            (pref.entries?.size ?: 0) == 3 &&
+            (pref.entryValues?.size ?: 0) == 3
+
     /**
      * Returns `true` when [pref] fits an inline right-side Style #3 connected segmented control
-     * without opening a dropdown popup (either `hideSystemBars` multi-select or 2..3 ultra-short labels).
+     * without opening a dropdown popup (either `hideSystemBars` multi-select, `fullscreenMode`, or 2..3 ultra-short labels).
      */
     fun isInlineSegmentedCandidate(pref: ListPreference): Boolean {
-        if (isHideSystemBarsMultiSelect(pref)) return true
+        if (isHideSystemBarsMultiSelect(pref) || isFullscreenModeInline(pref)) return true
         val entries = pref.entries ?: return false
         val values = pref.entryValues ?: return false
         if (entries.size !in 2..MAX_INLINE_SEG_OPTIONS || entries.size != values.size) return false
@@ -558,38 +572,296 @@ object AnchoredPreferenceDropdown {
         internal val initialSelectedIndex: Int get() = selectedIndex
     }
 
+    /**
+     * Reusable Style #3 connected segmented control (`连体分段直选`, `clPriSoft` track + `clCard` pill):
+     * - Single-select: one floating sliding indicator animating both X and width (~280ms ease-in-out)
+     *   with smooth text-color transition (`clPri` <-> `clTx2`) and zero blue tap highlight.
+     * - Multi-select (`hideSystemBars`): independent per-segment pill fade-in/out (~200ms),
+     *   no checkmarks and zero blue tap highlight.
+     */
+    @SuppressLint("ViewConstructor")
+    internal class SegmentedDirectSelectView(
+        context: Context,
+        val multiSelect: Boolean,
+    ) : FrameLayout(context) {
+        private val d = context.resources.displayMetrics.density
+        private val interpolator = FastOutSlowInInterpolator()
+        private val colorEval = ArgbEvaluator()
+        private val labelsRow =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                clipToPadding = false
+                clipChildren = false
+                outlineProvider = null
+                translationZ = dp(S.SP_2).toFloat() + 1f
+            }
+        internal val slidingIndicator: View? =
+            if (!multiSelect) {
+                View(context).apply {
+                    tag = TAG_SLIDING_INDICATOR
+                    elevation = dp(S.SP_2).toFloat()
+                    background =
+                        GradientDrawable().apply {
+                            cornerRadius = S.SP_8 * d
+                            setColor(S.clCard(context))
+                        }
+                    visibility = View.INVISIBLE
+                }
+            } else {
+                null
+            }
+        internal val segmentViews = mutableListOf<TextView>()
+        private val multiPills = mutableListOf<GradientDrawable>()
+        private val multiAnimators = mutableListOf<ValueAnimator?>()
+        private var activeFlags = listOf<Boolean>()
+        private var currentSingleIndex = -1
+        private var slideAnimator: ValueAnimator? = null
+        private var onSegmentClick: ((Int) -> Unit)? = null
+
+        init {
+            clipToPadding = false
+            clipChildren = false
+            setPadding(dp(S.SP_4), dp(S.SP_4), dp(S.SP_4), dp(S.SP_4))
+            background =
+                GradientDrawable().apply {
+                    cornerRadius = S.SP_12 * d
+                    setColor(S.clPriSoft(context))
+                }
+            slidingIndicator?.let { addView(it, LayoutParams(0, 0, Gravity.START or Gravity.TOP)) }
+            addView(labelsRow, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            labelsRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                if (!multiSelect && slideAnimator?.isRunning != true) {
+                    snapIndicatorTo(currentSingleIndex)
+                }
+            }
+        }
+
+        private fun dp(v: Int): Int = (v * d).roundToInt()
+
+        fun configure(
+            labels: List<CharSequence>,
+            flags: List<Boolean>,
+            enabled: Boolean = true,
+            horizontalPadDp: Int = S.SP_12,
+            verticalPadDp: Int = S.SP_6,
+            textSizeSp: Float = S.FS_CAP,
+            minSegHeightDp: Int = 0,
+            onClick: (Int) -> Unit,
+        ) {
+            onSegmentClick = onClick
+            val sameStructure =
+                segmentViews.size == labels.size &&
+                    segmentViews.indices.all { segmentViews[it].text?.toString() == labels[it].toString() }
+            if (!sameStructure) {
+                cancelAnimations()
+                labelsRow.removeAllViews()
+                segmentViews.clear()
+                multiPills.clear()
+                multiAnimators.clear()
+                labels.forEachIndexed { i, label ->
+                    val pill =
+                        if (multiSelect) {
+                            GradientDrawable().apply {
+                                cornerRadius = S.SP_8 * d
+                                setColor(S.clCard(context))
+                                alpha = 0
+                            }
+                        } else {
+                            null
+                        }
+                    val seg =
+                        TextView(context).apply {
+                            text = label
+                            textSize = textSizeSp
+                            maxLines = 1
+                            gravity = Gravity.CENTER
+                            setPadding(dp(horizontalPadDp), dp(verticalPadDp), dp(horizontalPadDp), dp(verticalPadDp))
+                            background = pill
+                            foreground = null
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener {
+                                if (isEnabled) onSegmentClick?.invoke(i)
+                            }
+                        }
+                    val segH = if (minSegHeightDp > 0) dp(minSegHeightDp) else WRAP_CONTENT
+                    labelsRow.addView(
+                        seg,
+                        LinearLayout.LayoutParams(WRAP_CONTENT, segH).apply {
+                            if (i > 0) marginStart = dp(S.SP_4)
+                        },
+                    )
+                    segmentViews.add(seg)
+                    if (pill != null) {
+                        multiPills.add(pill)
+                        multiAnimators.add(null)
+                    }
+                }
+                activeFlags = emptyList()
+                currentSingleIndex = -1
+            }
+            segmentViews.forEach { seg ->
+                seg.isEnabled = enabled
+                seg.alpha = if (enabled) 1f else 0.5f
+            }
+            updateSelection(flags, animate = sameStructure && isLaidOut)
+        }
+
+        fun updateSelection(
+            flags: List<Boolean>,
+            animate: Boolean,
+        ) {
+            val prevFlags = activeFlags
+            activeFlags = flags.toList()
+            val pri = S.clPri(context)
+            val tx2 = S.clTx2(context)
+            if (!multiSelect) {
+                val nextIdx = flags.indexOfFirst { it }
+                val prevIdx = currentSingleIndex
+                currentSingleIndex = nextIdx
+                segmentViews.forEachIndexed { i, seg ->
+                    val on = i == nextIdx
+                    seg.isSelected = on
+                    seg.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                    if (!animate || (i != prevIdx && i != nextIdx)) {
+                        seg.setTextColor(if (on) pri else tx2)
+                    }
+                }
+                val ind = slidingIndicator ?: return
+                if (nextIdx !in segmentViews.indices) {
+                    ind.visibility = View.INVISIBLE
+                    return
+                }
+                val target = segmentViews[nextIdx]
+                val canAnimate = animate && isLaidOut && target.width > 0 && ind.visibility == View.VISIBLE && ind.width > 0 && prevIdx != nextIdx
+                if (canAnimate) {
+                    slideAnimator?.cancel()
+                    val startX = ind.translationX
+                    val endX = target.left.toFloat()
+                    val startW = ind.layoutParams.width.takeIf { it > 0 } ?: ind.width
+                    val endW = target.width
+                    val endH = target.height
+                    if (ind.layoutParams.height != endH) ind.layoutParams.height = endH
+                    val leavingSeg = segmentViews.getOrNull(prevIdx)
+                    slideAnimator =
+                        ValueAnimator.ofFloat(0f, 1f).apply {
+                            duration = SLIDE_ANIM_MS
+                            interpolator = this@SegmentedDirectSelectView.interpolator
+                            addUpdateListener { anim ->
+                                val f = anim.animatedValue as Float
+                                ind.translationX = startX + (endX - startX) * f
+                                val w = (startW + (endW - startW) * f).roundToInt()
+                                if (ind.layoutParams.width != w) {
+                                    ind.layoutParams.width = w
+                                    ind.requestLayout()
+                                }
+                                target.setTextColor(colorEval.evaluate(f, tx2, pri) as Int)
+                                leavingSeg?.setTextColor(colorEval.evaluate(f, pri, tx2) as Int)
+                            }
+                            start()
+                        }
+                } else {
+                    target.setTextColor(pri)
+                    snapIndicatorTo(nextIdx)
+                }
+            } else {
+                val maxElev = dp(S.SP_2).toFloat()
+                segmentViews.forEachIndexed { i, seg ->
+                    val on = flags.getOrElse(i) { false }
+                    val wasOn = prevFlags.getOrElse(i) { !on }
+                    seg.isSelected = on
+                    seg.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                    val pill = multiPills.getOrNull(i) ?: return@forEachIndexed
+                    if (animate && isLaidOut && on != wasOn) {
+                        multiAnimators[i]?.cancel()
+                        val from = pill.alpha / 255f
+                        val to = if (on) 1f else 0f
+                        multiAnimators[i] =
+                            ValueAnimator.ofFloat(from, to).apply {
+                                duration = FADE_ANIM_MS
+                                interpolator = this@SegmentedDirectSelectView.interpolator
+                                addUpdateListener { anim ->
+                                    val f = anim.animatedValue as Float
+                                    pill.alpha = (f * 255f).roundToInt().coerceIn(0, 255)
+                                    seg.elevation = maxElev * f
+                                    seg.setTextColor(colorEval.evaluate(f, tx2, pri) as Int)
+                                }
+                                start()
+                            }
+                    } else {
+                        multiAnimators[i]?.cancel()
+                        pill.alpha = if (on) 255 else 0
+                        seg.elevation = if (on) maxElev else 0f
+                        seg.setTextColor(if (on) pri else tx2)
+                    }
+                }
+            }
+        }
+
+        private fun snapIndicatorTo(index: Int) {
+            val ind = slidingIndicator ?: return
+            val target = segmentViews.getOrNull(index)
+            if (target == null || target.width <= 0 || target.height <= 0) {
+                ind.visibility = if (target != null) View.INVISIBLE else View.GONE
+                return
+            }
+            ind.visibility = View.VISIBLE
+            ind.translationX = target.left.toFloat()
+            ind.translationY = target.top.toFloat()
+            val lp = ind.layoutParams
+            if (lp.width != target.width || lp.height != target.height) {
+                lp.width = target.width
+                lp.height = target.height
+                ind.layoutParams = lp
+            }
+        }
+
+        private fun cancelAnimations() {
+            slideAnimator?.cancel()
+            slideAnimator = null
+            multiAnimators.forEach { it?.cancel() }
+        }
+
+        override fun onDetachedFromWindow() {
+            cancelAnimations()
+            super.onDetachedFromWindow()
+        }
+    }
+
+    private fun resolveInlineLabels(
+        pref: ListPreference,
+        entries: Array<CharSequence>,
+        multi: Boolean,
+    ): List<CharSequence> =
+        when {
+            multi -> listOf(entries[1], entries[2])
+            isFullscreenModeInline(pref) -> {
+                val isCjk = entries.any { e -> e.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } }
+                if (isCjk) listOf("关", "系统", "完全") else listOf("Off", "System", "Full")
+            }
+            else -> entries.toList()
+        }
+
     private fun bindInlineSegmented(
         widgetFrame: ViewGroup,
         pref: ListPreference,
     ) {
         val ctx = widgetFrame.context
-        val d = ctx.resources.displayMetrics.density
-
-        fun dp(v: Int) = (v * d).roundToInt()
-        val container =
-            widgetFrame.findViewWithTag<LinearLayout>(TAG_INLINE_SEGMENTED) ?: run {
-                val created =
-                    LinearLayout(ctx).apply {
-                        tag = TAG_INLINE_SEGMENTED
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.CENTER_VERTICAL
-                        clipToPadding = false
-                        clipChildren = false
-                        setPadding(dp(S.SP_4), dp(S.SP_4), dp(S.SP_4), dp(S.SP_4))
-                        background =
-                            GradientDrawable().apply {
-                                cornerRadius = S.SP_12 * d
-                                setColor(S.clPriSoft(ctx))
-                            }
-                    }
-                widgetFrame.addView(created)
-                created
-            }
-        container.removeAllViews()
         val entries = pref.entries ?: return
         val values = pref.entryValues ?: return
         val multi = isHideSystemBarsMultiSelect(pref)
-        val labels = if (multi) listOf(entries[1], entries[2]) else entries.toList()
+        val existing = widgetFrame.findViewWithTag<View>(TAG_INLINE_SEGMENTED)
+        val segView =
+            if (existing is SegmentedDirectSelectView && existing.multiSelect == multi) {
+                existing
+            } else {
+                existing?.let { widgetFrame.removeView(it) }
+                SegmentedDirectSelectView(ctx, multiSelect = multi).apply {
+                    tag = TAG_INLINE_SEGMENTED
+                }.also { widgetFrame.addView(it) }
+            }
+        val labels = resolveInlineLabels(pref, entries, multi)
         val cur = pref.value
         val activeFlags =
             if (multi) {
@@ -598,52 +870,31 @@ object AnchoredPreferenceDropdown {
             } else {
                 values.map { it.toString() == cur }
             }
-        labels.forEachIndexed { i, label ->
-            val on = activeFlags.getOrElse(i) { false }
-            val seg =
-                TextView(ctx).apply {
-                    text = label
-                    textSize = S.FS_CAP
-                    maxLines = 1
-                    gravity = Gravity.CENTER
-                    setPadding(dp(S.SP_12), dp(S.SP_6), dp(S.SP_12), dp(S.SP_6))
-                    isSelected = on
-                    typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                    setTextColor(if (on) S.clPri(ctx) else S.clTx2(ctx))
-                    elevation = if (on) dp(S.SP_2).toFloat() else 0f
-                    background =
-                        if (on) {
-                            GradientDrawable().apply {
-                                cornerRadius = S.SP_8 * d
-                                setColor(S.clCard(ctx))
-                            }
-                        } else {
-                            null
-                        }
-                    isEnabled = pref.isEnabled
-                    alpha = if (pref.isEnabled) 1f else 0.5f
-                    setOnClickListener {
-                        if (!pref.isEnabled) return@setOnClickListener
-                        val next =
-                            if (multi) {
-                                val curIdx = pref.findIndexOfValue(pref.value).coerceAtLeast(0)
-                                val nextIdx = curIdx xor (1 shl i)
-                                values[nextIdx].toString()
-                            } else {
-                                values[i].toString()
-                            }
-                        if (next != pref.value && pref.callChangeListener(next)) {
-                            pref.value = next
-                            bindInlineSegmented(widgetFrame, pref)
-                        }
-                    }
+        segView.configure(
+            labels = labels,
+            flags = activeFlags,
+            enabled = pref.isEnabled,
+        ) { i ->
+            if (!pref.isEnabled) return@configure
+            val next =
+                if (multi) {
+                    val curIdx = pref.findIndexOfValue(pref.value).coerceAtLeast(0)
+                    val nextIdx = curIdx xor (1 shl i)
+                    values[nextIdx].toString()
+                } else {
+                    values[i].toString()
                 }
-            container.addView(
-                seg,
-                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-                    if (i > 0) marginStart = dp(S.SP_4)
-                },
-            )
+            if (next != pref.value && pref.callChangeListener(next)) {
+                pref.value = next
+                val updatedFlags =
+                    if (multi) {
+                        val idx = pref.findIndexOfValue(next).coerceAtLeast(0)
+                        listOf((idx and 1) != 0, (idx and 2) != 0)
+                    } else {
+                        values.map { it.toString() == next }
+                    }
+                segView.updateSelection(updatedFlags, animate = true)
+            }
         }
     }
 
