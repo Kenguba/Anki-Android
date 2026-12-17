@@ -4,6 +4,7 @@
 package com.ichi2.anki.dialogs
 
 import android.os.Bundle
+import com.ichi2.utils.createUnified
 import androidx.annotation.CheckResult
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.activityViewModels
@@ -55,7 +56,7 @@ class ImportDialog : AsyncDialogFragment() {
                         importViewModel.triggerImportAdd(packagePath)
                         activity?.dismissAllDialogFragments()
                     }.negativeButton(CommonString.dialog_cancel)
-                    .create()
+                    .createUnified()
             }
             DIALOG_IMPORT_REPLACE_CONFIRM -> {
                 dialog
@@ -65,7 +66,7 @@ class ImportDialog : AsyncDialogFragment() {
                         importViewModel.triggerImportReplace(packagePath)
                         activity?.dismissAllDialogFragments()
                     }.negativeButton(CommonString.dialog_cancel)
-                    .create()
+                    .createUnified()
             }
         }
     }

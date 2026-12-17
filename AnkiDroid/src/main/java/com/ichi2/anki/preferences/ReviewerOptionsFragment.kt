@@ -23,6 +23,7 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
+import android.widget.Space
 import android.widget.TextView
 import androidx.appcompat.widget.ThemeUtils
 import androidx.appcompat.widget.Toolbar
@@ -91,6 +92,9 @@ class ReviewerOptionsFragment :
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
     private var savedCutoutMode: Int? = null
+    private var lastModernPreviewSignature: String? = null
+    private var classicRootView: View? = null
+    private var classicShowingAnswer: Boolean = false
 
     private fun modeKey(base: String, isNew: Boolean): String = if (isNew) "modern_$base" else "classic_$base"
 
@@ -173,9 +177,18 @@ class ReviewerOptionsFragment :
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val defaultPrefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        previewRatio = defaultPrefs.getFloat(PREF_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO).coerceIn(MIN_RATIO, MAX_RATIO)
         savedInstanceState?.let {
-            previewRatio = it.getFloat(STATE_PREVIEW_RATIO, DEFAULT_PREVIEW_RATIO).coerceIn(MIN_RATIO, MAX_RATIO)
+            previewRatio = it.getFloat(STATE_PREVIEW_RATIO, previewRatio).coerceIn(MIN_RATIO, MAX_RATIO)
             previewHostId = it.getInt(STATE_PREVIEW_HOST_ID, View.NO_ID)
+        }
+        StudyScreenPreviewCache.bindHostActivity(requireActivity())
+        StudyScreenPreviewCache.cachedSampleData?.let { cached ->
+            previewDeckTitle = cached.deckTitle.ifBlank { "AnkiDroid" }
+            previewCardHtml = cached.questionHtml
+            previewCardAnswerHtml = cached.answerHtml
+            previewCounts = cached.counts
         }
         if (previewHostId == View.NO_ID) previewHostId = View.generateViewId()
 
@@ -251,7 +264,10 @@ class ReviewerOptionsFragment :
         segContainer.addView(modernButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
 
         val dividerBar = FrameLayout(ctx).apply {
-            addView(View(ctx).apply { background = pillBg }, FrameLayout.LayoutParams(36.dp(), S.SP_4.dp(), Gravity.CENTER))
+            addView(
+                View(ctx).apply { background = pillBg },
+                FrameLayout.LayoutParams(DIVIDER_PILL_WIDTH_DP.dp(), DIVIDER_PILL_HEIGHT_DP.dp(), Gravity.CENTER),
+            )
         }
 
         val playIcon = ContextCompat.getDrawable(ctx, R.drawable.round_play_arrow_24)?.mutate()?.apply {
@@ -279,11 +295,12 @@ class ReviewerOptionsFragment :
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(S.clBg(ctx))
-            setPadding(S.PD_16.dp(), S.SP_8.dp(), S.PD_16.dp(), SEG_HEADER_BOTTOM_DP.dp())
+            setPadding(S.PD_16.dp(), S.SP_4.dp(), S.PD_16.dp(), SEG_HEADER_BOTTOM_DP.dp())
             addView(segContainer, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-            addView(dividerBar, LinearLayout.LayoutParams(0, 40.dp(), 1f))
+            addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
             addView(studyBtn, LinearLayout.LayoutParams(WRAP_CONTENT, 36.dp()))
         }
+        bottomWrapper.addView(dividerBar, LinearLayout.LayoutParams(MATCH_PARENT, DIVIDER_BAND_HEIGHT_DP.dp()))
         bottomWrapper.addView(controlRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         bottomWrapper.addView(View(ctx).apply { setBackgroundColor(S.clLn(ctx)) }, LinearLayout.LayoutParams(MATCH_PARENT, S.bd05Px(ctx)))
         bottomWrapper.addView(existingListRoot, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
@@ -316,7 +333,11 @@ class ReviewerOptionsFragment :
                             previewBox.updateLayoutParams { height = nextH }
                             true
                         }
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { pillBg.setColor(idlePill); true }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                            pillBg.setColor(idlePill)
+                            defaultPrefs.edit { putFloat(PREF_PREVIEW_RATIO, previewRatio) }
+                            true
+                        }
                         else -> false
                     }
                 }
@@ -324,10 +345,10 @@ class ReviewerOptionsFragment :
         )
 
         val touchExpandPx = DIVIDER_TOUCH_EXPAND_DP.dp()
-        controlRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        bottomWrapper.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val r = Rect().also { dividerBar.getHitRect(it) }
             r.top -= touchExpandPx; r.bottom += touchExpandPx
-            controlRow.touchDelegate = TouchDelegate(r, dividerBar)
+            bottomWrapper.touchDelegate = TouchDelegate(r, dividerBar)
         }
 
         previewContainer = previewBox; modernHost = modernBox; classicPreviewHost = classicBox
@@ -370,6 +391,9 @@ class ReviewerOptionsFragment :
 
     override fun onDestroyView() {
         restoreHostWindowBars()
+        StudyScreenPreviewCache.releaseToCache()
+        classicRootView = null
+        lastModernPreviewSignature = null
         previewContainer = null; modernHost = null; classicPreviewHost = null
         dividerBarView = null; segmentedBarView = null; segmentedHeaderView = null
         classicTab = null; modernTab = null; studyNowButton = null
@@ -474,17 +498,38 @@ class ReviewerOptionsFragment :
                         ?: findCards("deck:current").firstOrNull()?.let { getCard(it) }
                         ?: findCards("").firstOrNull()?.let { getCard(it) }
                     val c = sched.counts()
-                    SamplePreviewData(decks.current().name, card?.question(this), card?.answer(this), Triple(c.new, c.lrn, c.rev))
+                    StudyScreenPreviewCache.SamplePreviewData(
+                        decks.current().name,
+                        card?.question(this),
+                        card?.answer(this),
+                        Triple(c.new, c.lrn, c.rev),
+                    )
                 }
             }.getOrNull()
             if (loaded != null && isAdded) {
+                val changed = loaded != StudyScreenPreviewCache.cachedSampleData
+                StudyScreenPreviewCache.cachedSampleData = loaded
                 previewDeckTitle = loaded.deckTitle.ifBlank { "AnkiDroid" }
                 previewCardHtml = loaded.questionHtml
                 previewCardAnswerHtml = loaded.answerHtml
                 previewCounts = loaded.counts
-                if (!Prefs.isNewStudyScreenEnabled) refreshPreview()
+                if (changed && !Prefs.isNewStudyScreenEnabled) refreshPreview()
             }
         }
+    }
+
+    private fun modernPreviewSignature(): String {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        return listOf(
+            Prefs.hideSystemBars.name,
+            Prefs.ignoreDisplayCutout.toString(),
+            prefs.getString(getString(R.string.reviewer_frame_style_key), ""),
+            prefs.getString(getString(R.string.reviewer_toolbar_position_key), ""),
+            showProgressState.toString(),
+            showEstimatesState.toString(),
+            prefs.getBoolean(getString(R.string.show_answer_feedback_key), true).toString(),
+            Themes.isNightTheme.toString(),
+        ).joinToString("|")
     }
 
     private fun refreshPreview() {
@@ -492,14 +537,25 @@ class ReviewerOptionsFragment :
         val classicBox = classicPreviewHost ?: return
         if (!isAdded || childFragmentManager.isStateSaved) return
         if (Prefs.isNewStudyScreenEnabled) {
-            classicBox.removeAllViews(); classicBox.isVisible = false; modernBox.isVisible = true
-            childFragmentManager.commitNow(allowStateLoss = true) {
-                replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
+            if (classicRootView != null) {
+                StudyScreenPreviewCache.releaseToCache()
+                classicBox.removeAllViews()
+                classicRootView = null
+            }
+            classicBox.isVisible = false; modernBox.isVisible = true
+            val sig = modernPreviewSignature()
+            val existing = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER)
+            if (existing == null || lastModernPreviewSignature != sig) {
+                lastModernPreviewSignature = sig
+                childFragmentManager.commitNow(allowStateLoss = true) {
+                    replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
+                }
             }
         } else {
             childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER)?.let {
                 childFragmentManager.commitNow(allowStateLoss = true) { remove(it) }
             }
+            lastModernPreviewSignature = null
             modernBox.isVisible = false; classicBox.isVisible = true
             inflateRealClassicLayout(classicBox)
         }
@@ -509,7 +565,6 @@ class ReviewerOptionsFragment :
     @SuppressLint("SetJavaScriptEnabled")
     private fun inflateRealClassicLayout(host: FrameLayout) {
         val ctx = context ?: return
-        host.removeAllViews()
         val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
         val fs = prefs.getString(getString(R.string.fullscreen_mode_preference), "0") ?: "0"
         val showTopbar = prefs.getBoolean(getString(R.string.show_topbar_preference), true)
@@ -517,11 +572,17 @@ class ReviewerOptionsFragment :
         val showEta = prefs.getBoolean(getString(R.string.show_eta_preference), false)
         val btnPos = prefs.getString(getString(R.string.answer_buttons_position_preference), "bottom") ?: "bottom"
         val centerVert = prefs.getBoolean(getString(R.string.center_vertically_preference), false)
+        val bgColor = ThemeUtils.getThemeAttrColor(ctx, android.R.attr.colorBackground)
 
-        val inflated = LayoutInflater.from(ctx).inflate(R.layout.activity_reviewer, host, false).apply {
-            setBackgroundColor(ThemeUtils.getThemeAttrColor(ctx, android.R.attr.colorBackground))
-        }
-        host.addView(inflated, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        val inflated =
+            classicRootView?.takeIf { it.parent === host } ?: run {
+                host.removeAllViews()
+                classicShowingAnswer = false
+                LayoutInflater.from(ctx).inflate(R.layout.activity_reviewer, host, false).apply {
+                    setBackgroundColor(bgColor)
+                    host.addView(this, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                }.also { classicRootView = it }
+            }
 
         inflated.findViewById<View>(R.id.toolbar_container)?.apply {
             isVisible = fs != "2"
@@ -554,8 +615,8 @@ class ReviewerOptionsFragment :
         val flipLayout = inflated.findViewById<View>(R.id.flashcard_layout_flip)
         val easeButtons = inflated.findViewById<View>(R.id.ease_buttons)
         inflated.findViewById<View>(R.id.bottom_area_layout)?.isVisible = showButtons
-        flipLayout?.isVisible = true
-        easeButtons?.isVisible = false
+        flipLayout?.isVisible = !classicShowingAnswer
+        easeButtons?.isVisible = classicShowingAnswer
         listOf(R.id.nextTime1 to "<1m", R.id.nextTime2 to "6m", R.id.nextTime3 to "10m", R.id.nextTime4 to "4d").forEach { (id, txt) ->
             inflated.findViewById<TextView>(id)?.apply { isVisible = showEstimatesState; text = txt }
         }
@@ -565,21 +626,22 @@ class ReviewerOptionsFragment :
                 if (showButtons) addRule(RelativeLayout.ABOVE, R.id.bottom_area_layout)
             }
         }
+        val flashcardGroup = inflated.findViewById<ViewGroup>(R.id.flashcard)
         val webView =
-            WebView(ctx).apply {
-                isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false
-                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-                setBackgroundColor(ThemeUtils.getThemeAttrColor(ctx, android.R.attr.colorBackground))
-            }
+            (flashcardGroup?.getChildAt(0) as? WebView)
+                ?: StudyScreenPreviewCache.acquireWebView(ctx, bgColor).also { wv ->
+                    flashcardGroup?.removeAllViews()
+                    flashcardGroup?.addView(wv, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                }
         fun renderSide(showAnswer: Boolean) {
+            classicShowingAnswer = showAnswer
             val body = (if (showAnswer) previewCardAnswerHtml ?: previewCardHtml else previewCardHtml)
                 ?: "<div style='padding:24px;text-align:center'>AnkiDroid</div>"
             val wrapped = if (centerVert) "<div style='display:flex;align-items:center;justify-content:center;min-height:100%'>$body</div>" else body
             val html = stdHtml(ctx, nightMode = Themes.isNightTheme).replace("<div id=\"qa\" dir=\"auto\"></div>", "<div id=\"qa\" dir=\"auto\">$wrapped</div>")
-            webView.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "utf-8", null)
+            StudyScreenPreviewCache.loadHtmlIfChanged(webView, html)
         }
-        inflated.findViewById<ViewGroup>(R.id.flashcard)?.addView(webView, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        renderSide(showAnswer = false)
+        renderSide(showAnswer = classicShowingAnswer)
 
         // Interactive preview toggle: Show Answer -> Answer buttons -> tap any button returns to Question without recording progress
         flipLayout?.setOnClickListener {
@@ -613,25 +675,22 @@ class ReviewerOptionsFragment :
         }
     }
 
-    private data class SamplePreviewData(
-        val deckTitle: String,
-        val questionHtml: String?,
-        val answerHtml: String?,
-        val counts: Triple<Int, Int, Int>,
-    )
-
     companion object {
         private const val STATE_PREVIEW_RATIO = "previewRatio"
         private const val STATE_PREVIEW_HOST_ID = "previewHostId"
+        internal const val PREF_PREVIEW_RATIO = "study_screen_preview_ratio"
         private const val TAG_PREVIEW_REVIEWER = "preview_reviewer_fragment"
         internal const val MODE_SHOW_PROGRESS = "study_show_progress"
         internal const val MODE_SHOW_AUDIO = "study_show_audio_play_buttons"
         internal const val MODE_SHOW_ESTIMATES = "study_show_estimates"
         internal const val SEG_HEADER_BOTTOM_DP = S.SP_8
         internal const val FIRST_CAT_TOP_DP = S.SP_8
-        internal const val CATEGORY_GAP_DP = S.SP_12
+        internal const val CATEGORY_GAP_DP = S.SP_TITLE_16
         internal const val CATEGORY_BOTTOM_DP = S.SP_8
-        private const val DIVIDER_TOUCH_EXPAND_DP = 6
+        internal const val DIVIDER_BAND_HEIGHT_DP = S.PD_16
+        internal const val DIVIDER_PILL_WIDTH_DP = 40
+        internal const val DIVIDER_PILL_HEIGHT_DP = S.SP_4
+        private const val DIVIDER_TOUCH_EXPAND_DP = 16
         private const val DEFAULT_PREVIEW_RATIO = 0.42f
         private const val MIN_RATIO = 0.30f
         private const val MAX_RATIO = 0.68f

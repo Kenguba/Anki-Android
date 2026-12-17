@@ -98,7 +98,16 @@ abstract class SettingsFragment :
         }
         setDivider(null)
         setDividerHeight(0)
-        listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext(), showFragmentChevron = showFragmentChevron))
+        listView.addItemDecoration(
+            SettingsGroupedCardDecoration(
+                requireContext(),
+                firstCategoryTopDp = categoryGapDp,
+                categoryGapDp = categoryGapDp,
+                categoryBottomDp = categoryBottomDp,
+                showFragmentChevron = showFragmentChevron,
+            ),
+        )
+        preferenceScreen?.let { AnchoredPreferenceDropdown.suppressDuplicateSummaries(it) }
         AnchoredPreferenceDropdown.install(listView)
 
         ViewGroupCompat.installCompatInsetsDispatch(binding.root)
@@ -124,6 +133,12 @@ abstract class SettingsFragment :
 
     protected open val showFragmentChevron: Boolean
         get() = false
+
+    protected open val categoryGapDp: Int?
+        get() = null
+
+    protected open val categoryBottomDp: Int?
+        get() = null
 
     protected abstract val analyticsScreenNameConstant: String
 

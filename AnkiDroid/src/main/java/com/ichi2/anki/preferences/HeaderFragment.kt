@@ -17,6 +17,7 @@ import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
 import com.ichi2.anki.account.AccountActivity
 import com.ichi2.anki.common.android.AdaptionUtil
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.compat.CompatHelper
 import com.ichi2.anki.preferences.io.SettingsPortUi
 import com.ichi2.anki.preferences.profiles.SwitchProfilesFragment
@@ -32,6 +33,10 @@ class HeaderFragment : SettingsFragment() {
         get() = "prefs.initialPage"
     override val preferenceResource: Int
         get() = R.xml.preference_headers
+    override val categoryGapDp: Int
+        get() = ShareStyleTokens.SP_TITLE_20
+    override val categoryBottomDp: Int
+        get() = ShareStyleTokens.SP_8
 
     private var highlightedPreferenceKey: String = ""
     private val settingsPortUi = SettingsPortUi(this)

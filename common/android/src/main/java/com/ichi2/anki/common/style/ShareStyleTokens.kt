@@ -27,6 +27,8 @@ object ShareStyleTokens {
     const val SP_6 = 6
     const val SP_8 = 8
     const val SP_12 = 12
+    const val SP_TITLE_16 = 16
+    const val SP_TITLE_20 = 20
     const val SP_BAR = SP_8
 
     const val RD_6 = 6

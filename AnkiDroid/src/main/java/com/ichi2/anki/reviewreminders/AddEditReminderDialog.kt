@@ -4,6 +4,7 @@
 package com.ichi2.anki.reviewreminders
 
 import android.app.Dialog
+import com.ichi2.utils.createUnified
 import android.os.Bundle
 import android.os.Parcelable
 import android.text.format.DateFormat
@@ -110,7 +111,7 @@ class AddEditReminderDialog : DialogFragment() {
                     negativeButton(CommonString.dialog_positive_delete)
                 }
             }
-        val dialog = dialogBuilder.create()
+        val dialog = dialogBuilder.createUnified()
 
         // We cannot create onClickListeners by directly using the lambda argument of positiveButton / negativeButton
         // because setting the onClickListener that way makes the dialog auto-dismiss upon the lambda completing.

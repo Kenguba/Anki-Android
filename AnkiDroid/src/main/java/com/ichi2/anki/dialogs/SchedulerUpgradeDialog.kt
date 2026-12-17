@@ -4,6 +4,7 @@
 package com.ichi2.anki.dialogs
 
 import android.os.Bundle
+import com.ichi2.utils.createUnified
 import android.view.KeyEvent
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
@@ -35,7 +36,7 @@ class SchedulerUpgradeDialog : DialogFragment() {
                 if (AdaptionUtil.hasWebBrowser(requireActivity())) {
                     setNeutralButton(TR.schedulingUpdateMoreInfoButton(), null)
                 }
-            }.create()
+            }.createUnified()
     }
 
     override fun onStart() {

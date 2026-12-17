@@ -23,11 +23,15 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.core.graphics.ColorUtils
+import androidx.preference.Preference
+import androidx.preference.PreferenceGroup
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -47,6 +51,8 @@ object AnchoredPreferenceDropdown {
     private const val MAX_SHORT_OPTIONS = 4
     private const val MAX_CJK_LABEL_LEN = 10
     private const val MAX_LATIN_LABEL_LEN = 30
+    internal const val POPUP_DIM_AMOUNT = 0.16f
+    private val SILENT_SUMMARY_PROVIDER = Preference.SummaryProvider<ListPreference> { null }
 
     /** Returns `true` when [pref] has 2..4 concise options suited for the anchored dropdown menu. */
     fun isShortDropdownCandidate(pref: ListPreference): Boolean {
@@ -54,6 +60,41 @@ object AnchoredPreferenceDropdown {
         val values = pref.entryValues ?: return false
         if (entries.size !in 2..MAX_SHORT_OPTIONS || entries.size != values.size) return false
         return entries.all(::isConciseLabel)
+    }
+
+    /**
+     * Returns `true` when [pref]'s left subtitle merely duplicates the right-side current value
+     * (e.g. `SimpleSummaryProvider`, `%s`, or text matching an option label) rather than providing
+     * an explicit short purpose explanation.
+     */
+    /**
+     * Walks [group] before first layout and replaces duplicate `SimpleSummaryProvider`s on
+     * short-dropdown [ListPreference]s with [SILENT_SUMMARY_PROVIDER] so async value updates
+     * (e.g. `withCol { value = ... }`) never re-show duplicate left subtitles.
+     */
+    fun suppressDuplicateSummaries(group: PreferenceGroup) {
+        for (i in 0 until group.preferenceCount) {
+            when (val pref = group.getPreference(i)) {
+                is PreferenceGroup -> suppressDuplicateSummaries(pref)
+                is ListPreference -> {
+                    if (isShortDropdownCandidate(pref) && shouldHideLeftSummary(pref)) {
+                        pref.summaryProvider = SILENT_SUMMARY_PROVIDER
+                    }
+                }
+            }
+        }
+    }
+
+    fun shouldHideLeftSummary(pref: ListPreference): Boolean {
+        val sp = pref.summaryProvider
+        if (sp === SILENT_SUMMARY_PROVIDER || sp is ListPreference.SimpleSummaryProvider) return true
+        val raw = pref.summary?.toString()?.trim().orEmpty()
+        if (raw.isEmpty() || raw.contains("%s")) return true
+        val currentEntry = pref.entry?.toString()?.trim()
+        if (!currentEntry.isNullOrEmpty() && raw.equals(currentEntry, ignoreCase = true)) return true
+        val entries = pref.entries
+        if (entries != null && entries.any { raw.equals(it.toString().trim(), ignoreCase = true) }) return true
+        return false
     }
 
     private fun isConciseLabel(label: CharSequence): Boolean {
@@ -88,6 +129,14 @@ object AnchoredPreferenceDropdown {
                 override fun onItemRangeChanged(
                     positionStart: Int,
                     itemCount: Int,
+                ) {
+                    listView.post { rebindVisible() }
+                }
+
+                override fun onItemRangeChanged(
+                    positionStart: Int,
+                    itemCount: Int,
+                    payload: Any?,
                 ) {
                     listView.post { rebindVisible() }
                 }
@@ -134,7 +183,16 @@ object AnchoredPreferenceDropdown {
         val summary = itemView.findViewById<TextView>(android.R.id.summary)
 
         if (pref is ListPreference && isShortDropdownCandidate(pref)) {
-            summary?.visibility = View.GONE
+            if (shouldHideLeftSummary(pref)) {
+                summary?.visibility = View.GONE
+                if (pref.summaryProvider !== SILENT_SUMMARY_PROVIDER) {
+                    listView.post {
+                        if (pref.summaryProvider !== SILENT_SUMMARY_PROVIDER && shouldHideLeftSummary(pref)) {
+                            pref.summaryProvider = SILENT_SUMMARY_PROVIDER
+                        }
+                    }
+                }
+            }
             if (widgetFrame != null) {
                 widgetFrame.visibility = View.VISIBLE
                 val inline =
@@ -235,7 +293,7 @@ object AnchoredPreferenceDropdown {
             )
             addView(
                 ImageView(ctx).apply {
-                    setImageDrawable(DoubleChevronDrawable(S.clTx2(ctx)))
+                    setImageDrawable(DoubleChevronDrawable(ColorUtils.setAlphaComponent(S.clTx2(ctx), 0xA6), d))
                     contentDescription = null
                 },
                 LinearLayout.LayoutParams(dp(S.IC_16), dp(S.IC_16)).apply {
@@ -268,7 +326,7 @@ object AnchoredPreferenceDropdown {
                 setPadding(dp(S.SP_8), dp(S.SP_8), dp(S.SP_8), dp(S.SP_8))
                 background =
                     GradientDrawable().apply {
-                        cornerRadius = S.RD_DLG * d
+                        cornerRadius = S.RD_24 * d
                         setColor(S.clDialog(ctx))
                         val sw = S.widgetStrokeWidthPx(ctx).takeIf { it > 0 } ?: S.bd05Px(ctx)
                         val sc = if (S.widgetStrokeWidthPx(ctx) > 0) S.widgetStrokeColor(ctx) else S.clLn(ctx)
@@ -285,9 +343,8 @@ object AnchoredPreferenceDropdown {
         ) {
             val rv = rowViews[index]
             val isSelected = index == selectedIndex
-            val active = highlighted || (isSelected && !dragMode)
             rv.row.background =
-                if (highlighted || isSelected) {
+                if (highlighted) {
                     GradientDrawable().apply {
                         cornerRadius = S.RD_16 * d
                         setColor(S.clPriSoft(ctx))
@@ -296,7 +353,7 @@ object AnchoredPreferenceDropdown {
                     null
                 }
             rv.label.setTextColor(if (highlighted || isSelected) S.clPri(ctx) else S.clTx(ctx))
-            rv.label.typeface = if (active) S.semiboldTypeface() else Typeface.DEFAULT
+            rv.label.typeface = if (highlighted || isSelected) S.semiboldTypeface() else Typeface.DEFAULT
             rv.check.visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
         }
 
@@ -342,7 +399,12 @@ object AnchoredPreferenceDropdown {
                     }
                 }
             rowViews += RowViews(row, labelTv, checkIv)
-            container.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            container.addView(
+                row,
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                    if (index > 0) topMargin = dp(S.SP_4)
+                },
+            )
         }
         rowViews.indices.forEach { styleRow(it, highlighted = false) }
 
@@ -364,7 +426,7 @@ object AnchoredPreferenceDropdown {
 
         val loc = IntArray(2)
         anchor.getLocationOnScreen(loc)
-        val x = (loc[0] + anchor.width - popupW - dp(S.PD_16)).coerceIn(dp(S.PD_16), (dm.widthPixels - popupW - dp(S.PD_16)).coerceAtLeast(dp(S.PD_16)))
+        val x = (loc[0] + anchor.width - popupW).coerceIn(dp(S.PD_16), (dm.widthPixels - popupW - dp(S.PD_16)).coerceAtLeast(dp(S.PD_16)))
         val spaceBelow = dm.heightPixels - (loc[1] + anchor.height) - dp(S.PD_16)
         val y =
             if (spaceBelow >= popupH) {
@@ -373,6 +435,7 @@ object AnchoredPreferenceDropdown {
                 (loc[1] - popupH + dp(S.SP_4)).coerceAtLeast(dp(S.PD_16))
             }
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
+        applyPopupScrim(ctx, popup)
 
         return DropdownSession(
             popup = popup,
@@ -449,9 +512,24 @@ object AnchoredPreferenceDropdown {
         internal val initialSelectedIndex: Int get() = selectedIndex
     }
 
-    /** Compact up/down chevron (`⌄⌃`) matching native dropdown selectors. */
+    private fun applyPopupScrim(
+        ctx: Context,
+        popup: PopupWindow,
+    ) {
+        runCatching {
+            val root = popup.contentView.rootView
+            val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
+            val lp = root.layoutParams as? WindowManager.LayoutParams ?: return
+            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            lp.dimAmount = POPUP_DIM_AMOUNT
+            wm.updateViewLayout(root, lp)
+        }
+    }
+
+    /** Refined thin gray up/down chevron (`⌄⌃`) matching native system settings selectors. */
     private class DoubleChevronDrawable(
         @ColorInt color: Int,
+        private val density: Float,
     ) : Drawable() {
         private val paint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -467,13 +545,13 @@ object AnchoredPreferenceDropdown {
             val w = b.width().toFloat()
             val h = b.height().toFloat()
             if (w <= 0f || h <= 0f) return
-            paint.strokeWidth = (w * 0.11f).coerceAtLeast(1.5f)
+            paint.strokeWidth = (1.25f * density).coerceAtLeast(1.5f)
             val cx = b.left + w / 2f
-            val dx = w * 0.22f
-            val upTop = b.top + h * 0.24f
-            val upBot = b.top + h * 0.42f
-            val dnTop = b.top + h * 0.58f
-            val dnBot = b.top + h * 0.76f
+            val dx = w * 0.20f
+            val upTop = b.top + h * 0.25f
+            val upBot = b.top + h * 0.41f
+            val dnTop = b.top + h * 0.59f
+            val dnBot = b.top + h * 0.75f
             path.reset()
             path.moveTo(cx - dx, upBot)
             path.lineTo(cx, upTop)

@@ -69,7 +69,7 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(ReviewerOptionsFragment.SEG_HEADER_BOTTOM_DP, equalTo(S.SP_8))
                 assertThat(ReviewerOptionsFragment.FIRST_CAT_TOP_DP, equalTo(S.SP_8))
                 assertThat(ReviewerOptionsFragment.CATEGORY_BOTTOM_DP, equalTo(S.SP_8))
-                assertThat(ReviewerOptionsFragment.CATEGORY_GAP_DP, equalTo(S.SP_12))
+                assertThat(ReviewerOptionsFragment.CATEGORY_GAP_DP, equalTo(S.SP_TITLE_16))
                 assertThat(fragment.segmentedHeaderView?.paddingBottom, equalTo((S.SP_8 * d + 0.5f).toInt()))
 
                 // R10 Item 3: force RecyclerView layout and verify intermediate PreferenceCategory wrapper padding is 0dp
@@ -88,7 +88,7 @@ class StudyScreenSelectorTest : RobolectricTest() {
                     if (pos != androidx.recyclerview.widget.RecyclerView.NO_POSITION && adapter.getItem(pos) is PreferenceCategory) {
                         val outRect = android.graphics.Rect()
                         deco.getItemOffsets(outRect, child, rv, androidx.recyclerview.widget.RecyclerView.State())
-                        val expectedTop = (if (checkedCats == 0) S.SP_8 else S.SP_12) * d
+                        val expectedTop = (if (checkedCats == 0) S.SP_8 else S.SP_TITLE_16) * d
                         assertThat(outRect.top, equalTo((expectedTop + 0.5f).toInt()))
                         assertThat(outRect.bottom, equalTo((S.SP_8 * d + 0.5f).toInt()))
                         assertThat(child.paddingTop, equalTo(0))
@@ -107,16 +107,22 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 }
                 assertThat(checkedCats, greaterThanOrEqualTo(2))
 
-                // 2. Single-row layout: classic/modern toggle (left) + drag handle (center) + Study Now with icon (right)
+                // 2. R11: Independent 16dp drag band (40x4dp capsule) directly above single-row control bar (toggle left + Study Now right)
                 val controlRow = fragment.segmentedHeaderView!!
                 val segBar = fragment.segmentedBarView!!
                 val dividerBar = fragment.dividerBarView!!
                 val studyBtn = fragment.studyNowButton!!
+                val bottomWrapper = controlRow.parent as android.widget.LinearLayout
+                assertThat(dividerBar.parent, equalTo(bottomWrapper))
+                assertThat(bottomWrapper.indexOfChild(dividerBar), equalTo(0))
+                assertThat(bottomWrapper.indexOfChild(controlRow), equalTo(1))
+                assertThat(dividerBar.layoutParams.height, equalTo((ReviewerOptionsFragment.DIVIDER_BAND_HEIGHT_DP * d + 0.5f).toInt()))
+                val pill = dividerBar.getChildAt(0)
+                assertThat(pill.layoutParams.width, equalTo((ReviewerOptionsFragment.DIVIDER_PILL_WIDTH_DP * d + 0.5f).toInt()))
+                assertThat(pill.layoutParams.height, equalTo((ReviewerOptionsFragment.DIVIDER_PILL_HEIGHT_DP * d + 0.5f).toInt()))
                 assertThat(segBar.parent, equalTo(controlRow))
-                assertThat(dividerBar.parent, equalTo(controlRow))
                 assertThat(studyBtn.parent, equalTo(controlRow))
                 assertThat(controlRow.indexOfChild(segBar), equalTo(0))
-                assertThat(controlRow.indexOfChild(dividerBar), equalTo(1))
                 assertThat(controlRow.indexOfChild(studyBtn), equalTo(2))
                 assertThat(studyBtn.compoundDrawablesRelative[0], notNullValue())
 
@@ -192,6 +198,14 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 classicPreview.findViewById<View>(R.id.flashcard_layout_ease3).performClick()
                 assertThat(flip.visibility, equalTo(View.VISIBLE))
                 assertThat(ease.visibility, equalTo(View.GONE))
+
+                // 7. R11: Preview WebView cache reuses instance and skips redundant HTML reload; clear() reclaims cleanly
+                assertThat(StudyScreenPreviewCache.hasWarmWebView(), equalTo(true))
+                val wvAfterToggle = classicPreview.findViewById<android.view.ViewGroup>(R.id.flashcard).getChildAt(0) as WebView
+                assertThat(wvAfterToggle === webView, equalTo(true))
+                assertThat(StudyScreenPreviewCache.loadHtmlIfChanged(webView, loadedData), equalTo(false))
+                StudyScreenPreviewCache.clear()
+                assertThat(StudyScreenPreviewCache.hasWarmWebView(), equalTo(false))
             }
         }
     }

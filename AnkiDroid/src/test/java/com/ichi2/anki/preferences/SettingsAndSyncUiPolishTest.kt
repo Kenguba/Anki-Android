@@ -515,7 +515,11 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(popup.isShowing, equalTo(true))
                 val content = popup.contentView as LinearLayout
                 val d = activity.resources.displayMetrics.density
-                assertThat((content.background as GradientDrawable).cornerRadius, equalTo(S.RD_DLG * d))
+                assertThat((content.background as GradientDrawable).cornerRadius, equalTo(S.RD_24 * d))
+                // R11: option rows have SP_4 vertical separation and clean non-merged styling (no solid green block on tap-open)
+                val row1Lp = content.getChildAt(1).layoutParams as LinearLayout.LayoutParams
+                assertThat(row1Lp.topMargin, equalTo((S.SP_4 * d).toInt()))
+                assertThat((0 until content.childCount).count { content.getChildAt(it).background != null }, equalTo(0))
                 assertThat(content.childCount, equalTo(mediaPref.entries.size))
                 // Click second option to select and dismiss
                 val targetValue = mediaPref.entryValues[1].toString()
@@ -528,6 +532,10 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(session.popup.isShowing, equalTo(true))
                 session.updateHoveredIndex(2)
                 assertThat(session.hoveredIndex, equalTo(2))
+                // R11: during drag-hover, at most 1 row (only hoveredIndex) has clPriSoft highlight — never merged with selectedIndex
+                val dragContent = session.popup.contentView as LinearLayout
+                assertThat((0 until dragContent.childCount).count { dragContent.getChildAt(it).background != null }, equalTo(1))
+                assertThat(dragContent.getChildAt(2).background, instanceOf(GradientDrawable::class.java))
                 session.commitDragSelectionAndDismiss()
                 assertThat(mediaPref.value, equalTo(mediaPref.entryValues[2].toString()))
                 assertThat(session.popup.isShowing, equalTo(false))
@@ -541,6 +549,43 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(fullscreenPref), equalTo(false))
                 val answerPosPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.answer_buttons_position_preference))!!
                 assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(answerPosPref), equalTo(true))
+                // R11: duplicate left summary suppression (SimpleSummaryProvider -> hidden; explicit purpose summary -> kept)
+                assertThat(AnchoredPreferenceDropdown.shouldHideLeftSummary(answerPosPref), equalTo(true))
+                val customSummaryPref =
+                    ListPreference(activity).apply {
+                        entries = arrayOf("开启", "关闭")
+                        entryValues = arrayOf("1", "0")
+                        value = "1"
+                        summary = "控制自动同步行为"
+                    }
+                assertThat(AnchoredPreferenceDropdown.shouldHideLeftSummary(customSummaryPref), equalTo(false))
+
+                // R11: HeaderFragment uses SP_TITLE_20 (20dp) section-title top gap while ReviewerOptionsFragment uses SP_TITLE_16 (16dp)
+                val headerFrag = HeaderFragment()
+                activity.supportFragmentManager.commitNow { replace(R.id.settings_container, headerFrag) }
+                assertThat(S.SP_TITLE_20, equalTo(20))
+                assertThat(S.SP_TITLE_16, equalTo(16))
+                val hrv = headerFrag.listView
+                hrv.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                )
+                hrv.layout(0, 0, 1080, 1920)
+                val hAdapter = hrv.adapter as androidx.preference.PreferenceGroupAdapter
+                val hDeco = (0 until hrv.itemDecorationCount).map { hrv.getItemDecorationAt(it) }.filterIsInstance<SettingsGroupedCardDecoration>().single()
+                var hCats = 0
+                for (i in 0 until hrv.childCount) {
+                    val child = hrv.getChildAt(i)
+                    val pos = hrv.getChildAdapterPosition(child)
+                    if (pos != androidx.recyclerview.widget.RecyclerView.NO_POSITION && hAdapter.getItem(pos) is androidx.preference.PreferenceCategory) {
+                        val rect = android.graphics.Rect()
+                        hDeco.getItemOffsets(rect, child, hrv, androidx.recyclerview.widget.RecyclerView.State())
+                        assertThat(rect.top, equalTo((S.SP_TITLE_20 * d + 0.5f).toInt()))
+                        assertThat(rect.bottom, equalTo((S.SP_8 * d + 0.5f).toInt()))
+                        hCats++
+                    }
+                }
+                assertThat(hCats, org.hamcrest.Matchers.greaterThanOrEqualTo(1))
             }
         }
     }

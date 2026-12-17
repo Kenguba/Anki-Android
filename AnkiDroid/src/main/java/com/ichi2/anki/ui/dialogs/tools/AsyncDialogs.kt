@@ -3,6 +3,7 @@
 package com.ichi2.anki.ui.dialogs.tools
 
 import android.content.Context
+import com.ichi2.utils.createUnified
 import android.content.DialogInterface.BUTTON_POSITIVE
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
@@ -143,7 +144,7 @@ suspend fun Context.awaitDialog(block: CompoundDialogBuilder.() -> Unit): Dialog
 
     alertDialogBuilder
         .setOnCancelListener { compoundDialogBuilder.continuation.resume(DialogResult.Cancel) }
-        .create()
+        .createUnified()
         .apply { setOnShowListener { compoundDialogBuilder.onShowListener?.invoke(this) } }
         .show()
 
