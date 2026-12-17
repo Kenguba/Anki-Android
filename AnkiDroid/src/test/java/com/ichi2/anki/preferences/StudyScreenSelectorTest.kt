@@ -2,8 +2,6 @@
 
 package com.ichi2.anki.preferences
 
-import android.os.SystemClock
-import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebView
 import androidx.appcompat.widget.Toolbar
@@ -21,6 +19,7 @@ import com.ichi2.anki.Reviewer
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.destinations.PreferencesDestination
 import com.ichi2.anki.common.destinations.launchActivity
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.previewer.CardViewerActivity
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.HideSystemBars
@@ -55,7 +54,7 @@ class StudyScreenSelectorTest : RobolectricTest() {
     }
 
     @Test
-    fun `split reviewer options verifies equal gaps, clean tabs, pinned header, unified cards, classic webview and real toolbar`() {
+    fun `split reviewer options verifies same-row controls, no bottom clip overlay, shareStyle category gaps, independent modes and previews`() {
         Prefs.isNewStudyScreenEnabled = false
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
@@ -65,27 +64,36 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 }
                 val d = activity.resources.displayMetrics.density
                 assertThat(fragment.requireView().findViewById<View>(R.id.my_top_app_bar).isVisible, equalTo(false))
-                assertThat(fragment.dividerBarView?.layoutParams?.height, equalTo((16 * d + 0.5f).toInt()))
 
-                // 1. Equal gaps: segHeader bottom (4dp) + firstCategoryTopDp (4dp) == categoryGapDp (8dp)
-                assertThat(
-                    ReviewerOptionsFragment.SEG_HEADER_BOTTOM_DP + ReviewerOptionsFragment.FIRST_CAT_TOP_DP,
-                    equalTo(ReviewerOptionsFragment.CATEGORY_GAP_DP),
-                )
-                assertThat(fragment.segmentedHeaderView?.paddingBottom, equalTo((4 * d + 0.5f).toInt()))
+                // 1. Tightened section title spacing aligned to shareStyle variables
+                assertThat(ReviewerOptionsFragment.SEG_HEADER_BOTTOM_DP, equalTo(S.SP_8))
+                assertThat(ReviewerOptionsFragment.FIRST_CAT_TOP_DP, equalTo(S.SP_8))
+                assertThat(ReviewerOptionsFragment.CATEGORY_BOTTOM_DP, equalTo(S.SP_8))
+                assertThat(ReviewerOptionsFragment.CATEGORY_GAP_DP, equalTo(S.SP_12))
+                assertThat(fragment.segmentedHeaderView?.paddingBottom, equalTo((S.SP_8 * d + 0.5f).toInt()))
 
-                // 2. Clean tabs: no "· Current default" / "· 当前默认"
+                // 2. Single-row layout: classic/modern toggle (left) + drag handle (center) + Study Now with icon (right)
+                val controlRow = fragment.segmentedHeaderView!!
+                val segBar = fragment.segmentedBarView!!
+                val dividerBar = fragment.dividerBarView!!
+                val studyBtn = fragment.studyNowButton!!
+                assertThat(segBar.parent, equalTo(controlRow))
+                assertThat(dividerBar.parent, equalTo(controlRow))
+                assertThat(studyBtn.parent, equalTo(controlRow))
+                assertThat(controlRow.indexOfChild(segBar), equalTo(0))
+                assertThat(controlRow.indexOfChild(dividerBar), equalTo(1))
+                assertThat(controlRow.indexOfChild(studyBtn), equalTo(2))
+                assertThat(studyBtn.compoundDrawablesRelative[0], notNullValue())
+
+                // 3. Clean tabs & no bottom gray clip overlay (clipToPadding = false)
                 assertThat(fragment.classicTab?.text?.toString(), equalTo(activity.getString(CommonString.study_screen_classic_title)))
                 assertThat(fragment.modernTab?.text?.toString(), equalTo(activity.getString(CommonString.study_screen_modern_title)))
-
-                // 3. Pinned toggle bar above clipped RecyclerView (y unchanged when scrolling)
-                val segHeader = fragment.segmentedHeaderView!!
                 val listView = fragment.listView
-                assertThat(listView.clipToPadding, equalTo(true))
-                val yBefore = segHeader.top
+                assertThat(listView.clipToPadding, equalTo(false))
+                val yBefore = controlRow.top
                 listView.scrollBy(0, 200)
-                assertThat(segHeader.top, equalTo(yBefore))
-                assertThat(listView.top, greaterThanOrEqualTo(segHeader.bottom))
+                assertThat(controlRow.top, equalTo(yBefore))
+                assertThat(listView.top, greaterThanOrEqualTo(controlRow.bottom))
 
                 // 4. Unified lower cards: no RelatedSettingsPreference, no per-row icons, Related Settings is a PreferenceCategory
                 fun collectPrefs(group: PreferenceGroup): List<Preference> =
@@ -101,7 +109,7 @@ class StudyScreenSelectorTest : RobolectricTest() {
                     equalTo(true),
                 )
 
-                // 5 & 6. Classic preview: real toolbar menu + card_time INVISIBLE (not GONE) + WebView loaded with qa content
+                // 5. Classic preview: real toolbar menu + card_time INVISIBLE (not GONE) + WebView loaded with qa content
                 val classicHost = fragment.classicPreviewHost!!
                 val toolbar = classicHost.findViewById<Toolbar>(R.id.toolbar)
                 assertThat(toolbar, notNullValue())
@@ -113,7 +121,13 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(loadedData, containsString("<div id=\"qa\" dir=\"auto\">"))
                 assertThat(loadedData, containsString("AnkiDroid"))
 
-                // Mode switch to Modern embeds real ReviewerFragment and keeps clean tab labels
+                // 6. Independent classic vs modern settings storage
+                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+                val showProgressPref = fragment.findPreference<SwitchPreferenceCompat>(activity.getString(R.string.show_progress_preference))!!
+                showProgressPref.callChangeListener(false)
+                assertThat(prefs.getBoolean("classic_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", true), equalTo(false))
+
+                // Mode switch to Modern embeds real ReviewerFragment and keeps modern settings independent
                 val classicCat = fragment.findPreference<Preference>(activity.getString(R.string.study_screen_category_key))
                 val frameStyle = fragment.findPreference<Preference>(activity.getString(R.string.reviewer_frame_style_key))
                 val cutout = fragment.findPreference<SwitchPreferenceCompat>(activity.getString(R.string.ignore_display_cutout_key))
@@ -123,44 +137,26 @@ class StudyScreenSelectorTest : RobolectricTest() {
 
                 fragment.modernTab?.performClick()
                 assertThat(Prefs.isNewStudyScreenEnabled, equalTo(true))
-                assertThat(fragment.classicTab?.text?.toString(), equalTo(activity.getString(CommonString.study_screen_classic_title)))
-                assertThat(fragment.modernTab?.text?.toString(), equalTo(activity.getString(CommonString.study_screen_modern_title)))
                 assertThat(classicCat?.isVisible, equalTo(false))
                 assertThat(frameStyle?.parent?.isVisible, equalTo(true))
                 assertThat(fragment.childFragmentManager.fragments.firstOrNull(), instanceOf(ReviewerFragment::class.java))
+                showProgressPref.callChangeListener(true)
+                assertThat(prefs.getBoolean("modern_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", false), equalTo(true))
+                assertThat(prefs.getBoolean("classic_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", true), equalTo(false))
 
-                // Draggable Study Now button persistence
-                val btn = fragment.studyNowButton!!
-                val parent = btn.parent as android.widget.FrameLayout
-                parent.layout(0, 0, 400, 300)
-                btn.layout(0, 0, 120, 48)
-                val t0 = SystemClock.uptimeMillis()
-                val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 200f, 200f, 0)
-                val move = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 60f, 80f, 0)
-                val up = MotionEvent.obtain(t0, t0 + 32, MotionEvent.ACTION_UP, 60f, 80f, 0)
-                try {
-                    btn.dispatchTouchEvent(down); btn.dispatchTouchEvent(move); btn.dispatchTouchEvent(up)
-                } finally {
-                    down.recycle(); move.recycle(); up.recycle()
-                }
-                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-                assertThat(parent, equalTo(fragment.studyOverlayHost))
-                assertThat(prefs.contains(ReviewerOptionsFragment.PREF_STUDY_BTN_X_V2), equalTo(true))
-                assertThat(prefs.contains(ReviewerOptionsFragment.PREF_STUDY_BTN_Y_V2), equalTo(true))
-
-                // Item 3: Classic preview Show Answer flips to answer buttons and tapping ease button returns to Question
+                // Classic preview interactive toggle still works
                 fragment.classicTab?.performClick()
                 val classicPreview = fragment.classicPreviewHost!!
-                val flip = classicPreview.findViewById<android.view.View>(R.id.flashcard_layout_flip)
-                val ease = classicPreview.findViewById<android.view.View>(R.id.ease_buttons)
-                assertThat(flip.visibility, equalTo(android.view.View.VISIBLE))
-                assertThat(ease.visibility, equalTo(android.view.View.GONE))
+                val flip = classicPreview.findViewById<View>(R.id.flashcard_layout_flip)
+                val ease = classicPreview.findViewById<View>(R.id.ease_buttons)
+                assertThat(flip.visibility, equalTo(View.VISIBLE))
+                assertThat(ease.visibility, equalTo(View.GONE))
                 flip.performClick()
-                assertThat(flip.visibility, equalTo(android.view.View.GONE))
-                assertThat(ease.visibility, equalTo(android.view.View.VISIBLE))
-                classicPreview.findViewById<android.view.View>(R.id.flashcard_layout_ease3).performClick()
-                assertThat(flip.visibility, equalTo(android.view.View.VISIBLE))
-                assertThat(ease.visibility, equalTo(android.view.View.GONE))
+                assertThat(flip.visibility, equalTo(View.GONE))
+                assertThat(ease.visibility, equalTo(View.VISIBLE))
+                classicPreview.findViewById<View>(R.id.flashcard_layout_ease3).performClick()
+                assertThat(flip.visibility, equalTo(View.VISIBLE))
+                assertThat(ease.visibility, equalTo(View.GONE))
             }
         }
     }

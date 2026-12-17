@@ -79,7 +79,18 @@ class SettingsGroupedCardDecoration(
                     val isFirst = (0 until pos).none { adapter.getItem(it) is PreferenceCategory }
                     val topPx = (if (isFirst) (firstCategoryTopDp ?: ShareStyleTokens.SP_8) else (categoryGapDp ?: ShareStyleTokens.SP_8)).px()
                     val botPx = (categoryBottomDp ?: 0).px()
+                    view.minimumHeight = 0
                     view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
+                    view.findViewById<View>(android.R.id.title)?.apply {
+                        setPadding(paddingLeft, 0, paddingRight, 0)
+                        (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { lp ->
+                            if (lp.topMargin != 0 || lp.bottomMargin != 0) {
+                                lp.topMargin = 0
+                                lp.bottomMargin = 0
+                                layoutParams = lp
+                            }
+                        }
+                    }
                     outRect.set(sideMarginPx, topPx, sideMarginPx, botPx)
                 } else {
                     outRect.set(sideMarginPx, sp8Px, sideMarginPx, 0)

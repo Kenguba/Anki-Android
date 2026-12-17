@@ -223,8 +223,8 @@ class SyncMediaWorker(
                     ?.filter(Char::isDigit)
                     ?.toIntOrNull()
                     ?: return -1
-            if (checked > totalFiles) return -1
-            return (checked * 100 / totalFiles).coerceIn(0, 100)
+            if (checked <= 0) return 0
+            return ((checked.toLong() * 100L) / totalFiles).toInt().coerceIn(1, 99)
         }
         val NOTIFICATION_UPDATE_RATE = 500.milliseconds
 

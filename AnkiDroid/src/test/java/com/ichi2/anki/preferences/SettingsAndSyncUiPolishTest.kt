@@ -34,6 +34,7 @@ import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.ui.BadgeDrawable
 import com.ichi2.ui.BadgeDrawableBuilder
 import com.ichi2.utils.UnifiedListPreferenceDialogFragmentCompat
+import com.ichi2.utils.show
 import com.ichi2.anki.common.destinations.PreferencesDestination
 import com.ichi2.anki.common.destinations.launchActivity
 import com.ichi2.anki.setIntroductionSlidesShown
@@ -387,6 +388,92 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 }
 
                 dialog.dismiss()
+            }
+        }
+    }
+
+    @Test
+    fun `round 9 - all dialogs unify via AlertDialogFacade with 4-side visible-edge symmetry, x-tag, and unified steppers`() {
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                val d = activity.resources.displayMetrics.density
+                fun dp(v: Int) = (v * d + 0.5f).toInt()
+                fun toDp(px: Int) = px / d
+
+                // 1. General AlertDialogFacade.show { ... } automatically gets unified rd28, pd16, x-button-bar, and spring entrance
+                val confirmDlg =
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(activity).show {
+                        setTitle("统一弹窗确认")
+                        setMessage("确认执行操作？")
+                        setPositiveButton("确定", null)
+                        setNegativeButton("取消", null)
+                    }
+                val confirmBg = confirmDlg.window!!.decorView.background as InsetDrawable
+                assertThat((confirmBg.drawable as GradientDrawable).cornerRadius, equalTo(S.RD_DLG * d))
+                val confirmBtnPanel = confirmDlg.findViewById<View>(androidx.appcompat.R.id.buttonPanel)!!
+                assertThat(confirmBtnPanel.tag, equalTo("x-button-bar"))
+                assertThat(confirmBtnPanel.paddingBottom, equalTo(dp(S.PD_16)))
+                val confirmPos = confirmDlg.getButton(DialogInterface.BUTTON_POSITIVE)
+                if (confirmPos is com.google.android.material.button.MaterialButton) {
+                    assertThat(confirmPos.insetTop, equalTo(0))
+                    assertThat(confirmPos.insetBottom, equalTo(0))
+                }
+                val confirmTitle = confirmDlg.findViewById<View>(androidx.appcompat.R.id.title_template)!!
+                assertThat(toDp(confirmTitle.paddingTop), equalTo(S.PD_16.toFloat()))
+                assertThat(toDp(confirmTitle.paddingLeft), equalTo(S.PD_16.toFloat()))
+                assertThat(toDp(confirmTitle.paddingRight), equalTo(S.PD_16.toFloat()))
+                confirmDlg.dismiss()
+
+                // 2. BackupLimitsPresenter: symmetric pd16 root padding, HT_56 row, W_64 value col, unified circular stepper buttons
+                val syncFrag = SyncSettingsFragment()
+                activity.supportFragmentManager.commitNow { add(R.id.settings_container, syncFrag) }
+                val backupsPref = syncFrag.findPreference<Preference>(activity.getString(R.string.pref_backup_limits_screen_key))!!
+                backupsPref.onPreferenceClickListener!!.onPreferenceClick(backupsPref)
+                val backupDlg = ShadowAlertDialog.getLatestDialog() as AlertDialog
+                val backupCustom = backupDlg.findViewById<ViewGroup>(androidx.appcompat.R.id.custom)!!
+                val backupRoot = backupCustom.getChildAt(0) as LinearLayout
+                assertThat(backupRoot.paddingTop, equalTo(dp(S.PD_16)))
+                assertThat(backupRoot.paddingBottom, equalTo(dp(S.PD_16)))
+                assertThat(backupRoot.paddingLeft, equalTo(dp(S.PD_16)))
+                assertThat(backupRoot.paddingRight, equalTo(dp(S.PD_16)))
+                val backupScroll = (0 until backupRoot.childCount).map { backupRoot.getChildAt(it) }.filterIsInstance<ScrollView>().single()
+                val backupCard = backupScroll.getChildAt(0) as LinearLayout
+                val firstRow = backupCard.getChildAt(0) as LinearLayout
+                assertThat(firstRow.minimumHeight, equalTo(dp(S.HT_56)))
+                assertThat(firstRow.paddingLeft, equalTo(dp(S.PD_16)))
+                assertThat(firstRow.paddingRight, equalTo(dp(S.PD_16)))
+                val minusIcon = firstRow.getChildAt(1)
+                assertThat(minusIcon.background, instanceOf(GradientDrawable::class.java))
+                assertThat((minusIcon.background as GradientDrawable).shape, equalTo(GradientDrawable.OVAL))
+                backupDlg.dismiss()
+
+                // 3. IncrementerNumberRangePreferenceCompat (Network timeout): tightened 16sp input, pd16 horizontal, unified stepper surface
+                val timeoutPref = syncFrag.findPreference<com.ichi2.preferences.IncrementerNumberRangePreferenceCompat>(
+                    activity.getString(R.string.sync_io_timeout_secs_key),
+                )!!
+                syncFrag.onDisplayPreferenceDialog(timeoutPref)
+                activity.supportFragmentManager.executePendingTransactions()
+                val incFrag =
+                    activity.supportFragmentManager.fragments
+                        .filterIsInstance<com.ichi2.preferences.IncrementerNumberRangePreferenceCompat.IncrementerNumberRangeDialogFragmentCompat>()
+                        .single()
+                val incDlg = incFrag.dialog as AlertDialog
+                val incBg = incDlg.window!!.decorView.background as InsetDrawable
+                assertThat((incBg.drawable as GradientDrawable).cornerRadius, equalTo(S.RD_DLG * d))
+                val incBtnPanel = incDlg.findViewById<View>(androidx.appcompat.R.id.buttonPanel)!!
+                assertThat(incBtnPanel.tag, equalTo("x-button-bar"))
+                val incCustom = incDlg.findViewById<ViewGroup>(androidx.appcompat.R.id.custom)!!
+                val incRoot = incCustom.getChildAt(0)
+                assertThat(incRoot.paddingLeft, equalTo(dp(S.PD_16)))
+                assertThat(incRoot.paddingRight, equalTo(dp(S.PD_16)))
+                val decBtn = incRoot.findViewById<com.google.android.material.button.MaterialButton>(R.id.decrement_button)
+                val incBtn = incRoot.findViewById<com.google.android.material.button.MaterialButton>(R.id.increment_button)
+                assertThat(decBtn.strokeWidth, equalTo(S.bd05Px(activity)))
+                assertThat(incBtn.strokeWidth, equalTo(S.bd05Px(activity)))
+                assertThat(decBtn.elevation, equalTo(0f))
+                val edit = incRoot.findViewById<EditText>(android.R.id.edit)
+                assertThat(edit.textSize, equalTo(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, S.FS_16, activity.resources.displayMetrics)))
+                incDlg.dismiss()
             }
         }
     }

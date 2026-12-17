@@ -3,6 +3,8 @@
 
 package com.ichi2.compose.ui.dialogs
 
+import com.ichi2.anki.common.style.ShareStyleTokens as S
+
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -13,6 +15,7 @@ import android.widget.EditText
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -168,7 +171,7 @@ fun TextInputDialog(
     ) {
         Surface(
             modifier = Modifier.widthIn(min = 280.dp, max = 560.dp),
-            shape = AlertDialogDefaults.shape,
+            shape = RoundedCornerShape(S.RD_DLG.dp),
             color = AlertDialogDefaults.containerColor,
             tonalElevation = AlertDialogDefaults.TonalElevation,
             shadowElevation = elevation,

@@ -160,7 +160,7 @@ inline fun <T : AlertDialog.Builder> T.show(
     block: T.() -> Unit,
 ): AlertDialog {
     this.apply { block() }
-    val dialog = this.show().apply { outlineWindow() }
+    val dialog = createUnified(context).apply { show() }
     return if (enableEnterKeyHandler) {
         dialog.setupEnterKeyHandler()
     } else {

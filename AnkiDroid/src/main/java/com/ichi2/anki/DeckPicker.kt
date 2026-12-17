@@ -1491,8 +1491,16 @@ open class DeckPicker :
     ) {
         val wasRunning = syncProgressIndicator?.isSyncing == true
         syncProgressIndicator?.setSyncState(running, pct)
-        if (wasRunning && !running) {
-            syncActionProvider?.let { BadgeDrawableBuilder.removeBadge(it) }
+        val provider = syncActionProvider ?: return
+        val iconState = viewModel.optionsMenuState?.syncIcon
+        if (running) {
+            if (iconState == null || iconState == SyncIconState.Normal || iconState == SyncIconState.PendingChanges) {
+                BadgeDrawableBuilder(this)
+                    .withColorAttr(CommonR.attr.badgeWarningColor)
+                    .replaceBadge(provider)
+            }
+        } else if (wasRunning) {
+            BadgeDrawableBuilder.removeBadge(provider)
         }
     }
 
@@ -1650,7 +1658,13 @@ open class DeckPicker :
         provider.setTooltipText(getString(tooltipText))
         when (state.syncIcon) {
             SyncIconState.Normal -> {
-                BadgeDrawableBuilder.removeBadge(provider)
+                if (syncProgressIndicator?.isSyncing == true) {
+                    BadgeDrawableBuilder(this)
+                        .withColorAttr(CommonR.attr.badgeWarningColor)
+                        .replaceBadge(provider)
+                } else {
+                    BadgeDrawableBuilder.removeBadge(provider)
+                }
             }
             SyncIconState.PendingChanges -> {
                 BadgeDrawableBuilder(this)

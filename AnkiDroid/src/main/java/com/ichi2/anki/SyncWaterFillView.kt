@@ -45,8 +45,9 @@ class SyncWaterFillView @JvmOverloads constructor(
 
     private fun updateWaveColors() {
         val dark = isDarkSurface()
-        backWavePaint.color = if (dark) 0x5538BDF8 else 0x5538BDF8
-        frontWavePaint.color = if (dark) 0xAA0EA5E9.toInt() else 0x990284C7.toInt()
+        val base = S.clPri(context)
+        backWavePaint.color = ColorUtils.setAlphaComponent(base, if (dark) 0x55 else 0x48)
+        frontWavePaint.color = ColorUtils.setAlphaComponent(base, if (dark) 0x99 else 0x85)
     }
 
     fun setSyncState(running: Boolean, pct: Int = -1) {
@@ -138,9 +139,9 @@ class SyncWaterFillView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val frac = (0.14f + (displayedProgress.coerceIn(0f, 100f) / 100f) * 0.86f).coerceIn(0f, 1f)
+        val frac = (MIN_FILL_FRAC + (displayedProgress.coerceIn(0f, 100f) / 100f) * (MAX_SYNC_FILL_FRAC - MIN_FILL_FRAC)).coerceIn(MIN_FILL_FRAC, MAX_SYNC_FILL_FRAC)
         val baseY = h * (1f - frac)
-        val amp = (h * 0.065f).coerceAtLeast(1.5f) * (1f - (frac - 0.92f).coerceAtLeast(0f) / 0.08f).coerceIn(0.25f, 1f)
+        val amp = (h * 0.065f).coerceAtLeast(1.5f)
 
         canvas.save()
         canvas.clipPath(clipPath)
@@ -176,5 +177,7 @@ class SyncWaterFillView @JvmOverloads constructor(
 
     companion object {
         const val WAVE_PERIOD_MS = 2800L
+        const val MIN_FILL_FRAC = 0.16f
+        const val MAX_SYNC_FILL_FRAC = 0.90f
     }
 }

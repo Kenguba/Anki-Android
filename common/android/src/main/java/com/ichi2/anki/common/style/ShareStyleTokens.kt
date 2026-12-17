@@ -18,10 +18,11 @@ import com.ichi2.anki.common.android.R
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 
-/** Single source of truth for `shareStyle` numeric tokens and theme-resolved colors. */
+/** Single source of truth for `shareStyle` numeric style variables and theme-resolved colors. */
 object ShareStyleTokens {
     const val PD_16 = 16
     const val PD_48 = 48
+    const val SP_2 = 2
     const val SP_4 = 4
     const val SP_6 = 6
     const val SP_8 = 8
@@ -38,6 +39,8 @@ object ShareStyleTokens {
 
     const val HT_32 = 32
     const val HT_44 = 44
+    const val HT_56 = 56
+    const val W_64 = 64
     const val IC_16 = 16
     const val IC_24 = 24
     const val TP_48 = 48
@@ -49,12 +52,15 @@ object ShareStyleTokens {
 
     const val OP_56 = 0.56f
     const val OP_DIS = 0.38f
+    const val SC_DLG_IN = 0.95f
     const val DU_150 = 150L
     const val DU_300 = 300L
 
     fun semiboldTypeface() = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.DEFAULT, 600, false) else Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
     fun ezMain(): TimeInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
+
+    fun ezSpring(): TimeInterpolator = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
 
     fun bd05Px(context: Context): Int = (0.5f * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
 

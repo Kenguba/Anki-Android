@@ -4,11 +4,9 @@ package com.ichi2.utils
 
 import android.app.Dialog
 import android.content.Context
-import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.text.TextUtils
@@ -16,145 +14,69 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
-import androidx.core.graphics.ColorUtils
 import androidx.preference.ListPreference
 import androidx.preference.ListPreferenceDialogFragmentCompat
 import com.google.android.material.button.MaterialButton
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /**
- * Installs the unified `shareStyle` dialog window surface (`rdDlg` = 28dp) wrapped in a fixed
- * `pd16` (16dp) [InsetDrawable]. Must be applied before [Dialog.show] so the window never
- * changes insets mid-animation (eliminating open/close position jump and ghosting).
+ * Shared circular stepper button surface (`rdFull`, `clCard`/`clCard2`, `bd05` `clLn` stroke)
+ * used by both [com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter] and
+ * [com.ichi2.preferences.IncrementerNumberRangePreferenceCompat].
  */
-fun AlertDialog.applyUnifiedWindow(ctx: Context = context): AlertDialog {
+fun unifiedStepperSurface(ctx: Context): GradientDrawable {
     val d = ctx.resources.displayMetrics.density
-    val inset = (S.PD_16 * d + 0.5f).toInt()
-    val sw = S.widgetStrokeWidthPx(ctx)
-    val bg =
-        GradientDrawable().apply {
-            cornerRadius = S.RD_DLG * d
-            setColor(S.clDialog(ctx))
-            if (sw > 0) setStroke(sw, S.widgetStrokeColor(ctx))
-        }
-    window?.setBackgroundDrawable(InsetDrawable(bg, inset, inset, inset, inset))
-    return this
+    val fill = S.clCard(ctx).takeIf { it != S.clDialog(ctx) } ?: S.clCard2(ctx)
+    return GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(fill)
+        setStroke(S.bd05Px(ctx), S.clLn(ctx))
+        cornerRadius = S.RD_FULL * d
+    }
 }
 
-/**
- * Applies the site-wide unified `shareStyle` dialog surface, corner radius (`rdDlg` = 28dp),
- * tokenized paddings (`pd16` / `sp8` / `sp12`), typography (`fs17` / `fs16`), and Material3-safe
- * button styling. Safe to invoke after [Dialog.create] (before [Dialog.show]) for zero-relayout
- * first-frame presentation.
- */
-fun AlertDialog.applyUnifiedStyle(ctx: Context = context): AlertDialog {
+/** Creates a `tp48` unified circular stepper [ImageView] (`−` / `+`) with semantic colors. */
+fun createUnifiedStepperIcon(
+    ctx: Context,
+    @DrawableRes iconRes: Int,
+    desc: String,
+): ImageView {
+    val p12 = (S.SP_12 * ctx.resources.displayMetrics.density + 0.5f).toInt()
+    return ImageView(ctx).apply {
+        setImageResource(iconRes)
+        setColorFilter(S.clTx(ctx))
+        contentDescription = desc
+        background = unifiedStepperSurface(ctx)
+        setPadding(p12, p12, p12, p12)
+    }
+}
+
+/** Styles an existing [MaterialButton] stepper control to match [createUnifiedStepperIcon]. */
+fun styleUnifiedStepperButton(
+    btn: MaterialButton,
+    ctx: Context,
+) {
+    val fill = S.clCard(ctx).takeIf { it != S.clDialog(ctx) } ?: S.clCard2(ctx)
     val d = ctx.resources.displayMetrics.density
-    fun dp(v: Int) = (v * d + 0.5f).toInt()
-
-    applyUnifiedWindow(ctx)
-
-    findViewById<View>(androidx.appcompat.R.id.title_template)?.setPadding(
-        dp(S.PD_16),
-        dp(S.PD_16),
-        dp(S.PD_16),
-        dp(S.SP_8),
-    )
-    findViewById<View>(androidx.appcompat.R.id.titleDividerNoCustom)?.visibility = View.GONE
-    findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.apply {
-        textSize = S.FS_17
-        setTextColor(S.clTx(ctx))
-        typeface = S.semiboldTypeface()
-    }
-    findViewById<TextView>(android.R.id.message)?.apply {
-        textSize = S.FS_16
-        setTextColor(S.clTx2(ctx))
-        setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.PD_16))
-    }
-
-    val states = arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf())
-    val disabledBg = S.clCard2(ctx)
-    val disabledTx = ColorUtils.setAlphaComponent(S.clTx(ctx), (255 * S.OP_DIS).toInt())
-
-    fun styleBtn(btn: Button?, primary: Boolean): Boolean {
-        btn ?: return false
-        btn.isAllCaps = false
-        btn.typeface = S.semiboldTypeface()
-        btn.setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.SP_8))
-        if (primary) {
-            btn.setTextColor(ColorStateList(states, intArrayOf(disabledTx, Color.WHITE)))
-            if (btn is MaterialButton) {
-                btn.backgroundTintList = ColorStateList(states, intArrayOf(disabledBg, S.clPri(ctx)))
-                btn.cornerRadius = dp(S.RD_FULL)
-                btn.strokeWidth = 0
-            } else {
-                btn.background =
-                    GradientDrawable().apply {
-                        cornerRadius = S.RD_FULL * d
-                        setColor(if (btn.isEnabled) S.clPri(ctx) else disabledBg)
-                    }
-            }
-        } else {
-            btn.setTextColor(ColorStateList(states, intArrayOf(disabledTx, S.clTx(ctx))))
-            if (btn is MaterialButton) {
-                btn.backgroundTintList = ColorStateList.valueOf(S.clCard(ctx))
-                btn.strokeColor = ColorStateList.valueOf(S.clLn(ctx))
-                btn.strokeWidth = dp(1).coerceAtLeast(1)
-                btn.cornerRadius = dp(S.RD_FULL)
-            } else {
-                btn.background =
-                    GradientDrawable().apply {
-                        cornerRadius = S.RD_FULL * d
-                        setColor(S.clCard(ctx))
-                        setStroke(dp(1).coerceAtLeast(1), S.clLn(ctx))
-                    }
-            }
-        }
-        return btn.visibility == View.VISIBLE
-    }
-
-    val anyBtnVisible =
-        listOf(
-            styleBtn(getButton(DialogInterface.BUTTON_POSITIVE), primary = true),
-            styleBtn(getButton(DialogInterface.BUTTON_NEGATIVE), primary = false),
-            styleBtn(getButton(DialogInterface.BUTTON_NEUTRAL), primary = false),
-        ).any { it }
-
-    findViewById<View>(androidx.appcompat.R.id.buttonPanel)?.apply {
-        if (anyBtnVisible) {
-            setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.PD_16))
-        } else {
-            visibility = View.GONE
-        }
-    }
-    return this
+    btn.elevation = 0f
+    btn.stateListAnimator = null
+    btn.insetTop = 0
+    btn.insetBottom = 0
+    btn.backgroundTintList = ColorStateList.valueOf(fill)
+    btn.strokeColor = ColorStateList.valueOf(S.clLn(ctx))
+    btn.strokeWidth = S.bd05Px(ctx)
+    btn.iconTint = ColorStateList.valueOf(S.clTx(ctx))
+    btn.cornerRadius = (S.RD_FULL * d + 0.5f).toInt()
 }
 
 /**
- * Creates an [AlertDialog], inflates its view hierarchy synchronously via [Dialog.create],
- * and applies [applyUnifiedStyle] before [Dialog.show] so Frame 1 renders at its final geometry.
- */
-fun AlertDialog.Builder.createUnified(ctx: Context = context): AlertDialog =
-    create().apply {
-        create()
-        applyUnifiedStyle(ctx)
-    }
-
-/** Builds, pre-styles via [createUnified], and displays a unified [AlertDialog] in one step. */
-inline fun AlertDialog.Builder.showUnified(
-    ctx: Context = context,
-    block: AlertDialog.Builder.() -> Unit,
-): AlertDialog {
-    block()
-    return createUnified(ctx).apply { show() }
-}
-
-/**
- * Shared unified single-choice card-row list strictly using `shareStyle` tokens:
+ * Shared unified single-choice card-row list strictly using `shareStyle` style variables:
  * container `pd16` left/right/bottom (top `0` so title's `sp8` gap is not doubled),
  * option card `rd16` with `pd16` horizontal / `sp12` vertical padding, `tp48` min height,
  * `sp8` row gap, `ic16` radio dot, `sp12` dot-to-label gap, and `fs16` text.

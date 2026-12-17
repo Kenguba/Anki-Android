@@ -15,7 +15,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.TouchDelegate
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -27,6 +26,7 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.widget.ThemeUtils
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
@@ -65,7 +65,6 @@ import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.CollectionPreferences
 import com.ichi2.themes.Themes
-import kotlin.math.hypot
 
 class ReviewerOptionsFragment :
     SettingsFragment(),
@@ -77,16 +76,14 @@ class ReviewerOptionsFragment :
     internal var classicTab: TextView? = null
     internal var modernTab: TextView? = null
     internal var studyNowButton: TextView? = null
-    internal var studyOverlayHost: FrameLayout? = null
     internal var dividerBarView: FrameLayout? = null
     internal var segmentedBarView: LinearLayout? = null
-    internal var segmentedHeaderView: FrameLayout? = null
+    internal var segmentedHeaderView: LinearLayout? = null
     internal var classicPreviewHost: FrameLayout? = null
     private var previewContainer: FrameLayout? = null
     private var modernHost: FragmentContainerView? = null
     private var previewHostId: Int = View.NO_ID
     private var statusBarInsetPx: Int = 0
-    private var navBarInsetPx: Int = 0
     private var previewDeckTitle: String = "AnkiDroid"
     private var previewCardHtml: String? = null
     private var previewCardAnswerHtml: String? = null
@@ -94,6 +91,42 @@ class ReviewerOptionsFragment :
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
     private var savedCutoutMode: Int? = null
+
+    private fun modeKey(base: String, isNew: Boolean): String = if (isNew) "modern_$base" else "classic_$base"
+
+    private fun loadAndApplyModeSettings(isNew: Boolean) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        launchCatchingTask {
+            val colProgress = CollectionPreferences.getShowRemainingDueCounts()
+            val colAudio = !CollectionPreferences.getHidePlayAudioButtons()
+            val colEstimates = CollectionPreferences.getShowIntervalOnButtons()
+            val kProg = modeKey(MODE_SHOW_PROGRESS, isNew)
+            val kAudio = modeKey(MODE_SHOW_AUDIO, isNew)
+            val kEst = modeKey(MODE_SHOW_ESTIMATES, isNew)
+            val prog = if (prefs.contains(kProg)) prefs.getBoolean(kProg, colProgress) else colProgress
+            val audio = if (prefs.contains(kAudio)) prefs.getBoolean(kAudio, colAudio) else colAudio
+            val est = if (prefs.contains(kEst)) prefs.getBoolean(kEst, colEstimates) else colEstimates
+            if (!prefs.contains(kProg) || !prefs.contains(kAudio) || !prefs.contains(kEst)) {
+                prefs.edit {
+                    if (!prefs.contains(kProg)) putBoolean(kProg, prog)
+                    if (!prefs.contains(kAudio)) putBoolean(kAudio, audio)
+                    if (!prefs.contains(kEst)) putBoolean(kEst, est)
+                }
+            }
+            val changed = prog != colProgress || audio != colAudio || est != colEstimates
+            if (prog != colProgress) CollectionPreferences.setShowRemainingDueCounts(prog)
+            if (audio != colAudio) CollectionPreferences.setHideAudioPlayButtons(!audio)
+            if (est != colEstimates) CollectionPreferences.setShowIntervalsOnButtons(est)
+            showProgressState = prog
+            showEstimatesState = est
+            if (isAdded) {
+                findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = prog
+                findPreference<SwitchPreferenceCompat>(getString(R.string.show_audio_play_buttons_key))?.isChecked = audio
+                findPreference<SwitchPreferenceCompat>(getString(R.string.show_estimates_preference))?.isChecked = est
+                if (changed && Prefs.isNewStudyScreenEnabled == isNew) refreshPreview()
+            }
+        }
+    }
 
     override fun initSubscreen() {
         val cutout = requirePreference<SwitchPreferenceCompat>(R.string.ignore_display_cutout_key).apply {
@@ -103,21 +136,39 @@ class ReviewerOptionsFragment :
             cutout.isEnabled = v != getString(HideSystemBars.NONE.entryResId)
         }
         requirePreference<SwitchPreferenceCompat>(R.string.show_estimates_preference).apply {
-            launchCatchingTask { showEstimatesState = CollectionPreferences.getShowIntervalOnButtons(); isChecked = showEstimatesState; refreshPreview() }
-            setOnPreferenceChangeListener { v -> showEstimatesState = v; launchCatchingTask { CollectionPreferences.setShowIntervalsOnButtons(v) }; refreshPreview() }
+            setOnPreferenceChangeListener { v ->
+                showEstimatesState = v
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                    putBoolean(modeKey(MODE_SHOW_ESTIMATES, Prefs.isNewStudyScreenEnabled), v)
+                }
+                launchCatchingTask { CollectionPreferences.setShowIntervalsOnButtons(v) }
+                refreshPreview()
+            }
         }
         requirePreference<SwitchPreferenceCompat>(R.string.show_audio_play_buttons_key).apply {
             title = CollectionManager.TR.preferencesShowPlayButtonsOnCardsWith()
-            launchCatchingTask { isChecked = !CollectionPreferences.getHidePlayAudioButtons() }
-            setOnPreferenceChangeListener { v -> launchCatchingTask { CollectionPreferences.setHideAudioPlayButtons(!v) }; refreshPreview() }
+            setOnPreferenceChangeListener { v ->
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                    putBoolean(modeKey(MODE_SHOW_AUDIO, Prefs.isNewStudyScreenEnabled), v)
+                }
+                launchCatchingTask { CollectionPreferences.setHideAudioPlayButtons(!v) }
+                refreshPreview()
+            }
         }
         requirePreference<SwitchPreferenceCompat>(R.string.show_progress_preference).apply {
             title = CollectionManager.TR.preferencesShowRemainingCardCount()
-            launchCatchingTask { showProgressState = CollectionPreferences.getShowRemainingDueCounts(); isChecked = showProgressState; refreshPreview() }
-            setOnPreferenceChangeListener { v -> showProgressState = v; launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(v) }; refreshPreview() }
+            setOnPreferenceChangeListener { v ->
+                showProgressState = v
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                    putBoolean(modeKey(MODE_SHOW_PROGRESS, Prefs.isNewStudyScreenEnabled), v)
+                }
+                launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(v) }
+                refreshPreview()
+            }
         }
         requirePreference<PreferenceCategory>(R.string.pref_review_category_key).title = CollectionManager.TR.preferencesReview()
         applyModeVisibility()
+        loadAndApplyModeSettings(Prefs.isNewStudyScreenEnabled)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -146,7 +197,7 @@ class ReviewerOptionsFragment :
                 showFragmentChevron = true,
             ),
         )
-        listView.clipToPadding = true
+        listView.clipToPadding = false
         listView.clipChildren = true
         listView.overScrollMode = View.OVER_SCROLL_NEVER
         listView.updatePadding(top = 0)
@@ -158,30 +209,22 @@ class ReviewerOptionsFragment :
         previewBox.addView(modernBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         previewBox.addView(classicBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        // Distinct 16dp tonal divider band with top/bottom hairlines and centered drag handle pill
         val bandColor = ColorUtils.blendARGB(S.clBg(ctx), S.clLn(ctx), if (isDark) 0.28f else 0.42f)
         val idlePill = ColorUtils.setAlphaComponent(S.clTx2(ctx), 0x73)
         val activePill = S.clPri(ctx)
-        val pillBg = GradientDrawable().apply { setColor(idlePill); cornerRadius = 2.dp().toFloat() }
-        val dividerBar = FrameLayout(ctx).apply {
-            setBackgroundColor(bandColor)
-            val hairlineH = S.bd05Px(ctx)
-            addView(View(ctx).apply { setBackgroundColor(S.clLn(ctx)) }, FrameLayout.LayoutParams(MATCH_PARENT, hairlineH, Gravity.TOP))
-            addView(View(ctx).apply { setBackgroundColor(S.clLn(ctx)) }, FrameLayout.LayoutParams(MATCH_PARENT, hairlineH, Gravity.BOTTOM))
-            addView(View(ctx).apply { background = pillBg }, FrameLayout.LayoutParams(40.dp(), 4.dp(), Gravity.CENTER))
-        }
+        val pillBg = GradientDrawable().apply { setColor(idlePill); cornerRadius = S.SP_2.dp().toFloat() }
 
-        // Bottom pane with rounded top corners and opaque fixed toggle bar so scrolled cards clip cleanly below it
+        // Single-row control bar: left classic/modern toggle, center vertical drag handle, right Study Now pill with icon
         val existingListRoot = binding.listContainer.getChildAt(0)
         binding.listContainer.removeView(existingListRoot)
         (existingListRoot as? ViewGroup)?.apply {
             clipChildren = true
-            clipToPadding = true
+            clipToPadding = false
         }
         val bottomWrapper = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = true
-            clipToPadding = true
+            clipToPadding = false
             clipToOutline = true
             val topR = S.RD_16.dp().toFloat()
             background = GradientDrawable().apply {
@@ -191,31 +234,61 @@ class ReviewerOptionsFragment :
         }
         val segContainer = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(4.dp(), 4.dp(), 4.dp(), 4.dp())
+            setPadding(S.SP_4.dp(), S.SP_4.dp(), S.SP_4.dp(), S.SP_4.dp())
             background = GradientDrawable().apply {
                 setColor(S.clCard2(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(S.bd05Px(ctx), S.clLn(ctx))
             }
         }
         fun makeTab(titleRes: Int, useNew: Boolean) = TextView(ctx).apply {
             setText(titleRes); gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            typeface = S.semiboldTypeface(); setOnClickListener { selectMode(useNew) }
+            typeface = S.semiboldTypeface()
+            setPadding(S.SP_12.dp(), 0, S.SP_12.dp(), 0)
+            setOnClickListener { selectMode(useNew) }
         }
         val classicButton = makeTab(CommonString.study_screen_classic_title, false)
         val modernButton = makeTab(CommonString.study_screen_modern_title, true)
-        segContainer.addView(classicButton, LinearLayout.LayoutParams(0, 36.dp(), 1f))
-        segContainer.addView(modernButton, LinearLayout.LayoutParams(0, 36.dp(), 1f))
-        val segHeader = FrameLayout(ctx).apply {
+        segContainer.addView(classicButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+        segContainer.addView(modernButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+
+        val dividerBar = FrameLayout(ctx).apply {
+            addView(View(ctx).apply { background = pillBg }, FrameLayout.LayoutParams(36.dp(), S.SP_4.dp(), Gravity.CENTER))
+        }
+
+        val playIcon = ContextCompat.getDrawable(ctx, R.drawable.round_play_arrow_24)?.mutate()?.apply {
+            val sz = 18.dp()
+            setBounds(0, 0, sz, sz)
+            setTint(Color.WHITE)
+        }
+        val studyBtn = TextView(ctx).apply {
+            setText(CommonString.study_screen_study_now)
+            gravity = Gravity.CENTER_VERTICAL
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = S.semiboldTypeface()
+            compoundDrawablePadding = S.SP_4.dp()
+            setCompoundDrawablesRelative(playIcon, null, null, null)
+            setPadding(S.SP_12.dp(), 0, S.PD_16.dp(), 0)
+            background = GradientDrawable().apply {
+                setColor(S.clPri(ctx))
+                cornerRadius = S.RD_FULL.dp().toFloat()
+            }
+            setOnClickListener { openStudyScreen(Prefs.isNewStudyScreenEnabled) }
+        }
+
+        val controlRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(S.clBg(ctx))
             setPadding(S.PD_16.dp(), S.SP_8.dp(), S.PD_16.dp(), SEG_HEADER_BOTTOM_DP.dp())
-            elevation = 0f
-            addView(segContainer, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(segContainer, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            addView(dividerBar, LinearLayout.LayoutParams(0, 40.dp(), 1f))
+            addView(studyBtn, LinearLayout.LayoutParams(WRAP_CONTENT, 36.dp()))
         }
-        bottomWrapper.addView(segHeader, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        bottomWrapper.addView(controlRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         bottomWrapper.addView(View(ctx).apply { setBackgroundColor(S.clLn(ctx)) }, LinearLayout.LayoutParams(MATCH_PARENT, S.bd05Px(ctx)))
         bottomWrapper.addView(existingListRoot, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         binding.listContainer.addView(bottomWrapper, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        // Full-screen overlay host inside binding.root so studyBtn drags seamlessly across upper + lower panes
         val listIndex = root.indexOfChild(binding.listContainer)
         root.removeView(binding.listContainer)
         val contentColumn = LinearLayout(ctx).apply {
@@ -223,31 +296,8 @@ class ReviewerOptionsFragment :
             setBackgroundColor(bandColor)
         }
         contentColumn.addView(previewBox, LinearLayout.LayoutParams(MATCH_PARENT, 220.dp()))
-        contentColumn.addView(dividerBar, LinearLayout.LayoutParams(MATCH_PARENT, DIVIDER_HEIGHT_DP.dp()))
         contentColumn.addView(binding.listContainer, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-
-        val overlayHost = FrameLayout(ctx).apply { clipChildren = true }
-        overlayHost.addView(contentColumn, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-
-        val pillFill = if (isDark) 0xFF3B82F6.toInt() else 0xFF2F6FED.toInt()
-        val studyBtn = TextView(ctx).apply {
-            setText(CommonString.study_screen_study_now)
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            typeface = S.semiboldTypeface()
-            setPadding(14.dp(), 0, 14.dp(), 0)
-            background = GradientDrawable().apply {
-                setColor(pillFill)
-                cornerRadius = S.RD_FULL.dp().toFloat()
-                setStroke(1.dp().coerceAtLeast(1), 0x33FFFFFF)
-            }
-            elevation = 6.dp().toFloat()
-            setOnClickListener { openStudyScreen(Prefs.isNewStudyScreenEnabled) }
-        }
-        attachDraggableStudyButton(studyBtn, overlayHost, d)
-        overlayHost.addView(studyBtn, FrameLayout.LayoutParams(WRAP_CONTENT, 34.dp(), Gravity.TOP or Gravity.START))
-        root.addView(overlayHost, listIndex, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        root.addView(contentColumn, listIndex, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
         @SuppressLint("ClickableViewAccessibility")
         dividerBar.setOnTouchListener(
@@ -274,19 +324,15 @@ class ReviewerOptionsFragment :
         )
 
         val touchExpandPx = DIVIDER_TOUCH_EXPAND_DP.dp()
-        contentColumn.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        controlRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val r = Rect().also { dividerBar.getHitRect(it) }
             r.top -= touchExpandPx; r.bottom += touchExpandPx
-            contentColumn.touchDelegate = TouchDelegate(r, dividerBar)
-            applySavedStudyButtonPosition(studyBtn, overlayHost, d)
-        }
-        overlayHost.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            applySavedStudyButtonPosition(studyBtn, overlayHost, d)
+            controlRow.touchDelegate = TouchDelegate(r, dividerBar)
         }
 
         previewContainer = previewBox; modernHost = modernBox; classicPreviewHost = classicBox
-        dividerBarView = dividerBar; segmentedBarView = segContainer; segmentedHeaderView = segHeader
-        classicTab = classicButton; modernTab = modernButton; studyNowButton = studyBtn; studyOverlayHost = overlayHost
+        dividerBarView = dividerBar; segmentedBarView = segContainer; segmentedHeaderView = controlRow
+        classicTab = classicButton; modernTab = modernButton; studyNowButton = studyBtn
 
         contentColumn.post {
             if (contentColumn.height > 0) {
@@ -298,10 +344,8 @@ class ReviewerOptionsFragment :
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
             statusBarInsetPx = bars.top
-            navBarInsetPx = bars.bottom
             view.updatePadding(left = bars.left, right = bars.right)
             listView.updatePadding(top = 0, bottom = bottomSafePx + bars.bottom)
-            applySavedStudyButtonPosition(studyBtn, overlayHost, d)
             insets
         }
 
@@ -309,76 +353,6 @@ class ReviewerOptionsFragment :
         applyPreviewWindowBars()
         refreshPreview()
         loadRealSampleCard()
-    }
-
-    private fun studyBtnBounds(v: View, b: FrameLayout, m: Float): FloatArray {
-        val maxX = (b.width - v.width - m).coerceAtLeast(m)
-        val minY = (statusBarInsetPx + m).coerceAtMost((b.height - v.height - m).coerceAtLeast(0f))
-        val maxY = (b.height - navBarInsetPx - v.height - m).coerceAtLeast(minY)
-        return floatArrayOf(m, maxX, minY, maxY)
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun attachDraggableStudyButton(btn: TextView, bounds: FrameLayout, density: Float) {
-        val slop = ViewConfiguration.get(btn.context).scaledTouchSlop.toFloat()
-        val m = STUDY_BTN_MARGIN_DP * density + 0.5f
-        var downX = 0f; var downY = 0f; var startX = 0f; var startY = 0f; var dragging = false
-        btn.setOnTouchListener { v, ev ->
-            when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    v.parent?.requestDisallowInterceptTouchEvent(true)
-                    downX = ev.rawX; downY = ev.rawY; startX = v.x; startY = v.y; dragging = false; true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = ev.rawX - downX; val dy = ev.rawY - downY
-                    if (!dragging && hypot(dx, dy) > slop) dragging = true
-                    if (dragging) {
-                        val b = studyBtnBounds(v, bounds, m)
-                        v.x = (startX + dx).coerceIn(b[0], b[1])
-                        v.y = (startY + dy).coerceIn(b[2], b[3])
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.parent?.requestDisallowInterceptTouchEvent(false)
-                    if (!dragging && ev.actionMasked == MotionEvent.ACTION_UP) {
-                        v.performClick()
-                    } else if (dragging) {
-                        val b = studyBtnBounds(v, bounds, m)
-                        PreferenceManager.getDefaultSharedPreferences(v.context).edit {
-                            putFloat(PREF_STUDY_BTN_X_V2, ((v.x - b[0]) / (b[1] - b[0]).coerceAtLeast(1f)).coerceIn(0f, 1f))
-                            putFloat(PREF_STUDY_BTN_Y_V2, ((v.y - b[2]) / (b[3] - b[2]).coerceAtLeast(1f)).coerceIn(0f, 1f))
-                            remove(PREF_STUDY_BTN_X)
-                            remove(PREF_STUDY_BTN_Y)
-                        }
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
-    }
-
-    internal fun applySavedStudyButtonPosition(btn: TextView, bounds: FrameLayout, density: Float) {
-        if (bounds.width <= 0 || bounds.height <= 0 || btn.width <= 0 || btn.height <= 0) return
-        val prefs = PreferenceManager.getDefaultSharedPreferences(btn.context)
-        val m = STUDY_BTN_MARGIN_DP * density + 0.5f
-        val b = studyBtnBounds(btn, bounds, m)
-        if (prefs.contains(PREF_STUDY_BTN_X_V2) && prefs.contains(PREF_STUDY_BTN_Y_V2)) {
-            btn.x = b[0] + (b[1] - b[0]) * prefs.getFloat(PREF_STUDY_BTN_X_V2, 1f).coerceIn(0f, 1f)
-            btn.y = b[2] + (b[3] - b[2]) * prefs.getFloat(PREF_STUDY_BTN_Y_V2, 0.5f).coerceIn(0f, 1f)
-        } else {
-            // Default position (including migration from legacy v1 keys): right side of divider row above toggle bar
-            val divider = dividerBarView
-            val targetY =
-                if (divider != null && divider.height > 0) {
-                    divider.y + (divider.height - btn.height) / 2f
-                } else {
-                    bounds.height * previewRatio
-                }
-            btn.x = b[1]
-            btn.y = targetY.coerceIn(b[2], b[3])
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -398,13 +372,14 @@ class ReviewerOptionsFragment :
         restoreHostWindowBars()
         previewContainer = null; modernHost = null; classicPreviewHost = null
         dividerBarView = null; segmentedBarView = null; segmentedHeaderView = null
-        classicTab = null; modernTab = null; studyNowButton = null; studyOverlayHost = null
+        classicTab = null; modernTab = null; studyNowButton = null
         super.onDestroyView()
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         super.onSharedPreferenceChanged(sharedPreferences, key)
-        if (!isAdded || key == PREF_STUDY_BTN_X || key == PREF_STUDY_BTN_Y || key == PREF_STUDY_BTN_X_V2 || key == PREF_STUDY_BTN_Y_V2) return
+        if (!isAdded || key == null) return
+        if (key.startsWith("classic_study_") || key.startsWith("modern_study_")) return
         applyModeVisibility(); applyPreviewWindowBars(); refreshPreview()
     }
 
@@ -462,6 +437,7 @@ class ReviewerOptionsFragment :
             NavigationDrawerActivity.enablePostShortcut(requireContext().applicationContext)
         }
         updateModeToggleUi(); applyModeVisibility(); applyPreviewWindowBars(); refreshPreview()
+        loadAndApplyModeSettings(useNew)
     }
 
     private fun updateModeToggleUi() {
@@ -473,7 +449,7 @@ class ReviewerOptionsFragment :
             tab.isSelected = active
             tab.setText(titleRes)
             tab.setTextColor(if (active) S.clOnPriContainer(ctx) else S.clTx2(ctx))
-            tab.background = if (active) GradientDrawable().apply { setColor(S.clPriSoft(ctx)); cornerRadius = 12 * d } else null
+            tab.background = if (active) GradientDrawable().apply { setColor(S.clPriSoft(ctx)); cornerRadius = (S.RD_16 - S.SP_4) * d } else null
         }
         style(classicTab, !isNew, CommonString.study_screen_classic_title)
         style(modernTab, isNew, CommonString.study_screen_modern_title)
@@ -648,17 +624,14 @@ class ReviewerOptionsFragment :
         private const val STATE_PREVIEW_RATIO = "previewRatio"
         private const val STATE_PREVIEW_HOST_ID = "previewHostId"
         private const val TAG_PREVIEW_REVIEWER = "preview_reviewer_fragment"
-        internal const val PREF_STUDY_BTN_X = "study_now_btn_x_ratio"
-        internal const val PREF_STUDY_BTN_Y = "study_now_btn_y_ratio"
-        internal const val PREF_STUDY_BTN_X_V2 = "study_now_btn_x_ratio_v2"
-        internal const val PREF_STUDY_BTN_Y_V2 = "study_now_btn_y_ratio_v2"
-        internal const val DIVIDER_HEIGHT_DP = 16
-        internal const val SEG_HEADER_BOTTOM_DP = 4
-        internal const val FIRST_CAT_TOP_DP = 4
-        internal const val CATEGORY_GAP_DP = 8
-        internal const val CATEGORY_BOTTOM_DP = 8
+        internal const val MODE_SHOW_PROGRESS = "study_show_progress"
+        internal const val MODE_SHOW_AUDIO = "study_show_audio_play_buttons"
+        internal const val MODE_SHOW_ESTIMATES = "study_show_estimates"
+        internal const val SEG_HEADER_BOTTOM_DP = S.SP_8
+        internal const val FIRST_CAT_TOP_DP = S.SP_8
+        internal const val CATEGORY_GAP_DP = S.SP_12
+        internal const val CATEGORY_BOTTOM_DP = S.SP_8
         private const val DIVIDER_TOUCH_EXPAND_DP = 6
-        private const val STUDY_BTN_MARGIN_DP = 12
         private const val DEFAULT_PREVIEW_RATIO = 0.42f
         private const val MIN_RATIO = 0.30f
         private const val MAX_RATIO = 0.68f

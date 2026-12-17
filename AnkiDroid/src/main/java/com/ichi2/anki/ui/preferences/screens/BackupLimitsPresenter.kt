@@ -8,10 +8,8 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -33,12 +31,11 @@ import com.ichi2.anki.ui.windows.managespace.CollectionDirectoryProvider
 import com.ichi2.anki.ui.windows.managespace.collectionDirectoryExists
 import com.ichi2.anki.ui.windows.managespace.ensureCanWriteToOrCreateCollectionDirectory
 import com.ichi2.anki.utils.getUserFriendlyErrorText
+import com.ichi2.utils.createUnifiedStepperIcon
 import com.ichi2.utils.showUnified
-import com.ichi2.utils.show
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import android.R.attr as A
 import android.widget.LinearLayout.LayoutParams as Lp
 import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.common.style.ShareStyleTokens as S
@@ -106,10 +103,9 @@ class BackupLimitsPresenter(private val host: Fragment) {
         val c = host.requireContext()
         val d = c.resources.displayMetrics.density
 
-        fun dp(v: Int) = (v * d).toInt()
+        fun dp(v: Int) = (v * d + 0.5f).toInt()
 
         val pd = dp(S.PD_16)
-        val p12 = dp(12)
         val tp = dp(S.TP_48)
         val tf = S.semiboldTypeface()
         val tx = S.clTx(c)
@@ -120,10 +116,6 @@ class BackupLimitsPresenter(private val host: Fragment) {
 
         fun mw() = Lp(-1, -2)
 
-        fun View.bg(id: Int) {
-            TypedValue().also { c.theme.resolveAttribute(id, it, true) }.resourceId.takeIf { it != 0 }?.let(::setBackgroundResource)
-        }
-
         fun tv(t: String, sp: Float, b: Boolean = true) =
             TextView(c).also {
                 it.text = t
@@ -132,20 +124,11 @@ class BackupLimitsPresenter(private val host: Fragment) {
                 if (b) it.typeface = tf
             }
 
-        fun iconBtn(res: Int, tint: Int, desc: String) =
-            ImageView(c).apply {
-                setImageResource(res)
-                setColorFilter(tint)
-                contentDescription = desc
-                bg(A.selectableItemBackgroundBorderless)
-                setPadding(p12, p12, p12, p12)
-            }
-
-        val root = col().apply { setPadding(pd, p12, pd, pd) }
-        val hdr = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(S.SP_8)) }
+        val root = col().apply { setPadding(pd, pd, pd, pd) }
+        val hdr = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(S.SP_12)) }
         val hTxt = col().apply {
             addView(tv(CollectionManager.TR.preferencesBackups(), S.FS_17))
-            addView(tv(host.getString(CommonString.pref__backups__dialog_note), S.FS_CAP, false), mw().apply { topMargin = dp(2) })
+            addView(tv(host.getString(CommonString.pref__backups__dialog_note), S.FS_CAP, false), mw().apply { topMargin = dp(S.SP_2) })
         }
         hdr.addView(hTxt, mw())
         root.addView(hdr, mw())
@@ -182,16 +165,16 @@ class BackupLimitsPresenter(private val host: Fragment) {
             if (idx > 0) card.addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Lp(-1, S.bd05Px(c)).apply { setMargins(pd, 0, pd, 0) })
             val r = LinearLayout(c).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(56)
-                setPadding(pd, dp(S.SP_8), dp(S.SP_8), dp(S.SP_8))
+                minimumHeight = dp(S.HT_56)
+                setPadding(pd, dp(S.SP_8), pd, dp(S.SP_8))
                 setOnClickListener { snack(viewModel.flowOfState.value) }
             }
             r.addView(tv(host.getString(spec.title), S.FS_16).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, Lp(0, -2, 1f).apply { marginEnd = dp(S.SP_8) })
-            val minus = iconBtn(CommonR.drawable.ic_remove, tx, "-")
+            val minus = createUnifiedStepperIcon(c, CommonR.drawable.ic_remove, "-")
             val valueTv = tv("—", S.FS_16).apply { fontFeatureSettings = S.FONT_FEATURE_TNUM; gravity = Gravity.CENTER }
-            val plus = iconBtn(CommonR.drawable.ic_add, tx, "+")
+            val plus = createUnifiedStepperIcon(c, CommonR.drawable.ic_add, "+")
             r.addView(minus, Lp(tp, tp))
-            r.addView(valueTv, Lp(dp(64), -2))
+            r.addView(valueTv, Lp(dp(S.W_64), -2))
             r.addView(plus, Lp(tp, tp))
             card.addView(r, mw())
 

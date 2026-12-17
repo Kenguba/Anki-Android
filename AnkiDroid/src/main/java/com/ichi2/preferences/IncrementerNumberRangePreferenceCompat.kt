@@ -5,21 +5,21 @@ package com.ichi2.preferences
 
 import android.content.Context
 import android.os.Bundle
-import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.databinding.DialogIncrementerPreferenceBinding
 import com.ichi2.utils.NonLeadingZeroInputFilter
-import com.ichi2.utils.moveCursorToEnd
-import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.utils.applyUnifiedStyle
-import com.ichi2.utils.applyUnifiedWindow
+import com.ichi2.utils.moveCursorToEnd
 import com.ichi2.utils.positiveButton
+import com.ichi2.utils.styleUnifiedStepperButton
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /** Marker class to be used in preferences */
 class IncrementerNumberRangePreferenceCompat :
@@ -73,19 +73,22 @@ class IncrementerNumberRangePreferenceCompat :
 
         override fun onCreateDialog(savedInstanceState: Bundle?) =
             super.onCreateDialog(savedInstanceState).apply {
-                (this as? androidx.appcompat.app.AlertDialog)?.applyUnifiedWindow(requireContext())
+                (this as? AlertDialog)?.apply {
+                    create()
+                    applyUnifiedStyle(requireContext())
+                }
             }
 
         override fun onStart() {
             super.onStart()
             val ctx = requireContext()
-            val pri = S.clPri(ctx)
-            val states = arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf())
-            val btnTint = ColorStateList(states, intArrayOf(S.clCard2(ctx), pri))
-            binding.incrementButton.backgroundTintList = btnTint
-            binding.decrementButton.backgroundTintList = btnTint
-            binding.textInputLayout.boxStrokeColor = pri
-            (dialog as? androidx.appcompat.app.AlertDialog)?.let { dlg ->
+            styleUnifiedStepperButton(binding.incrementButton, ctx)
+            styleUnifiedStepperButton(binding.decrementButton, ctx)
+            binding.textInputLayout.boxStrokeColor = S.clPri(ctx)
+            binding.textInputLayout.boxBackgroundColor = S.clCard2(ctx).takeIf { it != S.clDialog(ctx) } ?: S.clCard(ctx)
+            editText.setTextColor(S.clTx(ctx))
+            editText.typeface = S.semiboldTypeface()
+            (dialog as? AlertDialog)?.let { dlg ->
                 positiveButton = dlg.positiveButton
                 positiveButton?.text = TR.actionsSave()
                 dlg.applyUnifiedStyle(ctx)
@@ -180,6 +183,8 @@ class IncrementerNumberRangePreferenceCompat :
                     // Empty input is invalid for submission, but doesn't warrant an error message yet
                 }
             }
+            binding.incrementButton.alpha = if (binding.incrementButton.isEnabled) 1f else S.OP_DIS
+            binding.decrementButton.alpha = if (binding.decrementButton.isEnabled) 1f else S.OP_DIS
         }
     }
 
