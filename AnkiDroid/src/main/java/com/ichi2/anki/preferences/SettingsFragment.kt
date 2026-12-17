@@ -28,6 +28,7 @@ import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.FragmentSettingsBinding
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.DialogFragmentProvider
+import com.ichi2.utils.AnchoredPreferenceDropdown
 import com.ichi2.utils.UnifiedListPreferenceDialogFragmentCompat
 import dev.androidbroadcast.vbpd.viewBinding
 import timber.log.Timber
@@ -98,6 +99,7 @@ abstract class SettingsFragment :
         setDivider(null)
         setDividerHeight(0)
         listView.addItemDecoration(SettingsGroupedCardDecoration(requireContext(), showFragmentChevron = showFragmentChevron))
+        AnchoredPreferenceDropdown.install(listView)
 
         ViewGroupCompat.installCompatInsetsDispatch(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
@@ -130,6 +132,14 @@ abstract class SettingsFragment :
     // `getTargetFragment()`, which throws if `setTargetFragment()` isn't used before.
     // While this isn't fixed on upstream, suppress the deprecation warning
     override fun onDisplayPreferenceDialog(preference: Preference) {
+        if (preference is ListPreference &&
+            preference !is DialogFragmentProvider &&
+            AnchoredPreferenceDropdown.isShortDropdownCandidate(preference)
+        ) {
+            val anchor = AnchoredPreferenceDropdown.findAnchorView(listView, preference) ?: listView
+            AnchoredPreferenceDropdown.show(anchor, preference, dragMode = false)
+            return
+        }
         val dialogFragment =
             (preference as? DialogFragmentProvider)?.makeDialogFragment()
                 ?: if (preference is ListPreference) {

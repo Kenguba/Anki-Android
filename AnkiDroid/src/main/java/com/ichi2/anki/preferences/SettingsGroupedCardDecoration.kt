@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroupAdapter
@@ -60,6 +61,20 @@ class SettingsGroupedCardDecoration(
         return pref !is PreferenceCategory && pref !is SearchPreference
     }
 
+    private fun clearVerticalInsets(v: View) {
+        v.minimumHeight = 0
+        if (v.paddingTop != 0 || v.paddingBottom != 0) {
+            v.setPadding(v.paddingLeft, 0, v.paddingRight, 0)
+        }
+        (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+            if (lp.topMargin != 0 || lp.bottomMargin != 0) {
+                lp.topMargin = 0
+                lp.bottomMargin = 0
+                v.layoutParams = lp
+            }
+        }
+    }
+
     override fun getItemOffsets(
         outRect: Rect,
         view: View,
@@ -79,17 +94,13 @@ class SettingsGroupedCardDecoration(
                     val isFirst = (0 until pos).none { adapter.getItem(it) is PreferenceCategory }
                     val topPx = (if (isFirst) (firstCategoryTopDp ?: ShareStyleTokens.SP_8) else (categoryGapDp ?: ShareStyleTokens.SP_8)).px()
                     val botPx = (categoryBottomDp ?: 0).px()
-                    view.minimumHeight = 0
-                    view.setPadding(view.paddingLeft, 0, view.paddingRight, 0)
-                    view.findViewById<View>(android.R.id.title)?.apply {
-                        setPadding(paddingLeft, 0, paddingRight, 0)
-                        (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { lp ->
-                            if (lp.topMargin != 0 || lp.bottomMargin != 0) {
-                                lp.topMargin = 0
-                                lp.bottomMargin = 0
-                                layoutParams = lp
-                            }
-                        }
+                    clearVerticalInsets(view)
+                    // AndroidX preference_category_material nests @android:id/title inside an intermediate
+                    // RelativeLayout with 16dp paddingTop and 8dp paddingBottom; walk up to clear all wrappers.
+                    var cur: View? = view.findViewById(android.R.id.title)
+                    while (cur != null && cur !== view) {
+                        clearVerticalInsets(cur)
+                        cur = cur.parent as? View
                     }
                     outRect.set(sideMarginPx, topPx, sideMarginPx, botPx)
                 } else {

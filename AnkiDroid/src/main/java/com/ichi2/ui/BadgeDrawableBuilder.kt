@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.ichi2.anki.R
 import com.ichi2.anki.SyncActionProvider
 import timber.log.Timber
+import kotlin.math.roundToInt
 import com.ichi2.anki.common.android.R as CommonR
 
 class BadgeDrawableBuilder(
@@ -16,6 +17,8 @@ class BadgeDrawableBuilder(
 ) {
     private var char = '\u0000'
     private var color: Int? = null
+    private var offsetXDp = 0
+    private var offsetYDp = 0
 
     fun withText(c: Char): BadgeDrawableBuilder {
         char = c
@@ -27,15 +30,28 @@ class BadgeDrawableBuilder(
         return this
     }
 
+    fun withOffsetDp(
+        dxDp: Int,
+        dyDp: Int,
+    ): BadgeDrawableBuilder {
+        offsetXDp = dxDp
+        offsetYDp = dyDp
+        return this
+    }
+
     fun replaceBadge(provider: SyncActionProvider) {
         Timber.d("Adding badge")
         var originalIcon = provider.icon
-        if (originalIcon is BadgeDrawable) {
-            originalIcon = originalIcon.current
+        while (originalIcon is BadgeDrawable) {
+            originalIcon = originalIcon.drawable
         }
         val badge = BadgeDrawable(originalIcon, ThemeUtils.getThemeAttrColor(context, CommonR.attr.badgeTextColor))
         if (char != '\u0000') {
             badge.setText(char)
+        }
+        if (offsetXDp != 0 || offsetYDp != 0) {
+            val d = context.resources.displayMetrics.density
+            badge.setOffsetPx((offsetXDp * d).roundToInt(), (offsetYDp * d).roundToInt())
         }
         if (color != null) {
             val badgeDrawable: Drawable? = ContextCompat.getDrawable(context, R.drawable.badge_drawable)
@@ -52,9 +68,12 @@ class BadgeDrawableBuilder(
 
     companion object {
         fun removeBadge(provider: SyncActionProvider) {
-            val icon = provider.icon
+            var icon = provider.icon
             if (icon is BadgeDrawable) {
-                provider.icon = icon.drawable
+                while (icon is BadgeDrawable) {
+                    icon = icon.drawable
+                }
+                provider.icon = icon
                 Timber.d("Badge removed")
             }
         }

@@ -4,6 +4,7 @@ package com.ichi2.ui
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
@@ -23,18 +24,31 @@ class BadgeDrawable(
     private var text: String? = null
     private var textX = 0f
     private var textY = 0f
+    private var offsetXPx = 0
+    private var offsetYPx = 0
 
     fun setBadgeDrawable(view: Drawable) {
         badge = view
         invalidateSize()
     }
 
+    fun setOffsetPx(
+        dx: Int,
+        dy: Int,
+    ) {
+        offsetXPx = dx
+        offsetYPx = dy
+        invalidateSize()
+    }
+
+    internal fun badgeBounds(): Rect = badge?.bounds?.let(::Rect) ?: Rect()
+
     private fun invalidateSize() {
         // This goes out of bounds - it seems to be fine
         val size = (intrinsicWidth * iconScale).toInt()
         paint.textSize = (size * 0.8).toFloat()
-        val left = left.toInt()
-        val bottom = bottom.toInt()
+        val left = left.toInt() + offsetXPx
+        val bottom = bottom.toInt() + offsetYPx
         val right = left + size
         val top = bottom - size
         if (badge != null) {

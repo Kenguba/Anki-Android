@@ -1492,14 +1492,7 @@ open class DeckPicker :
         val wasRunning = syncProgressIndicator?.isSyncing == true
         syncProgressIndicator?.setSyncState(running, pct)
         val provider = syncActionProvider ?: return
-        val iconState = viewModel.optionsMenuState?.syncIcon
-        if (running) {
-            if (iconState == null || iconState == SyncIconState.Normal || iconState == SyncIconState.PendingChanges) {
-                BadgeDrawableBuilder(this)
-                    .withColorAttr(CommonR.attr.badgeWarningColor)
-                    .replaceBadge(provider)
-            }
-        } else if (wasRunning) {
+        if (running || wasRunning) {
             BadgeDrawableBuilder.removeBadge(provider)
         }
     }
@@ -1658,18 +1651,17 @@ open class DeckPicker :
         provider.setTooltipText(getString(tooltipText))
         when (state.syncIcon) {
             SyncIconState.Normal -> {
-                if (syncProgressIndicator?.isSyncing == true) {
-                    BadgeDrawableBuilder(this)
-                        .withColorAttr(CommonR.attr.badgeWarningColor)
-                        .replaceBadge(provider)
-                } else {
-                    BadgeDrawableBuilder.removeBadge(provider)
-                }
+                BadgeDrawableBuilder.removeBadge(provider)
             }
             SyncIconState.PendingChanges -> {
-                BadgeDrawableBuilder(this)
-                    .withColorAttr(CommonR.attr.badgeWarningColor)
-                    .replaceBadge(provider)
+                if (syncProgressIndicator?.isSyncing == true) {
+                    BadgeDrawableBuilder.removeBadge(provider)
+                } else {
+                    BadgeDrawableBuilder(this)
+                        .withColorAttr(CommonR.attr.badgeWarningColor)
+                        .withOffsetDp(ShareStyleTokens.SP_4, -ShareStyleTokens.SP_4)
+                        .replaceBadge(provider)
+                }
             }
             SyncIconState.OneWay, SyncIconState.NotLoggedIn -> {
                 BadgeDrawableBuilder(this)

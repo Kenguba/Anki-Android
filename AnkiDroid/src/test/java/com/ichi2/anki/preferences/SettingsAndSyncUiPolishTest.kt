@@ -33,6 +33,7 @@ import com.ichi2.anki.SyncWaterFillView
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.ui.BadgeDrawable
 import com.ichi2.ui.BadgeDrawableBuilder
+import com.ichi2.utils.AnchoredPreferenceDropdown
 import com.ichi2.utils.UnifiedListPreferenceDialogFragmentCompat
 import com.ichi2.utils.show
 import com.ichi2.anki.common.destinations.PreferencesDestination
@@ -50,6 +51,8 @@ import org.hamcrest.Matchers.nullValue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class SettingsAndSyncUiPolishTest : RobolectricTest() {
@@ -304,17 +307,27 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat((overflowBtn.background as GradientDrawable).shape, equalTo(GradientDrawable.OVAL))
         assertThat(overflowBtn.elevation, equalTo(SyncActionProvider.SUBTLE_SHADOW_ELEVATION_DP * d))
 
-        // Item 3: red dot stays while syncing; both water and red dot vanish immediately on finish
+        // R10 Item 1: idle red dot shifts +4dp right and +4dp up without clipping; removed immediately when syncing starts
+        assertThat((syncActionView as ViewGroup).clipChildren, equalTo(false))
+        assertThat(syncActionView.clipToPadding, equalTo(false))
         BadgeDrawableBuilder(deckPicker)
             .withColorAttr(com.ichi2.anki.common.android.R.attr.badgeWarningColor)
             .replaceBadge(provider)
-        assertThat(provider.icon, instanceOf(BadgeDrawable::class.java))
+        val baseBounds = (provider.icon as BadgeDrawable).badgeBounds()
+        BadgeDrawableBuilder(deckPicker)
+            .withColorAttr(com.ichi2.anki.common.android.R.attr.badgeWarningColor)
+            .withOffsetDp(S.SP_4, -S.SP_4)
+            .replaceBadge(provider)
+        val shiftedBounds = (provider.icon as BadgeDrawable).badgeBounds()
+        val shiftPx = kotlin.math.round(S.SP_4 * d).toInt()
+        assertThat(shiftedBounds.left - baseBounds.left, equalTo(shiftPx))
+        assertThat(shiftedBounds.top - baseBounds.top, equalTo(-shiftPx))
 
         val water = syncActionView.findViewById<SyncWaterFillView>(R.id.progress_indicator)
         deckPicker.updateSyncRing(true, 45)
         assertThat(water.isSyncing, equalTo(true))
         assertThat(water.isVisible, equalTo(true))
-        assertThat(provider.icon, instanceOf(BadgeDrawable::class.java))
+        assertThat(provider.icon is BadgeDrawable, equalTo(false))
 
         deckPicker.updateSyncRing(false)
         assertThat(water.isSyncing, equalTo(false))
@@ -327,12 +340,13 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
     fun `round 8 items 5 6 and 7 - single-choice dialog omits cancel, pre-applies pd16 inset window, and uses shareStyle tokens`() {
         launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
             scenario.onActivity { activity ->
-                val syncFrag = SyncSettingsFragment()
+                val revFrag = ReviewerOptionsFragment()
                 activity.supportFragmentManager.commitNow {
-                    add(R.id.settings_container, syncFrag)
+                    add(R.id.settings_container, revFrag)
                 }
-                val mediaPref = syncFrag.findPreference<ListPreference>(activity.getString(R.string.sync_fetch_media_key))!!
-                syncFrag.onDisplayPreferenceDialog(mediaPref)
+                val fullscreenPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.fullscreen_mode_preference))!!
+                assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(fullscreenPref), equalTo(false))
+                revFrag.onDisplayPreferenceDialog(fullscreenPref)
                 activity.supportFragmentManager.executePendingTransactions()
 
                 val dlgFrag =
@@ -474,6 +488,59 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 val edit = incRoot.findViewById<EditText>(android.R.id.edit)
                 assertThat(edit.textSize, equalTo(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, S.FS_16, activity.resources.displayMetrics)))
                 incDlg.dismiss()
+            }
+        }
+    }
+
+    @Test
+    fun `round 10 - short-option ListPreference uses right-side anchored dropdown with tap and long-press drag-slide selection`() {
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                val syncFrag = SyncSettingsFragment()
+                activity.supportFragmentManager.commitNow {
+                    add(R.id.settings_container, syncFrag)
+                }
+                val mediaPref = syncFrag.findPreference<ListPreference>(activity.getString(R.string.sync_fetch_media_key))!!
+                assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(mediaPref), equalTo(true))
+
+                // Tap opens anchored PopupWindow instead of UnifiedListPreferenceDialogFragmentCompat
+                syncFrag.onDisplayPreferenceDialog(mediaPref)
+                activity.supportFragmentManager.executePendingTransactions()
+                assertThat(
+                    activity.supportFragmentManager.fragments.filterIsInstance<UnifiedListPreferenceDialogFragmentCompat>().isEmpty(),
+                    equalTo(true),
+                )
+                val popup = shadowOf(RuntimeEnvironment.getApplication()).latestPopupWindow
+                assertThat(popup, notNullValue())
+                assertThat(popup.isShowing, equalTo(true))
+                val content = popup.contentView as LinearLayout
+                val d = activity.resources.displayMetrics.density
+                assertThat((content.background as GradientDrawable).cornerRadius, equalTo(S.RD_DLG * d))
+                assertThat(content.childCount, equalTo(mediaPref.entries.size))
+                // Click second option to select and dismiss
+                val targetValue = mediaPref.entryValues[1].toString()
+                content.getChildAt(1).performClick()
+                assertThat(mediaPref.value, equalTo(targetValue))
+                assertThat(popup.isShowing, equalTo(false))
+
+                // Long-press drag-slide session: hover item 2 and release to confirm
+                val session = AnchoredPreferenceDropdown.show(syncFrag.listView, mediaPref, dragMode = true)
+                assertThat(session.popup.isShowing, equalTo(true))
+                session.updateHoveredIndex(2)
+                assertThat(session.hoveredIndex, equalTo(2))
+                session.commitDragSelectionAndDismiss()
+                assertThat(mediaPref.value, equalTo(mediaPref.entryValues[2].toString()))
+                assertThat(session.popup.isShowing, equalTo(false))
+
+                // Verify long-label preference (fullscreen_mode_preference) stays on unified dialog
+                val revFrag = ReviewerOptionsFragment()
+                activity.supportFragmentManager.commitNow {
+                    replace(R.id.settings_container, revFrag)
+                }
+                val fullscreenPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.fullscreen_mode_preference))!!
+                assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(fullscreenPref), equalTo(false))
+                val answerPosPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.answer_buttons_position_preference))!!
+                assertThat(AnchoredPreferenceDropdown.isShortDropdownCandidate(answerPosPref), equalTo(true))
             }
         }
     }

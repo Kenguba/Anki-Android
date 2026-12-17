@@ -72,6 +72,41 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(ReviewerOptionsFragment.CATEGORY_GAP_DP, equalTo(S.SP_12))
                 assertThat(fragment.segmentedHeaderView?.paddingBottom, equalTo((S.SP_8 * d + 0.5f).toInt()))
 
+                // R10 Item 3: force RecyclerView layout and verify intermediate PreferenceCategory wrapper padding is 0dp
+                val rv = fragment.listView
+                rv.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                )
+                rv.layout(0, 0, 1080, 1920)
+                val adapter = rv.adapter as androidx.preference.PreferenceGroupAdapter
+                val deco = (0 until rv.itemDecorationCount).map { rv.getItemDecorationAt(it) }.filterIsInstance<SettingsGroupedCardDecoration>().single()
+                var checkedCats = 0
+                for (i in 0 until rv.childCount) {
+                    val child = rv.getChildAt(i)
+                    val pos = rv.getChildAdapterPosition(child)
+                    if (pos != androidx.recyclerview.widget.RecyclerView.NO_POSITION && adapter.getItem(pos) is PreferenceCategory) {
+                        val outRect = android.graphics.Rect()
+                        deco.getItemOffsets(outRect, child, rv, androidx.recyclerview.widget.RecyclerView.State())
+                        val expectedTop = (if (checkedCats == 0) S.SP_8 else S.SP_12) * d
+                        assertThat(outRect.top, equalTo((expectedTop + 0.5f).toInt()))
+                        assertThat(outRect.bottom, equalTo((S.SP_8 * d + 0.5f).toInt()))
+                        assertThat(child.paddingTop, equalTo(0))
+                        assertThat(child.paddingBottom, equalTo(0))
+                        val titleView = child.findViewById<View>(android.R.id.title)!!
+                        assertThat(titleView.paddingTop, equalTo(0))
+                        assertThat(titleView.paddingBottom, equalTo(0))
+                        var cur: View? = titleView.parent as? View
+                        while (cur != null && cur !== child) {
+                            assertThat(cur.paddingTop, equalTo(0))
+                            assertThat(cur.paddingBottom, equalTo(0))
+                            cur = cur.parent as? View
+                        }
+                        checkedCats++
+                    }
+                }
+                assertThat(checkedCats, greaterThanOrEqualTo(2))
+
                 // 2. Single-row layout: classic/modern toggle (left) + drag handle (center) + Study Now with icon (right)
                 val controlRow = fragment.segmentedHeaderView!!
                 val segBar = fragment.segmentedBarView!!
