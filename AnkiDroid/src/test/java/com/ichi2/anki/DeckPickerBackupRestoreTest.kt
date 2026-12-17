@@ -102,10 +102,14 @@ class DeckPickerBackupRestoreTest : RobolectricTest() {
             list.getChildAt(0).performClick(),
             "Selecting the backup did not invoke its restore listener",
         )
+        advanceRobolectricLooper()
+        val confirm = assertIs<AlertDialog>(ShadowDialog.getLatestDialog())
+        assertTrue(confirm !== chooser && confirm.isShowing, "Expected confirmation dialog after selecting backup")
+        clickAlertDialogButton { positiveButton }
 
         advanceRobolectricLooperUntil(lazyMessage = { "Expected a restore error dialog after selecting ${backup.name}" }) {
             val dialog = ShadowDialog.getLatestDialog()
-            dialog is AlertDialog && dialog !== chooser && dialog.isShowing
+            dialog is AlertDialog && dialog !== chooser && dialog !== confirm && dialog.isShowing
         }
     }
 }

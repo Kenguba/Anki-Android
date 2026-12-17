@@ -96,7 +96,7 @@ class SyncSettingsFragment : SettingsFragment() {
 
         // Restore local backup
         requirePreference<Preference>(R.string.pref_restore_backup_key).setOnPreferenceClickListener {
-            requireActivity().showDatabaseErrorDialogInDeckPicker(DatabaseErrorDialogType.DIALOG_CONFIRM_RESTORE_BACKUP)
+            requireActivity().showDatabaseErrorDialogInDeckPicker(DatabaseErrorDialogType.DIALOG_RESTORE_BACKUP)
             true
         }
     }

@@ -298,8 +298,15 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                     val scrollView =
                         buildUnifiedRadioListView(ctx, dates, tabularNums = true) { index ->
                             if (backups[index].length() > 0) {
-                                requireDeckPicker().restoreFromBackup(backups[index].path)
-                                requireActivity().dismissAllDialogFragments()
+                                AlertDialog.Builder(requireActivity()).showUnified(ctx) {
+                                    title(CommonString.restore_backup_title)
+                                    message(CommonString.restore_backup)
+                                    positiveButton(CommonString.dialog_continue) {
+                                        requireDeckPicker().restoreFromBackup(backups[index].path)
+                                        requireActivity().dismissAllDialogFragments()
+                                    }
+                                    negativeButton(CommonString.dialog_cancel)
+                                }
                             } else {
                                 AlertDialog.Builder(requireActivity()).showUnified(ctx) {
                                     title(CommonString.vague_error)

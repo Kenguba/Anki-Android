@@ -9,36 +9,55 @@ package com.ichi2.anki.preferences
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
-import android.graphics.drawable.*
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import androidx.activity.*
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.annotation.XmlRes
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.*
-import androidx.fragment.app.*
-import androidx.preference.*
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
+import androidx.core.view.updatePadding
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentContainerView
+import androidx.fragment.app.FragmentFactory
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.bytehamster.lib.preferencesearch.*
+import com.bytehamster.lib.preferencesearch.SearchConfiguration
+import com.bytehamster.lib.preferencesearch.SearchPreferenceFragment
+import com.bytehamster.lib.preferencesearch.SearchPreferenceResult
+import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener
 import com.ichi2.anki.R
 import com.ichi2.anki.SingleFragmentActivity
 import com.ichi2.anki.common.android.Animations
 import com.ichi2.anki.common.annotations.LegacyNotifications
+import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
+import com.ichi2.anki.dialogs.showDatabaseErrorDialogInDeckPicker
 import com.ichi2.anki.preferences.HeaderFragment.Companion.getHeaderKeyForFragment
 import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
-import com.ichi2.anki.dialogs.DatabaseErrorDialog.DatabaseErrorDialogType
-import com.ichi2.anki.dialogs.showDatabaseErrorDialogInDeckPicker
 import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.isWindowCompact
-import com.ichi2.anki.common.style.ShareStyleTokens as S
-import com.ichi2.utils.*
+import com.ichi2.utils.FragmentFactoryUtils
+import com.ichi2.utils.createUnified
 import timber.log.Timber
 import kotlin.reflect.KClass
 import kotlin.reflect.jvm.jvmName
+import com.ichi2.anki.ankicommon.R as AnkiCommonR
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 class PreferencesFragment :
     Fragment(R.layout.fragment_preferences),
@@ -136,7 +155,7 @@ class PreferencesFragment :
         if (result.key == getString(R.string.pref_restore_backup_key)) {
             Timber.i("Preferences:: Opening restore backup dialog from search result")
             parentFragmentManager.popBackStack()
-            requireActivity().showDatabaseErrorDialogInDeckPicker(DatabaseErrorDialogType.DIALOG_CONFIRM_RESTORE_BACKUP)
+            requireActivity().showDatabaseErrorDialogInDeckPicker(DatabaseErrorDialogType.DIALOG_RESTORE_BACKUP)
             return
         }
 
@@ -145,7 +164,11 @@ class PreferencesFragment :
             openPreferencesFragmentFromSearch(TimeboxSettingsFragment())
             return
         }
-        when (result.key) { "s_drawer" -> DrawerSettingsFragment(); "s_tz" -> TouchZoneSettingsFragment(); else -> null }?.let { return openPreferencesFragmentFromSearch(it) }
+        when (result.key) {
+            "s_drawer" -> DrawerSettingsFragment()
+            "s_tz" -> TouchZoneSettingsFragment()
+            else -> null
+        }?.let { return openPreferencesFragmentFromSearch(it) }
 
         val answerButtonsKeys =
             listOf(
@@ -239,7 +262,12 @@ class PreferencesFragment :
 
     private fun setFadeTransition(fragmentTransaction: FragmentTransaction) {
         if (Animations.areAnimationsEnabled(requireContext())) {
-            fragmentTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+            fragmentTransaction.setCustomAnimations(
+                AnkiCommonR.anim.slide_left_in,
+                AnkiCommonR.anim.slide_left_out,
+                AnkiCommonR.anim.slide_right_in,
+                AnkiCommonR.anim.slide_right_out,
+            )
         }
     }
 
@@ -364,7 +392,11 @@ class OptDialog : DialogFragment() {
         requireContext().let { c ->
             requireActivity().onBackPressedDispatcher.addCallback(this) { dismissAllowingStateLoss() }
             val box = FragmentContainerView(c).apply { id = R.id.settings_container }.also { card = it }
-            AlertDialog.Builder(c).setView(box).createUnified(c).apply { window?.setWindowAnimations(0) }
+            AlertDialog
+                .Builder(c)
+                .setView(box)
+                .createUnified(c)
+                .apply { window?.setWindowAnimations(0) }
         }
 
     override fun onStart() {
@@ -385,7 +417,12 @@ class OptDialog : DialogFragment() {
         val maxH = dm.heightPixels * S.DLG_FULL_PCT / 100
         val bar = v.findViewById<MyTopAppBarView>(R.id.my_top_app_bar)
         val rv: RecyclerView? = v.findViewById(androidx.preference.R.id.recycler_view) ?: v.findViewById(R.id.recycler_view)
-        val h = if (rv != null) (bar?.height ?: 0) + rv.computeVerticalScrollRange() + rv.paddingTop + rv.paddingBottom else v.measuredHeight
+        val h =
+            if (rv != null) {
+                (bar?.height ?: 0) + rv.computeVerticalScrollRange() + rv.paddingTop + rv.paddingBottom
+            } else {
+                v.measuredHeight
+            }
         val full = h == 0 || h >= maxH
         isFullscreen = full
         bar?.applyStatusBarInsets = full

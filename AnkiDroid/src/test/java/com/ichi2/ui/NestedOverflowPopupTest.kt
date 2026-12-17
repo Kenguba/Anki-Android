@@ -374,8 +374,11 @@ class NestedOverflowPopupTest : RobolectricTest() {
         assertThat(iv.paddingLeft, equalTo((8 * d).toInt()))
         back.measure(View.MeasureSpec.makeMeasureSpec(popup.lockedWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         back.layout(0, 0, popup.lockedWidth, back.measuredHeight)
+        assertThat(sub.paddingTop, equalTo(0))
+        val pri = com.ichi2.anki.common.style.ShareStyleTokens.clPri(activity)
+        assertThat((back.background as android.graphics.drawable.ColorDrawable).color, equalTo(pri))
+        assertThat(back.findViewWithTag<TextView>("subtitle").text.toString(), equalTo("数据库"))
         assertThat(kotlin.math.abs((iv.top + iv.height / 2) - back.height / 2) <= 1, equalTo(true))
-        assertThat(kotlin.math.abs((tv.top + tv.height / 2) - back.height / 2) <= 1, equalTo(true))
         popup.dismiss()
         // mixed page keeps the slot so text edges stay aligned
         val mixed = MenuBuilder(activity)
