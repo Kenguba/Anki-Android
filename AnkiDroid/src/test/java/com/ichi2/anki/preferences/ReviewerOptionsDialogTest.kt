@@ -19,7 +19,9 @@ import org.hamcrest.Matchers.instanceOf
 import org.hamcrest.Matchers.notNullValue
 import org.junit.Test
 import org.junit.runner.RunWith
+import android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
 import org.robolectric.Robolectric
+import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 class ReviewerOptionsDialogTest : RobolectricTest() {
@@ -125,5 +127,27 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         assertThat(card?.clipToOutline, equalTo(true))
         assertThat(card?.background, instanceOf(GradientDrawable::class.java))
         assertThat(v.findViewById<MyTopAppBarView>(R.id.my_top_app_bar).applyStatusBarInsets, equalTo(false))
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun fullscreenModeMatchesStatusBarToDialogBg() {
+        val (_, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+
+        openPref(pf, rev, AccessibilitySettingsFragment::class.java.name)
+        val dlg = pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().single()
+        dlg.applyMode()
+        assertThat(dlg.isFullscreen, equalTo(true))
+        val w = dlg.dialog!!.window!!
+        val expectedBg = ShareStyleTokens.clBg(dlg.requireContext())
+        assertThat(w.attributes.flags and FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0, equalTo(true))
+        assertThat((w.decorView.background as ColorDrawable).color, equalTo(expectedBg))
+        @Suppress("DEPRECATION")
+        assertThat(w.statusBarColor, equalTo(expectedBg))
+        val light = androidx.core.view.WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars
+        assertThat(light, equalTo(androidx.core.graphics.ColorUtils.calculateLuminance(expectedBg) > 0.5))
     }
 }

@@ -14,13 +14,16 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.annotation.XmlRes
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
@@ -429,8 +432,13 @@ class OptDialog : DialogFragment() {
         box.clipToOutline = !full
         box.background = if (full) null else GradientDrawable().apply { cornerRadius = S.RD_DLG * dm.density }
         if (full) {
+            val bg = S.clBg(requireContext())
             WindowCompat.setDecorFitsSystemWindows(w, false)
-            w.setBackgroundDrawable(ColorDrawable(S.clBg(requireContext())))
+            w.addFlags(FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            w.setBackgroundDrawable(ColorDrawable(bg))
+            @Suppress("DEPRECATION")
+            w.statusBarColor = bg
+            WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars = ColorUtils.calculateLuminance(bg) > 0.5
         }
         w.setLayout(MATCH_PARENT, if (full) MATCH_PARENT else (h + (S.PD_16 * 2 * dm.density).toInt()).coerceAtMost(maxH))
     }

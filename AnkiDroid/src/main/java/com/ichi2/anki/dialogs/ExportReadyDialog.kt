@@ -10,6 +10,7 @@ import com.ichi2.anki.AnkiActivity
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.dialogs.viewmodel.ExportReadyViewModel.ExportReadyParams
 import com.ichi2.anki.utils.ext.requireString
+import com.ichi2.utils.createUnified
 import com.ichi2.utils.negativeButton
 import com.ichi2.utils.positiveButton
 import timber.log.Timber
@@ -40,7 +41,7 @@ class ExportReadyDialog : DialogFragment() {
                 )
             }
 
-        return dialog.create()
+        return dialog.createUnified(requireContext())
     }
 
     companion object {

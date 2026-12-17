@@ -545,7 +545,7 @@ object AnchoredPreferenceDropdown {
             val w = b.width().toFloat()
             val h = b.height().toFloat()
             if (w <= 0f || h <= 0f) return
-            paint.strokeWidth = (1.25f * density).coerceAtLeast(1.5f)
+            paint.strokeWidth = (1.2f * density).coerceAtLeast(1.2f)
             val cx = b.left + w / 2f
             val dx = w * 0.20f
             val upTop = b.top + h * 0.25f

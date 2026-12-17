@@ -25,6 +25,7 @@ import com.ichi2.anki.provider.pureAnswer
 import com.ichi2.anki.reviewer.CardSide
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.utils.openUrl
+import com.ichi2.utils.createUnified
 import com.ichi2.utils.message
 import com.ichi2.utils.positiveButton
 import com.ichi2.utils.title
@@ -174,7 +175,7 @@ object ReadText {
         // Give the user a chance to preview the card. The delay is cancelled with the reviewer.
         delay(500.milliseconds)
         try {
-            dialog.show()
+            dialog.createUnified().show()
         } catch (e: BadTokenException) {
             Timber.w(e, "Activity invalidated before TTS language dialog could display")
         }
