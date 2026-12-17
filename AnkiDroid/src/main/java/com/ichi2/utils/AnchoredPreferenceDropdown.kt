@@ -23,21 +23,20 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.graphics.ColorUtils
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
-import androidx.preference.ListPreference
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.ichi2.anki.common.style.ShareStyleTokens as S
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /**
  * Anchored right-side dropdown (`value + ⌄⌃`) for concise, short-option [ListPreference] rows
@@ -51,7 +50,11 @@ object AnchoredPreferenceDropdown {
     private const val MAX_SHORT_OPTIONS = 4
     private const val MAX_CJK_LABEL_LEN = 10
     private const val MAX_LATIN_LABEL_LEN = 30
-    internal const val POPUP_DIM_AMOUNT = 0.16f
+    internal const val TAG_INLINE_SEGMENTED = "anchored_pref_inline_segmented"
+    private const val KEY_HIDE_SYSTEM_BARS = "hideSystemBars"
+    private const val MAX_INLINE_SEG_OPTIONS = 3
+    private const val MAX_INLINE_CJK_LEN = 3
+    private const val MAX_INLINE_LATIN_LEN = 6
     private val SILENT_SUMMARY_PROVIDER = Preference.SummaryProvider<ListPreference> { null }
 
     /** Returns `true` when [pref] has 2..4 concise options suited for the anchored dropdown menu. */
@@ -62,11 +65,31 @@ object AnchoredPreferenceDropdown {
         return entries.all(::isConciseLabel)
     }
 
+    /** Multi-select 2-bit inline segmented control (`状态栏 | 导航栏`) for `hideSystemBars`. */
+    fun isHideSystemBarsMultiSelect(pref: ListPreference): Boolean =
+        pref.key == KEY_HIDE_SYSTEM_BARS &&
+            (pref.entries?.size ?: 0) >= 4 &&
+            (pref.entryValues?.size ?: 0) >= 4
+
     /**
-     * Returns `true` when [pref]'s left subtitle merely duplicates the right-side current value
-     * (e.g. `SimpleSummaryProvider`, `%s`, or text matching an option label) rather than providing
-     * an explicit short purpose explanation.
+     * Returns `true` when [pref] fits an inline right-side Style #3 connected segmented control
+     * without opening a dropdown popup (either `hideSystemBars` multi-select or 2..3 ultra-short labels).
      */
+    fun isInlineSegmentedCandidate(pref: ListPreference): Boolean {
+        if (isHideSystemBarsMultiSelect(pref)) return true
+        val entries = pref.entries ?: return false
+        val values = pref.entryValues ?: return false
+        if (entries.size !in 2..MAX_INLINE_SEG_OPTIONS || entries.size != values.size) return false
+        return entries.all(::isUltraShortLabel)
+    }
+
+    private fun isUltraShortLabel(label: CharSequence): Boolean {
+        val s = label.toString().trim()
+        if (s.isEmpty()) return false
+        val hasCjk = s.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }
+        return if (hasCjk) s.length <= MAX_INLINE_CJK_LEN else s.length <= MAX_INLINE_LATIN_LEN
+    }
+
     /**
      * Walks [group] before first layout and replaces duplicate `SimpleSummaryProvider`s on
      * short-dropdown [ListPreference]s with [SILENT_SUMMARY_PROVIDER] so async value updates
@@ -77,7 +100,7 @@ object AnchoredPreferenceDropdown {
             when (val pref = group.getPreference(i)) {
                 is PreferenceGroup -> suppressDuplicateSummaries(pref)
                 is ListPreference -> {
-                    if (isShortDropdownCandidate(pref) && shouldHideLeftSummary(pref)) {
+                    if ((isInlineSegmentedCandidate(pref) || isShortDropdownCandidate(pref)) && shouldHideLeftSummary(pref)) {
                         pref.summaryProvider = SILENT_SUMMARY_PROVIDER
                     }
                 }
@@ -88,7 +111,7 @@ object AnchoredPreferenceDropdown {
     fun shouldHideLeftSummary(pref: ListPreference): Boolean {
         val sp = pref.summaryProvider
         if (sp === SILENT_SUMMARY_PROVIDER || sp is ListPreference.SimpleSummaryProvider) return true
-        val raw = pref.summary?.toString()?.trim().orEmpty()
+        val raw = (pref.summary ?: "").toString().trim()
         if (raw.isEmpty() || raw.contains("%s")) return true
         val currentEntry = pref.entry?.toString()?.trim()
         if (!currentEntry.isNullOrEmpty() && raw.equals(currentEntry, ignoreCase = true)) return true
@@ -182,7 +205,28 @@ object AnchoredPreferenceDropdown {
         val widgetFrame = itemView.findViewById<ViewGroup>(android.R.id.widget_frame)
         val summary = itemView.findViewById<TextView>(android.R.id.summary)
 
-        if (pref is ListPreference && isShortDropdownCandidate(pref)) {
+        if (pref is ListPreference && isInlineSegmentedCandidate(pref)) {
+            if (shouldHideLeftSummary(pref)) {
+                summary?.visibility = View.GONE
+                if (pref.summaryProvider !== SILENT_SUMMARY_PROVIDER) {
+                    listView.post {
+                        if (pref.summaryProvider !== SILENT_SUMMARY_PROVIDER && shouldHideLeftSummary(pref)) {
+                            pref.summaryProvider = SILENT_SUMMARY_PROVIDER
+                        }
+                    }
+                }
+            }
+            widgetFrame?.findViewWithTag<View>(TAG_INLINE_VALUE)?.let { widgetFrame.removeView(it) }
+            if (itemView.getTag(TAG_INLINE_VALUE.hashCode()) == true) {
+                itemView.setOnTouchListener(null)
+                itemView.setTag(TAG_INLINE_VALUE.hashCode(), null)
+            }
+            if (widgetFrame != null) {
+                widgetFrame.visibility = View.VISIBLE
+                bindInlineSegmented(widgetFrame, pref)
+            }
+        } else if (pref is ListPreference && isShortDropdownCandidate(pref)) {
+            widgetFrame?.findViewWithTag<View>(TAG_INLINE_SEGMENTED)?.let { widgetFrame.removeView(it) }
             if (shouldHideLeftSummary(pref)) {
                 summary?.visibility = View.GONE
                 if (pref.summaryProvider !== SILENT_SUMMARY_PROVIDER) {
@@ -266,6 +310,7 @@ object AnchoredPreferenceDropdown {
             }
         } else {
             widgetFrame?.findViewWithTag<View>(TAG_INLINE_VALUE)?.let { widgetFrame.removeView(it) }
+            widgetFrame?.findViewWithTag<View>(TAG_INLINE_SEGMENTED)?.let { widgetFrame.removeView(it) }
             if (itemView.getTag(TAG_INLINE_VALUE.hashCode()) == true) {
                 itemView.setOnTouchListener(null)
                 itemView.setTag(TAG_INLINE_VALUE.hashCode(), null)
@@ -275,6 +320,7 @@ object AnchoredPreferenceDropdown {
 
     private fun createInlineValueView(ctx: Context): LinearLayout {
         val d = ctx.resources.displayMetrics.density
+
         fun dp(v: Int) = (v * d).roundToInt()
         return LinearLayout(ctx).apply {
             tag = TAG_INLINE_VALUE
@@ -314,6 +360,7 @@ object AnchoredPreferenceDropdown {
     ): DropdownSession {
         val ctx = anchor.context
         val d = ctx.resources.displayMetrics.density
+
         fun dp(v: Int) = (v * d).roundToInt()
 
         val entries = pref.entries?.toList().orEmpty()
@@ -435,7 +482,6 @@ object AnchoredPreferenceDropdown {
                 (loc[1] - popupH + dp(S.SP_4)).coerceAtLeast(dp(S.PD_16))
             }
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
-        applyPopupScrim(ctx, popup)
 
         return DropdownSession(
             popup = popup,
@@ -512,17 +558,92 @@ object AnchoredPreferenceDropdown {
         internal val initialSelectedIndex: Int get() = selectedIndex
     }
 
-    private fun applyPopupScrim(
-        ctx: Context,
-        popup: PopupWindow,
+    private fun bindInlineSegmented(
+        widgetFrame: ViewGroup,
+        pref: ListPreference,
     ) {
-        runCatching {
-            val root = popup.contentView.rootView
-            val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
-            val lp = root.layoutParams as? WindowManager.LayoutParams ?: return
-            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
-            lp.dimAmount = POPUP_DIM_AMOUNT
-            wm.updateViewLayout(root, lp)
+        val ctx = widgetFrame.context
+        val d = ctx.resources.displayMetrics.density
+
+        fun dp(v: Int) = (v * d).roundToInt()
+        val container =
+            widgetFrame.findViewWithTag<LinearLayout>(TAG_INLINE_SEGMENTED) ?: run {
+                val created =
+                    LinearLayout(ctx).apply {
+                        tag = TAG_INLINE_SEGMENTED
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        clipToPadding = false
+                        clipChildren = false
+                        setPadding(dp(S.SP_4), dp(S.SP_4), dp(S.SP_4), dp(S.SP_4))
+                        background =
+                            GradientDrawable().apply {
+                                cornerRadius = S.SP_12 * d
+                                setColor(S.clPriSoft(ctx))
+                            }
+                    }
+                widgetFrame.addView(created)
+                created
+            }
+        container.removeAllViews()
+        val entries = pref.entries ?: return
+        val values = pref.entryValues ?: return
+        val multi = isHideSystemBarsMultiSelect(pref)
+        val labels = if (multi) listOf(entries[1], entries[2]) else entries.toList()
+        val cur = pref.value
+        val activeFlags =
+            if (multi) {
+                val idx = pref.findIndexOfValue(cur).coerceAtLeast(0)
+                listOf((idx and 1) != 0, (idx and 2) != 0)
+            } else {
+                values.map { it.toString() == cur }
+            }
+        labels.forEachIndexed { i, label ->
+            val on = activeFlags.getOrElse(i) { false }
+            val seg =
+                TextView(ctx).apply {
+                    text = label
+                    textSize = S.FS_CAP
+                    maxLines = 1
+                    gravity = Gravity.CENTER
+                    setPadding(dp(S.SP_12), dp(S.SP_6), dp(S.SP_12), dp(S.SP_6))
+                    isSelected = on
+                    typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                    setTextColor(if (on) S.clPri(ctx) else S.clTx2(ctx))
+                    elevation = if (on) dp(S.SP_2).toFloat() else 0f
+                    background =
+                        if (on) {
+                            GradientDrawable().apply {
+                                cornerRadius = S.SP_8 * d
+                                setColor(S.clCard(ctx))
+                            }
+                        } else {
+                            null
+                        }
+                    isEnabled = pref.isEnabled
+                    alpha = if (pref.isEnabled) 1f else 0.5f
+                    setOnClickListener {
+                        if (!pref.isEnabled) return@setOnClickListener
+                        val next =
+                            if (multi) {
+                                val curIdx = pref.findIndexOfValue(pref.value).coerceAtLeast(0)
+                                val nextIdx = curIdx xor (1 shl i)
+                                values[nextIdx].toString()
+                            } else {
+                                values[i].toString()
+                            }
+                        if (next != pref.value && pref.callChangeListener(next)) {
+                            pref.value = next
+                            bindInlineSegmented(widgetFrame, pref)
+                        }
+                    }
+                }
+            container.addView(
+                seg,
+                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                    if (i > 0) marginStart = dp(S.SP_4)
+                },
+            )
         }
     }
 

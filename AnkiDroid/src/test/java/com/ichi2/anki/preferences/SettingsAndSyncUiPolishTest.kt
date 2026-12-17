@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.commitNow
 import androidx.preference.Preference
@@ -586,6 +587,64 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     }
                 }
                 assertThat(hCats, org.hamcrest.Matchers.greaterThanOrEqualTo(1))
+            }
+        }
+    }
+
+    @Test
+    fun `r16 - dropdown has no dim scrim and short options use inline segmented control`() {
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                val syncFrag = SyncSettingsFragment()
+                activity.supportFragmentManager.commitNow { replace(R.id.settings_container, syncFrag) }
+                val mediaPref = syncFrag.findPreference<ListPreference>(activity.getString(R.string.sync_fetch_media_key))!!
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(mediaPref), equalTo(false))
+                val session = AnchoredPreferenceDropdown.show(syncFrag.listView, mediaPref, dragMode = false)
+                val lp = session.popup.contentView.rootView.layoutParams as? android.view.WindowManager.LayoutParams
+                assertThat((lp?.flags ?: 0) and android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND, equalTo(0))
+                session.dismiss()
+
+                com.ichi2.anki.settings.Prefs.isNewStudyScreenEnabled = true
+                val revFrag = ReviewerOptionsFragment()
+                activity.supportFragmentManager.commitNow { replace(R.id.settings_container, revFrag) }
+                val hidePref = revFrag.findPreference<ListPreference>(activity.getString(R.string.hide_system_bars_key))!!
+                val framePref = revFrag.findPreference<ListPreference>(activity.getString(R.string.reviewer_frame_style_key))!!
+                val answerPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.answer_buttons_position_preference))!!
+                val toolbarPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.reviewer_toolbar_position_key))!!
+                val fsPref = revFrag.findPreference<ListPreference>(activity.getString(R.string.fullscreen_mode_preference))!!
+
+                assertThat(AnchoredPreferenceDropdown.isHideSystemBarsMultiSelect(hidePref), equalTo(true))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(hidePref), equalTo(true))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(framePref), equalTo(true))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(answerPref), equalTo(true))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(toolbarPref), equalTo(true))
+                assertThat(AnchoredPreferenceDropdown.isInlineSegmentedCandidate(fsPref), equalTo(false))
+
+                // Verify hideSystemBars 2-segment bitmask toggles: none(0) -> status(1) -> all(3) -> nav(2) -> none(0)
+                hidePref.value = hidePref.entryValues[0].toString()
+                val rv = revFrag.listView
+                rv.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(8000, View.MeasureSpec.EXACTLY),
+                )
+                rv.layout(0, 0, 1080, 8000)
+                for (i in 0 until rv.childCount) AnchoredPreferenceDropdown.bindRow(rv, rv.getChildAt(i))
+                val hideRow = AnchoredPreferenceDropdown.findAnchorView(rv, hidePref)!!
+                val segBox = hideRow.findViewWithTag<LinearLayout>(AnchoredPreferenceDropdown.TAG_INLINE_SEGMENTED)!!
+                assertThat(segBox.childCount, equalTo(2))
+                val statusBtn = segBox.getChildAt(0) as TextView
+                val navBtn = segBox.getChildAt(1) as TextView
+                assertThat(statusBtn.isSelected, equalTo(false))
+                assertThat(navBtn.isSelected, equalTo(false))
+
+                statusBtn.performClick()
+                assertThat(hidePref.value, equalTo(hidePref.entryValues[1].toString()))
+                (segBox.getChildAt(1) as TextView).performClick()
+                assertThat(hidePref.value, equalTo(hidePref.entryValues[3].toString()))
+                (segBox.getChildAt(0) as TextView).performClick()
+                assertThat(hidePref.value, equalTo(hidePref.entryValues[2].toString()))
+                (segBox.getChildAt(1) as TextView).performClick()
+                assertThat(hidePref.value, equalTo(hidePref.entryValues[0].toString()))
             }
         }
     }

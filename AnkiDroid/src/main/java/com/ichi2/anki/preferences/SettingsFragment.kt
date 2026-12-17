@@ -147,13 +147,13 @@ abstract class SettingsFragment :
     // `getTargetFragment()`, which throws if `setTargetFragment()` isn't used before.
     // While this isn't fixed on upstream, suppress the deprecation warning
     override fun onDisplayPreferenceDialog(preference: Preference) {
-        if (preference is ListPreference &&
-            preference !is DialogFragmentProvider &&
-            AnchoredPreferenceDropdown.isShortDropdownCandidate(preference)
-        ) {
-            val anchor = AnchoredPreferenceDropdown.findAnchorView(listView, preference) ?: listView
-            AnchoredPreferenceDropdown.show(anchor, preference, dragMode = false)
-            return
+        if (preference is ListPreference && preference !is DialogFragmentProvider) {
+            if (AnchoredPreferenceDropdown.isInlineSegmentedCandidate(preference)) return
+            if (AnchoredPreferenceDropdown.isShortDropdownCandidate(preference)) {
+                val anchor = AnchoredPreferenceDropdown.findAnchorView(listView, preference) ?: listView
+                AnchoredPreferenceDropdown.show(anchor, preference, dragMode = false)
+                return
+            }
         }
         val dialogFragment =
             (preference as? DialogFragmentProvider)?.makeDialogFragment()

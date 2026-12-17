@@ -19,6 +19,7 @@ import org.hamcrest.Matchers.instanceOf
 import org.hamcrest.Matchers.notNullValue
 import org.junit.Test
 import org.junit.runner.RunWith
+import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
 import android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
 import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
@@ -144,6 +145,9 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         val w = dlg.dialog!!.window!!
         val expectedBg = ShareStyleTokens.clBg(dlg.requireContext())
         assertThat(w.attributes.flags and FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0, equalTo(true))
+        assertThat(w.attributes.flags and FLAG_DIM_BEHIND == 0, equalTo(true))
+        val bar = dlg.childFragmentManager.findFragmentById(R.id.settings_container)!!.requireView().findViewById<MyTopAppBarView>(R.id.my_top_app_bar)
+        assertThat((bar.background as ColorDrawable).color, equalTo(expectedBg))
         assertThat((w.decorView.background as ColorDrawable).color, equalTo(expectedBg))
         @Suppress("DEPRECATION")
         assertThat(w.statusBarColor, equalTo(expectedBg))

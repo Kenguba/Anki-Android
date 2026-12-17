@@ -9,11 +9,14 @@ package com.ichi2.anki.preferences
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
 import android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
@@ -396,10 +399,13 @@ class OptDialog : DialogFragment() {
             requireActivity().onBackPressedDispatcher.addCallback(this) { dismissAllowingStateLoss() }
             val box = FragmentContainerView(c).apply { id = R.id.settings_container }.also { card = it }
             AlertDialog
-                .Builder(c)
+                .Builder(c, R.style.ThemeOverlay_AnkiDroid_AlertDialog_FullScreen)
                 .setView(box)
                 .createUnified(c)
-                .apply { window?.setWindowAnimations(0) }
+                .apply {
+                    window?.setWindowAnimations(0)
+                    window?.setFormat(PixelFormat.TRANSLUCENT)
+                }
         }
 
     override fun onStart() {
@@ -434,11 +440,16 @@ class OptDialog : DialogFragment() {
         if (full) {
             val bg = S.clBg(requireContext())
             WindowCompat.setDecorFitsSystemWindows(w, false)
+            w.clearFlags(FLAG_DIM_BEHIND)
             w.addFlags(FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
             w.setBackgroundDrawable(ColorDrawable(bg))
+            bar?.setBackgroundColor(bg)
             @Suppress("DEPRECATION")
             w.statusBarColor = bg
             WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars = ColorUtils.calculateLuminance(bg) > 0.5
+        } else {
+            w.addFlags(FLAG_DIM_BEHIND)
+            w.setGravity(Gravity.CENTER)
         }
         w.setLayout(MATCH_PARENT, if (full) MATCH_PARENT else (h + (S.PD_16 * 2 * dm.density).toInt()).coerceAtMost(maxH))
     }
