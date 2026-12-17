@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.common.utils.android.showThemedToast
-import com.ichi2.anki.preferences.SettingsDialogFragment
 import com.ichi2.compose.theme.AnkiDroidTheme
 import timber.log.Timber
 
@@ -36,12 +35,10 @@ class SwitchProfilesFragment : Fragment() {
         if (profileManager == null) {
             Timber.w("Profile environment unavailable, closing the switch profile screen")
             showThemedToast(requireContext(), CommonString.something_wrong, false)
-            if (!SettingsDialogFragment.dismissHost(this)) {
-                if (parentFragmentManager.backStackEntryCount > 0) {
-                    parentFragmentManager.popBackStack()
-                } else {
-                    requireActivity().finish()
-                }
+            if (parentFragmentManager.backStackEntryCount > 0) {
+                parentFragmentManager.popBackStack()
+            } else {
+                requireActivity().finish()
             }
             return View(requireContext())
         }

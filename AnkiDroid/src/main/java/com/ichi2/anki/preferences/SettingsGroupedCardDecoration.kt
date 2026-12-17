@@ -29,7 +29,6 @@ class SettingsGroupedCardDecoration(
     private val categoryGapDp: Int? = null,
     private val categoryBottomDp: Int? = null,
     private val showFragmentChevron: Boolean = false,
-    private val cardColorOverride: Int? = null,
 ) : RecyclerView.ItemDecoration() {
     private fun Int.px() = dp.toPx(context)
 
@@ -117,7 +116,7 @@ class SettingsGroupedCardDecoration(
                     GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
                         cornerRadii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
-                        setColor(cardColorOverride ?: ShareStyleTokens.clCard(context))
+                        setColor(ShareStyleTokens.clCard(context))
                         if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
                     }
             }

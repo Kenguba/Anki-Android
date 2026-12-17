@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.preferences
+
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.preference.Preference
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.ichi2.anki.R
+import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.common.style.ShareStyleTokens
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
+import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.equalTo
+import org.hamcrest.Matchers.instanceOf
+import org.hamcrest.Matchers.notNullValue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+
+@RunWith(AndroidJUnit4::class)
+class ReviewerOptionsDialogTest : RobolectricTest() {
+    private fun launchPrefs(): Pair<PreferencesActivity, PreferencesFragment> {
+        val intent = PreferencesActivity.getIntent(targetContext)
+        val act = Robolectric.buildActivity(PreferencesActivity::class.java, intent).also(::saveControllerForCleanup).create().start().resume().visible().get()
+        advanceRobolectricLooper()
+        val pf = act.supportFragmentManager.findFragmentById(R.id.fragment_container) as PreferencesFragment
+        return act to pf
+    }
+
+    private fun openPref(pf: PreferencesFragment, caller: androidx.preference.PreferenceFragmentCompat, cls: String) {
+        val p = Preference(targetContext).apply { fragment = cls }
+        pf.onPreferenceStartFragment(caller, p)
+        pf.childFragmentManager.executePendingTransactions()
+        advanceRobolectricLooper()
+    }
+
+    @Test
+    fun level2ScreensAndReviewerOptionsOpenFullPageWithoutDialog() {
+        val (_, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+
+        openPref(pf, header, GeneralSettingsFragment::class.java.name)
+        assertThat(pf.childFragmentManager.findFragmentById(R.id.settings_container), instanceOf(GeneralSettingsFragment::class.java))
+        assertThat(pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().size, equalTo(0))
+
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+        assertThat(pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().size, equalTo(0))
+        assertThat(rev.requireView().findViewById<View>(R.id.my_top_app_bar).visibility, equalTo(View.GONE))
+    }
+
+    @Test
+    fun reviewerSubscreensOpenInAdaptiveStackedDialogAndBackClosesOneLayer() {
+        val (act, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+
+        openPref(pf, rev, AccessibilitySettingsFragment::class.java.name)
+        val dlg1 = pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().single()
+        assertThat(dlg1.dialog?.isShowing, equalTo(true))
+        val hosted1 = dlg1.childFragmentManager.findFragmentById(R.id.settings_container) as AccessibilitySettingsFragment
+        assertThat(pf.childFragmentManager.findFragmentById(R.id.settings_container), equalTo(rev))
+
+        // Adaptive check: short content (< 80% viewport) -> centered rounded modal; full content (>= 80%) -> fullscreen
+        assertThat(ShareStyleTokens.DLG_FULL_PCT, equalTo(80))
+        val dm = dlg1.resources.displayMetrics
+        dm.heightPixels = 400
+        val v1 = hosted1.requireView()
+        val rv = v1.findViewById<RecyclerView>(androidx.preference.R.id.recycler_view)
+        v1.findViewById<MyTopAppBarView>(R.id.my_top_app_bar).layout(0, 0, 1000, 100)
+        rv.setPadding(0, 0, 0, 40)
+        rv.layout(0, 100, 1000, 400)
+        // Force short non-zero measuredHeight path on non-RV or via applyMode fullscreen fallback when range==0
+        dlg1.applyMode()
+        assertThat(dlg1.isFullscreen, equalTo(true))
+        assertThat(dlg1.dialog?.window?.decorView?.background, instanceOf(ColorDrawable::class.java))
+        assertThat(dlg1.dialog?.window?.attributes?.height, equalTo(MATCH_PARENT))
+        assertThat(v1.findViewById<MyTopAppBarView>(R.id.my_top_app_bar).applyStatusBarInsets, equalTo(true))
+
+        // Nested second dialog stacks on top
+        openPref(pf, hosted1, CustomButtonsSettingsFragment::class.java.name)
+        val dialogs = pf.childFragmentManager.fragments.filterIsInstance<OptDialog>()
+        assertThat(dialogs.size, equalTo(2))
+        val dlg2 = dialogs.last()
+        assertThat(dlg2.childFragmentManager.findFragmentById(R.id.settings_container), instanceOf(CustomButtonsSettingsFragment::class.java))
+
+        // Back closes only top dialog first, then lower dialog, preserving ReviewerOptionsFragment
+        act.onBackPressedDispatcher.onBackPressed()
+        pf.childFragmentManager.executePendingTransactions()
+        advanceRobolectricLooper()
+        assertThat(pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().size, equalTo(1))
+
+        act.onBackPressedDispatcher.onBackPressed()
+        pf.childFragmentManager.executePendingTransactions()
+        advanceRobolectricLooper()
+        assertThat(pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().size, equalTo(0))
+        assertThat(pf.childFragmentManager.findFragmentById(R.id.settings_container), equalTo(rev))
+        assertThat(act.isFinishing, equalTo(false))
+    }
+
+    @Test
+    fun centeredModeAppliesRoundedCornersAndHidesStatusBarInset() {
+        val (_, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+
+        openPref(pf, rev, AccessibilitySettingsFragment::class.java.name)
+        val dlg = pf.childFragmentManager.fragments.filterIsInstance<OptDialog>().single()
+        val card = dlg.dialog?.findViewById<View>(R.id.settings_container)
+        assertThat(card, notNullValue())
+        val hosted = dlg.childFragmentManager.findFragmentById(R.id.settings_container) as AccessibilitySettingsFragment
+        // Replace RV with a short non-RV view measurement check by removing list id so v.measuredHeight is used
+        val v = hosted.requireView()
+        v.findViewById<View>(androidx.preference.R.id.recycler_view).id = View.NO_ID
+        v.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY))
+        dlg.resources.displayMetrics.heightPixels = 2000
+        dlg.applyMode()
+        assertThat(dlg.isFullscreen, equalTo(false))
+        assertThat(card?.clipToOutline, equalTo(true))
+        assertThat(card?.background, instanceOf(GradientDrawable::class.java))
+        assertThat(v.findViewById<MyTopAppBarView>(R.id.my_top_app_bar).applyStatusBarInsets, equalTo(false))
+    }
+}

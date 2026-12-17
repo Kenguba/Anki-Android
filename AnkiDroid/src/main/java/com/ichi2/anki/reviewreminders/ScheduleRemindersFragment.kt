@@ -34,8 +34,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
-import com.ichi2.anki.preferences.PreferencesFragment
-import com.ichi2.anki.preferences.SettingsDialogFragment
 import com.ichi2.anki.canUserAccessDeck
 import com.ichi2.anki.databinding.FragmentScheduleRemindersBinding
 import com.ichi2.anki.launchCatchingTask
@@ -318,12 +316,10 @@ class ScheduleRemindersFragment :
                 openAppNotificationsSettingsScreen()
             }
             setOnNavigationClickListener {
-                if (!SettingsDialogFragment.dismissHost(this@ScheduleRemindersFragment)) {
-                    if (parentFragmentManager.backStackEntryCount > 0) {
-                        parentFragmentManager.popBackStack()
-                    } else {
-                        requireActivity().onBackPressedDispatcher.onBackPressed()
-                    }
+                if (parentFragmentManager.backStackEntryCount > 0) {
+                    parentFragmentManager.popBackStack()
+                } else {
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
                 }
             }
         }
@@ -592,11 +588,6 @@ class ScheduleRemindersFragment :
      */
     private fun openTroubleshootingScreen() {
         troubleshootingSnackbar?.dismiss()
-        val prefsHost = parentFragment?.parentFragment as? PreferencesFragment
-        if (prefsHost != null) {
-            prefsHost.openSettingsDialog(ReminderTroubleshootingFragment.newInstance(host))
-            return
-        }
         parentFragmentManager.commit {
             replace(
                 host.containerId,

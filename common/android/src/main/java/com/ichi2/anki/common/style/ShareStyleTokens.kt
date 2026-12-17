@@ -22,8 +22,6 @@ import com.google.android.material.R as MaterialR
 object ShareStyleTokens {
     const val PD_16 = 16
     const val PD_48 = 48
-    const val MG_H_16 = 16
-    const val MG_V_24 = 24
     const val SP_2 = 2
     const val SP_4 = 4
     const val SP_6 = 6
@@ -39,6 +37,7 @@ object ShareStyleTokens {
     const val RD_28 = 28
     const val RD_36 = 36
     const val RD_DLG = RD_28
+    const val DLG_FULL_PCT = 80
     const val RD_FULL = 999
 
     const val HT_32 = 32
