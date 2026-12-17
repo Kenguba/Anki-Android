@@ -90,8 +90,9 @@ import com.ichi2.utils.message
 import com.ichi2.utils.negativeButton
 import com.ichi2.utils.neutralButton
 import com.ichi2.utils.positiveButton
-import com.ichi2.utils.applyUnifiedStyle
 import com.ichi2.utils.buildUnifiedRadioListView
+import com.ichi2.utils.createUnified
+import com.ichi2.utils.showUnified
 import com.ichi2.utils.show
 import com.ichi2.utils.title
 import java.io.File
@@ -300,11 +301,11 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                                 requireDeckPicker().restoreFromBackup(backups[index].path)
                                 requireActivity().dismissAllDialogFragments()
                             } else {
-                                AlertDialog.Builder(requireActivity()).show {
+                                AlertDialog.Builder(requireActivity()).showUnified(ctx) {
                                     title(CommonString.vague_error)
                                     message(CommonString.backup_invalid_file_error)
                                     positiveButton(CommonString.dialog_ok)
-                                }.applyUnifiedStyle(ctx)
+                                }
                             }
                         }
 
@@ -315,11 +316,9 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                             ankiActivity?.let {
                                 ImportFileSelectionFragment.openImportFilePicker(it, ImportFileSelectionFragment.ImportFileType.APKG)
                             }
-                        }.negativeButton(CommonString.dialog_cancel)
+                        }
                 }
-                alertDialog.create().apply {
-                    setOnShowListener { applyUnifiedStyle(requireContext()) }
-                }
+                alertDialog.createUnified(requireContext())
             }
             DIALOG_NEW_COLLECTION -> {
                 // Allow user to create a new empty collection
@@ -357,7 +356,7 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
             }
             DIALOG_CONFIRM_RESTORE_BACKUP -> {
                 // Confirmation dialog for backup restore
-                alertDialog.show {
+                alertDialog.showUnified(requireContext()) {
                     title(CommonString.restore_backup_title)
                     message(text = message)
                     positiveButton(CommonString.dialog_continue) {
@@ -366,7 +365,7 @@ class DatabaseErrorDialog : AsyncDialogFragment() {
                         showDatabaseErrorDialog(DIALOG_RESTORE_BACKUP)
                     }
                     negativeButton(CommonString.dialog_cancel)
-                }.applyUnifiedStyle(requireContext())
+                }
             }
             DIALOG_ONE_WAY_SYNC_FROM_SERVER -> {
                 // Allow user to do a full-sync from the server

@@ -4,6 +4,7 @@
 package com.ichi2.preferences
 
 import android.content.Context
+import android.os.Bundle
 import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -17,6 +18,7 @@ import com.ichi2.utils.NonLeadingZeroInputFilter
 import com.ichi2.utils.moveCursorToEnd
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.utils.applyUnifiedStyle
+import com.ichi2.utils.applyUnifiedWindow
 import com.ichi2.utils.positiveButton
 
 /** Marker class to be used in preferences */
@@ -68,6 +70,11 @@ class IncrementerNumberRangePreferenceCompat :
             // Initial check to set correct button states on open
             updateButtonState()
         }
+
+        override fun onCreateDialog(savedInstanceState: Bundle?) =
+            super.onCreateDialog(savedInstanceState).apply {
+                (this as? androidx.appcompat.app.AlertDialog)?.applyUnifiedWindow(requireContext())
+            }
 
         override fun onStart() {
             super.onStart()

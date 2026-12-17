@@ -125,11 +125,12 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
         enableToolbar()
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
+            val bars = insets.getInsets(systemBars() or displayCutout())
             val constraints = insets.getInsets(systemBars() or displayCutout() or ime())
             binding.toolbarContainer.updatePadding(left = constraints.left, right = constraints.right, top = constraints.top)
             binding.btnAdd.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = constraints.bottom + 32.dp.toPx(this@NoteTypeFieldEditor)
-                rightMargin = constraints.right + 32.dp.toPx(this@NoteTypeFieldEditor)
+                bottomMargin = bars.bottom + 32.dp.toPx(this@NoteTypeFieldEditor)
+                rightMargin = bars.right + 32.dp.toPx(this@NoteTypeFieldEditor)
             }
             binding.fields.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 leftMargin = constraints.left

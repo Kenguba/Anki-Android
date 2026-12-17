@@ -359,6 +359,7 @@ open class DeckPicker :
 
     private var syncMediaProgressJob: Job? = null
     private var syncProgressIndicator: SyncWaterFillView? = null
+    private var syncActionProvider: SyncActionProvider? = null
 
     // flag keeping track of when the app has been paused
     var activityPaused = false
@@ -777,8 +778,8 @@ open class DeckPicker :
         val pageBg = if (night) s.clBg(this) else -1; b.deckpickerView.setBackgroundColor(pageBg); binding.root.setBackgroundColor(pageBg); window.decorView.setBackgroundColor(pageBg); WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !night
         val tb = findViewById<Toolbar>(R.id.toolbar); val more: (View) -> Boolean = { overflowPopup?.show(it, tb.menu); true }
         fun hdr(t: String, sp: Float, c: Int, bld: Boolean = false) = TextView(this).apply { text = t; textSize = sp; setTextColor(c); if (bld) setTypeface(null, android.graphics.Typeface.BOLD) }
-        syncSlot = LinearLayout(this)
-        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(ImageButton(this@DeckPicker).apply { setImageResource(R.drawable.ic_more_horizontal); setColorFilter(textColor); scaleType = android.widget.ImageView.ScaleType.CENTER; setOnClickListener { more(it) }; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(s.clCard(this@DeckPicker)) } }, LinearLayout.LayoutParams(sz, sz)) }, 0)
+        syncSlot = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
+        b.deckpickerView.addView(LinearLayout(this).apply { gravity = 16; clipChildren = false; clipToPadding = false; setPadding(px, 0, px, 0); addView(hdr("牌组", 30f, textColor, true).apply { setOnLongClickListener(more) }, LinearLayout.LayoutParams(0, -2, 1f)); addView(syncSlot, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (s.SP_8 * d).toInt() }); addView(ImageButton(this@DeckPicker).apply { setImageResource(R.drawable.ic_more_horizontal); setColorFilter(textColor); scaleType = android.widget.ImageView.ScaleType.CENTER; setOnClickListener { more(it) }; SyncActionProvider.applyCircularSurfaceShadow(this, this@DeckPicker) }, LinearLayout.LayoutParams(sz, sz)) }, 0)
         shelfSub = hdr("", 13f, mutedColor).apply { setPadding(px, 0, px, 0); fontFeatureSettings = s.FONT_FEATURE_TNUM }; b.deckpickerView.addView(shelfSub, 1)
         b.bookshelfSearchInput.apply {
             background = pillBg(pillColor, 10f)
@@ -871,6 +872,8 @@ open class DeckPicker :
                 deckPickerBinding.reviewSummaryTextView
             }
 
+        var lastImeBottom = 0
+
         fun setRecyclerViewBottomPaddingAbove(target: View) {
             if (target.height == 0) return
             val topOfTarget = (target.layoutParams as? MarginLayoutParams)?.topMargin ?: 0
@@ -878,7 +881,7 @@ open class DeckPicker :
             for (recyclerView in listOf(deckPickerBinding.decks, deckPickerBinding.bookshelfRecyclerView)) {
                 if (recyclerView.height == 0) continue
                 val bottom = recyclerView.locationInWindow().y + recyclerView.height
-                recyclerView.updatePadding(bottom = (bottom - targetTop).coerceAtLeast(0))
+                recyclerView.updatePadding(bottom = maxOf((bottom - targetTop).coerceAtLeast(0), lastImeBottom))
             }
         }
 
@@ -913,9 +916,10 @@ open class DeckPicker :
                 } else {
                     0
                 }
-            // the keyboard covers the bottom navigation: clear whichever is taller
+            lastImeBottom = insets.getInsets(ime()).bottom
+            // Keep the floating '+' button anchored at its resting position under the keyboard.
             floatingActionButtonBinding.root.updatePadding(
-                bottom = maxOf(bars.bottom + bottomNavOffset, withKeyboard.bottom),
+                bottom = bars.bottom + bottomNavOffset,
             )
 
             insets
@@ -1485,15 +1489,23 @@ open class DeckPicker :
         running: Boolean,
         pct: Int = -1,
     ) {
+        val wasRunning = syncProgressIndicator?.isSyncing == true
         syncProgressIndicator?.setSyncState(running, pct)
+        if (wasRunning && !running) {
+            syncActionProvider?.let { BadgeDrawableBuilder.removeBadge(it) }
+        }
     }
 
     fun setupMediaSyncMenuItem(menu: Menu) {
         // shouldn't be necessary, but `invalidateOptionsMenu()` is called way more than necessary
         syncMediaProgressJob?.cancel()
 
+        val syncMenuItem = menu.findItem(R.id.action_sync)
+        syncActionProvider =
+            syncMenuItem?.let { MenuItemCompat.getActionProvider(it) as? SyncActionProvider }
+                ?: (syncMenuItem?.actionView?.getTag(R.id.action_sync) as? SyncActionProvider)
         syncProgressIndicator =
-            menu.findItem(R.id.action_sync)
+            syncMenuItem
                 ?.actionView
                 ?.findViewById(R.id.progress_indicator)
 

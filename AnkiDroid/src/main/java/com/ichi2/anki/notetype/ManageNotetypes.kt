@@ -172,6 +172,7 @@ class ManageNotetypes : AnkiActivity(R.layout.activity_manage_note_types) {
         val fabSize = binding.floatingActionButton.customSize
         val fabBottomMargin = binding.floatingActionButton.marginBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
+            val bars = insets.getInsets(systemBars() or displayCutout())
             val constraints = insets.getInsets(systemBars() or displayCutout() or ime())
             Timber.d("Applying insets: $constraints")
             binding.appBarLayout.updatePadding(left = constraints.left, top = constraints.top, right = constraints.right)
@@ -182,10 +183,10 @@ class ManageNotetypes : AnkiActivity(R.layout.activity_manage_note_types) {
                 bottom = constraints.bottom + fabSize + fabBottomMargin + 16.dp.toPx(this),
             )
             val fabLayoutParams = binding.floatingActionButton.layoutParams as ViewGroup.MarginLayoutParams
-            // also applies the 32dp bottom/end margin to not sit right on top of navigation bar
+            // Keep the FAB anchored above the navigation bar without lifting on IME open.
             fabLayoutParams.updateMarginsRelative(
-                bottom = constraints.bottom + fabBottomMargin,
-                end = constraints.right + 32.dp.toPx(this),
+                bottom = bars.bottom + fabBottomMargin,
+                end = bars.right + 32.dp.toPx(this),
             )
             // needed otherwise the updated relative margins are not seen
             binding.floatingActionButton.layoutParams = fabLayoutParams

@@ -138,6 +138,7 @@ class ExternalDirectorySelectionPreference(
 class FullWidthListPreferenceDialogFragment : ListPreferenceDialogFragmentCompat() {
     override fun onPrepareDialogBuilder(builder: AlertDialog.Builder) {
         super.onPrepareDialogBuilder(builder)
+        builder.setNegativeButton(null, null)
         builder.setNeutralButton(CommonString.pref_custom_path) { _, _ -> showCustomPathInput() }
     }
 

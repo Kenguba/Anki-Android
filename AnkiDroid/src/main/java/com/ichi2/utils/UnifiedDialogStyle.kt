@@ -7,10 +7,9 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
-import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
@@ -26,41 +25,66 @@ import androidx.core.graphics.ColorUtils
 import androidx.preference.ListPreference
 import androidx.preference.ListPreferenceDialogFragmentCompat
 import com.google.android.material.button.MaterialButton
-import com.ichi2.anki.CommonString
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 /**
- * Applies the site-wide unified dialog surface, corner radius, typography, and Material3-safe
- * button styling (ensuring positive/negative buttons never fall back to white-on-light).
+ * Installs the unified `shareStyle` dialog window surface (`rdDlg` = 28dp) wrapped in a fixed
+ * `pd16` (16dp) [InsetDrawable]. Must be applied before [Dialog.show] so the window never
+ * changes insets mid-animation (eliminating open/close position jump and ghosting).
+ */
+fun AlertDialog.applyUnifiedWindow(ctx: Context = context): AlertDialog {
+    val d = ctx.resources.displayMetrics.density
+    val inset = (S.PD_16 * d + 0.5f).toInt()
+    val sw = S.widgetStrokeWidthPx(ctx)
+    val bg =
+        GradientDrawable().apply {
+            cornerRadius = S.RD_DLG * d
+            setColor(S.clDialog(ctx))
+            if (sw > 0) setStroke(sw, S.widgetStrokeColor(ctx))
+        }
+    window?.setBackgroundDrawable(InsetDrawable(bg, inset, inset, inset, inset))
+    return this
+}
+
+/**
+ * Applies the site-wide unified `shareStyle` dialog surface, corner radius (`rdDlg` = 28dp),
+ * tokenized paddings (`pd16` / `sp8` / `sp12`), typography (`fs17` / `fs16`), and Material3-safe
+ * button styling. Safe to invoke after [Dialog.create] (before [Dialog.show]) for zero-relayout
+ * first-frame presentation.
  */
 fun AlertDialog.applyUnifiedStyle(ctx: Context = context): AlertDialog {
     val d = ctx.resources.displayMetrics.density
     fun dp(v: Int) = (v * d + 0.5f).toInt()
 
-    val sw = S.widgetStrokeWidthPx(ctx)
-    window?.setBackgroundDrawable(
-        GradientDrawable().apply {
-            cornerRadius = S.RD_24 * d
-            setColor(S.clDialog(ctx))
-            if (sw > 0) setStroke(sw, S.widgetStrokeColor(ctx))
-        },
-    )
+    applyUnifiedWindow(ctx)
 
+    findViewById<View>(androidx.appcompat.R.id.title_template)?.setPadding(
+        dp(S.PD_16),
+        dp(S.PD_16),
+        dp(S.PD_16),
+        dp(S.SP_8),
+    )
+    findViewById<View>(androidx.appcompat.R.id.titleDividerNoCustom)?.visibility = View.GONE
     findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.apply {
+        textSize = S.FS_17
         setTextColor(S.clTx(ctx))
         typeface = S.semiboldTypeface()
     }
-    findViewById<TextView>(android.R.id.message)?.setTextColor(S.clTx2(ctx))
+    findViewById<TextView>(android.R.id.message)?.apply {
+        textSize = S.FS_16
+        setTextColor(S.clTx2(ctx))
+        setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.PD_16))
+    }
 
     val states = arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf())
     val disabledBg = S.clCard2(ctx)
     val disabledTx = ColorUtils.setAlphaComponent(S.clTx(ctx), (255 * S.OP_DIS).toInt())
 
-    fun styleBtn(btn: Button?, primary: Boolean) {
-        btn ?: return
+    fun styleBtn(btn: Button?, primary: Boolean): Boolean {
+        btn ?: return false
         btn.isAllCaps = false
         btn.typeface = S.semiboldTypeface()
-        btn.setPadding(dp(18), dp(10), dp(18), dp(10))
+        btn.setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.SP_8))
         if (primary) {
             btn.setTextColor(ColorStateList(states, intArrayOf(disabledTx, Color.WHITE)))
             if (btn is MaterialButton) {
@@ -90,17 +114,50 @@ fun AlertDialog.applyUnifiedStyle(ctx: Context = context): AlertDialog {
                     }
             }
         }
+        return btn.visibility == View.VISIBLE
     }
 
-    styleBtn(getButton(DialogInterface.BUTTON_POSITIVE), primary = true)
-    styleBtn(getButton(DialogInterface.BUTTON_NEGATIVE), primary = false)
-    styleBtn(getButton(DialogInterface.BUTTON_NEUTRAL), primary = false)
+    val anyBtnVisible =
+        listOf(
+            styleBtn(getButton(DialogInterface.BUTTON_POSITIVE), primary = true),
+            styleBtn(getButton(DialogInterface.BUTTON_NEGATIVE), primary = false),
+            styleBtn(getButton(DialogInterface.BUTTON_NEUTRAL), primary = false),
+        ).any { it }
+
+    findViewById<View>(androidx.appcompat.R.id.buttonPanel)?.apply {
+        if (anyBtnVisible) {
+            setPadding(dp(S.PD_16), dp(S.SP_8), dp(S.PD_16), dp(S.PD_16))
+        } else {
+            visibility = View.GONE
+        }
+    }
     return this
 }
 
 /**
- * Shared unified single-choice card-row list (themed primary radio dot, soft selection surface,
- * clean scroll container) reused by backup restore and single-choice preference dialogs.
+ * Creates an [AlertDialog], inflates its view hierarchy synchronously via [Dialog.create],
+ * and applies [applyUnifiedStyle] before [Dialog.show] so Frame 1 renders at its final geometry.
+ */
+fun AlertDialog.Builder.createUnified(ctx: Context = context): AlertDialog =
+    create().apply {
+        create()
+        applyUnifiedStyle(ctx)
+    }
+
+/** Builds, pre-styles via [createUnified], and displays a unified [AlertDialog] in one step. */
+inline fun AlertDialog.Builder.showUnified(
+    ctx: Context = context,
+    block: AlertDialog.Builder.() -> Unit,
+): AlertDialog {
+    block()
+    return createUnified(ctx).apply { show() }
+}
+
+/**
+ * Shared unified single-choice card-row list strictly using `shareStyle` tokens:
+ * container `pd16` left/right/bottom (top `0` so title's `sp8` gap is not doubled),
+ * option card `rd16` with `pd16` horizontal / `sp12` vertical padding, `tp48` min height,
+ * `sp8` row gap, `ic16` radio dot, `sp12` dot-to-label gap, and `fs16` text.
  */
 fun buildUnifiedRadioListView(
     ctx: Context,
@@ -138,7 +195,7 @@ fun buildUnifiedRadioListView(
                         setColor(S.clPri(ctx))
                     },
                 ),
-            ).apply { setLayerInset(1, dp(4), dp(4), dp(4), dp(4)) }
+            ).apply { setLayerInset(1, dp(S.SP_4), dp(S.SP_4), dp(S.SP_4), dp(S.SP_4)) }
         } else {
             GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -150,7 +207,7 @@ fun buildUnifiedRadioListView(
     val listContainer =
         LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), dp(8))
+            setPadding(dp(S.PD_16), 0, dp(S.PD_16), dp(S.PD_16))
         }
     val rowViews = mutableListOf<Pair<LinearLayout, View>>()
     entries.forEachIndexed { index, label ->
@@ -160,20 +217,20 @@ fun buildUnifiedRadioListView(
             LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(48)
-                setPadding(dp(14), dp(12), dp(14), dp(12))
+                minimumHeight = dp(S.TP_48)
+                setPadding(dp(S.PD_16), dp(S.SP_12), dp(S.PD_16), dp(S.SP_12))
                 background = cardBg(isSel)
-                addView(dot, LinearLayout.LayoutParams(dp(18), dp(18)))
+                addView(dot, LinearLayout.LayoutParams(dp(S.IC_16), dp(S.IC_16)))
                 addView(
                     TextView(ctx).apply {
                         text = label
-                        textSize = 15f
+                        textSize = S.FS_16
                         setTextColor(S.clTx(ctx))
                         if (tabularNums) fontFeatureSettings = S.FONT_FEATURE_TNUM
                         maxLines = 2
                         ellipsize = TextUtils.TruncateAt.END
                     },
-                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(12) },
+                    LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(S.SP_12) },
                 )
                 setOnClickListener {
                     rowViews.forEachIndexed { i, (rv, dv) ->
@@ -187,28 +244,19 @@ fun buildUnifiedRadioListView(
         listContainer.addView(
             row,
             LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                if (index > 0) topMargin = dp(8)
+                if (index > 0) topMargin = dp(S.SP_8)
             },
         )
     }
     return ScrollView(ctx).apply {
-        isVerticalScrollBarEnabled = true
-        isScrollbarFadingEnabled = false
-        scrollBarSize = 1
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            verticalScrollbarThumbDrawable =
-                GradientDrawable().apply {
-                    setColor(S.clLn(ctx))
-                    setSize(1, dp(24))
-                }
-            verticalScrollbarTrackDrawable = ColorDrawable(Color.TRANSPARENT)
-        }
+        isVerticalScrollBarEnabled = false
         addView(listContainer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 }
 
 /**
  * Unified-style single-choice dialog for all [ListPreference] items across Settings.
+ * Omits the redundant bottom-right Cancel button (tapping scrim or Back dismisses cleanly).
  */
 class UnifiedListPreferenceDialogFragmentCompat : ListPreferenceDialogFragmentCompat() {
     private var selectedIndex: Int = -1
@@ -234,11 +282,7 @@ class UnifiedListPreferenceDialogFragmentCompat : ListPreferenceDialogFragmentCo
             .Builder(ctx)
             .setTitle(pref.dialogTitle ?: pref.title)
             .setView(listView)
-            .setNegativeButton(pref.negativeButtonText ?: getString(CommonString.dialog_cancel), null)
-            .create()
-            .apply {
-                setOnShowListener { applyUnifiedStyle(ctx) }
-            }
+            .createUnified(ctx)
     }
 
     override fun onDialogClosed(positiveResult: Boolean) = Unit

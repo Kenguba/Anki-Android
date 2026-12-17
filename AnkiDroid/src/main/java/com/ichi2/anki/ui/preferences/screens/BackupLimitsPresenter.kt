@@ -33,7 +33,7 @@ import com.ichi2.anki.ui.windows.managespace.CollectionDirectoryProvider
 import com.ichi2.anki.ui.windows.managespace.collectionDirectoryExists
 import com.ichi2.anki.ui.windows.managespace.ensureCanWriteToOrCreateCollectionDirectory
 import com.ichi2.anki.utils.getUserFriendlyErrorText
-import com.ichi2.utils.applyUnifiedStyle
+import com.ichi2.utils.showUnified
 import com.ichi2.utils.show
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -226,7 +226,7 @@ class BackupLimitsPresenter(private val host: Fragment) {
         sv.addView(card, mw())
         root.addView(sv, mw())
 
-        val dialog = AlertDialog.Builder(c).show { setView(root) }.applyUnifiedStyle(c)
+        val dialog = AlertDialog.Builder(c).showUnified(c) { setView(root) }
         val job = host.lifecycleScope.launch {
             viewModel.flowOfState.collect { state ->
                 statusTv.text = when (state) {

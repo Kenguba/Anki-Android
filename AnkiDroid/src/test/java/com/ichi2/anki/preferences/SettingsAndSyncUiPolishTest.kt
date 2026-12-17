@@ -19,7 +19,21 @@ import com.ichi2.anki.CommonString
 import com.ichi2.anki.DeckPicker
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
+import android.content.DialogInterface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.view.ViewOutlineProvider
+import android.widget.ImageButton
+import android.widget.ScrollView
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.MenuItemCompat
+import androidx.preference.ListPreference
+import com.ichi2.anki.SyncActionProvider
 import com.ichi2.anki.SyncWaterFillView
+import com.ichi2.anki.common.style.ShareStyleTokens as S
+import com.ichi2.ui.BadgeDrawable
+import com.ichi2.ui.BadgeDrawableBuilder
+import com.ichi2.utils.UnifiedListPreferenceDialogFragmentCompat
 import com.ichi2.anki.common.destinations.PreferencesDestination
 import com.ichi2.anki.common.destinations.launchActivity
 import com.ichi2.anki.setIntroductionSlidesShown
@@ -257,6 +271,122 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     add(R.id.settings_container, frag)
                 }
                 assertThat(frag.findPreference<Preference>("gestureFullScreenNavigationDrawer"), nullValue())
+            }
+        }
+    }
+
+    @Test
+    fun `round 8 items 3 and 4 - slower wave, instant clear with red dot removal on finish, subtle shadow on both circular buttons`() {
+        assertThat(SyncWaterFillView.WAVE_PERIOD_MS, equalTo(2800L))
+        setIntroductionSlidesShown(true)
+        val deckPicker = startActivityNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
+        val d = deckPicker.resources.displayMetrics.density
+
+        val menu = org.robolectric.fakes.RoboMenu(deckPicker)
+        val syncItem = menu.add(0, R.id.action_sync, 0, "Sync")
+        val provider = SyncActionProvider(deckPicker)
+        MenuItemCompat.setActionProvider(syncItem, provider)
+        val syncActionView = provider.onCreateActionView(syncItem)
+        syncItem.actionView = syncActionView
+        deckPicker.setupMediaSyncMenuItem(menu)
+
+        // Item 4: borderless circular surface with subtle 2dp shadow on sync button
+        assertThat(syncActionView.background, instanceOf(GradientDrawable::class.java))
+        assertThat((syncActionView.background as GradientDrawable).shape, equalTo(GradientDrawable.OVAL))
+        assertThat(syncActionView.outlineProvider, equalTo(ViewOutlineProvider.BACKGROUND))
+        assertThat(syncActionView.elevation, equalTo(SyncActionProvider.SUBTLE_SHADOW_ELEVATION_DP * d))
+
+        // Item 4: three-dot overflow button in DeckPicker header has matching borderless circular shadow
+        val headerRow = deckPicker.deckPickerBinding.deckpickerView.getChildAt(0) as ViewGroup
+        val overflowBtn = (0 until headerRow.childCount).map { headerRow.getChildAt(it) }.filterIsInstance<ImageButton>().last()
+        assertThat(overflowBtn.background, instanceOf(GradientDrawable::class.java))
+        assertThat((overflowBtn.background as GradientDrawable).shape, equalTo(GradientDrawable.OVAL))
+        assertThat(overflowBtn.elevation, equalTo(SyncActionProvider.SUBTLE_SHADOW_ELEVATION_DP * d))
+
+        // Item 3: red dot stays while syncing; both water and red dot vanish immediately on finish
+        BadgeDrawableBuilder(deckPicker)
+            .withColorAttr(com.ichi2.anki.common.android.R.attr.badgeWarningColor)
+            .replaceBadge(provider)
+        assertThat(provider.icon, instanceOf(BadgeDrawable::class.java))
+
+        val water = syncActionView.findViewById<SyncWaterFillView>(R.id.progress_indicator)
+        deckPicker.updateSyncRing(true, 45)
+        assertThat(water.isSyncing, equalTo(true))
+        assertThat(water.isVisible, equalTo(true))
+        assertThat(provider.icon, instanceOf(BadgeDrawable::class.java))
+
+        deckPicker.updateSyncRing(false)
+        assertThat(water.isSyncing, equalTo(false))
+        assertThat(water.isVisible, equalTo(false))
+        assertThat(water.progress, equalTo(0))
+        assertThat(provider.icon is BadgeDrawable, equalTo(false))
+    }
+
+    @Test
+    fun `round 8 items 5 6 and 7 - single-choice dialog omits cancel, pre-applies pd16 inset window, and uses shareStyle tokens`() {
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                val syncFrag = SyncSettingsFragment()
+                activity.supportFragmentManager.commitNow {
+                    add(R.id.settings_container, syncFrag)
+                }
+                val mediaPref = syncFrag.findPreference<ListPreference>(activity.getString(R.string.sync_fetch_media_key))!!
+                syncFrag.onDisplayPreferenceDialog(mediaPref)
+                activity.supportFragmentManager.executePendingTransactions()
+
+                val dlgFrag =
+                    activity.supportFragmentManager.fragments
+                        .filterIsInstance<UnifiedListPreferenceDialogFragmentCompat>()
+                        .single()
+                val dialog = dlgFrag.dialog as AlertDialog
+                val d = activity.resources.displayMetrics.density
+                fun dp(v: Int) = (v * d + 0.5f).toInt()
+
+                // Item 5: no Cancel button and no empty buttonPanel space
+                val negBtn = dialog.getButton(DialogInterface.BUTTON_NEGATIVE)
+                assertThat(negBtn == null || !negBtn.isVisible, equalTo(true))
+                val buttonPanel = dialog.findViewById<View>(androidx.appcompat.R.id.buttonPanel)
+                assertThat(buttonPanel?.isVisible, equalTo(false))
+
+                // Item 6 & 7: InsetDrawable(pd16) with RD_DLG (28dp) corner radius pre-applied
+                val winBg = dialog.window?.decorView?.background
+                assertThat(winBg, instanceOf(InsetDrawable::class.java))
+                val insetPadding = android.graphics.Rect()
+                winBg!!.getPadding(insetPadding)
+                assertThat(insetPadding.left, equalTo(dp(S.PD_16)))
+                assertThat(insetPadding.top, equalTo(dp(S.PD_16)))
+                assertThat(insetPadding.right, equalTo(dp(S.PD_16)))
+                assertThat(insetPadding.bottom, equalTo(dp(S.PD_16)))
+                val innerShape = (winBg as InsetDrawable).drawable as GradientDrawable
+                assertThat(innerShape.cornerRadius, equalTo(S.RD_DLG * d))
+
+                // Item 7: shareStyle tokenized paddings on title_template, listContainer, and option rows
+                val titleTemplate = dialog.findViewById<View>(androidx.appcompat.R.id.title_template)!!
+                assertThat(titleTemplate.paddingLeft, equalTo(dp(S.PD_16)))
+                assertThat(titleTemplate.paddingTop, equalTo(dp(S.PD_16)))
+                assertThat(titleTemplate.paddingRight, equalTo(dp(S.PD_16)))
+                assertThat(titleTemplate.paddingBottom, equalTo(dp(S.SP_8)))
+
+                val custom = dialog.findViewById<ViewGroup>(androidx.appcompat.R.id.custom)!!
+                val scroll = custom.getChildAt(0) as ScrollView
+                val listContainer = scroll.getChildAt(0) as LinearLayout
+                assertThat(listContainer.paddingLeft, equalTo(dp(S.PD_16)))
+                assertThat(listContainer.paddingTop, equalTo(0))
+                assertThat(listContainer.paddingRight, equalTo(dp(S.PD_16)))
+                assertThat(listContainer.paddingBottom, equalTo(dp(S.PD_16)))
+
+                val firstRow = listContainer.getChildAt(0) as LinearLayout
+                assertThat(firstRow.paddingLeft, equalTo(dp(S.PD_16)))
+                assertThat(firstRow.paddingTop, equalTo(dp(S.SP_12)))
+                assertThat(firstRow.paddingRight, equalTo(dp(S.PD_16)))
+                assertThat(firstRow.paddingBottom, equalTo(dp(S.SP_12)))
+                assertThat((firstRow.background as GradientDrawable).cornerRadius, equalTo(S.RD_16 * d))
+                if (listContainer.childCount > 1) {
+                    val secondLp = listContainer.getChildAt(1).layoutParams as ViewGroup.MarginLayoutParams
+                    assertThat(secondLp.topMargin, equalTo(dp(S.SP_8)))
+                }
+
+                dialog.dismiss()
             }
         }
     }

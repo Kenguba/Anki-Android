@@ -2,8 +2,6 @@
 
 package com.ichi2.anki
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -55,33 +53,15 @@ class SyncWaterFillView @JvmOverloads constructor(
         if (!running) {
             isSyncing = false
             progress = 0
+            displayedProgress = 0f
+            wavePhase = 0f
             levelAnimator?.cancel()
+            levelAnimator = null
             animate().cancel()
-            if (isAttachedToWindow && width > 0 && visibility == VISIBLE) {
-                displayedProgress = 100f
-                invalidate()
-                animate()
-                    .alpha(0f)
-                    .setStartDelay(80L)
-                    .setDuration(240L)
-                    .setListener(
-                        object : AnimatorListenerAdapter() {
-                            override fun onAnimationEnd(animation: Animator) {
-                                if (!isSyncing) {
-                                    visibility = GONE
-                                    alpha = 1f
-                                    displayedProgress = 0f
-                                    stopWave()
-                                }
-                            }
-                        },
-                    ).start()
-            } else {
-                visibility = GONE
-                alpha = 1f
-                displayedProgress = 0f
-                stopWave()
-            }
+            stopWave()
+            alpha = 1f
+            visibility = GONE
+            invalidate()
             return
         }
 
@@ -117,7 +97,7 @@ class SyncWaterFillView @JvmOverloads constructor(
         if (waveAnimator?.isRunning == true || !isAttachedToWindow) return
         waveAnimator =
             ValueAnimator.ofFloat(0f, (2.0 * PI).toFloat()).apply {
-                duration = 1400L
+                duration = WAVE_PERIOD_MS
                 repeatCount = ValueAnimator.INFINITE
                 interpolator = LinearInterpolator()
                 addUpdateListener {
@@ -153,7 +133,7 @@ class SyncWaterFillView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (!isSyncing && displayedProgress <= 0f) return
+        if (!isSyncing || visibility != VISIBLE) return
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
@@ -192,5 +172,9 @@ class SyncWaterFillView @JvmOverloads constructor(
         wavePath.lineTo(w, h)
         wavePath.close()
         canvas.drawPath(wavePath, paint)
+    }
+
+    companion object {
+        const val WAVE_PERIOD_MS = 2800L
     }
 }

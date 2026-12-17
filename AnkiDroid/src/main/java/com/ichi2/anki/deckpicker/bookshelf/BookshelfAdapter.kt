@@ -26,6 +26,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.ichi2.anki.R
 import com.ichi2.anki.deckpicker.DisplayDeckNode
 import com.ichi2.anki.libanki.DeckId
+import com.ichi2.utils.buildUnifiedRadioListView
+import com.ichi2.utils.showUnified
 import java.text.NumberFormat
 import kotlin.math.abs
 import com.ichi2.anki.common.style.ShareStyleTokens as S
@@ -65,13 +67,16 @@ class BookshelfAdapter(
     fun showLangDialog(did: DeckId, name: String, prefs: SharedPreferences, onChanged: () -> Unit) {
         val items = arrayOf("自动识别（${langDisplayName(detectDeckLanguage(name))}）") + LANG_ORDER.map { it.second }.toTypedArray()
         val cur = overrides[did]?.let { c -> LANG_ORDER.indexOfFirst { it.first == c } + 1 } ?: 0
-        AlertDialog.Builder(ctx).setTitle("更改书架分类").setSingleChoiceItems(items, cur) { dlg, w ->
-            if (w == 0) overrides.remove(did) else overrides[did] = LANG_ORDER[w - 1].first
-            prefs.edit { putString(PREF_LANG_OVERRIDES, encodeLangOverrides(overrides)) }
-            submitList(groupTopLevelDecksIntoShelves(lastDecks, DEFAULT_BOOKS_PER_SHELF, overrides))
-            onChanged()
-            dlg.dismiss()
-        }.show()
+        var dlg: AlertDialog? = null
+        val listView =
+            buildUnifiedRadioListView(ctx, items.toList(), cur) { w ->
+                if (w == 0) overrides.remove(did) else overrides[did] = LANG_ORDER[w - 1].first
+                prefs.edit { putString(PREF_LANG_OVERRIDES, encodeLangOverrides(overrides)) }
+                submitList(groupTopLevelDecksIntoShelves(lastDecks, DEFAULT_BOOKS_PER_SHELF, overrides))
+                onChanged()
+                dlg?.dismiss()
+            }
+        dlg = AlertDialog.Builder(ctx).showUnified(ctx) { setTitle("更改书架分类"); setView(listView) }
     }
 
     fun submitDecks(flatDecks: List<DisplayDeckNode>, perShelf: Int = DEFAULT_BOOKS_PER_SHELF) {

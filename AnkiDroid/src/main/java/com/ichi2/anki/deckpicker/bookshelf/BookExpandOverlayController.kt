@@ -168,10 +168,10 @@ class BookExpandOverlayController(
             }
             mask.alpha = p
             if (opening) {
-                info.alpha = ((p - 0.52f) / 0.36f).coerceIn(0f, 1f)
-                scroll.alpha = ((p - 0.64f) / 0.36f).coerceIn(0f, 1f)
+                info.alpha = ((p - 0.15f) / 0.45f).coerceIn(0f, 1f)
+                scroll.alpha = ((p - 0.25f) / 0.55f).coerceIn(0f, 1f)
             } else {
-                val c = ((p - 0.68f) / 0.32f).coerceIn(0f, 1f); info.alpha = c; scroll.alpha = c
+                val c = ((p - 0.66f) / 0.34f).coerceIn(0f, 1f); info.alpha = c; scroll.alpha = c
             }
             val fs = s0 + (1f - s0) * p
             val bCx = srcCx + (dstCx - srcCx) * p; val bCy = srcCy + (dstCy - srcCy) * p
@@ -283,14 +283,14 @@ class BookExpandOverlayController(
     companion object {
         const val CARD_COVER_W_DP = 116; const val CARD_COVER_H_DP = 165
         const val BOOK_SPINE_R_DP = 5f; const val BOOK_OUTER_R_DP = 12f
-        const val OPEN_DURATION_MS = 450L; const val CLOSE_DURATION_MS = 360L
-        const val EXPAND_DURATION_MS = 380L; const val COLLAPSE_DURATION_MS = 320L
-        const val TOC_TRANSITION_MS = 200L; const val TOC_SLIDE_OFFSET_DP = 24
+        const val OPEN_DURATION_MS = 220L; const val CLOSE_DURATION_MS = 180L
+        const val EXPAND_DURATION_MS = 220L; const val COLLAPSE_DURATION_MS = 180L
+        const val TOC_TRANSITION_MS = S.DU_150; const val TOC_SLIDE_OFFSET_DP = 24
         fun levelBadgeForDepth(depth: Int) = when (depth) { 0 -> "书"; 1 -> "册"; 2 -> "章"; else -> "节" }
         fun computeStageState(ms: Long, open: Boolean): StageState {
             fun seg(a: Int, b: Int) = ((ms - a).toFloat() / (b - a)).coerceIn(0f, 1f)
-            return if (open) { val u = seg(0, 450); StageState(u, u, u, seg(210, 360), seg(255, 450)) }
-            else { val u = 1f - seg(0, 360); val c = 1f - seg(0, 105); StageState(u, u, u, c, c) }
+            return if (open) { val u = seg(0, 220); StageState(u, u, u, seg(33, 132), seg(55, 176)) }
+            else { val u = 1f - seg(0, 180); val c = 1f - seg(0, 60); StageState(u, u, u, c, c) }
         }
         fun computeAnimationGeometry(anchorRect: Rect, shellLeft: Int, shellTop: Int, shellWidth: Int, shellHeight: Int): AnimationGeometry {
             val sw = shellWidth.coerceAtLeast(1); val sh = shellHeight.coerceAtLeast(1)

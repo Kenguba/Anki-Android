@@ -131,8 +131,9 @@ class ListPreferenceDialogFragment : PreferenceDialogFragmentCompat() {
         }
 
         // The typical interaction for list-based dialogs is to have click-on-an-item dismiss the
-        // dialog instead of the user having to press 'Ok'.
+        // dialog instead of the user having to press 'Ok' or 'Cancel'.
         builder.setPositiveButton(null, null)
+        builder.setNegativeButton(null, null)
     }
 
     override fun onDialogClosed(positiveResult: Boolean) {

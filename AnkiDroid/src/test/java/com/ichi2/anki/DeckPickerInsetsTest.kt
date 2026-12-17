@@ -70,6 +70,8 @@ class DeckPickerInsetsTest : RobolectricTest() {
             val list = deckPicker.deckPickerBinding.decks
             val restingPadding = list.paddingBottom
 
+            val restingFabBottom = deckPicker.fabDistanceToWindowBottom
+
             repeat(2) {
                 // A dialog opens the keyboard while the deck picker's FAB remains visible.
                 deckPicker.dispatchInsets(navBarBottom = 48.dp, imeBottom = 300.dp)
@@ -79,10 +81,20 @@ class DeckPickerInsetsTest : RobolectricTest() {
                     list.paddingBottom,
                     greaterThan(restingPadding),
                 )
+                assertThat(
+                    "the floating '+' button must stay anchored in place and not lift with the keyboard",
+                    deckPicker.fabDistanceToWindowBottom,
+                    equalTo(restingFabBottom),
+                )
 
                 deckPicker.dispatchInsets(navBarBottom = 48.dp)
                 deckPicker.layoutForTest()
                 assertThat("the keyboard must not leave extra space below the decks", list.paddingBottom, equalTo(restingPadding))
+                assertThat(
+                    "the floating '+' button must stay at the exact same resting position after keyboard closes",
+                    deckPicker.fabDistanceToWindowBottom,
+                    equalTo(restingFabBottom),
+                )
             }
         }
 

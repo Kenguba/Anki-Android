@@ -21,7 +21,7 @@ import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.preferences.screens.BackupLimitsPresenter
 import com.ichi2.anki.utils.ext.ifNullOrEmpty
 import com.ichi2.preferences.NumberRangePreferenceCompat
-import com.ichi2.utils.applyUnifiedStyle
+import com.ichi2.utils.showUnified
 import com.ichi2.utils.show
 
 /**
@@ -59,7 +59,7 @@ class SyncSettingsFragment : SettingsFragment() {
             setSummary(TR.preferencesOnNextSyncForceChangesIn())
             setOnPreferenceClickListener {
                 val ctx = requireContext()
-                AlertDialog.Builder(ctx).show {
+                AlertDialog.Builder(ctx).showUnified(ctx) {
                     setTitle(CommonString.one_way_sync_title)
                     setMessage(TR.preferencesOnNextSyncForceChangesIn())
                     setPositiveButton(CommonString.dialog_ok) { _, _ ->
@@ -69,7 +69,7 @@ class SyncSettingsFragment : SettingsFragment() {
                         }
                     }
                     setNegativeButton(CommonString.dialog_cancel) { _, _ -> }
-                }.applyUnifiedStyle(ctx)
+                }
                 false
             }
         }
