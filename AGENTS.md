@@ -1,3 +1,4 @@
+用户=ken/风（一缕清风）；下文「用户」即指本人，改名仍认，规矩不写死具体名。
 - Follow the repository's [AI policy](AI_POLICY.md).
 - Keep changes focused on the requested task. Avoid unrelated refactors, formatting, and settings changes.
 - Keep branch history linear. Do not create merge commits.
@@ -5,7 +6,7 @@
 - Follow the unified style spec in [shareStyle/readme.md](shareStyle/readme.md): all style values and style rules are governed by it.
 - Follow mobile (iOS / Android) common frontend specs via [规范/通用前端/README.md](规范/通用前端/README.md) (mobile only, not web; entry point only, load sub-specs on demand).
 
-## 通用层与本仓隔离（ken 2026-12-12 定）
+## 通用层与本仓隔离（用户 2026-12-12 定）
 
 根目录第一层的 `脚本/`、`规范/`、`文档/` 是全仓通用层，只放各仓通用的内容；本仓独有、与他仓隔离的内容不进这三处，放仓根或本仓专属目录。判断落位先问一句：这件东西换个仓还成立吗？成立进通用层，只对本仓成立就隔离在本仓。
 
@@ -23,4 +24,4 @@
 
 采用设计模式入口见 [`规范/采用设计模式.md`](规范/采用设计模式.md)：模式怎么用、有什么用、为什么这样用与本仓落点/缺口以它为准，本文不重复。
 
-未经 ken 允许，禁止使用、联想、提及谷歌文档；所有文档与谷歌文档无关，只用仓库 .md + 网盘同名文件。
+未经 用户 允许，禁止使用、联想、提及谷歌文档；所有文档与谷歌文档无关，只用仓库 .md + 网盘同名文件。
