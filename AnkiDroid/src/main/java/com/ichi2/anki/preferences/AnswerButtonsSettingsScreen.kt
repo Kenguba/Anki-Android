@@ -102,6 +102,7 @@ fun AnswerButtonsSettingsScreen(
             val useThemeColorsTitle = stringResource(CommonR.string.answer_buttons_theme_colors)
             val buttonSizeTitle = stringResource(CommonR.string.button_size)
             val buttonSizeValue = stringResource(CommonR.string.percentage, state.buttonSize.toString())
+            val largeAnswerButtonsTitle = stringResource(CommonR.string.show_large_answer_buttons)
             Column(
                 modifier =
                     Modifier
@@ -133,7 +134,7 @@ fun AnswerButtonsSettingsScreen(
                         enabled = state.showAnswerButtons,
                     )
                     switchItem(R.drawable.ic_palette, useThemeColorsTitle, state.useThemeColors, onUseThemeColorsChange, state.showAnswerButtons)
-                    switchItem(R.drawable.ic_remove_done, stringResource(CommonR.string.show_large_answer_buttons), state.largeAnswerButtons, onLargeAnswerButtonsChange, state.showAnswerButtons)
+                    switchItem(R.drawable.ic_remove_done, largeAnswerButtonsTitle, state.largeAnswerButtons, onLargeAnswerButtonsChange, state.showAnswerButtons)
                 }
                 val pv = stringArrayResource(R.array.answer_buttons_position)
                 val pl = stringArrayResource(CommonR.array.answer_buttons_position_labels)
