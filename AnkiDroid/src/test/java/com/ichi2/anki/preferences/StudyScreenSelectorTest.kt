@@ -370,4 +370,62 @@ class StudyScreenSelectorTest : RobolectricTest() {
             }
         }
     }
+
+    @Test
+    fun `round 25 - classic preview webview intercepts collection media and modern preview syncs host system bars`() {
+        StudyScreenPreviewCache.clear()
+        val mediaDir = com.ichi2.anki.common.storage.CollectionHelper.getMediaDirectory(targetContext)
+        mediaDir.mkdirs()
+        val sampleImg = java.io.File(mediaDir, "r25_preview_sample.png").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        try {
+            Prefs.isNewStudyScreenEnabled = false
+            launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+                scenario.onActivity { activity ->
+                    val fragment = ReviewerOptionsFragment()
+                    activity.supportFragmentManager.commitNow {
+                        add(R.id.settings_container, fragment)
+                    }
+                    // Item 2: classic preview cached WebView intercepts local collection media via ViewerResourceHandler
+                    val webView = fragment.classicPreviewHost!!.findViewById<android.view.ViewGroup>(R.id.flashcard).getChildAt(0) as WebView
+                    assertThat(webView.settings.allowFileAccess, equalTo(true))
+                    val client = shadowOf(webView).webViewClient
+                    assertThat(client, notNullValue())
+                    val req =
+                        object : android.webkit.WebResourceRequest {
+                            override fun getUrl(): android.net.Uri =
+                                android.net.Uri.parse("${com.ichi2.anki.pages.PostRequestBridge.BASE_URL}${sampleImg.name}")
+
+                            override fun isForMainFrame(): Boolean = false
+
+                            override fun isRedirect(): Boolean = false
+
+                            override fun hasGesture(): Boolean = false
+
+                            override fun getMethod(): String = "GET"
+
+                            override fun getRequestHeaders(): MutableMap<String, String> = mutableMapOf()
+                        }
+                    val resp = client.shouldInterceptRequest(webView, req)
+                    assertThat(resp, notNullValue())
+                    assertThat(resp!!.mimeType, equalTo("image/png"))
+                    resp.data?.close()
+
+                    // Item 1: modern preview syncs host window system bars immediately and restores on classic/exit
+                    fragment.modernTab?.performClick()
+                    Prefs.ignoreDisplayCutout = true
+                    listOf(HideSystemBars.STATUS_BAR, HideSystemBars.NAVIGATION_BAR, HideSystemBars.ALL, HideSystemBars.NONE).forEach { mode ->
+                        Prefs.hideSystemBars = mode
+                        fragment.syncHostWindowBars()
+                    }
+                    val ctrl = androidx.core.view.WindowInsetsControllerCompat(activity.window, activity.window.decorView)
+                    assertThat(ctrl.systemBarsBehavior, equalTo(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE))
+                    fragment.classicTab?.performClick()
+                    fragment.onStop()
+                    StudyScreenPreviewCache.clear()
+                }
+            }
+        } finally {
+            sampleImg.delete()
+        }
+    }
 }

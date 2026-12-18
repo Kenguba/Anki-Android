@@ -56,6 +56,7 @@ import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.previewer.stdHtml
 import com.ichi2.anki.reviewer.ActionButtons
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.HideSystemBars
 import com.google.android.material.R as MaterialR
 import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.snackbar.showSnackbar
@@ -84,6 +85,7 @@ class ReviewerOptionsFragment :
     private var modernHost: FragmentContainerView? = null
     private var previewHostId: Int = View.NO_ID
     private var statusBarInsetPx: Int = 0
+    private var cutoutTopPx: Int = 0
     private var previewDeckTitle: String = "AnkiDroid"
     private var previewCardHtml: String? = null
     private var previewCardAnswerHtml: String? = null
@@ -371,13 +373,17 @@ class ReviewerOptionsFragment :
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
             statusBarInsetPx = bars.top
+            val cutoutTop = insets.getInsets(displayCutout()).top
+            if (cutoutTop != cutoutTopPx) {
+                cutoutTopPx = cutoutTop
+                syncHostWindowBars()
+            }
             view.updatePadding(left = bars.left, right = bars.right)
             listView.updatePadding(top = 0, bottom = bottomSafePx + bars.bottom)
             insets
         }
 
         updateModeToggleUi()
-        restoreHostWindowBars()
         refreshPreview()
         loadRealSampleCard()
     }
@@ -392,7 +398,6 @@ class ReviewerOptionsFragment :
         super.onResume()
         updateModeToggleUi()
         applyModeVisibility()
-        restoreHostWindowBars()
         refreshPreview()
     }
 
@@ -415,6 +420,26 @@ class ReviewerOptionsFragment :
         if (!isAdded || key == null) return
         if (key.startsWith("classic_study_") || key.startsWith("modern_study_")) return
         applyModeVisibility(); refreshPreview()
+    }
+
+    /** Sync host window system bars with active preview's hideSystemBars/cutout setting. */
+    internal fun syncHostWindowBars() {
+        val w = activity?.window ?: return
+        val cutoutTop = ViewCompat.getRootWindowInsets(w.decorView)?.getInsets(displayCutout())?.top ?: cutoutTopPx
+        val (hideStatus, hideNav) =
+            if (Prefs.isNewStudyScreenEnabled) {
+                val mode = Prefs.hideSystemBars
+                val wantStatus = mode == HideSystemBars.STATUS_BAR || mode == HideSystemBars.ALL
+                (wantStatus && (Prefs.ignoreDisplayCutout || cutoutTop == 0)) to
+                    (mode == HideSystemBars.NAVIGATION_BAR || mode == HideSystemBars.ALL)
+            } else {
+                false to false
+            }
+        WindowInsetsControllerCompat(w, w.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (hideStatus) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
+            if (hideNav) hide(WindowInsetsCompat.Type.navigationBars()) else show(WindowInsetsCompat.Type.navigationBars())
+        }
     }
 
     /** Keep host system bars visible and restore status bar icon polarity on exit. */
@@ -547,6 +572,7 @@ class ReviewerOptionsFragment :
             val fs = PreferenceManager.getDefaultSharedPreferences(ctx).getString(getString(R.string.fullscreen_mode_preference), "0") ?: "0"
             syncPreviewTopColor(ThemeUtils.getThemeAttrColor(ctx, if (fs != "2") CommonR.attr.appBarColor else android.R.attr.colorBackground))
         }
+        syncHostWindowBars()
     }
 
     /** Classic [Reviewer] is an Activity and cannot be embedded inside a Fragment; inflate its real XML layout directly. */

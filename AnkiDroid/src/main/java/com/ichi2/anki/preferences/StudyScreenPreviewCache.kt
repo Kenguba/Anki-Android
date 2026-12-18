@@ -10,7 +10,13 @@ import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
+import com.ichi2.anki.ViewerResourceHandler
+import com.ichi2.anki.pages.PostRequestBridge
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -103,11 +109,21 @@ internal object StudyScreenPreviewCache {
             } ?: run {
                 val wrapper = MutableContextWrapper(appCtx).also { it.baseContext = hostContext }
                 contextWrapper = wrapper
+                val resourceHandler = ViewerResourceHandler(appCtx)
                 WebView(wrapper).apply {
                     isVerticalScrollBarEnabled = false
                     isHorizontalScrollBarEnabled = false
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+                    settings.allowFileAccess = true
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: WebView?,
+                                request: WebResourceRequest,
+                            ): WebResourceResponse? = resourceHandler.shouldInterceptRequest(request)
+                        }
                 }.also { cachedWebView = it }
             }
         wv.setBackgroundColor(backgroundColor)
@@ -120,7 +136,7 @@ internal object StudyScreenPreviewCache {
         html: String,
     ): Boolean {
         if (webView === cachedWebView && lastLoadedHtml == html) return false
-        webView.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "utf-8", null)
+        webView.loadDataWithBaseURL(PostRequestBridge.BASE_URL, html, "text/html", "utf-8", null)
         if (webView === cachedWebView) {
             lastLoadedHtml = html
         }
