@@ -586,7 +586,6 @@ object AnchoredPreferenceDropdown {
      *   no checkmarks and zero blue tap highlight.
      */
     @SuppressLint("ViewConstructor")
-    @SuppressLint("ViewConstructor")
     internal class PillIndicatorView(
         context: Context,
         private val radius: Float,
@@ -680,7 +679,7 @@ object AnchoredPreferenceDropdown {
 
         internal fun isSlideAnimating(): Boolean = slideAnimator?.isRunning == true
 
-        private fun canAnimate(): Boolean =
+        private fun canAnimateNow(): Boolean =
             ValueAnimator.areAnimatorsEnabled() &&
                 context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true
 
@@ -764,7 +763,7 @@ object AnchoredPreferenceDropdown {
             activeFlags = flags.toList()
             val pri = S.clPri(context)
             val tx2 = S.clTx2(context)
-            val allow = animate && canAnimate()
+            val allow = animate && canAnimateNow()
             if (!multiSelect) {
                 val nextIdx = flags.indexOfFirst { it }
                 val prevIdx = currentSingleIndex

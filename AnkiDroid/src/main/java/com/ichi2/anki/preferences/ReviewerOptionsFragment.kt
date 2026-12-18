@@ -44,7 +44,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
-import com.ichi2.anki.CollectionHelper
+import com.ichi2.anki.common.storage.CollectionHelper
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
@@ -439,7 +439,7 @@ class ReviewerOptionsFragment :
     }
 
     private fun loadRealSampleCard() {
-        StudyScreenPreviewCache.syncColKey(CollectionHelper.getCollectionPath(requireContext()))
+        StudyScreenPreviewCache.syncColKey(CollectionHelper.getCollectionPath(requireContext()).absolutePath)
         launchCatchingTask {
             val loaded = runCatching {
                 withCol {
