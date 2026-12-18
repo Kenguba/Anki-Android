@@ -73,6 +73,8 @@
         <item>0</item>
         <item>1</item>
     </string-array>
+    <string name="sync_media_always_value">always</string>
+    <string name="sync_media_only_unmetered_value">only_unmetered</string>
     <string name="sync_media_never_value">never</string>
 
     <string-array name="sync_media_values">
