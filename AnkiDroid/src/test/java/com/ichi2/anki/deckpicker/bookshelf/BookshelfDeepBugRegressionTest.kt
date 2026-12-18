@@ -419,4 +419,47 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
             assertEquals("Overlay child $i must have 0f elevation", 0f, host.getChildAt(i).elevation, 0.0001f)
         }
     }
+
+    @Test
+    fun `overlay study and category buttons have identical height, centered text, same corner radius, and intact callbacks`() {
+        val parent = FrameLayout(targetContext)
+        val host = FrameLayout(targetContext)
+        val anchor = View(targetContext)
+        parent.addView(anchor, FrameLayout.LayoutParams(200, 280))
+        parent.addView(host, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        parent.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
+        parent.layout(0, 0, 1080, 2200)
+        var studiedDid = -1L
+        var pickedDid = -1L
+        var currentLabel = "其他"
+        val controller = BookExpandOverlayController(host, false, { false }, { studiedDid = it }, {}, {}, { _, _ -> currentLabel }, { did, _ -> pickedDid = did })
+        val deck = makeNode("API 演示", 701L, 0)
+        controller.showFloatingCard(deck, anchor)
+        val shell = host.getChildAt(2) as LinearLayout
+        val content = shell.getChildAt(0) as LinearLayout
+        val hdr = content.getChildAt(1) as LinearLayout
+        val info = hdr.getChildAt(1) as LinearLayout
+        val btnRow = info.getChildAt(2) as LinearLayout
+        val studyBtn = btnRow.getChildAt(0) as TextView
+        val langBtn = btnRow.getChildAt(1) as TextView
+        val expectedH = (com.ichi2.anki.common.style.ShareStyleTokens.HT_32 * targetContext.resources.displayMetrics.density + 0.5f).toInt()
+        for (label in listOf("其他", "日语", "英语", "法语长分类名")) {
+            currentLabel = label
+            controller.showFloatingCard(deck, anchor)
+            host.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
+            host.layout(0, 0, 1080, 2200)
+            assertEquals(expectedH, studyBtn.layoutParams.height)
+            assertEquals(studyBtn.layoutParams.height, langBtn.layoutParams.height)
+            assertEquals(studyBtn.measuredHeight, langBtn.measuredHeight)
+            assertEquals(android.view.Gravity.CENTER, studyBtn.gravity)
+            assertEquals(android.view.Gravity.CENTER, langBtn.gravity)
+            assertEquals(studyBtn.textSize, langBtn.textSize, 0.001f)
+            assertEquals((studyBtn.background as android.graphics.drawable.GradientDrawable).cornerRadius, (langBtn.background as android.graphics.drawable.GradientDrawable).cornerRadius, 0.001f)
+            assertEquals("$label ▾", langBtn.text.toString())
+        }
+        langBtn.performClick()
+        assertEquals(701L, pickedDid)
+        studyBtn.performClick()
+        assertEquals(701L, studiedDid)
+    }
 }

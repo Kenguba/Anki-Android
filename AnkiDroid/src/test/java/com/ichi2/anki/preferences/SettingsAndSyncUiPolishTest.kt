@@ -253,12 +253,21 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(water.isVisible, equalTo(false))
         assertThat(water.progress, equalTo(0))
 
-        // Deck search box alignment preserved
+        // Deck search box visual-center alignment & equal height with view_mode_switch (R24 Item 1)
         val search = deckPicker.findViewById<EditText>(R.id.bookshelf_search_input)
+        val modeSwitch = deckPicker.findViewById<View>(R.id.view_mode_switch)
+        val searchRow = search.parent as ViewGroup
+        val density = deckPicker.resources.displayMetrics.density
         assertThat(search, notNullValue())
         assertThat(search.gravity and Gravity.VERTICAL_GRAVITY_MASK, equalTo(Gravity.CENTER_VERTICAL))
-        assertThat(search.includeFontPadding, equalTo(false))
-        assertThat(search.compoundDrawablePadding, greaterThan(0))
+        assertThat(search.includeFontPadding, equalTo(true))
+        assertThat(search.paddingTop, equalTo(0))
+        assertThat(search.paddingBottom, equalTo(0))
+        assertThat(searchRow.paddingTop, equalTo(searchRow.paddingBottom))
+        assertThat(searchRow.paddingTop, equalTo((S.SP_8 * density).toInt()))
+        assertThat(search.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
+        assertThat(modeSwitch.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
+        assertThat(search.compoundDrawablePadding, equalTo((S.SP_8 * density).toInt()))
         assertThat(search.compoundDrawablesRelative[0], notNullValue())
         val initialHint = search.hint?.toString()
         assertThat(initialHint, equalTo(deckPicker.getString(CommonString.search_decks)))

@@ -785,7 +785,7 @@ open class DeckPicker :
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
             setHintTextColor(mutedColor)
-            val iconSz = (16 * d + 0.5f).toInt()
+            val iconSz = (s.IC_16 * d + 0.5f).toInt()
             val searchIcon =
                 androidx.core.content.ContextCompat.getDrawable(this@DeckPicker, com.ichi2.anki.common.android.R.drawable.ic_search_white)?.mutate()?.apply {
                     setTint(mutedColor)

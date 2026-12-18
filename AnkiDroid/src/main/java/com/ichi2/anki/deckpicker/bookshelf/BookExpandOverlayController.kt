@@ -226,10 +226,10 @@ class BookExpandOverlayController(
         moreBtn = tv("⋯", 18f, COLOR_MUTED, true).apply { padDp(8, 2, 2, 2); contentDescription = "牌组菜单" }
         titleRow.addView(titleTv, LinearLp(0, WRAP_CONTENT, 1f)); titleRow.addView(moreBtn)
         countsTv = tv("", 13f, fg).apply { padDp(0, 6, 0, 10) }
-        val btnRow = row()
-        studyBtn = tv("开始学习", 13f, -1, true).apply { gravity = Gravity.CENTER; padDp(16, 8, 16, 8); background = shape(accent, dp(9).toFloat()) }
-        langBtn = tv("", 12f, fg).apply { padDp(10, 7, 10, 7); background = shape(S.clCard2(ctx), dp(9).toFloat()); isVisible = false }
-        btnRow.addView(studyBtn); btnRow.addView(langBtn, LinearLp(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
+        val btnRow = row(); val btnH = dp(S.HT_32); val btnR = dp(9).toFloat()
+        fun btn(t: String, c: Int, bg: Int, px: Int, bld: Boolean = false) = tv(t, 13f, c, bld).apply { gravity = Gravity.CENTER; maxLines = 1; padDp(px, 0, px, 0); background = shape(bg, btnR) }
+        studyBtn = btn("开始学习", -1, accent, S.PD_16, true); langBtn = btn("", fg, S.clCard2(ctx), S.SP_12).apply { isVisible = false }
+        btnRow.addView(studyBtn, LinearLp(WRAP_CONTENT, btnH)); btnRow.addView(langBtn, LinearLp(WRAP_CONTENT, btnH).apply { marginStart = dp(S.SP_8) })
         info.addView(titleRow); info.addView(countsTv); info.addView(btnRow)
         hdr.addView(info, LinearLp(0, WRAP_CONTENT, 1f)); content.addView(hdr)
         tocBox = col().apply { padDp(16, 0, 16, 16) }
