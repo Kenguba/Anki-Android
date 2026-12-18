@@ -57,7 +57,7 @@ open class ReviewerControlPreference : ControlPreference {
         }
 
     override val areGesturesEnabled: Boolean
-        get() = Prefs.isNewStudyScreenEnabled || sharedPreferences?.getBoolean(GestureProcessor.PREF_KEY, false) ?: false
+        get() = true
 
     override fun makeDialogFragment(): DialogFragment = ReviewerControlPreferenceDialogFragment()
 

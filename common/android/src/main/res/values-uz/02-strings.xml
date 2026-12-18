@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Qaydni tahrirlaş</string>
     <string name="discard">Bekor qiliş</string>
     <string name="note_editor_no_cards_created">Heç qanday karta yaratilmadi. Iltimos, köproq maydonlarni töldiring.</string>
-    <string name="note_editor_no_cards_created_all_fields">Joriy qayd turi heç qanday karta hosil qilmadi.\nBoşqa qayd turini tanlang yoki “Kartalar”ni bosib maydon özgartirilişini qöşing</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Böşliqlarni töldiriş faqat böşliqli qayd turlarida işlaydi</string>
+    <string name="note_editor_no_cards_created_all_fields">Joriy tuzilma turi heç qanday karta hosil qilmadi.\nBoşqa tuzilma turini tanlang yoki “Kartalar”ni bosib maydon özgartirilişini qöşing</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Böşliqlarni töldiriş faqat böşliqli tuzilma turlarida işlaydi</string>
     <string name="saving_facts">Qayd saqlanmoqda</string>
-    <string name="saving_model">Qayd turi saqlanmoqda</string>
+    <string name="saving_model">Tuzilma turi saqlanmoqda</string>
     <string name="save" maxLength="28">Saqlaş</string>
     <string name="close">Yopiş</string>
     <string name="select">Tanlaş</string>
     <string name="field_remapping">%1$s (“%2$s” dan)</string>
-    <string name="missing_note_type">Qayd turi topilmadi</string>
+    <string name="missing_note_type">Tuzilma turi topilmadi</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (böş)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Aylantiriş</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">\'%s\' tegini yoyiş</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Kolleksiyani oçib bölmadi. Iltimos, qayta urinib köring!</string>
-    <string name="cd_manage_notetypes_add">Yangi qayd turini qöşiş</string>
+    <string name="cd_manage_notetypes_add">Yangi tuzilma turini qöşiş</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d ta qayd turi tanlandi</item>
-        <item quantity="other">%d ta qayd turi tanlandi</item>
+        <item quantity="one">%d ta tuzilma turi tanlandi</item>
+        <item quantity="other">%d ta tuzilma turi tanlandi</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Kamroq öqi</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Dasta tanlagiç</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Dastani tasdiqsiz öçirib taşlaş</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Qayd muharriri</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Qayd turini tanlaş</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Tuzilma turini tanlaş</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Teg muharriri</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Karta şabloni muharriri</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Oldi şablonni tahrirlaş</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Stilni tahrirlaş</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Şablonni markdown sifatida nusxa oliş</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Karta brauzer körinişini özgartiriş</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">%s foydalanuvçi amali bu qayd turida sozlanmagan. Iltimos, uni sozlang</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">%s foydalanuvçi amali bu tuzilma turida sozlanmagan. Iltimos, uni sozlang</string>
     <string name="feature_not_supported_by_study_screen">Uşbu kartada yangi örganiş ekrani tomonidan hali qöllab-quvvatlanmaydigan funksiyalar mavjud.</string>
     <string name="directory_inaccessible_info">Bu yerda %s ruxsatni tiklaş haqida köproq bilib oling yoki kolleksiya jildini yangilaş uçun sozlamalarga öting.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

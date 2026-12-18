@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">اسألني</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">استخدم المجموعة الحالية</string>
-    <string name="add_to_deck_decide_by_note_type">قرر حسب نوع الملحوظة</string>
+    <string name="add_to_deck_decide_by_note_type">قرر حسب نوع البنية</string>
     <!-- theme labels -->
     <string name="theme_follow_system">حسب النظام</string>
     <string name="theme_day" comment="Day/Light theme color scheme">نهار</string>

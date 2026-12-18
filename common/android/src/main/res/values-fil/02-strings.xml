@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">I-edit ang tala</string>
     <string name="discard">Baliwalain</string>
     <string name="note_editor_no_cards_created">Walang nilikha na mga card. Mangyaring magpunan pa ng mga patlang.</string>
-    <string name="note_editor_no_cards_created_all_fields">Hindi nakagawa ng mga card ang kasalukuyang uri ng tala.\nMangyaring pumili ng ibang uri ng tala, o i-click ang \'Mga Card\' at magdagdag ng kapalit na patlang</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Gagana lamang ang mga Cloze deletion sa mga Cloze na uri ng tala.</string>
+    <string name="note_editor_no_cards_created_all_fields">Hindi nakagawa ng mga card ang kasalukuyang uri ng istruktura.\nMangyaring pumili ng ibang uri ng istruktura, o i-click ang \'Mga Card\' at magdagdag ng kapalit na patlang</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Gagana lamang ang mga Cloze deletion sa mga Cloze na uri ng istruktura.</string>
     <string name="saving_facts">Pag-save ng tala</string>
-    <string name="saving_model">I-save ang uri ng tala</string>
+    <string name="saving_model">I-save ang uri ng istruktura</string>
     <string name="save" maxLength="28">Save</string>
     <string name="close">Isara</string>
     <string name="select">Piliin</string>
     <string name="field_remapping">%1$s (mula sa \"%2$s\")</string>
-    <string name="missing_note_type">Walang mahanap na uri ng tala</string>
+    <string name="missing_note_type">Walang mahanap na uri ng istruktura</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (empty)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Ikot</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">Palawakin ang tag \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Bigo na ma-access ang tipon. Mangyaring subukan muli!</string>
-    <string name="cd_manage_notetypes_add">Magdagdag ng bagong uri ng tala</string>
+    <string name="cd_manage_notetypes_add">Magdagdag ng bagong uri ng istruktura</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Aralin ay Mabawasan</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Delete deck without confirmation</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Pumili ng uri ng tala</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Pumili ng uri ng istruktura</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Tag editor</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">I-edit ang harapan nang template</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Edit styling</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Kopyahin ang template bilang markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Baguhin ang anyo ng browser</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this notetype. Please configure it</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">Learn more about how to restore access here %s or go to settings to update collection folder.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

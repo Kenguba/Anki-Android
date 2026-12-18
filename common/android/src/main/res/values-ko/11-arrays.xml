@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">오류 보고 전 묻기</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">현재 덱 사용하기</string>
-    <string name="add_to_deck_decide_by_note_type">노트 형식에 따라 결정</string>
+    <string name="add_to_deck_decide_by_note_type">구조 유형에 따라 결정</string>
     <!-- theme labels -->
     <string name="theme_follow_system">시스템 설정</string>
     <string name="theme_day" comment="Day/Light theme color scheme">주간</string>

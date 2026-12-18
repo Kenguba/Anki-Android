@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">ಟಿಪ್ಪಣಿಯನ್ನು ಮಾರ್ಪಡಿಸಿ</string>
     <string name="discard">ಧ್ವಜಗಳು</string>
     <string name="note_editor_no_cards_created">ಯಾವುದೇ ಕಾರ್ಡ್‌ಗಳನ್ನು ರಚಿಸಲಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಹೆಚ್ಚಿನ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ</string>
-    <string name="note_editor_no_cards_created_all_fields">ಪ್ರಸ್ತುತ ಟಿಪ್ಪಣಿ ಪ್ರಕಾರವು ಯಾವುದೇ ಕಾರ್ಡ್‌ಗಳನ್ನು ಉತ್ಪಾದಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು \n ದಯವಿಟ್ಟು ಮತ್ತೊಂದು ಟಿಪ್ಪಣಿ ಪ್ರಕಾರವನ್ನು ಆರಿಸಿ, ಅಥವಾ ‘ಕಾರ್ಡ್‌ಗಳು’ ಕ್ಲಿಕ್ ಮಾಡಿ ಮತ್ತು ಕ್ಷೇತ್ರ ಪರ್ಯಾಯವನ್ನು ಸೇರಿಸಿ</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">ಕ್ಲೋಜ್ ಅಳಿಸುವಿಕೆಗಳು ಕ್ಲೋಜ್ ಟಿಪ್ಪಣಿ ಪ್ರಕಾರದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ</string>
+    <string name="note_editor_no_cards_created_all_fields">ಪ್ರಸ್ತುತ ರಚನೆ ಪ್ರಕಾರವು ಯಾವುದೇ ಕಾರ್ಡ್‌ಗಳನ್ನು ಉತ್ಪಾದಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು \n ದಯವಿಟ್ಟು ಮತ್ತೊಂದು ರಚನೆ ಪ್ರಕಾರವನ್ನು ಆರಿಸಿ, ಅಥವಾ ‘ಕಾರ್ಡ್‌ಗಳು’ ಕ್ಲಿಕ್ ಮಾಡಿ ಮತ್ತು ಕ್ಷೇತ್ರ ಪರ್ಯಾಯವನ್ನು ಸೇರಿಸಿ</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">ಕ್ಲೋಜ್ ಅಳಿಸುವಿಕೆಗಳು ಕ್ಲೋಜ್ ರಚನೆ ಪ್ರಕಾರದಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ</string>
     <string name="saving_facts">ಟಿಪ್ಪಣಿ ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
-    <string name="saving_model">ಟಿಪ್ಪಣಿ ಪ್ರಕಾರವನ್ನು ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="saving_model">ರಚನೆ ಪ್ರಕಾರವನ್ನು ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="save" maxLength="28">ಉಳಿಸಿ</string>
     <string name="close">ಹತ್ತಿರ</string>
     <string name="select">ಆರಿಸಿ</string>
     <string name="field_remapping">%1$s (“%2$s” ನಿಂದ)</string>
-    <string name="missing_note_type">ಯಾವುದೇ ಟಿಪ್ಪಣಿ ಪ್ರಕಾರ ಕಂಡುಬಂದಿಲ್ಲ</string>
+    <string name="missing_note_type">ಯಾವುದೇ ರಚನೆ ಪ್ರಕಾರ ಕಂಡುಬಂದಿಲ್ಲ</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (empty)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">\'%s\' ಟ್ಯಾಗ್ ಅನ್ನು ವಿಸ್ತರಿಸಿ</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">ಸಂಗ್ರಹಣೆಯನ್ನು ಪ್ರವೇಶಿಸಲು ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಪುನಃ ಪ್ರಯತ್ನಿಸಿ!</string>
-    <string name="cd_manage_notetypes_add">ಹೊಸ ಟಿಪ್ಪಣಿ ಪ್ರಕಾರವನ್ನು ಸೇರಿಸಿ</string>
+    <string name="cd_manage_notetypes_add">ಹೊಸ ರಚನೆ ಪ್ರಕಾರವನ್ನು ಸೇರಿಸಿ</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">ಕಡಿಮೆ ಅಧ್ಯಯನ ಮಾಡಿ</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Delete deck without confirmation</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Select note type</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Select structure type</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Tag editor</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Edit front template</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Edit styling</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Copy template as markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Edit browser appearance</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this notetype. Please configure it</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">Learn more about how to restore access here %s or go to settings to update collection folder.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

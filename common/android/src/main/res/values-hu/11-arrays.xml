@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">Kérdezzen rá</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">Jelenlegi pakli használata</string>
-    <string name="add_to_deck_decide_by_note_type">Jegyzettípustól függ</string>
+    <string name="add_to_deck_decide_by_note_type">Struktúratípustól függ</string>
     <!-- theme labels -->
     <string name="theme_follow_system">Rendszertéma követése</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Day</string>

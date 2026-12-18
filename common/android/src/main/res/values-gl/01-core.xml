@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Eliminouse o modelo de tarxeta desta tarxeta.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Ler e escribir na base de datos do AnkiDroid</string>
-    <string name="read_write_permission_description">acceder ás notas, tarxetas, tipos de notas e barallas existentes, así como crear novas</string>
+    <string name="read_write_permission_description">acceder ás notas, tarxetas, tipos de estrutura e barallas existentes, así como crear novas</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Explorador de tarxetas</string>
     <string name="context_menu_anki_card_label">Tarxeta Anki</string>

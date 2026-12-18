@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">এই কার্ড সংশ্লিষ্ট কার্ড-টেমপ্লেট মুছে ফেলা হয়েছে।</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid ডাটাবেস থেকে পড়ুন এবং লিখুন</string>
-    <string name="read_write_permission_description">বিদ্যমান নোট, কার্ড, নোটের ধরন এবং ডেক এ প্রবেশের পাশাপাশি নতুন একটি তৈরি করুন</string>
+    <string name="read_write_permission_description">বিদ্যমান নোট, কার্ড, কাঠামো ধরন এবং ডেক এ প্রবেশের পাশাপাশি নতুন একটি তৈরি করুন</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

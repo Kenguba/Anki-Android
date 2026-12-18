@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">موجودہ کارڈ کے لیے کارڈ کی قسم کو حذف کر دیا گیا تھا۔</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid ڈیٹا بیس کو پڑھیں اور لکھیں۔</string>
-    <string name="read_write_permission_description">موجودہ نوٹوں، کارڈز، نوٹ کی اقسام، اور ڈیک تک رسائی حاصل کریں، اور ساتھ ہی نئے بنائیں</string>
+    <string name="read_write_permission_description">موجودہ نوٹوں، کارڈز، ساخت کی اقسام، اور ڈیک تک رسائی حاصل کریں، اور ساتھ ہی نئے بنائیں</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">کارڈ براؤزر</string>
     <string name="context_menu_anki_card_label">انکی کارڈ</string>

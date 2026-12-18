@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">خاتىرە تۈرىنى باشقۇرۇش</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">قۇرۇلما تۈرىنى باشقۇرۇش</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">بۆلەك باشقۇرۇش</string>
     <!--Toasts-->
-    <string name="toast_last_model">ئاخىرقى خاتىرە تۈرىڭىزنى ئۆچۈرەلمەيسىز</string>
-    <string name="toast_last_field">خاتىرە تۈرىنىڭ كەم دېگەندە بىر  بۆلىكى بولۇشى كېرەك</string>
+    <string name="toast_last_model">ئاخىرقى قۇرۇلما تۈرىڭىزنى ئۆچۈرەلمەيسىز</string>
+    <string name="toast_last_field">قۇرۇلما تۈرىنىڭ كەم دېگەندە بىر  بۆلىكى بولۇشى كېرەك</string>
     <string name="toast_empty_name">ئىسىم چوقۇم كىرگۈزۈلىدۇ</string>
     <string name="toast_duplicate_field">بۆلەك ئاتى ئىشلىتىلگەن</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d خاتىرە</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">خاتىرە تۈرىنى ئۆچۈر</string>
+    <string name="model_browser_delete">قۇرۇلما تۈرىنى ئۆچۈر</string>
     <string name="model_browser_template">كارتا تەھرىر</string>
     <!--Rename-->
-    <string name="rename_model">خاتىرە تۈرىنىڭ ئاتىنى ئۆزگەرتىدۇ</string>
+    <string name="rename_model">قۇرۇلما تۈرىنىڭ ئاتىنى ئۆزگەرتىدۇ</string>
     <string name="rename_card_type" maxLength="28">كارتا تۈرىنىڭ ئاتىنى ئۆزگەرتىدۇ</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">تىل كۆرسەتمىسىنى %s غا تەڭشەيدۇ</string>
@@ -55,7 +55,7 @@
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">تۆۋەندىكى خاتىرە تۈرىنى ئۆچۈرەمدۇ؟\n %s</string>
+    <string name="model_delete_multiple_warning">تۆۋەندىكى قۇرۇلما تۈرىنى ئۆچۈرەمدۇ؟\n %s</string>
     <string name="field_delete_warning">بۇ بۆلەكنى راستتىنلا ئۆچۈرەمسىز؟</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">قوش: %1$s</string>

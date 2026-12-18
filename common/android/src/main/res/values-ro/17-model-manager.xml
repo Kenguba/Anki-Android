@@ -18,10 +18,10 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Ocupă-te de tipurile de note</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Ocupă-te de tipuri de structură</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Ocupă-te de câmpuri</string>
     <!--Toasts-->
-    <string name="toast_last_model">Nu poți șterge ultimul tip de notă</string>
+    <string name="toast_last_model">Nu poți șterge ultimul tipul de structură</string>
     <string name="toast_last_field">Tipurile de notă trebuie să aibă măcar un câmp</string>
     <string name="toast_empty_name">Trebuie să introduci un nume</string>
     <string name="toast_duplicate_field">Numele câmpului este deja utilizat</string>
@@ -32,10 +32,10 @@
         <item quantity="other">%d note</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Șterge tipul de notă</string>
+    <string name="model_browser_delete">Șterge tipul de structură</string>
     <string name="model_browser_template">Editează carduri</string>
     <!--Rename-->
-    <string name="rename_model">Redenumește tipul de notă</string>
+    <string name="rename_model">Redenumește tipul de structură</string>
     <string name="rename_card_type" maxLength="28">Redenumește tipul de card</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Limba indiciilor a fost setată la %s</string>
@@ -50,7 +50,7 @@
     <string name="delete_card_type" maxLength="28">Șterge tipul de card</string>
     <string name="add_card_type" maxLength="28">Adaugă un tip de card</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Sigur dorești să ștergi acest tip de notă?</string>
+    <string name="model_delete_warning">Sigur dorești să ștergi acest tipul de structură?</string>
     <!--
         Example output:
         Delete the note types below?

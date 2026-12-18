@@ -31,6 +31,7 @@ import com.ichi2.anki.libanki.updateDeckConfigsRaw
 import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.withProgress
+import com.ichi2.themes.Themes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -192,7 +193,8 @@ class DeckOptions : PageFragment() {
         // going back on a manual page takes priority over closing a modal
         activity?.onBackPressedDispatcher?.addCallback(this, onBackFromManual)
 
-        return object : PageWebViewClient() {
+        val ctx = requireContext()
+        return object : StatisticsWebViewClient(Themes.isNightTheme, StatisticsWebViewClient.buildThemeCssVariables(ctx)) {
             /** @see onWebViewReady */
             override fun onShowWebView(webView: WebView) {
                 // no-op: handled in onVebViewReady

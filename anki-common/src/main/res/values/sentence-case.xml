@@ -40,13 +40,13 @@ undoActionUndone()
     <string name="sentence_sync_media_log">Media sync log</string>
     <string name="sentence_empty_trash">Empty trash</string>
     <string name="sentence_restore_deleted">Restore deleted</string>
-    <string name="sentence_change_note_type" maxLength="28">Change note type</string>
+    <string name="sentence_change_note_type" maxLength="28">Change structure type</string>
     <string name="sentence_grade_now">Grade now</string>
     <string name="sentence_card_stats_current_card_study">Current card (study)</string>
     <string name="sentence_card_stats_current_card_browse">Current card (browse)</string>
     <string name="sentence_card_stats_previous_card_study">Previous card (study)</string>
     <string name="sentence_actions_previous_card_info">Previous card info</string>
-    <string name="sentence_add_note_type">Add note type</string>
+    <string name="sentence_add_note_type">Add structure type</string>
     <string name="sentence_restore_to_default">Restore to default</string>
     <string name="sentence_check_db">Check database</string>
     <string name="sentence_check_media">Check media</string>

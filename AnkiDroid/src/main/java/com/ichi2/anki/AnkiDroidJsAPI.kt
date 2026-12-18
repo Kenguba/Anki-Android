@@ -19,7 +19,6 @@ import com.ichi2.anki.AnkiDroidJsAPIConstants.ANKI_JS_ERROR_CODE_SUSPEND_NOTE
 import com.ichi2.anki.AnkiDroidJsAPIConstants.flagCommands
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.browser.search.SearchString
-import com.ichi2.anki.cardviewer.ViewerCommand
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.destinations.BrowserDestination
 import com.ichi2.anki.common.destinations.navigate
@@ -61,8 +60,6 @@ typealias JvmString = String
 open class AnkiDroidJsAPI(
     private val host: Host,
 ) {
-    constructor(viewer: AbstractFlashcardViewer) : this(ClassicHost(viewer))
-
     interface Host {
         val hostActivity: AnkiActivity
         val currentCard: Card?
@@ -76,23 +73,6 @@ open class AnkiDroidJsAPI(
         fun onHostAction(a: String, r: Rating? = null, m: FullScreenMode? = null): Boolean
     }
 
-    private class ClassicHost(private val a: AbstractFlashcardViewer) : Host {
-        override val hostActivity get() = a
-        override val currentCard get() = a.currentCard
-        override val isDisplayingAnswer get() = a.isDisplayingAnswer
-        override val isFullscreen get() = a.isFullscreen
-        override val prefShowTopbar get() = a.prefShowTopbar
-        override val isInNightMode get() = a.isInNightMode
-        override fun getCardDataForJsApi() = a.getCardDataForJsApi()
-        override fun evalJs(s: String) { a.webView?.evaluateJavascript(s, null) }
-        override fun setScrollBar(h: Boolean, on: Boolean) { a.webView?.apply { if (h) isHorizontalScrollBarEnabled = on else isVerticalScrollBarEnabled = on } }
-        override fun onHostAction(a: String, r: Rating?, m: FullScreenMode?) = when (a) {
-            "BURY_CARD" -> this.a.buryCard(); "BURY_NOTE" -> this.a.buryNote(); "SUSPEND_CARD" -> this.a.suspendCard(); "SUSPEND_NOTE" -> this.a.suspendNote()
-            "TAG" -> { this.a.showTagsDialog(); true }; "nav" -> { this.a.onNavigationPressed(); true }; "ans" -> { this.a.displayCardAnswer(); true }
-            "flip" -> { r?.let(this.a::flipOrAnswerCard); true }; "fs" -> this.a is Reviewer && m != null && this.a.setFullscreenMode(m)
-            else -> ViewerCommand.entries.firstOrNull { it.name == a }?.let(this.a::executeCommand) ?: false
-        }
-    }
 
     private val activity: AnkiActivity get() = host.hostActivity
     private val currentCard: Card get() = host.currentCard!!

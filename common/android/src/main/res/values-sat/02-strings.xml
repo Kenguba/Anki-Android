@@ -94,10 +94,10 @@
     <string name="cardeditor_title_edit_card" maxLength="28">ᱠᱷᱟᱴᱚ ᱵᱤᱪᱟᱹᱨ ᱥᱟᱯᱲᱟᱣ</string>
     <string name="discard">ᱵᱟᱧᱪᱟᱣ ᱢᱮ</string>
     <string name="note_editor_no_cards_created">ᱚᱠᱟ ᱠᱟᱰ ᱦᱚᱸ ᱵᱟᱭ ᱛᱮᱟᱛ ᱟᱠᱟᱱᱟ ᱾ ᱫᱚᱭᱟᱡᱟᱜᱮ ᱟᱨᱦᱚᱸ ᱡᱟᱭᱜᱟ ᱯᱩᱨᱚᱬ ᱢᱮ</string>
-    <string name="note_editor_no_cards_created_all_fields">ᱱᱚᱶᱟ ᱠᱷᱟᱴᱚ ᱵᱤᱪᱟᱹᱨ ᱯᱨᱚᱠᱟᱨ ᱠᱟᱰ ᱵᱟᱭ ᱛᱮᱭᱟᱨᱮᱟᱭ ᱾ \n ᱫᱚᱭᱠᱟᱛᱮ ᱱᱟᱶᱟ ᱠᱷᱟᱴᱚ ᱵᱤᱪᱟᱹᱨ ᱯᱨᱚᱠᱟᱨ ᱨᱮᱭᱟᱜ ᱵᱟᱪᱷᱟᱣ ᱢᱮ, ᱟᱨ ᱵᱟᱝᱠᱷᱟᱱ \'ᱠᱟᱨᱰᱥ\' ᱨᱮ ᱚᱛᱟ ᱡᱟ ᱟᱨ field substitute ᱥᱮᱞᱮᱫ ᱢᱮ</string>
+    <string name="note_editor_no_cards_created_all_fields">ᱱᱚᱶᱟ ᱜᱚᱲᱦᱚᱱ ᱯᱨᱚᱠᱟᱨ ᱠᱟᱰ ᱵᱟᱭ ᱛᱮᱭᱟᱨᱮᱟᱭ ᱾ \n ᱫᱚᱭᱠᱟᱛᱮ ᱱᱟᱶᱟ ᱜᱚᱲᱦᱚᱱ ᱯᱨᱚᱠᱟᱨ ᱨᱮᱭᱟᱜ ᱵᱟᱪᱷᱟᱣ ᱢᱮ, ᱟᱨ ᱵᱟᱝᱠᱷᱟᱱ \'ᱠᱟᱨᱰᱥ\' ᱨᱮ ᱚᱛᱟ ᱡᱟ ᱟᱨ field substitute ᱥᱮᱞᱮᱫ ᱢᱮ</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">ᱠᱞᱚᱡ ᱢᱮᱴᱟᱹᱣ ᱫᱚ ᱠᱞᱚᱡ ᱱᱚᱴ ᱯᱨᱚᱠᱟᱨ ᱴᱷᱮᱱ ᱮ ᱠᱟᱹᱢᱤ ᱟ</string>
     <string name="saving_facts">ᱠᱷᱟᱴᱚ ᱵᱤᱪᱟᱹᱨ ᱥᱚᱱᱪᱟᱣ ᱢᱮ</string>
-    <string name="saving_model">ᱠᱷᱟᱴᱚ ᱵᱤᱪᱟᱹᱨ ᱯᱨᱚᱠᱟᱨ ᱥᱟᱱᱪᱟᱣ ᱢᱮ</string>
+    <string name="saving_model">ᱜᱚᱲᱦᱚᱱ ᱯᱨᱚᱠᱟᱨ ᱥᱟᱱᱪᱟᱣ ᱢᱮ</string>
     <string name="save" maxLength="28">ᱥᱟᱝᱪᱚᱣ</string>
     <string name="close">ᱵᱚᱫᱽ</string>
     <string name="select">ᱵᱟᱪᱷᱟᱣ</string>
@@ -306,8 +306,8 @@
     <string name="field_editor_model_not_available">ᱥᱟᱠᱟᱢ ᱥᱮᱞᱮᱫ ᱨᱮ ᱵᱟᱭ ᱫᱟᱲᱮ ᱞᱮᱱᱟ. ᱞᱟᱹᱠᱛᱤ ᱠᱟᱱᱟ ᱟᱢ ᱟᱨᱦᱚᱸ ᱢᱮᱛᱟᱣ ᱢᱮ !</string>
     <string name="cd_manage_notetypes_add">ᱢᱤᱫ ᱱᱟᱶᱟ ᱱᱳᱴ ᱛᱷᱚᱠ ᱥᱮᱞᱮᱫ ᱢᱮ</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">ᱠᱚᱢ ᱥᱮᱪᱮᱫ ᱢᱮ</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">ᱥᱟᱹᱠᱷᱭᱟᱹᱛ ᱵᱟᱹᱱᱩᱜ ᱠᱷᱟᱱ ᱰᱮᱠ ᱵᱚᱫᱚᱞ ᱢᱮ</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ᱱᱳᱴ ᱨᱮᱱᱟᱜ ᱛᱟᱹᱞᱠᱟᱹ ᱵᱟᱪᱷᱟᱣ ᱢᱮ</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ᱜᱚᱲᱦᱚᱱ ᱯᱨᱚᱠᱟᱨ ᱵᱟᱪᱷᱟᱣ ᱢᱮ</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ᱴᱮᱜ ᱮᱰᱤᱴᱚᱨ</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">ᱢᱩᱬᱩᱛ ᱛᱷᱚᱠ ᱥᱟᱯᱲᱟᱣ</string>

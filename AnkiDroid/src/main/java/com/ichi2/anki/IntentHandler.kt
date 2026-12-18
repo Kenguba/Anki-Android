@@ -196,7 +196,7 @@ class IntentHandler : AbstractIntentHandler() {
         val deckId = intent.getLongExtra(EXTRA_DECK_ID, 0)
         Timber.i("Handling intent to review deck '%d'", deckId)
 
-        val reviewIntent = Reviewer.getIntent(this).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val reviewIntent = com.ichi2.anki.ui.windows.reviewer.ReviewerFragment.getIntent(this).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         CollectionManager.getColUnsafe().decks.select(deckId)
         // Clean the stack out under the reviewer to avoid any incorrect activities / dialogs /
         // data state from prior app usage showing after reviewer exits if going to reviewer directly

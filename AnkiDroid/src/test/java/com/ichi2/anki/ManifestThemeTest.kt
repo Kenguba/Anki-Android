@@ -38,7 +38,6 @@ class ManifestThemeTest : AndroidTest {
             // launcher splash background; replaced by Themes.setTheme (`hadLauncherSplash`)
             "com.ichi2.anki.DeckPicker" to R.style.Theme_AnkiDroid_Launcher,
             "com.ichi2.anki.CardBrowser" to R.style.Theme_AnkiDroid_Launcher,
-            "com.ichi2.anki.Reviewer" to R.style.Theme_AnkiDroid_Launcher,
             "com.ichi2.anki.IntentHandler2" to R.style.Theme_AnkiDroid_Launcher,
             // invisible trampoline: forwards intents without showing UI
             "com.ichi2.anki.IntentHandler" to android.R.style.Theme_Translucent_NoTitleBar,

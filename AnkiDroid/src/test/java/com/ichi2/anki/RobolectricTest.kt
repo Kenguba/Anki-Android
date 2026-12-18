@@ -332,13 +332,6 @@ open class RobolectricTest(
             clazz: Class<T>?,
             i: Intent?,
         ): ActivityController<T> {
-            if (AbstractFlashcardViewer::class.java.isAssignableFrom(clazz!!)) {
-                // fixes 'Don't know what to do with dataSource...' inside Sounds.kt
-                // solution from https://github.com/robolectric/robolectric/issues/4673
-                ShadowMediaPlayer.setMediaInfoProvider {
-                    ShadowMediaPlayer.MediaInfo(1, 0)
-                }
-            }
             val controller =
                 Robolectric
                     .buildActivity(clazz, i)

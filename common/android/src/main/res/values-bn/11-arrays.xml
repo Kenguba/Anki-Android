@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">আমাকে জিজ্ঞাসা করুন</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">বর্তমান ডেক ব্যবহার করুন</string>
-    <string name="add_to_deck_decide_by_note_type">নোট টাইপ দ্বারা সিদ্ধান্ত</string>
+    <string name="add_to_deck_decide_by_note_type">কাঠামো ধরন দ্বারা সিদ্ধান্ত</string>
     <!-- theme labels -->
     <string name="theme_follow_system">সিস্টেম অনুসরণ করুন</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Day</string>

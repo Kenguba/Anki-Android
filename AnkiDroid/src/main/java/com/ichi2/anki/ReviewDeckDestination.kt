@@ -10,7 +10,7 @@ import com.ichi2.anki.common.destinations.ReviewDeckDestination
 /** Builds the [Intent] that opens the reviewer for this destination. */
 fun ReviewDeckDestination.toIntent(context: Context): Intent =
     when (this) {
-        is ReviewDeckDestination.CurrentDeck -> Reviewer.getIntent(context)
+        is ReviewDeckDestination.CurrentDeck -> com.ichi2.anki.ui.windows.reviewer.ReviewerFragment.getIntent(context)
         is ReviewDeckDestination.ExternalLaunch ->
             Intent(context, IntentHandler::class.java).apply {
                 // shortcuts require the intent to have an action

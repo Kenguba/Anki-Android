@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Der Kartentyp der aktuellen Karte wurde gelöscht.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid-Datenbank lesen und schreiben</string>
-    <string name="read_write_permission_description">Zugriff auf bereits vorhandene Notizen, Karten, Notiztypen und Stapel, sowie deren Neuerstellung</string>
+    <string name="read_write_permission_description">Zugriff auf bereits vorhandene Notizen, Karten, Strukturtypen und Stapel, sowie deren Neuerstellung</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Karteikarten suchen</string>
     <string name="context_menu_anki_card_label">Anki-Karteikarte</string>

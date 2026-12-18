@@ -247,7 +247,7 @@
     <!--Change Note Type Dialog Fragment-->
     <string name="card_numbers_unchanged">Kart numaraları sabit kalacak</string>
     <!-- Subset of TR.changeNotetypeToFromCloze -->
-    <string name="extra_cloze_deletions_removed">Normal bir not türüne geçilirse ve mevcut kart şablonlarından daha fazla cloze silme varsa, fazladan kartlar kaldırılacaktır.</string>
+    <string name="extra_cloze_deletions_removed">Normal bir yapı türüne geçilirse ve mevcut kart şablonlarından daha fazla cloze silme varsa, fazladan kartlar kaldırılacaktır.</string>
     <string name="different_note_types_selected">Lütfen sadece bir tür not seçin</string>
     <string name="error_no_changes_to_save">Kaydedilecek değişiklik yok</string>
     <string name="choose_color">Renk seç</string>
@@ -262,7 +262,7 @@
     <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Notun etiketleri%s</string>
     <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">Kartın ID\'si%s</string>
     <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Kart şablonunun adı%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Not türünün adı%s</string>
+    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Yapı türünün adı%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">Bundan</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">Buna</string>

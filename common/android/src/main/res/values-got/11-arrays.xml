@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">𐌼𐌴𐌹𐌽𐌰 𐌱𐌹𐌳𐌾𐌰𐌽</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">𐌰𐌽𐌳𐍅𐌰𐌹𐍂𐌸𐌹𐍃 𐌷𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌹𐍃 𐌱𐍂𐌿𐌺𐌾𐌰𐌽</string>
-    <string name="add_to_deck_decide_by_note_type">Decide by note type</string>
+    <string name="add_to_deck_decide_by_note_type">Decide by structure type</string>
     <!-- theme labels -->
     <string name="theme_follow_system">𐍃𐍅𐍃𐍄𐌴𐌼𐌰𐌹 𐌻𐌰𐌹𐍃𐍄𐌾𐌰𐌽</string>
     <string name="theme_day" comment="Day/Light theme color scheme">𐌳𐌰𐌲𐍃</string>

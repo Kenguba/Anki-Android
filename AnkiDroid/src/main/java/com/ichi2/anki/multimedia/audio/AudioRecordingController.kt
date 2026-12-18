@@ -28,7 +28,6 @@ import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
-import com.ichi2.anki.Reviewer
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.time.formatAsString
 import com.ichi2.anki.common.utils.android.showThemedToast
@@ -60,7 +59,7 @@ import kotlin.time.Duration.Companion.milliseconds
 // TODO : stop audio time view flickering
 
 /**
- * This may be hosted in the [Reviewer], or in a [AudioVideoFragment]
+ * This may be hosted in the [com.ichi2.anki.ui.windows.reviewer.ReviewerFragment], or in a [AudioVideoFragment]
  */
 class AudioRecordingController(
     val context: Context,

@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">குறிப்பைத் திருத்தவும்</string>
     <string name="discard">நிராகரி</string>
     <string name="note_editor_no_cards_created">அட்டைகள் எதுவும் உருவாக்கப்படவில்லை. மேலும் புலங்களை நிரப்பவும்</string>
-    <string name="note_editor_no_cards_created_all_fields">தற்போதைய குறிப்பு வகை எந்த அட்டையையும் உருவாக்கவில்லை.\nவேறு குறிப்பு வகையைத் தேர்வுசெய்யவும் அல்லது ‘கார்டுகள்’ என்பதைக் கிளிக் செய்து புல மாற்றீட்டைச் சேர்க்கவும்</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze நீக்குதல்கள் Cloze குறிப்பு வகைகளில் மட்டுமே செயல்படும்</string>
+    <string name="note_editor_no_cards_created_all_fields">தற்போதைய கட்டமைப்பு வகை எந்த அட்டையையும் உருவாக்கவில்லை.\nவேறு கட்டமைப்பு வகையைத் தேர்வுசெய்யவும் அல்லது ‘கார்டுகள்’ என்பதைக் கிளிக் செய்து புல மாற்றீட்டைச் சேர்க்கவும்</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze நீக்குதல்கள் Cloze கட்டமைப்பு வகைகளில் மட்டுமே செயல்படும்</string>
     <string name="saving_facts">குறிப்பைச் சேமிக்கிறது</string>
-    <string name="saving_model">குறிப்பு வகையைச் சேமிக்கிறது</string>
+    <string name="saving_model">கட்டமைப்பு வகையைச் சேமிக்கிறது</string>
     <string name="save" maxLength="28">சேமிக்கவும்</string>
     <string name="close">மூடு</string>
     <string name="select">தேர்ந்தெடு</string>
     <string name="field_remapping">%1$s (“%2$s” இலிருந்து)</string>
-    <string name="missing_note_type">குறிப்பு வகை இல்லை</string>
+    <string name="missing_note_type">கட்டமைப்பு வகை இல்லை</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (empty)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">\'%s\' குறிச்சொல்லை விரிவாக்கு</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">சேகரிப்பை அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்!</string>
-    <string name="cd_manage_notetypes_add">புதிய குறிப்பு வகையைச் சேர்க்கவும்</string>
+    <string name="cd_manage_notetypes_add">புதிய கட்டமைப்பு வகையைச் சேர்க்கவும்</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">குறைவாகப் படிக்கவும்</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">உறுதிப்படுத்தல் இல்லாமல் டெக்கை நீக்கு</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">குறிப்பு வகையைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">கட்டமைப்பு வகையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">குறி தொகுப்பான்</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">முன் டெம்ப்ளேட்டைத் திருத்தவும்</string>

@@ -96,15 +96,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Upravit poznámku</string>
     <string name="discard">Zahodit</string>
     <string name="note_editor_no_cards_created">Nebyly vytvořeny žádné karty. Vyplňte prosím další pole</string>
-    <string name="note_editor_no_cards_created_all_fields">Současný typ poznámky nevytvořil žádné karty.\nVyberte prosím jiný typ poznámky nebo klikněte na „Karty“ a přidejte zástupce pole</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Doplňovačky budou fungovat pouze na typu poznámky Doplňovačka</string>
+    <string name="note_editor_no_cards_created_all_fields">Současný typ struktury nevytvořil žádné karty.\nVyberte prosím jiný typ struktury nebo klikněte na „Karty“ a přidejte zástupce pole</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Doplňovačky budou fungovat pouze na typu struktury Doplňovačka</string>
     <string name="saving_facts">Ukládání poznámky</string>
-    <string name="saving_model">Ukládání typu poznámky</string>
+    <string name="saving_model">Ukládání typu struktury</string>
     <string name="save" maxLength="28">Uložit</string>
     <string name="close">Zavřít</string>
     <string name="select">Vybrat</string>
     <string name="field_remapping">%1$s (z \'%2$s\')</string>
-    <string name="missing_note_type">Nenalezen žádný typ poznámky</string>
+    <string name="missing_note_type">Nenalezen žádný typ struktury</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (prázdné)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Otočit</string>
@@ -312,12 +312,12 @@
     <string name="expand_tag">Rozbalit štítek „%s“</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Přístup ke kolekci se nezdařil. Zkuste to prosím znovu!</string>
-    <string name="cd_manage_notetypes_add">Přidat nový typ poznámky</string>
+    <string name="cd_manage_notetypes_add">Přidat nový typ struktury</string>
     <plurals name="note_types_selected">
-        <item quantity="one">Vybrán %d typ poznámky</item>
-        <item quantity="few">Vybrány %d typy poznámek</item>
-        <item quantity="many">Vybráno %d typu poznámky</item>
-        <item quantity="other">Vybráno %d typů poznámek</item>
+        <item quantity="one">Vybrán %d typ struktury</item>
+        <item quantity="few">Vybrány %d typy struktur</item>
+        <item quantity="many">Vybráno %d typu struktury</item>
+        <item quantity="other">Vybráno %d typů struktur</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Studujte méně</string>
@@ -375,7 +375,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Výběr balíčků</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Odstranit balíček bez potvrzení</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Editor poznámek</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Vybrat typ poznámky</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Vybrat typ struktury</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Editor štítků</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Editor šablon karet</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Upravit šablonu přední strany</string>
@@ -383,7 +383,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Upravit formátování</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Kopírovat šablonu v markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Upravit vzhled prohlížeče</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">Akce uživatele %s není v tomto typu poznámky nastavena. Nakonfigurujte ji prosím</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">Akce uživatele %s není v tomto typu struktury nastavena. Nakonfigurujte ji prosím</string>
     <string name="feature_not_supported_by_study_screen">Tato karta využívá funkce, které ještě nejsou podporovány novou obrazovkou učení.</string>
     <string name="directory_inaccessible_info">Další informace o tom, jak obnovit přístup zde %s nebo přejděte do nastavení a aktualizujte složku s kolekcí.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

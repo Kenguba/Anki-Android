@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Spravovat typy poznámek</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Spravovat typy struktur</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Správa polí</string>
     <!--Toasts-->
-    <string name="toast_last_model">Nelze odstranit poslední typ poznámky</string>
-    <string name="toast_last_field">Typ poznámky musí mít alespoň jedno pole</string>
+    <string name="toast_last_model">Nelze odstranit poslední typ struktury</string>
+    <string name="toast_last_field">Typ struktury musí mít alespoň jedno pole</string>
     <string name="toast_empty_name">Musíte zadat název</string>
     <string name="toast_duplicate_field">Název pole je již použit</string>
     <!--Plurals-->
@@ -33,10 +33,10 @@
         <item quantity="other">%d poznámek</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Odstranit typ poznámky</string>
+    <string name="model_browser_delete">Odstranit typ struktury</string>
     <string name="model_browser_template">Upravit karty</string>
     <!--Rename-->
-    <string name="rename_model">Přejmenovat typ poznámky</string>
+    <string name="rename_model">Přejmenovat typ struktury</string>
     <string name="rename_card_type" maxLength="28">Přejmenovat typ karty</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Jazyk nápovědy nastaven na %s</string>
@@ -51,13 +51,13 @@
     <string name="delete_card_type" maxLength="28">Odstranit typ karty</string>
     <string name="add_card_type" maxLength="28">Přidat typ karty</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Opravdu si přejete odstranit tento typ poznámky?</string>
+    <string name="model_delete_warning">Opravdu si přejete odstranit tento typ struktury?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Odstranit typy poznámek níže?\n %s</string>
+    <string name="model_delete_multiple_warning">Odstranit typy struktur níže?\n %s</string>
     <string name="field_delete_warning">Opravdu si přejete odstranit toto pole?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Přidat: %1$s</string>

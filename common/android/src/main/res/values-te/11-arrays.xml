@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">నన్ను అడుగు</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">ప్రస్తుత డెక్ ఉపయోగించండి</string>
-    <string name="add_to_deck_decide_by_note_type">గమనిక రకం ద్వారా నిర్ణయిస్తారు</string>
+    <string name="add_to_deck_decide_by_note_type">నిర్మాణ రకం ద్వారా నిర్ణయిస్తారు</string>
     <!-- theme labels -->
     <string name="theme_follow_system">వ్యవస్థను అనుసరించండి</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Day</string>

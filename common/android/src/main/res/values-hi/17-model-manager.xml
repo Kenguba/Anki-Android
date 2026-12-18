@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">नोटों के प्रकार प्रबंधित करें</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">संरचना प्रकार प्रबंधित करें</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">फ़ील्ड प्रबंधित करें</string>
     <!--Toasts-->
     <string name="toast_last_model">आप अपने अंतिम मॉडल को मिटा नहीं सकते</string>
-    <string name="toast_last_field">नोट प्रकार में कम से कम एक फ़ील्ड होना चाहिए।</string>
+    <string name="toast_last_field">संरचना प्रकार में कम से कम एक फ़ील्ड होना चाहिए।</string>
     <string name="toast_empty_name">आपको एक नाम दर्ज करना होगा</string>
     <string name="toast_duplicate_field">फ़ील्ड का नाम पहले से उपयोग में है</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d नोट</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">नोट प्रकार मिटाएँ</string>
+    <string name="model_browser_delete">संरचना प्रकार मिटाएँ</string>
     <string name="model_browser_template">पत्ते संपादित करें</string>
     <!--Rename-->
-    <string name="rename_model">नोट के प्रकार का नाम बदलें</string>
+    <string name="rename_model">संरचना प्रकार का नाम बदलें</string>
     <string name="rename_card_type" maxLength="28">Rename card type</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">भाषा संकेत के रूप में %s सेट करें</string>
@@ -55,7 +55,7 @@
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">क्या आप सचमुच इस फ़ील्ड को मिटाना चाहते हैं?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Add: %1$s</string>

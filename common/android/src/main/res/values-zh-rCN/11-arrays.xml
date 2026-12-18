@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">询问我</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">使用当前牌组</string>
-    <string name="add_to_deck_decide_by_note_type">由笔记模板决定</string>
+    <string name="add_to_deck_decide_by_note_type">由结构类型决定</string>
     <!-- theme labels -->
     <string name="theme_follow_system">跟随系统</string>
     <string name="theme_day" comment="Day/Light theme color scheme">浅色</string>

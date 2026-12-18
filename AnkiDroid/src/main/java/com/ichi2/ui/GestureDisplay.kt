@@ -72,8 +72,7 @@ class GestureDisplay
         fun availableValues(): List<Gesture> =
             Gesture.entries
                 .filter {
-                    (tapGestureMode == TapGestureMode.NINE_POINT || !NINE_POINT_TAP_GESTURES.contains(it)) &&
-                        (Prefs.isNewStudyScreenEnabled || !MULTI_FINGER_GESTURES.contains(it))
+                    tapGestureMode == TapGestureMode.NINE_POINT || !NINE_POINT_TAP_GESTURES.contains(it)
                 }
 
         /** Sets a callback which is called when the gesture is changed, and non-null */

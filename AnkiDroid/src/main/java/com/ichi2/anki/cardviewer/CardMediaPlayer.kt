@@ -4,9 +4,9 @@ package com.ichi2.anki.cardviewer
 
 import android.media.MediaPlayer
 import android.net.Uri
+import java.io.File
 import androidx.annotation.CheckResult
 import androidx.annotation.VisibleForTesting
-import com.ichi2.anki.AbstractFlashcardViewer.Companion.getMediaBaseUrl
 import com.ichi2.anki.AndroidTtsError
 import com.ichi2.anki.AndroidTtsPlayer
 import com.ichi2.anki.CollectionManager.withCol
@@ -416,4 +416,15 @@ class MediaException : Exception {
     constructor(errorHandling: MediaErrorBehavior, exception: Exception) : super(exception) {
         this.continuationBehavior = errorHandling
     }
+}
+
+fun getMediaBaseUrl(mediaDir: File): String {
+    // Use android.net.Uri class to ensure whole path is properly encoded
+    // File.toURL() does not work here, and URLEncoder class is not directly usable
+    // with existing slashes
+    if (mediaDir.absolutePath.isNotEmpty()) {
+        val mediaDirUri = Uri.fromFile(mediaDir)
+        return "$mediaDirUri/"
+    }
+    return ""
 }

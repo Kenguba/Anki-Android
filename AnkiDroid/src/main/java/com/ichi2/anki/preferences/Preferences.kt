@@ -185,7 +185,7 @@ class PreferencesFragment :
                 R.string.answer_buttons_theme_colors_key,
                 R.string.answer_button_size_pref_key,
             ).map { getString(it) }
-        if (Prefs.isNewStudyScreenEnabled && result.key in answerButtonsKeys) {
+        if (result.key in answerButtonsKeys) {
             Timber.i("Preferences:: Opening answer buttons settings from search result")
             openPreferencesFragmentFromSearch(AnswerButtonsSettingsFragment())
             return
@@ -387,7 +387,6 @@ fun getFragmentFromXmlRes(
         R.xml.preferences_accessibility -> AccessibilitySettingsFragment()
         R.xml.preferences_developer_options -> DeveloperOptionsFragment()
         R.xml.preferences_reviewer -> ReviewerOptionsFragment()
-        R.xml.preferences_custom_buttons -> CustomButtonsSettingsFragment()
         else -> null
     }
 

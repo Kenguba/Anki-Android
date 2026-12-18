@@ -400,7 +400,6 @@ abstract class NavigationDrawerActivity(
         val tz = Prefs.touchZoneStorage
         val page = when (this) {
             is DeckPicker -> TouchZonePage.DECK_PICKER
-            is AbstractFlashcardViewer -> TouchZonePage.REVIEWER
             is CardBrowser -> TouchZonePage.CARD_BROWSER
             else -> null
         }
@@ -520,13 +519,7 @@ abstract class NavigationDrawerActivity(
             setupNotificationChannels(applicationContext)
             // Restart the activity on preference change
             // collection path hasn't been changed so just restart the current activity
-            if (this is Reviewer && preferences.getBoolean("tts", false)) {
-                // Workaround to kick user back to StudyOptions after opening settings from Reviewer
-                // because onDestroy() of old Activity interferes with TTS in new Activity
-                finish()
-            } else {
-                ActivityCompat.recreate(this)
-            }
+            ActivityCompat.recreate(this)
         }
 
     /**
@@ -689,7 +682,7 @@ abstract class NavigationDrawerActivity(
             }
             // Review Cards Shortcut
             val intentReviewCards =
-                Reviewer.getIntent(context).apply {
+                com.ichi2.anki.ui.windows.reviewer.ReviewerFragment.getIntent(context).apply {
                     action = Intent.ACTION_VIEW
                     flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
                     putExtra(EXTRA_STARTED_WITH_SHORTCUT, true)

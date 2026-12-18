@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">خاتىرە تەھرىر</string>
     <string name="discard">تاشلىۋەت</string>
     <string name="note_editor_no_cards_created">ھېچقانداق كارتا قۇرۇلمىدى. تېخىمۇ كۆپ بۆلەكنى تولدۇرۇڭ</string>
-    <string name="note_editor_no_cards_created_all_fields">نۆۋەتتىكى خاتىرە تۈرى ھېچقانداق كارتا ھاسىللىمىغان.\nباشقا خاتىرە تۈرىنى تاللاڭ ياكى «كارتا» نى چېكىپ ئاندىن ئالماشتۇرىدىغان بىر بۆلەكنى قوشۇڭ</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">بوش ئورۇننى تولدۇرۇش پەقەت بوش ئورۇننى تولدۇرۇش خاتىرە تۈرىدىلا ئىشلەيدۇ</string>
+    <string name="note_editor_no_cards_created_all_fields">نۆۋەتتىكى قۇرۇلما تۈرى ھېچقانداق كارتا ھاسىللىمىغان.\nباشقا قۇرۇلما تۈرىنى تاللاڭ ياكى «كارتا» نى چېكىپ ئاندىن ئالماشتۇرىدىغان بىر بۆلەكنى قوشۇڭ</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">بوش ئورۇننى تولدۇرۇش پەقەت بوش ئورۇننى تولدۇرۇش قۇرۇلما تۈرىدىلا ئىشلەيدۇ</string>
     <string name="saving_facts">خاتىرە ساقلاش</string>
-    <string name="saving_model">خاتىرە تۈرىنى ساقلاش</string>
+    <string name="saving_model">قۇرۇلما تۈرىنى ساقلاش</string>
     <string name="save" maxLength="28">ساقلا</string>
     <string name="close">ياپ</string>
     <string name="select">تاللا</string>
     <string name="field_remapping">%1$s (ئورنى «‎%2$s‎‏»)</string>
-    <string name="missing_note_type">ھېچقانداق خاتىرە تۈرى تېپىلمىدى</string>
+    <string name="missing_note_type">ھېچقانداق قۇرۇلما تۈرى تېپىلمىدى</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (بوش)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">ئايلاندۇر</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">بەلگە «%s» نى ياي</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">توپلامنى زىيارەت قىلالمىدى. قايتا سىناڭ!</string>
-    <string name="cd_manage_notetypes_add">يېڭى خاتىرە تۈرى قوشىدۇ</string>
+    <string name="cd_manage_notetypes_add">يېڭى قۇرۇلما تۈرى قوشىدۇ</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d خاتىرە تۈرى تاللاندى</item>
-        <item quantity="other">%d خاتىرە تۈرى تاللاندى</item>
+        <item quantity="one">%d قۇرۇلما تۈرى تاللاندى</item>
+        <item quantity="other">%d قۇرۇلما تۈرى تاللاندى</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">ئازراق ئۆگىنىدۇ</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">دەستە تاللىغۇچ</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">دەستىنى سورىمايلا ئۆچۈرىدۇ</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">خاتىرە تەھرىرلىگۈچ</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">خاتىرە تۈرى تاللىنىدۇ</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">قۇرۇلما تۈرى تاللىنىدۇ</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">بەلگە تەھرىرلىگۈچ</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">كارتا قېلىپ تەھرىرلىگۈچ</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">ئالدى قېلىپ تەھرىر</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">ئۇسلۇب تەھرىر</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">قېلىپنى Markdown سۈپىتىدە كۆچۈر</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">كارتا كۆرگۈچ كۆرۈنۈشىنى تەھرىرلەيدۇ</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">%s  ئىشلەتكۈچى مەشغۇلاتى خاتىرە تۈرىدە تەڭشەلمىگەن. سەپلەڭ</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">%s  ئىشلەتكۈچى مەشغۇلاتى قۇرۇلما تۈرىدە تەڭشەلمىگەن. سەپلەڭ</string>
     <string name="feature_not_supported_by_study_screen">بۇ كارتىنىڭ يېڭى ئۆگىنىش ئېكرانى قوللىمايدىغان ئىقتىدارى بار.</string>
     <string name="directory_inaccessible_info">بۇ جاي %s دىكى زىيارەتنى قانداق ئەسلىگە كەلتۈرۈش ياكى تەڭشەككە يۆتكىلىپ توپلام قىسقۇچىنى يېڭىلاش ھەققىدىكى تەپسىلاتنى كۆرۈڭ.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

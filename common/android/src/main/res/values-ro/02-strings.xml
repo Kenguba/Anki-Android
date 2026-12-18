@@ -95,15 +95,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Editare notă</string>
     <string name="discard">Renunță</string>
     <string name="note_editor_no_cards_created">Niciun cartonaș creat. Te rugăm să completezi mai multe câmpuri</string>
-    <string name="note_editor_no_cards_created_all_fields">Tipul de notă actual nu a produs niciun card.\nTe rog alege alt tip de notă, sau apasă pe „Carduri” și adaugă un câmp de înlocuire</string>
+    <string name="note_editor_no_cards_created_all_fields">Tipul de notă actual nu a produs niciun card.\nTe rog alege alt tipul de structură, sau apasă pe „Carduri” și adaugă un câmp de înlocuire</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Ștergerea Completare text va funcționa doar cu note de tip Completare text</string>
     <string name="saving_facts">Salvare notă</string>
-    <string name="saving_model">Se salvează tipul de notă</string>
+    <string name="saving_model">Se salvează tipul de structură</string>
     <string name="save" maxLength="28">Salvează</string>
     <string name="close">Închide</string>
     <string name="select">Selectează</string>
     <string name="field_remapping">%1$s (de la „%2$s”)</string>
-    <string name="missing_note_type">Nu s-a găsit tipul de notă</string>
+    <string name="missing_note_type">Nu s-a găsit tipul de structură</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (gol)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotește</string>
@@ -310,8 +310,8 @@
     <string name="field_editor_model_not_available">Nu s-a putut accesa colecția. Încearcă din nou!</string>
     <string name="cd_manage_notetypes_add">Adaugă tip nou de notă</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d tip de notă selectat</item>
-        <item quantity="few">%d note types selected</item>
+        <item quantity="one">%d tipul de structură selectat</item>
+        <item quantity="few">%d structure types selected</item>
         <item quantity="other">%d tipuri de notă selectate</item>
     </plurals>
     <!-- App Intro -->
@@ -369,7 +369,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Alege folderul</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Șterge folderul fără confirmare</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Editor de note</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Selectează tipul de notă</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Selectează tipul de structură</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Editor de etichete</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Edit front template</string>
@@ -377,7 +377,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Edit styling</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Copy template as markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Editează aspectul browserului</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this notetype. Please configure it</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">Learn more about how to restore access here %s or go to settings to update collection folder.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

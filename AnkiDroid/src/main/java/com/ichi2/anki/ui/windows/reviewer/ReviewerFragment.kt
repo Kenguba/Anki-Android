@@ -40,7 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import anki.scheduler.CardAnswer.Rating
 import com.google.android.material.shape.ShapeAppearanceModel
-import com.ichi2.anki.AbstractFlashcardViewer.Companion.RESULT_NO_MORE_CARDS
 import com.ichi2.anki.AnkiActivity
 import com.ichi2.anki.AnkiDroidJsAPI
 import com.ichi2.anki.CollectionManager
@@ -907,6 +906,8 @@ class ReviewerFragment :
     }
 
     companion object {
+        const val RESULT_DEFAULT = 50
+        const val RESULT_NO_MORE_CARDS = 52
         const val ARG_PREVIEW_MODE = "preview_mode"
 
         fun newPreviewInstance(): ReviewerFragment =

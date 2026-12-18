@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">ویرایش یادداشت</string>
     <string name="discard">صرف‌نظر کردن</string>
     <string name="note_editor_no_cards_created">کارتی ساخته نشد. لطفاً فیلدهای بیشتری را پر کنید</string>
-    <string name="note_editor_no_cards_created_all_fields">نوع یادداشت فعلی هیچ کارتی تولید نکرد.\nلطفاٌ نوع یادداشت دیگری را انتخاب کنید، یا روی \'کارت‌ها\' کلیک کرده یک فیلد جایگزین را وارد کنید</string>
+    <string name="note_editor_no_cards_created_all_fields">نوع ساختار فعلی هیچ کارتی تولید نکرد.\nلطفاٌ نوع ساختار دیگری را انتخاب کنید، یا روی \'کارت‌ها\' کلیک کرده یک فیلد جایگزین را وارد کنید</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">حذف نوع کلوز فقط برای یادداشت های نوع کلوز عمل می‌کند</string>
     <string name="saving_facts">ذخیره یادداشت</string>
-    <string name="saving_model">در حال ذخیرۀ نوع یادداشت</string>
+    <string name="saving_model">در حال ذخیرۀ نوع ساختار</string>
     <string name="save" maxLength="28">ذخیره</string>
     <string name="close">بستن</string>
     <string name="select">انتخاب</string>
     <string name="field_remapping">%1$s (از \"%2$s\")</string>
-    <string name="missing_note_type">نوع یادداشتی یافت نشد</string>
+    <string name="missing_note_type">نوع ساختاری یافت نشد</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (خالی)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">چرخش</string>
@@ -306,10 +306,10 @@
     <string name="expand_tag">گسترش برچسب \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">دسترسی به مجموعه ناموقف بود. لطفا دوباره تلاش کنید</string>
-    <string name="cd_manage_notetypes_add">افزودن یک نوع یادداشت جدید</string>
+    <string name="cd_manage_notetypes_add">افزودن یک نوع ساختار جدید</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d نوع یادداشت انتخاب شد</item>
-        <item quantity="other">%d نوع یادداشت انتخاب شد</item>
+        <item quantity="one">%d نوع ساختار انتخاب شد</item>
+        <item quantity="other">%d نوع ساختار انتخاب شد</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">کمتر مطالعه کنید</string>
@@ -365,7 +365,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">ابزار انتخاب بسته کارت</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">دسته را بدون تایید حذف کن</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">ویرایشگر یادداشت</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">انتخاب نوع یادداشت</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">انتخاب نوع ساختار</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ویرایشگر یادداشت</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">ویرایشگر قالب کارت</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">ویرایش قالب جلو</string>

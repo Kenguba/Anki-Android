@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Ο τύπος κάρτας για την τρέχουσα κάρτα έχει διαγραφεί.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Ανάγνωση και εγγραφή στη βάση δεδομένων του AnkiDroid</string>
-    <string name="read_write_permission_description">πρόσβαση σε υπάρχουσες σημειώσεις, κάρτες, τύπους σημειώσεων και τράπουλες, καθώς και δημιουργία νέων</string>
+    <string name="read_write_permission_description">πρόσβαση σε υπάρχουσες σημειώσεις, κάρτες, τύπους δομής και τράπουλες, καθώς και δημιουργία νέων</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

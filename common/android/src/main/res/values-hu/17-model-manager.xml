@@ -18,10 +18,10 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Jegyzettípusok kezelése</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Struktúratípusok kezelése</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Mezők kezelése</string>
     <!--Toasts-->
-    <string name="toast_last_model">Nem tudod törölni az előző jegyzettípust</string>
+    <string name="toast_last_model">Nem tudod törölni az előző struktúratípust</string>
     <string name="toast_last_field">A jegyzetfajtáknak legalább egy mezőt kell tartalmazniuk</string>
     <string name="toast_empty_name">Meg kell adnod egy nevet</string>
     <string name="toast_duplicate_field">Már használt mezőnév</string>
@@ -31,10 +31,10 @@
         <item quantity="other">%d jegyzet</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Jegyzettípus törlése</string>
+    <string name="model_browser_delete">Struktúratípus törlése</string>
     <string name="model_browser_template">Kártya szerkesztése</string>
     <!--Rename-->
-    <string name="rename_model">Jegyzettípus átnevezése</string>
+    <string name="rename_model">Struktúratípus átnevezése</string>
     <string name="rename_card_type" maxLength="28">Rename card type</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Nyelvi javaslat beállítás %s</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Delete card type</string>
     <string name="add_card_type" maxLength="28">Add card type</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Biztosan törölni akarja ezt a jegyzettípust?</string>
+    <string name="model_delete_warning">Biztosan törölni akarja ezt a struktúratípust?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">Biztosan törölni akarja ezt a mezőt?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Add: %1$s</string>

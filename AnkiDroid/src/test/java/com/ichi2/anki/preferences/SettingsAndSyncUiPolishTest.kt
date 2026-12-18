@@ -625,7 +625,6 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat((lp?.flags ?: 0) and android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND, equalTo(0))
                 session.dismiss()
 
-                com.ichi2.anki.settings.Prefs.isNewStudyScreenEnabled = true
                 val revFrag = ReviewerOptionsFragment()
                 activity.supportFragmentManager.commitNow { replace(R.id.settings_container, revFrag) }
                 val hidePref = revFrag.findPreference<ListPreference>(activity.getString(R.string.hide_system_bars_key))!!

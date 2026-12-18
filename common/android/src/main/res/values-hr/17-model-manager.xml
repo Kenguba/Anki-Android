@@ -18,10 +18,10 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Upravljanje tipovima bilješki</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Upravljanje tipovima strukture</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Upravljanje poljima</string>
     <!--Toasts-->
-    <string name="toast_last_model">Ne možete izbrisati posljednji tip bilješke</string>
+    <string name="toast_last_model">Ne možete izbrisati posljednji tip strukture</string>
     <string name="toast_last_field">Tipovi bilješki moraju imati barem jedno polje</string>
     <string name="toast_empty_name">Morate navesti naziv</string>
     <string name="toast_duplicate_field">Naziv polja već se koristi</string>
@@ -35,7 +35,7 @@
     <string name="model_browser_delete">Izbriši tip bilješki</string>
     <string name="model_browser_template">Uredi kartice</string>
     <!--Rename-->
-    <string name="rename_model">Preimenuj tip bilješke</string>
+    <string name="rename_model">Preimenuj tip strukture</string>
     <string name="rename_card_type" maxLength="28">Preimenuj tip kartice</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Postavi jezik polja na %s</string>
@@ -50,13 +50,13 @@
     <string name="delete_card_type" maxLength="28">Delete card type</string>
     <string name="add_card_type" maxLength="28">Add card type</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Jeste li sigurni da želite izbrisati ovaj tip bilješke?</string>
+    <string name="model_delete_warning">Jeste li sigurni da želite izbrisati ovaj tip strukture?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Izbrisati niže navedene tipove bilješki?\n %s</string>
+    <string name="model_delete_multiple_warning">Izbrisati niže navedene tipove strukture?\n %s</string>
     <string name="field_delete_warning">Jeste li sigurni da želite izbrisati ovo polje?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Dodaj: %1$s</string>

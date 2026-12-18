@@ -104,9 +104,8 @@ class HeaderFragment : SettingsFragment() {
     }
 
     private fun updateStudyScreenSummary() {
-        val res = if (Prefs.isNewStudyScreenEnabled) CommonString.study_screen_modern_title else CommonString.study_screen_classic_title
         requirePreference<HeaderPreference>(R.string.new_reviewer_options_key).summary =
-            getString(CommonString.study_screen_default_summary, getString(res))
+            getString(CommonString.study_screen_default_summary, getString(CommonString.study_screen_modern_title))
     }
 
     fun highlightPreference(
@@ -151,11 +150,6 @@ class HeaderFragment : SettingsFragment() {
                 }
 
                 index(R.xml.preferences_appearance).addBreadcrumb(generalGroup)
-                if (!Prefs.isNewStudyScreenEnabled) {
-                    index(R.xml.preferences_custom_buttons)
-                        .addBreadcrumb(generalGroup)
-                        .addBreadcrumb(TR.preferencesAppearance())
-                }
                 index(R.xml.preferences_controls).addBreadcrumb(uiGroup)
                 index(R.xml.preferences_reviewer_controls)
                     .addBreadcrumb(uiGroup)
@@ -219,17 +213,6 @@ class HeaderFragment : SettingsFragment() {
                     .addBreadcrumb(activity.getString(CommonString.pref_cat_general))
                     .addBreadcrumb(activity.getString(CommonString.pref_cat_system_wide))
 
-                if (!Prefs.isNewStudyScreenEnabled) {
-                    indexItem()
-                        .withKey(activity.getString(R.string.show_audio_play_buttons_key))
-                        .withTitle(
-                            TR.preferencesShowPlayButtonsOnCardsWith(),
-                        ).withResId(R.xml.preferences_appearance)
-                        .addBreadcrumb(generalGroup)
-                        .addBreadcrumb(TR.preferencesAppearance())
-                        .addBreadcrumb(activity.getString(CommonString.pref_cat_reviewer))
-                }
-
                 indexItem()
                     .withKey(activity.getString(R.string.one_way_sync_key))
                     .withTitle(
@@ -276,33 +259,31 @@ class HeaderFragment : SettingsFragment() {
 
             searchConfiguration.ignorePreference(activity.getString(R.string.user_actions_controls_category_key))
 
-            if (Prefs.isNewStudyScreenEnabled) {
-                searchConfiguration.index(R.xml.preferences_reviewer)
-                // The answer buttons settings are in Compose, so they can't be indexed from the XML
-                val answerButtonsSettings =
-                    listOf(
-                        R.string.show_answer_buttons_key to activity.getString(CommonString.show_answer_buttons),
-                        R.string.show_estimates_preference to TR.preferencesShowNextReviewTimeAboveAnswer(),
-                        R.string.hide_hard_and_easy_key to activity.getString(CommonString.hide_hard_and_easy),
-                        R.string.answer_buttons_theme_colors_key to activity.getString(CommonString.answer_buttons_theme_colors),
-                        R.string.answer_button_size_pref_key to activity.getString(CommonString.button_size),
-                    )
-                for ((key, title) in answerButtonsSettings) {
-                    searchConfiguration
-                        .indexItem()
-                        .withKey(activity.getString(key))
-                        .withTitle(title)
-                        .withResId(R.xml.preferences_reviewer)
-                        .addBreadcrumb(activity.getString(CommonString.pref_cat_reviewer))
-                        .addBreadcrumb(activity.getString(CommonString.answer_buttons))
-                }
-                val legacySettings =
-                    AdvancedSettingsFragment.legacyStudyScreenSettings + AccessibilitySettingsFragment.legacyStudyScreenSettings +
-                        AppearanceSettingsFragment.legacyStudyScreenSettings + ControlsSettingsFragment.legacyStudyScreenSettings
-                for (key in legacySettings) {
-                    val keyString = activity.getString(key)
-                    searchConfiguration.ignorePreference(keyString)
-                }
+            searchConfiguration.index(R.xml.preferences_reviewer)
+            // The answer buttons settings are in Compose, so they can't be indexed from the XML
+            val answerButtonsSettings =
+                listOf(
+                    R.string.show_answer_buttons_key to activity.getString(CommonString.show_answer_buttons),
+                    R.string.show_estimates_preference to TR.preferencesShowNextReviewTimeAboveAnswer(),
+                    R.string.hide_hard_and_easy_key to activity.getString(CommonString.hide_hard_and_easy),
+                    R.string.answer_buttons_theme_colors_key to activity.getString(CommonString.answer_buttons_theme_colors),
+                    R.string.answer_button_size_pref_key to activity.getString(CommonString.button_size),
+                )
+            for ((key, title) in answerButtonsSettings) {
+                searchConfiguration
+                    .indexItem()
+                    .withKey(activity.getString(key))
+                    .withTitle(title)
+                    .withResId(R.xml.preferences_reviewer)
+                    .addBreadcrumb(activity.getString(CommonString.pref_cat_reviewer))
+                    .addBreadcrumb(activity.getString(CommonString.answer_buttons))
+            }
+            val legacySettings =
+                AdvancedSettingsFragment.legacyStudyScreenSettings + AccessibilitySettingsFragment.legacyStudyScreenSettings +
+                    AppearanceSettingsFragment.legacyStudyScreenSettings + ControlsSettingsFragment.legacyStudyScreenSettings
+            for (key in legacySettings) {
+                val keyString = activity.getString(key)
+                searchConfiguration.ignorePreference(keyString)
             }
         }
 
@@ -320,7 +301,7 @@ class HeaderFragment : SettingsFragment() {
                 is SyncSettingsFragment, is CustomSyncServerSettingsFragment -> R.string.pref_sync_screen_key
                 is NotificationsSettingsFragment -> R.string.pref_notifications_screen_key
                 is ScheduleRemindersFragment -> R.string.pref_review_reminders_screen_key
-                is AppearanceSettingsFragment, is CustomButtonsSettingsFragment, is DrawerSettingsFragment ->
+                is AppearanceSettingsFragment, is DrawerSettingsFragment ->
                     R.string.pref_appearance_screen_key
                 is ControlsSettingsFragment, is TouchZoneSettingsFragment -> R.string.pref_controls_screen_key
                 is AccessibilitySettingsFragment -> R.string.pref_accessibility_screen_key

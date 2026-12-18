@@ -110,7 +110,7 @@ div[role="radiogroup"] input:checked + label {
   font-weight: 600 !important;
 }
 
-input[type="text"], input[type="search"], #statisticsSearchText {
+input[type="text"], input[type="search"], input[type="number"], .form-select, textarea, #statisticsSearchText {
   background-color: var(--anki-surface) !important;
   color: var(--anki-fg) !important;
   border: 0.5px solid var(--anki-border) !important;
@@ -140,3 +140,9 @@ table th, table td {
   font-size: 13px !important;
   font-variant-numeric: tabular-nums !important;
 }
+
+.btn-primary,.form-check-input:checked{background:var(--anki-accent)!important;border-color:var(--anki-accent)!important}
+.btn-primary{border-radius:999px!important;font-weight:600!important}
+.nav-tabs{border-bottom:.5px solid var(--anki-divider)!important}
+.nav-tabs .nav-link.active{color:var(--anki-accent)!important;border-bottom:2px solid var(--anki-accent)!important;background:0!important}
+.alert{background:var(--anki-surface-sub)!important;color:var(--anki-fg)!important;border:.5px solid var(--anki-border)!important;border-radius:16px!important}

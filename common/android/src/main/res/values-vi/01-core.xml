@@ -121,7 +121,7 @@
     <string name="template_for_current_card_deleted">Loại thẻ cho thẻ hiện tại đã bị xóa</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Đọc và ghi vào cơ sở dữ liệu AnkiDroid</string>
-    <string name="read_write_permission_description">truy cập các ghi chú, thẻ, loại ghi chú và các bộ thẻ hiện có, cũng như tạo mới chúng</string>
+    <string name="read_write_permission_description">truy cập các ghi chú, thẻ, loại cấu trúc và các bộ thẻ hiện có, cũng như tạo mới chúng</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

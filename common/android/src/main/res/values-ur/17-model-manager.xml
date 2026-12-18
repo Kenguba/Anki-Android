@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">نوٹ کی اقسام کا نظم کریں</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">ساخت کی اقسام کا نظم کریں</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">فیلڈز کا نظم کریں</string>
     <!--Toasts-->
-    <string name="toast_last_model">آپ اپنے آخری نوٹ کی قسم کو حذف نہیں کر سکتے</string>
-    <string name="toast_last_field">نوٹ کی قسم میں کم از کم ایک فیلڈ ہونا ضروری ہے</string>
+    <string name="toast_last_model">آپ اپنے آخری ساخت کی قسم کو حذف نہیں کر سکتے</string>
+    <string name="toast_last_field">ساخت کی قسم میں کم از کم ایک فیلڈ ہونا ضروری ہے</string>
     <string name="toast_empty_name">آپ نام ضرور درج کریں۔</string>
     <string name="toast_duplicate_field">فیلڈ کا نام پہلے ہی استعمال کیا گیا ہے</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d نوٹس</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">نوٹ کی قسم کو حذف کریں۔</string>
+    <string name="model_browser_delete">ساخت کی قسم کو حذف کریں۔</string>
     <string name="model_browser_template">کارڈز میں ترمیم کریں</string>
     <!--Rename-->
-    <string name="rename_model">نوٹ کی قسم کا نام تبدیل کریں۔</string>
+    <string name="rename_model">ساخت کی قسم کا نام تبدیل کریں۔</string>
     <string name="rename_card_type" maxLength="28">Rename card type</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">زبان کے اشارے کو %s پر سیٹ کریں۔</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Delete card type</string>
     <string name="add_card_type" maxLength="28">Add card type</string>
     <!--Warnings-->
-    <string name="model_delete_warning">کیا آپ واقعی اس نوٹ کی قسم کو حذف کرنا چاہتے ہیں؟</string>
+    <string name="model_delete_warning">کیا آپ واقعی اس ساخت کی قسم کو حذف کرنا چاہتے ہیں؟</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">کیا آپ واقعی اس فیلڈ کو حذف کرنا چاہتے ہیں؟</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Add: %1$s</string>

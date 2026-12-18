@@ -95,9 +95,9 @@
     <string name="discard">ਰੱਦ ਕਰੋ</string>
     <string name="note_editor_no_cards_created">ਕੋਈ ਕਾਰਡ ਨਹੀਂ ਬਣਾਏ ਗਏ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਹੋਰ ਖੇਤਰ ਭਰੋ</string>
     <string name="note_editor_no_cards_created_all_fields">ਮੌਜੂਦਾ ਨੋਟ ਕਿਸਮ ਨੇ ਇੱਕ ਕਾਰਡ ਨਹੀਂ ਬਣਾਇਆ ਹੈ।\nਕਿਰਪਾ ਕਰਕੇ ਨੋਟ ਦੀ ਕੋਈ ਹੋਰ ਕਿਸਮ ਚੁਣੋ, ਜਾਂ \'ਕਾਰਡ\' \'ਤੇ ਕਲਿੱਕ ਕਰੋ ਅਤੇ ਇੱਕ ਫੀਲਡ ਬਦਲ ਸ਼ਾਮਲ ਕਰੋ।</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze deletions will only work on a Cloze note type</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze deletions will only work on a Cloze structure type</string>
     <string name="saving_facts">ਨੋਟ ਸੰਭਾਲ ਰਿਹਾ ਹੈ</string>
-    <string name="saving_model">ਨੋਟ ਦੀ ਕਿਸਮ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ</string>
+    <string name="saving_model">ਢਾਂਚਾ ਕਿਸਮ ਸੁਰੱਖਿਅਤ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ</string>
     <string name="save" maxLength="28">ਬਚਾਓ</string>
     <string name="close">ਬੰਦ ਕਰ ਦਿਓ</string>
     <string name="select">ਚੁਣੋ</string>
@@ -306,8 +306,8 @@
     <string name="field_editor_model_not_available">ਸੰਗ੍ਰਹਿ ਤੱਕ ਪਹੁੰਚ ਕਰਨ ਵਿੱਚ ਅਸਫਲ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ!</string>
     <string name="cd_manage_notetypes_add">ਇੱਕ ਨਵੀਂ ਨੋਟ ਕਿਸਮ ਸ਼ਾਮਲ ਕਰੋ</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Study less</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">ਅਪ੍ਰਮਾਣਿਤ ਡੇਕ ਮਿਟਾਓ</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ਨੋਟ ਦੀ ਕਿਸਮ ਚੁਣੋ</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ਢਾਂਚਾ ਕਿਸਮ ਚੁਣੋ</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ਟੈਗ ਸੰਪਾਦਕ</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">ਸਾਹਮਣੇ ਵਾਲੇ ਟੈਂਪਲੇਟ ਨੂੰ ਸੰਪਾਦਿਤ ਕਰੋ</string>

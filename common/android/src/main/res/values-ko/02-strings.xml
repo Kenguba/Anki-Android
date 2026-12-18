@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">노트 편집하기</string>
     <string name="discard">삭제하기</string>
     <string name="note_editor_no_cards_created">작성된 카드가 없습니다. 먼저 필드를 입력해주십시오.</string>
-    <string name="note_editor_no_cards_created_all_fields">현재의 노트 유형으로는 카드를 생성할 수 없습니다.\n먼저 다른 노트 유형을 선택하거나 \'카드\'를 눌러 대체할 필드를 생성해주십시오.</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">빈칸 뚫기는 오직 빈칸 노트 유형(Cloze)에서만 작동합니다.</string>
+    <string name="note_editor_no_cards_created_all_fields">현재의 구조 유형으로는 카드를 생성할 수 없습니다.\n먼저 다른 구조 유형을 선택하거나 \'카드\'를 눌러 대체할 필드를 생성해주십시오.</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">빈칸 뚫기는 오직 빈칸 구조 유형(Cloze)에서만 작동합니다.</string>
     <string name="saving_facts">노트 저장 중</string>
-    <string name="saving_model">노트 유형 저장 중</string>
+    <string name="saving_model">구조 유형 저장 중</string>
     <string name="save" maxLength="28">저장</string>
     <string name="close">닫기</string>
     <string name="select">선택</string>
     <string name="field_remapping">%1$s (\'%2$s\'에서)</string>
-    <string name="missing_note_type">노트 유형이 없습니다.</string>
+    <string name="missing_note_type">구조 유형이 없습니다.</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (비어있음)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">회전</string>
@@ -301,7 +301,7 @@
     <string name="expand_tag">\'%s\' 태그를 확장합니다.</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">컬렉션 액세스에 실패했습니다. 다시 시도해 주세요!</string>
-    <string name="cd_manage_notetypes_add">새로운 노트 유형 추가</string>
+    <string name="cd_manage_notetypes_add">새로운 구조 유형 추가</string>
     <plurals name="note_types_selected">
         <item quantity="other">%d 노트 타입 선택됨</item>
     </plurals>
@@ -358,7 +358,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">덱 선택기</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">확인 없이 덱 삭제하기</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">노트 편집기</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">노트 유형 선택</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">구조 유형 선택</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">태그 편집기</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">카드 템플릿 편집기</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">앞면 템플릿 편집</string>
@@ -366,7 +366,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">스타일 편집</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">마크다운으로 템플릿 복사</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">브라우저 외관 편집</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">이 노트 유형에는 사용자 행동 %s이(가) 설정되어 있지 않습니다. 설정을 확인해 주세요.</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">이 구조 유형에는 사용자 행동 %s이(가) 설정되어 있지 않습니다. 설정을 확인해 주세요.</string>
     <string name="feature_not_supported_by_study_screen">이 카드에는 새 학습 화면에서 아직 지원하지 않는 기능이 있습니다</string>
     <string name="directory_inaccessible_info">여기에서 액세스를 복원하는 방법에 대해 자세히 알아보세요 %s 또는 설정으로 이동하여 컬렉션 폴더를 업데이트하세요.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

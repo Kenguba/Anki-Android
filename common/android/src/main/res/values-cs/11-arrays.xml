@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">Zeptat se mě</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">Použít aktuální balíček</string>
-    <string name="add_to_deck_decide_by_note_type">Rozhodnout podle typu poznámky</string>
+    <string name="add_to_deck_decide_by_note_type">Rozhodnout podle typu struktury</string>
     <!-- theme labels -->
     <string name="theme_follow_system">Systémový</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Den</string>

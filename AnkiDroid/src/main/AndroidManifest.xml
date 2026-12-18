@@ -317,18 +317,6 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             />
         <activity
-            android:name="com.ichi2.anki.Reviewer"
-            android:exported="true"
-            android:theme="@style/Theme.AnkiDroid.Launcher"
-            android:configChanges="keyboardHidden|orientation|screenSize"
-            android:windowSoftInputMode="adjustResize"
-            android:parentActivityName=".DeckPicker">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-        <activity
             android:name="com.ichi2.anki.account.AccountActivity"
             android:label="@string/menu_my_account"
             android:exported="false"

@@ -96,15 +96,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Править запись</string>
     <string name="discard">Сбросить</string>
     <string name="note_editor_no_cards_created">Карточки не созданы. Заполните больше полей</string>
-    <string name="note_editor_no_cards_created_all_fields">Текущий тип записи не производит никаких карточек.\nВыберите другой тип записи или нажмите «Карты» и добавьте подстановку поля</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Задание с пропусками работают только в типе записи с пропусками</string>
+    <string name="note_editor_no_cards_created_all_fields">Текущий тип структуры не производит никаких карточек.\nВыберите другой тип структуры или нажмите «Карты» и добавьте подстановку поля</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Задание с пропусками работают только в типе структуры с пропусками</string>
     <string name="saving_facts">Запись сохраняется</string>
-    <string name="saving_model">Тип записи сохраняется</string>
+    <string name="saving_model">Тип структуры сохраняется</string>
     <string name="save" maxLength="28">Сохранить</string>
     <string name="close">Закрыть</string>
     <string name="select">Выбрать</string>
     <string name="field_remapping">%1$s (из «%2$s»)</string>
-    <string name="missing_note_type">Не найден тип записи</string>
+    <string name="missing_note_type">Не найден тип структуры</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (пусто)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Повернуть</string>
@@ -312,12 +312,12 @@
     <string name="expand_tag">Развернуть метку «%s»</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Не удалось получить доступ к коллекции. Попробуйте еще раз.</string>
-    <string name="cd_manage_notetypes_add">Добавить новый тип записи</string>
+    <string name="cd_manage_notetypes_add">Добавить новый тип структуры</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d тип записи выбран</item>
+        <item quantity="one">%d тип структуры выбран</item>
         <item quantity="few">%d типа записей выбрано</item>
-        <item quantity="many">%d типов записей выбрано</item>
-        <item quantity="other">%d типов записей выбрано</item>
+        <item quantity="many">%d типов структур выбрано</item>
+        <item quantity="other">%d типов структур выбрано</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Учиться эффективнее</string>
@@ -375,7 +375,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Выбранные колоды</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Удалить колоду без подтверждения</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Редактор заметок</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Выбрать тип записи</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Выбрать тип структуры</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Редактор меток</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Редактор шаблонов карточек</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Править шаблон лица</string>

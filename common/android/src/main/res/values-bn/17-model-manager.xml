@@ -18,7 +18,7 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">নোট-টাইপস ব্যবস্থাপনা</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">কাঠামো ধরন ব্যবস্থাপনা</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">ফিল্ডস ব্যবস্থাপনা</string>
     <!--Toasts-->
     <string name="toast_last_model">আপনি সর্বশেষ নোট-টাইপটিকে ডিলিট করতে পারেন না</string>
@@ -31,10 +31,10 @@
         <item quantity="other">%dটি নোট</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">নোটের ধরন মুছুন</string>
+    <string name="model_browser_delete">কাঠামো ধরন মুছুন</string>
     <string name="model_browser_template">কার্ডটি সম্পাদনা করুন</string>
     <!--Rename-->
-    <string name="rename_model">নোট টাইপ নাম পরিবর্তন করুন</string>
+    <string name="rename_model">কাঠামো ধরন নাম পরিবর্তন করুন</string>
     <string name="rename_card_type" maxLength="28">Rename card type</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">ভাষার ইঙ্গিতটি %s এ সেট করুন</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Delete card type</string>
     <string name="add_card_type" maxLength="28">Add card type</string>
     <!--Warnings-->
-    <string name="model_delete_warning">আপনি এই নোট টাইপ মুছে ফেলার বিষয়ে নিশ্চিত?</string>
+    <string name="model_delete_warning">আপনি এই কাঠামো ধরন মুছে ফেলার বিষয়ে নিশ্চিত?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">আপনি এই ক্ষেত্র মুছে ফেলার বিষয়ে নিশ্চিত?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Add: %1$s</string>

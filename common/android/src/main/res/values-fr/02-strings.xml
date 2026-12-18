@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Modifier la note</string>
     <string name="discard">Jeter</string>
     <string name="note_editor_no_cards_created">Aucune carte créée. Veuillez remplir plus de champs</string>
-    <string name="note_editor_no_cards_created_all_fields">Le type de note actuel n’a produit aucune carte.\nVeuillez choisir un autre type de carte, ou cliquez sur « Cartes » et ajoutez un champ de substitution</string>
+    <string name="note_editor_no_cards_created_all_fields">Le type de structure actuel n’a produit aucune carte.\nVeuillez choisir un autre type de carte, ou cliquez sur « Cartes » et ajoutez un champ de substitution</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Les textes à trous ne fonctionneront que sur une carte de type Cloze</string>
     <string name="saving_facts">Enregistrer la note</string>
-    <string name="saving_model">Enregistrement du type de note</string>
+    <string name="saving_model">Enregistrement du type de structure</string>
     <string name="save" maxLength="28">Enregistrer</string>
     <string name="close">Fermer</string>
     <string name="select">Sélectionner</string>
     <string name="field_remapping">%1$s (de « %2$s »)</string>
-    <string name="missing_note_type">Aucun type de note trouvé</string>
+    <string name="missing_note_type">Aucun type de structure trouvé</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (vide)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Tourner</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">Développer l\'étiquette « %s »</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Impossible d\'accéder à la collection. Veuillez réessayer !</string>
-    <string name="cd_manage_notetypes_add">Ajouter un nouveau type de note</string>
+    <string name="cd_manage_notetypes_add">Ajouter un nouveau type de structure</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d type de note sélectionné</item>
-        <item quantity="other">%d types de note sélectionnés</item>
+        <item quantity="one">%d type de structure sélectionné</item>
+        <item quantity="other">%d types de structure sélectionnés</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Réviser moins</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Sélectionneur de paquet</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Supprimer le paquet sans confirmation</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Éditeur de notes</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Sélectionner le type de note</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Sélectionner le type de structure</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Éditeur d\'étiquette</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Éditeur de modèles de cartes</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Modifier le modèle du recto</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Modifier le style</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Copier le modèle en markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Modifier l’apparence du navigateur</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">L’action utilisateur %s n’est pas définie dans ce type de note. Veuillez la configurer.</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">L’action utilisateur %s n’est pas définie dans ce type de structure. Veuillez la configurer.</string>
     <string name="feature_not_supported_by_study_screen">Cette carte contient des fonctionnalités qui ne sont pas encore prises en charge par le nouvel écran d\'étude.</string>
     <string name="directory_inaccessible_info">En savoir plus sur la restauration de l’accès ici %s ou allez dans les paramètres pour mettre à jour le dossier de collection.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

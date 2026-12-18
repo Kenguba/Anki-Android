@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Qayd turlarini boşqariş</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Tuzilma turlarini boşqariş</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Maydonlarni boşqariş</string>
     <!--Toasts-->
-    <string name="toast_last_model">Sönggi qayd turini öçiriolmaysiz</string>
-    <string name="toast_last_field">Qayd turida kamida bitta maydon bölişi kerak</string>
+    <string name="toast_last_model">Sönggi tuzilma turini öçiriolmaysiz</string>
+    <string name="toast_last_field">Tuzilma turida kamida bitta maydon bölişi kerak</string>
     <string name="toast_empty_name">Nom kiritişingiz kerak</string>
     <string name="toast_duplicate_field">Maydon nomi allaqaçon işlatilgan</string>
     <!--Plurals-->
@@ -34,7 +34,7 @@
     <string name="model_browser_delete">Karta turini öçiriş</string>
     <string name="model_browser_template">Kartalarni tahrirlaş</string>
     <!--Rename-->
-    <string name="rename_model">Qayd turi nomini özgartiriş</string>
+    <string name="rename_model">Tuzilma turi nomini özgartiriş</string>
     <string name="rename_card_type" maxLength="28">Karta turi nomini özgartiriş</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Til tavsiyasi %sga sozlandi</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Karta turini öçiriş</string>
     <string name="add_card_type" maxLength="28">Karta turini qöşiş</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Rostdan ham bu qayd turini öçirib taşlamoqçimisiz?</string>
+    <string name="model_delete_warning">Rostdan ham bu tuzilma turini öçirib taşlamoqçimisiz?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Quyidagi qayd turlari öçirilsinmi?\n %s</string>
+    <string name="model_delete_multiple_warning">Quyidagi tuzilma turlari öçirilsinmi?\n %s</string>
     <string name="field_delete_warning">Rostdan ham bu maydonni öçirib taşlamoqçimisiz?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Qöş: %1$s</string>

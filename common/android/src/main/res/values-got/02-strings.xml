@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">𐌼𐌴𐌻𐌴𐌹𐌽 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽</string>
     <string name="discard">𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽</string>
     <string name="note_editor_no_cards_created">𐌽𐌹 𐌺𐌰𐍂𐍄𐍉𐍃 𐌲𐌰𐍃𐌺𐌰𐍀𐌰𐌽𐍉𐍃. 𐌱𐌹𐌳𐌾𐌰𐌼 𐌸𐌿𐌺, 𐌼𐌴𐌻𐌴𐌹 𐌹𐌽 𐍅𐌰𐌹𐍂𐌸𐌰𐌼 𐌼𐌰𐌽𐌰𐌲𐌹𐌶𐌰𐌹𐌼</string>
-    <string name="note_editor_no_cards_created_all_fields">𐍃𐍉 𐌼𐌴𐌻𐌴𐌹𐌽𐍃 𐌰𐌽𐌳𐍅𐌰𐌹𐍂𐌸𐌰 𐌽𐌹 𐌲𐌰𐍄𐌰𐍅𐌹𐌳𐌰 𐌺𐌰𐍂𐍄𐍉𐍃 𐌰𐌻𐌻𐌹𐍃.\n𐌱𐌹𐌳𐌾𐌰𐌼 𐌸𐌿𐌺, 𐍅𐌰𐌻𐌴𐌹 𐌰𐌽𐌸𐌰𐍂𐌰𐌽𐌰 𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹𐍃 𐌷𐌰𐌹𐌳𐌿, 𐌸𐌰𐌿 𐌺𐌻𐌹𐌺𐌴𐌹 \'𐌺𐌰𐍂𐍄𐍉𐍃\' 𐌾𐌰𐌷 𐌱𐌹𐌰𐌹𐌰𐌿𐌺 𐌹𐌽𐌼𐌰𐌹𐌳𐌴𐌹𐌽 𐍅𐌰𐌹𐍂𐌸𐌹𐍃.</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze deletions will only work on a Cloze note type</string>
+    <string name="note_editor_no_cards_created_all_fields">𐍃𐍉 𐌼𐌴𐌻𐌴𐌹𐌽𐍃 𐌰𐌽𐌳𐍅𐌰𐌹𐍂𐌸𐌰 𐌽𐌹 𐌲𐌰𐍄𐌰𐍅𐌹𐌳𐌰 𐌺𐌰𐍂𐍄𐍉𐍃 𐌰𐌻𐌻𐌹𐍃.\n𐌱𐌹𐌳𐌾𐌰𐌼 𐌸𐌿𐌺, 𐍅𐌰𐌻𐌴𐌹 𐌰𐌽𐌸𐌰𐍂𐌰𐌽𐌰 𐌲𐌰𐍄𐌹𐌼𐍂𐌴𐌹𐌽𐌰𐌹𐍃 𐌷𐌰𐌹𐌳𐌿, 𐌸𐌰𐌿 𐌺𐌻𐌹𐌺𐌴𐌹 \'𐌺𐌰𐍂𐍄𐍉𐍃\' 𐌾𐌰𐌷 𐌱𐌹𐌰𐌹𐌰𐌿𐌺 𐌹𐌽𐌼𐌰𐌹𐌳𐌴𐌹𐌽 𐍅𐌰𐌹𐍂𐌸𐌹𐍃.</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze deletions will only work on a Cloze structure type</string>
     <string name="saving_facts">𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌳𐌰 𐌼𐌴𐌻𐌴𐌹𐌽𐍃</string>
-    <string name="saving_model">𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌳𐌰 𐌷𐌰𐌹𐌳𐌿𐍃 𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹𐍃</string>
+    <string name="saving_model">𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌳𐌰 𐌷𐌰𐌹𐌳𐌿𐍃 𐌲𐌰𐍄𐌹𐌼𐍂𐌴𐌹𐌽𐌰𐌹𐍃</string>
     <string name="save" maxLength="28">𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌽</string>
     <string name="close">𐌻𐌿𐌺𐌰𐌽</string>
     <string name="select">𐍅𐌰𐌻𐌾𐌰𐌽</string>
     <string name="field_remapping">%1$s (𐍆𐍂𐌰𐌼 \'%2$s\')</string>
-    <string name="missing_note_type">𐌽𐌹 𐌱𐌹𐌲𐌰𐍄 𐌷𐌰𐌹𐌳𐌿 𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹𐍃</string>
+    <string name="missing_note_type">𐌽𐌹 𐌱𐌹𐌲𐌰𐍄 𐌷𐌰𐌹𐌳𐌿 𐌲𐌰𐍄𐌹𐌼𐍂𐌴𐌹𐌽𐌰𐌹𐍃</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (𐌻𐌰𐌿𐍃)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">𐌿𐍃𐍅𐌰𐌽𐌳𐌾𐌰𐌽</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">𐍃𐍉𐌺𐌽𐌹𐍅𐌰𐌿𐍂𐌳 𐌿𐍆𐌰𐍂𐌸𐌴𐌹𐌷𐌰𐌽 \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐌷𐌿𐌶𐌳 𐌰𐍄𐌲𐌰𐌲𐌲𐌰𐌽. 𐌱𐌹𐌳𐌾𐌰𐌼 𐌸𐌿𐌺, 𐍃𐍉𐌺𐌴𐌹 𐌰𐍆𐍄𐍂𐌰!</string>
-    <string name="cd_manage_notetypes_add">𐌽𐌹𐌿𐌾𐌰𐌽𐌰 𐌷𐌰𐌹𐌳𐌿 𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹𐍃 𐌱𐌹𐌰𐌿𐌺𐌰𐌽</string>
+    <string name="cd_manage_notetypes_add">𐌽𐌹𐌿𐌾𐌰𐌽𐌰 𐌷𐌰𐌹𐌳𐌿 𐌲𐌰𐍄𐌹𐌼𐍂𐌴𐌹𐌽𐌰𐌹𐍃 𐌱𐌹𐌰𐌿𐌺𐌰𐌽</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">𐌻𐌰𐌹𐍃𐌴𐌹 𐌸𐌿𐌺 𐌼𐌹𐌽𐌽𐌹𐌶𐍉</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌰 𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽 𐌹𐌽𐌿𐌷 𐌲𐌰𐍄𐌿𐌻𐌲𐌴𐌹𐌽</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹𐍃 𐌺𐌹𐌽𐌸 𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">𐌲𐌰𐍄𐌹𐌼𐍂𐌴𐌹𐌽𐌰𐌹𐍃 𐌺𐌹𐌽𐌸 𐍅𐌰𐌻𐌾𐌰𐌽</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐍉 𐍃𐍉𐌺𐌽𐌹𐍅𐌰𐌿𐍂𐌳𐌴</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Edit front template</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">𐍃𐍄𐌴𐌹𐌻𐌰 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Copy template as markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">𐍅𐌻𐌹𐍄𐍃 𐌱𐍂𐌰𐍅𐍃𐌰𐌹𐍂𐍃 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this notetype. Please configure it</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">𐌸𐌿𐌺 𐌼𐌰𐌹𐍃 𐌻𐌰𐌹𐍃𐌾𐌰𐌽 𐌳𐌿 𐌽𐌰𐍃𐌾𐌰𐌽 𐌰𐍄𐌲𐌰𐌲𐌲 𐌷𐌴𐍂 %s 𐌸𐌰𐌿 𐌲𐌰𐌲𐌲 𐌳𐌿 𐌻𐌰𐌲𐌴𐌹𐌽𐌹𐌼 𐌰𐍆𐍄𐍂𐌰𐌰𐌽𐌰𐌽𐌹𐌿𐌾𐌰𐌽 𐍃𐍄𐌰𐌸 𐌷𐌿𐌶𐌳𐌹𐍃.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">El tipo de tarjeta para la tarjeta actual fue eliminado.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Leer y escribir en la base de datos de AnkiDroid</string>
-    <string name="read_write_permission_description">acceder a notas, tarjetas, tipo de notas, y mazos existentes, así como crear otros nuevos</string>
+    <string name="read_write_permission_description">acceder a notas, tarjetas, tipo de estructuras, y mazos existentes, así como crear otros nuevos</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Explorador de tarjetas</string>
     <string name="context_menu_anki_card_label">Tarjeta Anki</string>

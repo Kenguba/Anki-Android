@@ -1776,7 +1776,7 @@ open class DeckPicker :
     }
 
     private fun processReviewResults(resultCode: Int) {
-        if (resultCode == AbstractFlashcardViewer.RESULT_NO_MORE_CARDS) {
+        if (resultCode == com.ichi2.anki.ui.windows.reviewer.ReviewerFragment.RESULT_NO_MORE_CARDS) {
             launchCatchingTask {
                 val state = withCol { currentDeckStudyState() }
                 StudyCompletionUi.onReviewsCompleted(this@DeckPicker, state)

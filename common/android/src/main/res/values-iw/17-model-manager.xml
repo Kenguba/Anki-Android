@@ -18,7 +18,7 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">ניהול סוגי הרשומות</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">ניהול סוגי מבנה</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">ניהול שדות</string>
     <!--Toasts-->
     <string name="toast_last_model">אין לך אפשרות למחוק את סוג ההערה האחרון שלך</string>
@@ -32,10 +32,10 @@
         <item quantity="other">%d פתקים</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">מחיקת סוג רשומה</string>
+    <string name="model_browser_delete">מחיקת סוג מבנה</string>
     <string name="model_browser_template">עריכת קלפים</string>
     <!--Rename-->
-    <string name="rename_model">שינוי שם לסוג הרשומה</string>
+    <string name="rename_model">שינוי שם לסוג מבנה</string>
     <string name="rename_card_type" maxLength="28">שינוי שם סוג הכרטיס</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">הגדר רמז שפה ל-%s</string>
@@ -50,13 +50,13 @@
     <string name="delete_card_type" maxLength="28">מחק סוג קלף</string>
     <string name="add_card_type" maxLength="28">הוסף סוג קלף</string>
     <!--Warnings-->
-    <string name="model_delete_warning">האם אתה בטוח שברצונך למחוק את סוג רשומה זה?</string>
+    <string name="model_delete_warning">האם אתה בטוח שברצונך למחוק את סוג מבנה זה?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">למחוק את השדה הזה?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">הוספה: %1$s</string>

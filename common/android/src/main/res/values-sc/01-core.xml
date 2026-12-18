@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Sa casta de carta pro sa carta atuale est istada iscantzellada.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lèghere e iscrìere in sa base de datos de AnkiDroid</string>
-    <string name="read_write_permission_description">atzèdere a sas notas, a sas cartas, a sas castas de nota e a sos matzos chi esistint giai, e nde creare de noos</string>
+    <string name="read_write_permission_description">atzèdere a sas notas, a sas cartas, a sas castas de istrutura e a sos matzos chi esistint giai, e nde creare de noos</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Navigadore de cartas</string>
     <string name="context_menu_anki_card_label">Carta de Anki</string>

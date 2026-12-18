@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Quản lý các loại ghi chú</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Quản lý các loại cấu trúc</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Quản lý các trường</string>
     <!--Toasts-->
-    <string name="toast_last_model">Bạn không thể xóa loại ghi chú cuối cùng của mình</string>
-    <string name="toast_last_field">Các loại ghi chú phải có ít nhất một trường</string>
+    <string name="toast_last_model">Bạn không thể xóa loại cấu trúc cuối cùng của mình</string>
+    <string name="toast_last_field">Các loại cấu trúc phải có ít nhất một trường</string>
     <string name="toast_empty_name">Bạn phải nhập tên</string>
     <string name="toast_duplicate_field">Tên trường đã được sử dụng</string>
     <!--Plurals-->
@@ -30,10 +30,10 @@
         <item quantity="other">%d ghi chú</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Xóa loại ghi chú</string>
+    <string name="model_browser_delete">Xóa loại cấu trúc</string>
     <string name="model_browser_template">Chỉnh sửa thẻ</string>
     <!--Rename-->
-    <string name="rename_model">Đổi tên loại ghi chú</string>
+    <string name="rename_model">Đổi tên loại cấu trúc</string>
     <string name="rename_card_type" maxLength="28">Đổi tên loại thẻ</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Đặt gợi ý ngôn ngữ thành %s</string>
@@ -48,13 +48,13 @@
     <string name="delete_card_type" maxLength="28">Xoá loại thẻ</string>
     <string name="add_card_type" maxLength="28">Thêm loại thẻ</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Bạn có chắc chắn muốn xóa loại ghi chú này không?</string>
+    <string name="model_delete_warning">Bạn có chắc chắn muốn xóa loại cấu trúc này không?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">Bạn có chắc chắn muốn xóa trường này không?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Thêm: %1$s</string>

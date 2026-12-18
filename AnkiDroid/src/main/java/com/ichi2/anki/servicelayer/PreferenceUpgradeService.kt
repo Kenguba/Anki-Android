@@ -125,6 +125,7 @@ object PreferenceUpgradeService {
                     yield(RemoveDeveloperFindReplace())
                     yield(ResetAnalyticsOptIn2())
                     yield(RemoveFixedReviewerPort())
+                    yield(MigrateClassicReviewerPreferences())
                 }
 
             /** Returns a list of preference upgrade classes which have not been applied */
@@ -914,6 +915,38 @@ object PreferenceUpgradeService {
                 preferences.edit {
                     remove("useFixedPort")
                     remove("reviewerPort")
+                }
+            }
+        }
+
+        /** One-time migration from classic reviewer preferences to single-shell Study Screen. */
+        internal class MigrateClassicReviewerPreferences : PreferenceUpgrade(31) {
+            override fun upgrade(preferences: SharedPreferences) {
+                val fs = preferences.getString("fullscreenMode", null)
+                val showTopbar = if (preferences.contains("showTopbar")) preferences.getBoolean("showTopbar", true) else null
+                val btnPos = preferences.getString("answerButtonPosition", null)
+                val hasLegacyBtnSize = preferences.contains("answerButtonSize") && !preferences.contains("answerBtnSize")
+                val legacyBtnSize = if (hasLegacyBtnSize) preferences.getInt("answerButtonSize", 100) else 100
+                preferences.edit {
+                    if (fs == "1" || fs == "2") {
+                        if (!preferences.contains("hideSystemBars")) putString("hideSystemBars", "3")
+                    }
+                    if (fs == "2" || showTopbar == false) {
+                        if (!preferences.contains("reviewerToolbarPosition")) putString("reviewerToolbarPosition", "2")
+                    }
+                    if (fs == "2" || btnPos == "none") {
+                        if (!preferences.contains("showAnswerButtons")) putBoolean("showAnswerButtons", false)
+                    }
+                    if (hasLegacyBtnSize) {
+                        putInt("answerBtnSize", legacyBtnSize)
+                    }
+                    remove("classic_study_show_progress")
+                    remove("classic_study_show_audio_play_buttons")
+                    remove("classic_study_show_estimates")
+                    remove("modern_study_show_progress")
+                    remove("modern_study_show_audio_play_buttons")
+                    remove("modern_study_show_estimates")
+                    putBoolean("newReviewerOptions", true)
                 }
             }
         }

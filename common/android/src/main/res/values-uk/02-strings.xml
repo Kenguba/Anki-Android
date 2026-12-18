@@ -96,7 +96,7 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Редагувати запис</string>
     <string name="discard">Відкинути</string>
     <string name="note_editor_no_cards_created">Картки не створено. Будь ласка, заповніть більше полів</string>
-    <string name="note_editor_no_cards_created_all_fields">Від поточного типу запису нема жодної картки. \nБудь ласка, оберіть інший тип запису чи натисніть «картки», додати поле підміни</string>
+    <string name="note_editor_no_cards_created_all_fields">Від поточного типу структури нема жодної картки. \nБудь ласка, оберіть інший тип структури чи натисніть «картки», додати поле підміни</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Завдання з пропусками працюватиме лише у типі запису з завданнями з пропуском</string>
     <string name="saving_facts">Зберегти запис</string>
     <string name="saving_model">Збереження типу записів</string>
@@ -315,9 +315,9 @@
     <string name="cd_manage_notetypes_add">Додати новий тип записів</string>
     <plurals name="note_types_selected">
         <item quantity="one">%d тип записів вибрано</item>
-        <item quantity="few">%d типи записів вибрано</item>
-        <item quantity="many">%d типів записів вибрано</item>
-        <item quantity="other">%d типів записів вибрано</item>
+        <item quantity="few">%d типи структур вибрано</item>
+        <item quantity="many">%d типів структур вибрано</item>
+        <item quantity="other">%d типів структур вибрано</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Вчіться менше</string>
@@ -375,7 +375,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Вибір колоди</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Видалити колоду без підтвердження</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Редактор записів</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Виберіть тип запису</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Виберіть тип структури</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Редактор тегів</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Редактор шаблонів карток</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Редагувати шаблон передньої сторони</string>

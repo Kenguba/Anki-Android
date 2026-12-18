@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Xestionar tipos de notas</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Xestionar tipos de estrutura</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Xestionar campos</string>
     <!--Toasts-->
-    <string name="toast_last_model">Non podes eliminar o teu último tipo de nota</string>
-    <string name="toast_last_field">Os tipos de notas deben ter polo menos un campo</string>
+    <string name="toast_last_model">Non podes eliminar o teu último tipo de estrutura</string>
+    <string name="toast_last_field">Os tipos de estrutura deben ter polo menos un campo</string>
     <string name="toast_empty_name">Tes que inserir un nome</string>
     <string name="toast_duplicate_field">O nome do campo xa está en uso</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d notas</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Eliminar tipo de nota</string>
+    <string name="model_browser_delete">Eliminar tipo de estrutura</string>
     <string name="model_browser_template">Editar tarxetas</string>
     <!--Rename-->
-    <string name="rename_model">Renomear tipo de nota</string>
+    <string name="rename_model">Renomear tipo de estrutura</string>
     <string name="rename_card_type" maxLength="28">Renomear tipo de tarxeta</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Estabeleceuse a pista do idioma a %s</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Eliminar tipo de tarxeta</string>
     <string name="add_card_type" maxLength="28">Engadir tipo de tarxeta</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Tes a certeza de querer eliminar este tipo de nota?</string>
+    <string name="model_delete_warning">Tes a certeza de querer eliminar este tipo de estrutura?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Queres borrar os tipos de notas de abaixo?\n%s</string>
+    <string name="model_delete_multiple_warning">Queres borrar os tipos de estrutura de abaixo?\n%s</string>
     <string name="field_delete_warning">Tes a certeza de querer eliminar este campo?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Engadir: %1$s</string>

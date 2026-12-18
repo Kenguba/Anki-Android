@@ -103,6 +103,8 @@ object ShareStyleTokens {
 
     @ColorInt fun clLn(context: Context) = context.color(MaterialR.attr.colorOutlineVariant, 0xFFE2DED6.toInt())
 
+    @ColorInt fun clErr(context: Context) = context.color(AppCompatR.attr.colorError, 0xFFDC2626.toInt())
+
     fun widgetStrokeWidthPx(context: Context): Int =
         context.attr(R.attr.widgetStrokeWidth)?.let { TypedValue.complexToDimensionPixelSize(it.data, context.resources.displayMetrics) } ?: 0
 

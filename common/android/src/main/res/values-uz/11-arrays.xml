@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">Mendan söralsin</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">Joriy dastani işlatiş</string>
-    <string name="add_to_deck_decide_by_note_type">Qayd turi böyiça qaror qiliş</string>
+    <string name="add_to_deck_decide_by_note_type">Tuzilma turi böyiça qaror qiliş</string>
     <!-- theme labels -->
     <string name="theme_follow_system">Tizimga rioya qiliş</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Kun</string>

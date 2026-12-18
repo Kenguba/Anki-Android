@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">என்னிடம் கேள்</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">தற்போதைய தளத்தைப் பயன்படுத்தவும்</string>
-    <string name="add_to_deck_decide_by_note_type">குறிப்பு வகைமூலம் முடிவு செய்யுங்கள்</string>
+    <string name="add_to_deck_decide_by_note_type">கட்டமைப்பு வகைமூலம் முடிவு செய்யுங்கள்</string>
     <!-- theme labels -->
     <string name="theme_follow_system">முறையைப் பின்பற்றவும்</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Day</string>

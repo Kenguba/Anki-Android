@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Joriy kartaning karta turi öçirilgan.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid maʼlumotlar bazasidan oʼqiş va yoziş</string>
-    <string name="read_write_permission_description">mavjud qaydlarga, kartalarga, qayd turlariga va dastalarga, şuningdek, yangilarini yaratişga ruxsat</string>
+    <string name="read_write_permission_description">mavjud qaydlarga, kartalarga, tuzilma turlariga va dastalarga, şuningdek, yangilarini yaratişga ruxsat</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Karta brauzeri</string>
     <string name="context_menu_anki_card_label">Anki karta</string>

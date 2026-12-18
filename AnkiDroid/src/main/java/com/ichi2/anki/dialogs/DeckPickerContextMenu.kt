@@ -6,6 +6,11 @@ package com.ichi2.anki.dialogs
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
@@ -14,6 +19,7 @@ import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.analytics.AnalyticsDialogFragment
+import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.compat.requireSerializableCompat
 import com.ichi2.anki.contextmenu.DeckPickerMenuContentProvider
 import com.ichi2.anki.dialogs.DeckPickerContextMenu.DeckPickerContextMenuOption
@@ -22,6 +28,7 @@ import com.ichi2.anki.runCatching
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.utils.ext.requireLong
 import com.ichi2.anki.utils.ext.setFragmentResultListener
+import com.ichi2.utils.createUnified
 import com.ichi2.utils.title
 
 class DeckPickerContextMenu : AnalyticsDialogFragment() {
@@ -30,11 +37,23 @@ class DeckPickerContextMenu : AnalyticsDialogFragment() {
         require(requireArguments().containsKey(ARG_DECK_NAME)) { "Missing argument deck name" }
         require(requireArguments().containsKey(ARG_DECK_IS_DYN)) { "Missing argument deck is dynamic" }
         require(requireArguments().containsKey(ARG_DECK_HAS_BURIED_IN_DECK)) { "Missing argument deck has buried" }
-        return AlertDialog
-            .Builder(requireActivity())
-            .title(text = requireArguments().getString(ARG_DECK_NAME))
-            .setItems(createOptionsList().map { it.label(requireContext()) }.toTypedArray(), null)
-            .create()
+        val ctx = requireActivity()
+        val opts = createOptionsList()
+        val d = ctx.resources.displayMetrics.density
+        val pv = (S.SP_8 * d + 0.5f).toInt()
+        val adapter = object : ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, opts.map { it.label(ctx) }) {
+            override fun getView(p: Int, c: View?, g: ViewGroup) = (super.getView(p, c, g) as TextView).apply {
+                textSize = S.FS_16
+                gravity = Gravity.CENTER_VERTICAL
+                minHeight = (S.TP_48 * d + 0.5f).toInt()
+                setPadding((S.PD_16 * d + 0.5f).toInt(), pv, (S.PD_16 * d + 0.5f).toInt(), pv)
+                setTextColor(if (opts[p] == DeckPickerContextMenuOption.DELETE_DECK) S.clErr(ctx) else S.clTx(ctx))
+            }
+        }
+        return AlertDialog.Builder(ctx).title(text = requireArguments().getString(ARG_DECK_NAME))
+            .setAdapter(adapter, null).createUnified(ctx).apply {
+                listView?.apply { divider = null; clipToPadding = false; setPadding(0, 0, 0, pv) }
+            }
     }
 
     override fun onStart() {

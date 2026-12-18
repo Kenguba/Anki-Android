@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Gérer les types de note</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Gérer les types de structure</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Gérer les champs</string>
     <!--Toasts-->
-    <string name="toast_last_model">Vous ne pouvez pas supprimer votre dernier type de note</string>
-    <string name="toast_last_field">Les types de note doivent avoir au moins un champ</string>
+    <string name="toast_last_model">Vous ne pouvez pas supprimer votre dernier type de structure</string>
+    <string name="toast_last_field">Les types de structure doivent avoir au moins un champ</string>
     <string name="toast_empty_name">Vous devez entrer un nom</string>
     <string name="toast_duplicate_field">Le nom du champ est déjà utilisé</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d notes</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Supprimer un type de note</string>
+    <string name="model_browser_delete">Supprimer un type de structure</string>
     <string name="model_browser_template">Modifier les cartes</string>
     <!--Rename-->
-    <string name="rename_model">Renommer le type de note</string>
+    <string name="rename_model">Renommer le type de structure</string>
     <string name="rename_card_type" maxLength="28">Renommer le type de carte</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Suggestion de langue définie sur %s</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Supprimer un type de carte</string>
     <string name="add_card_type" maxLength="28">Ajouter un type de carte</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Voulez-vous vraiment effacer ce type de note ?</string>
+    <string name="model_delete_warning">Voulez-vous vraiment effacer ce type de structure ?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Supprimer les types de note ci-dessous ?\n %s</string>
+    <string name="model_delete_multiple_warning">Supprimer les types de structure ci-dessous ?\n %s</string>
     <string name="field_delete_warning">Voulez-vous vraiment supprimer ce champ ?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Ajouter : %1$s</string>

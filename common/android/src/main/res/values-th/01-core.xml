@@ -121,7 +121,7 @@
     <string name="template_for_current_card_deleted">ชนิดการ์ดสำหรับการ์ดปัจจุบันถูกลบแล้ว</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">อ่านและเขียน ลงใน ฐานข้อมูล AnkiDroid\"</string>
-    <string name="read_write_permission_description">เข้าถึงโน้ต, การ์ด, ชนิดโน้ต และชุดการ์ดที่มีอยู่ รวมถึงสร้างรายการใหม่ๆ ได้</string>
+    <string name="read_write_permission_description">เข้าถึงโน้ต, การ์ด, ประเภทโครงสร้าง และชุดการ์ดที่มีอยู่ รวมถึงสร้างรายการใหม่ๆ ได้</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

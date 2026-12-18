@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Modìfica sa nota</string>
     <string name="discard">Iscarta</string>
     <string name="note_editor_no_cards_created">Peruna carta creada. Compila prus campos</string>
-    <string name="note_editor_no_cards_created_all_fields">Sa casta de nota atuale no at produidu nemmancu una carta.\nIssèbera un\'àtera casta de nota, o incarca in ‘Cartas’ e annanghe una sostitutzione de campu</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Sas omissiones de paràulas funtzionant petzi in una casta de nota de omissione de paràulas</string>
+    <string name="note_editor_no_cards_created_all_fields">Sa casta de istrutura atuale no at produidu nemmancu una carta.\nIssèbera un\'àtera casta de istrutura, o incarca in ‘Cartas’ e annanghe una sostitutzione de campu</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Sas omissiones de paràulas funtzionant petzi in una casta de istrutura de omissione de paràulas</string>
     <string name="saving_facts">Sarvende sa nota</string>
-    <string name="saving_model">Sarvende sa casta de nota</string>
+    <string name="saving_model">Sarvende sa casta de istrutura</string>
     <string name="save" maxLength="28">Sarva</string>
     <string name="close">Serra</string>
     <string name="select">Seletziona</string>
     <string name="field_remapping">%1$s (dae “%2$s”)</string>
-    <string name="missing_note_type">Peruna casta de nota atzapada</string>
+    <string name="missing_note_type">Peruna casta de istrutura atzapada</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (bòida)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Gira</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">Ismànnia s\'eticheta \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Atzessu a sa colletzione fallidu. Torra a proare!</string>
-    <string name="cd_manage_notetypes_add">Annanghe una casta de nota noa</string>
+    <string name="cd_manage_notetypes_add">Annanghe una casta de istrutura noa</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d casta de nota seletzionada</item>
-        <item quantity="other">%d castas de nota seletzionadas</item>
+        <item quantity="one">%d casta de istrutura seletzionada</item>
+        <item quantity="other">%d castas de istrutura seletzionadas</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Istùdia de mancu</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Lista de matzos</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Iscantzella su matzu chene cunfirma</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Editore de notas</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Seletziona casta de nota</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Seletziona casta de istrutura</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Editore de etichetas</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Editore de modellos de carta</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Modìfica su modellu frontale</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Modìfica s\'istile</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Còpia su modellu comente markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Modìfica s\'aparèntzia de su navigadore</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">S\'atzione de utente %s no est cunfigurada pro custa casta de nota. Cunfigura·la</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">S\'atzione de utente %s no est cunfigurada pro custa casta de istrutura. Cunfigura·la</string>
     <string name="feature_not_supported_by_study_screen">Custa carta tenet funtzionalidades chi s\'ischermada de istùdiu noa non suportat galu.</string>
     <string name="directory_inaccessible_info">Impara de prus subra de comente ripristinare s\'atzessu inoghe %s o bae a sas impostatziones pro atualizare sa cartella de sa colletzione.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

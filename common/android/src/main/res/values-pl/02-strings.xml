@@ -96,15 +96,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Edytuj notatkę</string>
     <string name="discard">Odrzuć</string>
     <string name="note_editor_no_cards_created">Nie stworzono żadnych kart. Wypełnij więcej pól.</string>
-    <string name="note_editor_no_cards_created_all_fields">Obecny typ notatki nie wygenerował żadnych kart. Wybierz inny typ notatki, lub kliknij \'Karty\' i dodaj substytucję pola.</string>
+    <string name="note_editor_no_cards_created_all_fields">Obecny typ struktury nie wygenerował żadnych kart. Wybierz inny typ struktury, lub kliknij \'Karty\' i dodaj substytucję pola.</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Luki do wypełnienia będą działały tylko w notatce typu \"Luka\"</string>
     <string name="saving_facts">Zapisywanie notatki</string>
-    <string name="saving_model">Zapisywanie typu notatki</string>
+    <string name="saving_model">Zapisywanie typu struktury</string>
     <string name="save" maxLength="28">Zapisz</string>
     <string name="close">Zamknij</string>
     <string name="select">Wybierz</string>
     <string name="field_remapping">%1$s (z “%2$s”)</string>
-    <string name="missing_note_type">Nie znaleziono typu notatki</string>
+    <string name="missing_note_type">Nie znaleziono typu struktury</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (puste)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Obróć</string>
@@ -312,12 +312,12 @@
     <string name="expand_tag">Rozwiń tag \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Nie udało się uzyskać dostępu do kolekcji. Spróbuj ponownie!</string>
-    <string name="cd_manage_notetypes_add">Dodaj nowy typ notatki</string>
+    <string name="cd_manage_notetypes_add">Dodaj nowy typ struktury</string>
     <plurals name="note_types_selected">
-        <item quantity="one">wybrano %d typ notatki</item>
-        <item quantity="few">wybrano %d typy notatek</item>
-        <item quantity="many">wybrano %d typów notatek</item>
-        <item quantity="other">wybrano %d typów notatek</item>
+        <item quantity="one">wybrano %d typ struktury</item>
+        <item quantity="few">wybrano %d typy struktur</item>
+        <item quantity="many">wybrano %d typów struktur</item>
+        <item quantity="other">wybrano %d typów struktur</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Ucz się mniej</string>
@@ -375,7 +375,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Ekran wyboru talii</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Usuń talię bez potwierdzenia</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Edytor notatek</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Wybierz typ notatki</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Wybierz typ struktury</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Edytor tagów</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Edytor szablonów kart</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Edytuj szablon przodu</string>

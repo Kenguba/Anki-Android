@@ -94,10 +94,10 @@
     <string name="cardeditor_title_edit_card" maxLength="28">കുറിപ്പ് എഡിറ്റുചെയ്യുക</string>
     <string name="discard">Discard</string>
     <string name="note_editor_no_cards_created">കാർഡുകളൊന്നും സൃഷ്‌ടിച്ചിട്ടില്ല. കൂടുതൽ ഫീൽഡുകൾ പൂരിപ്പിക്കുക</string>
-    <string name="note_editor_no_cards_created_all_fields">നിലവിലെ കുറിപ്പ് തരം കാർഡുകളൊന്നും നൽകിയില്ല. Note \n ദയവായി മറ്റൊരു കുറിപ്പ് തരം തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ‘കാർഡുകൾ’ ക്ലിക്കുചെയ്‌ത് ഒരു ഫീൽഡ് പകരക്കാരനെ ചേർക്കുക</string>
+    <string name="note_editor_no_cards_created_all_fields">നിലവിലെ ഘടന തരം കാർഡുകളൊന്നും നൽകിയില്ല. Note \n ദയവായി മറ്റൊരു ഘടന തരം തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ‘കാർഡുകൾ’ ക്ലിക്കുചെയ്‌ത് ഒരു ഫീൽഡ് പകരക്കാരനെ ചേർക്കുക</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">ക്ലോസ് ഇല്ലാതാക്കലുകൾ ഒരു ക്ലോസ് കുറിപ്പ് തരത്തിൽ മാത്രമേ പ്രവർത്തിക്കൂ</string>
     <string name="saving_facts">കുറിപ്പ് സംരക്ഷിക്കുന്നു</string>
-    <string name="saving_model">കുറിപ്പ് തരം സംരക്ഷിക്കുന്നു</string>
+    <string name="saving_model">ഘടന തരം സംരക്ഷിക്കുന്നു</string>
     <string name="save" maxLength="28">രക്ഷിക്കും</string>
     <string name="close">അടയ്‌ക്കുക</string>
     <string name="select">തിരഞ്ഞെടുക്കുക</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">Expand tag \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Failed to access collection. Please try again!</string>
-    <string name="cd_manage_notetypes_add">Add a new note type</string>
+    <string name="cd_manage_notetypes_add">Add a new structure type</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Study less</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">സ്ഥിരീകരണമില്ലാതെ ഡെക്ക് ഇല്ലാതാക്കുക</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">കുറിപ്പ് തരം തിരഞ്ഞെടുക്കുക</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ഘടന തരം തിരഞ്ഞെടുക്കുക</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ടാഗ് എഡിറ്റർ</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">മുൻ ടെംപ്ലേറ്റ് എഡിറ്റ് ചെയ്യുക</string>

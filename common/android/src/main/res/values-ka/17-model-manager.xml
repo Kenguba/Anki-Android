@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">შენიშვნის ტიპების მართვა</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">სტრუქტურის ტიპი მართვა</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">ველების მართვა</string>
     <!--Toasts-->
-    <string name="toast_last_model">ბოლო შენიშვნის ტიპის წაშლა შეუძლებელია</string>
-    <string name="toast_last_field">შენიშვნის ტიპს უნდა ჰქონდეს ერთი ველი მაინც</string>
+    <string name="toast_last_model">ბოლო სტრუქტურის ტიპი წაშლა შეუძლებელია</string>
+    <string name="toast_last_field">სტრუქტურის ტიპი უნდა ჰქონდეს ერთი ველი მაინც</string>
     <string name="toast_empty_name">უნდა შეიყვანოთ სახელი</string>
     <string name="toast_duplicate_field">ველის სახელი უკვე გამოყენებულია</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d შენიშვნა</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">შენიშვნის ტიპის წაშლა</string>
+    <string name="model_browser_delete">სტრუქტურის ტიპი წაშლა</string>
     <string name="model_browser_template">ბარათების რედაქტირება</string>
     <!--Rename-->
-    <string name="rename_model">შენიშვნის ტიპის სახელის შეცვლა</string>
+    <string name="rename_model">სტრუქტურის ტიპი სახელის შეცვლა</string>
     <string name="rename_card_type" maxLength="28">Rename card type</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">%s-თან ენის მინიშნების დაყენება</string>
@@ -49,13 +49,13 @@
     <string name="delete_card_type" maxLength="28">Delete card type</string>
     <string name="add_card_type" maxLength="28">Add card type</string>
     <!--Warnings-->
-    <string name="model_delete_warning">ნამდვილად გსურთ ამ შენიშვნის ტიპის წაშლა?</string>
+    <string name="model_delete_warning">ნამდვილად გსურთ ამ სტრუქტურის ტიპი წაშლა?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Delete the note types below?\n %s</string>
+    <string name="model_delete_multiple_warning">Delete the structure types below?\n %s</string>
     <string name="field_delete_warning">ნამდვილად გსურთ ამ ველის წაშლა?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Add: %1$s</string>

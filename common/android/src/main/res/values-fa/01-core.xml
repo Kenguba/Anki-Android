@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">نوع کارت برای کارت فعلی حذف شد.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">بخوان و به پایگاه داده AnkiDroid پیام بده</string>
-    <string name="read_write_permission_description">دسترسی به یادداشت‌ها، کارت‌ها، انواع یادداشت‌ها و دسته‌های موجود، و همچنین ایجاد موارد جدید</string>
+    <string name="read_write_permission_description">دسترسی به یادداشت‌ها، کارت‌ها، انواع ساختار و دسته‌های موجود، و همچنین ایجاد موارد جدید</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">مرورگر کارت</string>
     <string name="context_menu_anki_card_label">کارت Anki</string>

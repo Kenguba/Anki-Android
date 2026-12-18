@@ -98,7 +98,7 @@
     <string name="cardeditor_title_edit_card" maxLength="28">تحرير الملحوظة</string>
     <string name="discard">تجاهل</string>
     <string name="note_editor_no_cards_created">لم تُنشَأ أي بطاقات. الرجاء تعبئة مزيد من الحقول</string>
-    <string name="note_editor_no_cards_created_all_fields">لا يولِّد نوع الملحوظة الحالية أي بطاقات.\nالرجاء اختيار نوع آخر، أو الضغط على «بطاقات» وإضافة بديل حقل</string>
+    <string name="note_editor_no_cards_created_all_fields">لا يولِّد نوع البنية الحالية أي بطاقات.\nالرجاء اختيار نوع آخر، أو الضغط على «بطاقات» وإضافة بديل حقل</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">لا تعمل الفراغات إلا إذا كانت الملحوظة من نوع ملءَ الفراغات</string>
     <string name="saving_facts">يتم حِفظ الملحوظة</string>
     <string name="saving_model">يتم حِفظ نوع الملحوظات</string>
@@ -322,12 +322,12 @@
     <string name="field_editor_model_not_available">فشل الوصول إلى المجموعة. يرجى المحاولة مجددًا!</string>
     <string name="cd_manage_notetypes_add">إضافة نوع جديد من الملاحظات</string>
     <plurals name="note_types_selected">
-        <item quantity="zero">تم اختيار %d نوع ملحوظة</item>
-        <item quantity="one">تم اختيار %d نوع ملحوظة</item>
-        <item quantity="two">تم اختيار %d نوع ملحوظة</item>
+        <item quantity="zero">تم اختيار %d نوع بنية</item>
+        <item quantity="one">تم اختيار %d نوع بنية</item>
+        <item quantity="two">تم اختيار %d نوع بنية</item>
         <item quantity="few">تم اختيار %d أنواع ملحوظات</item>
-        <item quantity="many">تم اختيار %d نوع ملحوظة</item>
-        <item quantity="other">تم اختيار %d نوع ملحوظة</item>
+        <item quantity="many">تم اختيار %d نوع بنية</item>
+        <item quantity="other">تم اختيار %d نوع بنية</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">ادرس أقل</string>
@@ -387,7 +387,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">مُخيِّر الرِزم</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">إحذف الرزم بلا تأكيد</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">محرر الملحوظات</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">إختر نوع الملحوظة</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">إختر نوع البنية</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">محرر الوسوم</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">محرر قوالب البطاقات</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">حرر القالب الأمامي</string>

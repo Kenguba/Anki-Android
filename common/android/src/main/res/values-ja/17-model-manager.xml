@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">ノートタイプを管理</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">構造タイプを管理</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">フィールドを管理</string>
     <!--Toasts-->
-    <string name="toast_last_model">残り1つのノートタイプは削除できません</string>
-    <string name="toast_last_field">ノートタイプにはフィールドが少なくとも1つ必要です</string>
+    <string name="toast_last_model">残り1つの構造タイプは削除できません</string>
+    <string name="toast_last_field">構造タイプにはフィールドが少なくとも1つ必要です</string>
     <string name="toast_empty_name">名前を入力してください</string>
     <string name="toast_duplicate_field">そのフィールド名はすでに使用されています</string>
     <!--Plurals-->
@@ -33,7 +33,7 @@
     <string name="model_browser_delete">削除</string>
     <string name="model_browser_template">カードを編集</string>
     <!--Rename-->
-    <string name="rename_model">ノートタイプの名前を変更</string>
+    <string name="rename_model">構造タイプの名前を変更</string>
     <string name="rename_card_type" maxLength="28">カードタイプの名前を変更</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">%s をキーボード言語に設定しました</string>
@@ -48,13 +48,13 @@
     <string name="delete_card_type" maxLength="28">カードタイプを削除</string>
     <string name="add_card_type" maxLength="28">カードタイプを追加</string>
     <!--Warnings-->
-    <string name="model_delete_warning">このノートタイプを削除します。本当によろしいですか？</string>
+    <string name="model_delete_warning">この構造タイプを削除します。本当によろしいですか？</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">下記のノートタイプを削除してもよろしいですか？\n%s</string>
+    <string name="model_delete_multiple_warning">下記の構造タイプを削除してもよろしいですか？\n%s</string>
     <string name="field_delete_warning">このフィールドを削除します。本当によろしいですか？</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">追加: %1$s</string>

@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">შენიშვნის რედაქტირება</string>
     <string name="discard">წაშლა</string>
     <string name="note_editor_no_cards_created">ბარათები არ შეიქმნა. გთხოვთ მეტი ველი შეავსოთ</string>
-    <string name="note_editor_no_cards_created_all_fields">მიმდინარე შენიშვნის ტიპმა არ წარმოშვა ბარათები.\nგთხოვთ აირჩიოთ სხვა შენიშვნის ტიპი ან შეეხოთ „ბარათების“ ღილაკს და დაამატოთ ველის შემცვლელი</string>
+    <string name="note_editor_no_cards_created_all_fields">მიმდინარე სტრუქტურის ტიპი არ წარმოშვა ბარათები.\nგთხოვთ აირჩიოთ სხვა სტრუქტურის ტიპი ან შეეხოთ „ბარათების“ ღილაკს და დაამატოთ ველის შემცვლელი</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">გამოტოვებული ადგილები მხოლოდ გამოტოვებული ადგილებიანი ტიპის შენიშვნებში იმუშავებს</string>
     <string name="saving_facts">შენიშვნის შენახვა</string>
-    <string name="saving_model">შენიშვნის ტიპი ინახება</string>
+    <string name="saving_model">სტრუქტურის ტიპი ინახება</string>
     <string name="save" maxLength="28">შენახვა</string>
     <string name="close">დახურვა</string>
     <string name="select">არჩევა</string>
     <string name="field_remapping">%1$s (\"%2$s\"-დან)</string>
-    <string name="missing_note_type">შენიშვნის ტიპი ვერ მოიძებნა</string>
+    <string name="missing_note_type">სტრუქტურის ტიპი ვერ მოიძებნა</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (ცარიელი)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">იარლიყის „%s“ გაშლა</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">კოლექციაზე წვდომა ვერ მოხერხდა. გთხოვთ ხელახლა სცადოთ!</string>
-    <string name="cd_manage_notetypes_add">ახალი შენიშვნის ტიპის დამატება</string>
+    <string name="cd_manage_notetypes_add">ახალი სტრუქტურის ტიპი დამატება</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">ნაკლები მეცადინეობა</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">დასტის წაშლა დადასტურების გარეშე</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">შენიშვნის ტიპის არჩევა</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">სტრუქტურის ტიპი არჩევა</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">იარლიყების რედაქტორი</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">წინა მხარის შაბლონის რედაქტირება</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">სტილის რედაქტირება</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">შაბლონის კოპირება markdown-ად</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">ბარათების საძიებოს იერსახის რედაქტირება</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this notetype. Please configure it</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">Learn more about how to restore access here %s or go to settings to update collection folder.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

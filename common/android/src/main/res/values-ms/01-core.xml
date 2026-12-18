@@ -121,7 +121,7 @@
     <string name="template_for_current_card_deleted">Jenis kad bagi kad ini telah dipadam.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Baca dan tulis ke pangkalan data AnkiDroid</string>
-    <string name="read_write_permission_description">mencapai nota, kad, jenis nota dan dek sedia ada serta cipta yang baharu</string>
+    <string name="read_write_permission_description">mencapai nota, kad, jenis struktur dan dek sedia ada serta cipta yang baharu</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

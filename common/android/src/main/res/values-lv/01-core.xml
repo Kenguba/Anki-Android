@@ -131,7 +131,7 @@
     <string name="template_for_current_card_deleted">Pašreizējās kartītes veids tika izdzēsts.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lasīt un rakstīt AnkiDroid datubāzē</string>
-    <string name="read_write_permission_description">Piekļūt esošajām piezīmēm, kartītēm, piezīmju veidiem un kavām, kā arī izveidot jaunas</string>
+    <string name="read_write_permission_description">Piekļūt esošajām piezīmēm, kartītēm, struktūras veids un kavām, kā arī izveidot jaunas</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

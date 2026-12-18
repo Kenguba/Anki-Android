@@ -247,8 +247,8 @@
     <!--Change Note Type Dialog Fragment-->
     <string name="card_numbers_unchanged">Il numero delle carte rimarrà uguale</string>
     <!-- Subset of TR.changeNotetypeToFromCloze -->
-    <string name="extra_cloze_deletions_removed">Se si cambia per un tipo di nota normale e ci sono più eliminazioni di cloze rispetto ai modelli di carta disponibili, tutte le carte extra verranno rimosse.</string>
-    <string name="different_note_types_selected">Si prega di selezionare note da un solo tipo di nota</string>
+    <string name="extra_cloze_deletions_removed">Se si cambia per un tipo di struttura normale e ci sono più eliminazioni di cloze rispetto ai modelli di carta disponibili, tutte le carte extra verranno rimosse.</string>
+    <string name="different_note_types_selected">Si prega di selezionare note da un solo tipo di struttura</string>
     <string name="error_no_changes_to_save">Nessuna modifica da salvare</string>
     <string name="choose_color">Seleziona colore</string>
     <!-- Special Fields -->
@@ -262,7 +262,7 @@
     <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">The tags of the note%s</string>
     <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">L\'ID della carta%s</string>
     <string name="special_field_card_help" comment="%s: either blank or \' %s\'">The name of the card template%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">The name of the note type%s</string>
+    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">The name of the structure type%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">From</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">To</string>

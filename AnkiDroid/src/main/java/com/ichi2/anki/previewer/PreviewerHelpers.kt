@@ -114,7 +114,7 @@ fun bodyClassForCardOrd(
 private fun bodyClass(nightMode: Boolean = Themes.isNightTheme): String = listOfNotNull("nightMode night_mode".takeIf { nightMode }, "vertically_centered".takeIf { Prefs.centerVertically }).joinToString(" ")
 
 fun MaterialCardView.setFrameStyle() {
-    if (Prefs.frameStyle == FrameStyle.BOX && Prefs.isNewStudyScreenEnabled) {
+    if (Prefs.frameStyle == FrameStyle.BOX) {
         updateLayoutParams<MarginLayoutParams> {
             leftMargin = 0
             rightMargin = 0

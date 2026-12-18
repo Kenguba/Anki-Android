@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Korttypen for det aktuelle kort blev slettet.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Læse og skrive til AnkiDroid-databasen</string>
-    <string name="read_write_permission_description">tilgå eksisterende noter, kort, notetyper og stakke, og skabe nye</string>
+    <string name="read_write_permission_description">tilgå eksisterende noter, kort, strukturtyper og stakke, og skabe nye</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki kort</string>

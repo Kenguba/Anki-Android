@@ -97,12 +97,12 @@
     <string name="note_editor_no_cards_created_all_fields">Het huidige type memo produceerde geen kaarten.\nKies alstublieft een ander type memo, of klik op \'Kaarten\' en voeg een veld substitutie toe.</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Invuloefeningen werken slechts bij een memo van het type Cloze</string>
     <string name="saving_facts">Kaart opslaan</string>
-    <string name="saving_model">Memotype opslaan</string>
+    <string name="saving_model">Structuurtype opslaan</string>
     <string name="save" maxLength="28">Opslaan</string>
     <string name="close">Sluiten</string>
     <string name="select">Selecteren</string>
     <string name="field_remapping">%1$s (van “%2$s”)</string>
-    <string name="missing_note_type">Geen notitietype gevonden</string>
+    <string name="missing_note_type">Geen structuurtype gevonden</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (leeg)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Draaien</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">Label \'%s \' uitklappen</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Toegang tot verzameling mislukt. Probeer het opnieuw!</string>
-    <string name="cd_manage_notetypes_add">Nieuw notitietype toevoegen</string>
+    <string name="cd_manage_notetypes_add">Nieuw structuurtype toevoegen</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d notitietype geselecteerd</item>
-        <item quantity="other">%d notitietypes geselecteerd</item>
+        <item quantity="one">%d structuurtype geselecteerd</item>
+        <item quantity="other">%d structuurtypes geselecteerd</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Studeer minder</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Set kiezer</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Set verwijderen zonder bevestiging</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Notitie editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Selecteer notitietype</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Selecteer structuurtype</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Label bewerker</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Bewerk front-sjabloon</string>

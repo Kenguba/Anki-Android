@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">مەندىن سورا</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">نۆۋەتتىكى دەستىنى ئىشلەت</string>
-    <string name="add_to_deck_decide_by_note_type">خاتىرە تۈرى بەلگىلەيدۇ</string>
+    <string name="add_to_deck_decide_by_note_type">قۇرۇلما تۈرى بەلگىلەيدۇ</string>
     <!-- theme labels -->
     <string name="theme_follow_system">سىستېمىغا ئەگەش</string>
     <string name="theme_day" comment="Day/Light theme color scheme">كۈندۈز</string>

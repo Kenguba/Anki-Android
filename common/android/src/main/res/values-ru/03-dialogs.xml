@@ -264,7 +264,7 @@
     <!--Change Note Type Dialog Fragment-->
     <string name="card_numbers_unchanged">Номера карт останутся без изменений</string>
     <!-- Subset of TR.changeNotetypeToFromCloze -->
-    <string name="extra_cloze_deletions_removed">Если при смене на обычный тип записи есть больше пропусков, чем шаблонов карточек, то лишние карточки будут удалены.</string>
+    <string name="extra_cloze_deletions_removed">Если при смене на обычный тип структуры есть больше пропусков, чем шаблонов карточек, то лишние карточки будут удалены.</string>
     <string name="different_note_types_selected">Пожалуйста, выберите записи только одного типа.</string>
     <string name="error_no_changes_to_save">Нет изменений для сохранения</string>
     <string name="choose_color">Выберите цвет</string>
@@ -279,7 +279,7 @@
     <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Метки записи%s</string>
     <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">ID карточки%s</string>
     <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Название шаблона карточки%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Название типа записи%s</string>
+    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Название типа структуры%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">From</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">To</string>

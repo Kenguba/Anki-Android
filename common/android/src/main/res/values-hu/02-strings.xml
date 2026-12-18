@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Jegyzet szerkesztése</string>
     <string name="discard">Elvetés</string>
     <string name="note_editor_no_cards_created">A kártyák nem lettek létrehozva. Kérjük töltsön ki több mezőt</string>
-    <string name="note_editor_no_cards_created_all_fields">A jelenlegi jegyzettípus nem hozott létre semmilyen kártyát.\nKérjük válasszon más jegyzettípust, vagy kattintson a \"Kártyákra\" és adjon hozzá egy mezőhelyettesítést</string>
+    <string name="note_editor_no_cards_created_all_fields">A jelenlegi struktúratípus nem hozott létre semmilyen kártyát.\nKérjük válasszon más struktúratípust, vagy kattintson a \"Kártyákra\" és adjon hozzá egy mezőhelyettesítést</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">A kitöltő törlések csak a kitöltő jegyzet típuson működnek</string>
     <string name="saving_facts">Jegyzet mentése</string>
-    <string name="saving_model">Jegyzettípus mentése</string>
+    <string name="saving_model">Struktúratípus mentése</string>
     <string name="save" maxLength="28">Mentés</string>
     <string name="close">Bezárás</string>
     <string name="select">Kiválasztás</string>
     <string name="field_remapping">%1$s (az “%2$s”)</string>
-    <string name="missing_note_type">No note type found</string>
+    <string name="missing_note_type">No structure type found</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (üres)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -305,10 +305,10 @@
     <string name="expand_tag">Címke kibontás \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Nem sikerült elérni a gyűjteményt. Kérjük próbálja meg később!</string>
-    <string name="cd_manage_notetypes_add">Add a new note type</string>
+    <string name="cd_manage_notetypes_add">Add a new structure type</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Tanulj kevesebbet</string>
@@ -364,7 +364,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Delete deck without confirmation</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Select note type</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Select structure type</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Cimkeszerkesztő</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Első sablon szerkesztése</string>
@@ -372,7 +372,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Edit styling</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Sablon másolása Markdown formátumban</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Edit browser appearance</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this notetype. Please configure it</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">Learn more about how to restore access here %s or go to settings to update collection folder.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

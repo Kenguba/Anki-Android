@@ -97,12 +97,12 @@
     <string name="note_editor_no_cards_created_all_fields">वर्तमान प्रलेख के प्रकार ने किसी भी कार्ड का निर्माण नहीं किया । कृपया एक और प्रलेख का प्रकार चुने , कृपया एक और प्रलेख का प्रकार चुनिये । या आप एक क्षेत्र का प्रतिस्थापन बढ़ाइये ।</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">क्लोज डिलीट केवल क्लोज नोट टाइप पर काम करेगा</string>
     <string name="saving_facts">नोट सहेजने</string>
-    <string name="saving_model">नोट प्रकार सहेज रहा है</string>
+    <string name="saving_model">संरचना प्रकार सहेज रहा है</string>
     <string name="save" maxLength="28">सेव</string>
     <string name="close">बंद करें</string>
     <string name="select">का चयन करें</string>
     <string name="field_remapping">%1$s (\"%2$s\" से)</string>
-    <string name="missing_note_type">कोई नोट प्रकार नहीं मिला</string>
+    <string name="missing_note_type">कोई संरचना प्रकार नहीं मिला</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (खाली)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">घुमाएं</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">टैग \'%s\' विस्तृत करें</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">संग्रह तक पहुंचने में विफल. कृपया पुन: प्रयास करें!</string>
-    <string name="cd_manage_notetypes_add">एक नया नोट प्रकार जोड़ें</string>
+    <string name="cd_manage_notetypes_add">एक नया संरचना प्रकार जोड़ें</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">कम पढ़ें</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">पुष्टि के बिना डेक हटाएँ</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">नोट प्रकार चुनें</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">संरचना प्रकार चुनें</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">टैग संपादक</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">सामने वाला टेम्पलेट संपादित करें</string>

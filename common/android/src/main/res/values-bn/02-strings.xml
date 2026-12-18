@@ -94,7 +94,7 @@
     <string name="cardeditor_title_edit_card" maxLength="28">নোট সম্পাদন</string>
     <string name="discard">বাতিল করুন</string>
     <string name="note_editor_no_cards_created">কোনও কার্ড বানানো যায়নি। আরো ক\'টি ফিল্ডে লিখুন।</string>
-    <string name="note_editor_no_cards_created_all_fields">এই নোট টাইপ অনুসারে কোনও কার্ড তৈরি করা যায়নি। \nঅন্য নোটটাইপ দিয়ে করুন অথবা  ‘কার্ডসমূহ’ তে ক্লিক করে প্রতিস্থাপন ফিল্ড যোগ করুন</string>
+    <string name="note_editor_no_cards_created_all_fields">এই কাঠামো ধরন অনুসারে কোনও কার্ড তৈরি করা যায়নি। \nঅন্য নোটটাইপ দিয়ে করুন অথবা  ‘কার্ডসমূহ’ তে ক্লিক করে প্রতিস্থাপন ফিল্ড যোগ করুন</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">ক্লোজ ডিলিশন শুধু ক্লোজ নোটটাইপ এ-ই কাজ করে</string>
     <string name="saving_facts">নোট সংরক্ষিত হচ্ছে</string>
     <string name="saving_model">নোটটাইপ সংরক্ষিত হচ্ছে</string>
@@ -102,7 +102,7 @@
     <string name="close">বন্ধ কর</string>
     <string name="select">বেছে নাও</string>
     <string name="field_remapping">%1$s (“%2$s” থেকে)</string>
-    <string name="missing_note_type">নোট টাইপ খুঁজে পাওয়া যাই নি</string>
+    <string name="missing_note_type">কাঠামো ধরন খুঁজে পাওয়া যাই নি</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (empty)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">\'%s\' ট্যাগ প্রসারিত করুন</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">সংগ্রহ অ্যাক্সেস করতে ব্যর্থ হয়েছে. আবার চেষ্টা করুন!</string>
-    <string name="cd_manage_notetypes_add">একটি নতুন নোট টাইপ যোগ করুন</string>
+    <string name="cd_manage_notetypes_add">একটি নতুন কাঠামো ধরন যোগ করুন</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">কম পড়াশুনা করুন</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">নিশ্চিতকরণ ছাড়াই ডেক মুছুন</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">নোটের ধরন নির্বাচন করুন</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">কাঠামো ধরন নির্বাচন করুন</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ট্যাগ সম্পাদক</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">সম্মুখ টেমপ্লেট সম্পাদনা করুন</string>

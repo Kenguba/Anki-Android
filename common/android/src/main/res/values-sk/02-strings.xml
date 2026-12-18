@@ -96,15 +96,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Upraviť poznámku</string>
     <string name="discard">Zahodiť</string>
     <string name="note_editor_no_cards_created">Nevytvorili sa žiadne kartičky. Prosím vyplňte viac polí</string>
-    <string name="note_editor_no_cards_created_all_fields">Aktuálny typ poznámky nevytvoril žiadne kartičky.\nProsím zvoľte iný typ poznámky, alebo kliknite ‘Kartičky’ a pridajte substitúciu poľa</string>
+    <string name="note_editor_no_cards_created_all_fields">Aktuálny typ štruktúry nevytvoril žiadne kartičky.\nProsím zvoľte iný typ štruktúry, alebo kliknite ‘Kartičky’ a pridajte substitúciu poľa</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Doplňovačka bude fungovať iba na poznámkach typu doplňovačka</string>
     <string name="saving_facts">Poznámka sa ukladá</string>
-    <string name="saving_model">Typ poznámky sa ukladá</string>
+    <string name="saving_model">Typ štruktúry sa ukladá</string>
     <string name="save" maxLength="28">Uložiť</string>
     <string name="close">Zavrieť</string>
     <string name="select">Zvoliť</string>
     <string name="field_remapping">%1$s (z “%2$s”)</string>
-    <string name="missing_note_type">Chýba typ poznámky</string>
+    <string name="missing_note_type">Chýba typ štruktúry</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (prázdny)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -312,12 +312,12 @@
     <string name="expand_tag">Expand tag \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Failed to access collection. Please try again!</string>
-    <string name="cd_manage_notetypes_add">Add a new note type</string>
+    <string name="cd_manage_notetypes_add">Add a new structure type</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="few">%d note types selected</item>
-        <item quantity="many">%d note types selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="few">%d structure types selected</item>
+        <item quantity="many">%d structure types selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Uč sa menej</string>
@@ -375,7 +375,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Delete deck without confirmation</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Select note type</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Select structure type</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Tag editor</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Edit front template</string>

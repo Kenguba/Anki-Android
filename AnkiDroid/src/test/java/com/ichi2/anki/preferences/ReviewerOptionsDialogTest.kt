@@ -86,11 +86,11 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         assertThat(v1.findViewById<MyTopAppBarView>(R.id.my_top_app_bar).applyStatusBarInsets, equalTo(true))
 
         // Nested second dialog stacks on top
-        openPref(pf, hosted1, CustomButtonsSettingsFragment::class.java.name)
+        openPref(pf, hosted1, AccessibilitySettingsFragment::class.java.name)
         val dialogs = pf.childFragmentManager.fragments.filterIsInstance<OptDialog>()
         assertThat(dialogs.size, equalTo(2))
         val dlg2 = dialogs.last()
-        assertThat(dlg2.childFragmentManager.findFragmentById(R.id.settings_container), instanceOf(CustomButtonsSettingsFragment::class.java))
+        assertThat(dlg2.childFragmentManager.findFragmentById(R.id.settings_container), instanceOf(AccessibilitySettingsFragment::class.java))
 
         // Back closes only top dialog first, then lower dialog, preserving ReviewerOptionsFragment
         act.onBackPressedDispatcher.onBackPressed()

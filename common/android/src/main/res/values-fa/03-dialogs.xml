@@ -247,7 +247,7 @@
     <!--Change Note Type Dialog Fragment-->
     <string name="card_numbers_unchanged">شمارهٔ کارت‌ها بدون تغییر باقی خواهد ماند</string>
     <!-- Subset of TR.changeNotetypeToFromCloze -->
-    <string name="extra_cloze_deletions_removed">در صورت تغییر به یک نوع یادداشت معمولی، اگر تعداد حذف‌های کلوزها (cloze) بیش از قالب‌های کارت موجود باشد، کارت‌های اضافی حذف خواهند شد.</string>
+    <string name="extra_cloze_deletions_removed">در صورت تغییر به یک نوع ساختار معمولی، اگر تعداد حذف‌های کلوزها (cloze) بیش از قالب‌های کارت موجود باشد، کارت‌های اضافی حذف خواهند شد.</string>
     <string name="different_note_types_selected">لطفاً یادداشت‌های انتخابی را فقط از یک نوع باشند.</string>
     <string name="error_no_changes_to_save">تغییرای برای ذخیره‌سازی نیست</string>
     <string name="choose_color">انتخاب رنگ</string>
@@ -262,7 +262,7 @@
     <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">برچسب‌ها در این یادداشت %s</string>
     <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">شمارهٔ شناسایی کارت %s</string>
     <string name="special_field_card_help" comment="%s: either blank or \' %s\'">نام قالب‌بندی کارت %s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">اسم نوع یادداشت%s</string>
+    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">اسم نوع ساختار%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">از</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">به</string>

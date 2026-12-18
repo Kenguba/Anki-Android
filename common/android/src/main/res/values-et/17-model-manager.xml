@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Halda märkmete liike</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Halda struktuuri liigid</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Halda väljasid</string>
     <!--Toasts-->
-    <string name="toast_last_model">Sa ei saa kustutada oma viimast märkme liiki</string>
-    <string name="toast_last_field">Märkme liikidel peab olema vähemalt üks väli</string>
+    <string name="toast_last_model">Sa ei saa kustutada oma viimast struktuuri liik</string>
+    <string name="toast_last_field">Struktuuri liikidel peab olema vähemalt üks väli</string>
     <string name="toast_empty_name">Sa pead sisestama nime</string>
     <string name="toast_duplicate_field">Välja nimi on juba kasutuses</string>
     <!--Plurals-->
@@ -31,10 +31,10 @@
         <item quantity="other">%d märget</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Kustuta märkme liik</string>
+    <string name="model_browser_delete">Kustuta struktuuri liik</string>
     <string name="model_browser_template">Muuda kaarte</string>
     <!--Rename-->
-    <string name="rename_model">Nimeta ümber märkme liik</string>
+    <string name="rename_model">Nimeta ümber struktuuri liik</string>
     <string name="rename_card_type" maxLength="28">Nimeta kaardi liik ümber</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Lisa keele vihje keelele %s</string>

@@ -6,7 +6,6 @@ import android.widget.LinearLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
 import com.ichi2.anki.R
-import com.ichi2.anki.Reviewer
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.time.formatAsString
 import com.ichi2.anki.multimedia.audio.AudioRecordingController

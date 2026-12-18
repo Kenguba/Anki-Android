@@ -121,7 +121,7 @@
     <string name="template_for_current_card_deleted">현재 카드의 카드 유형은 삭제되었습니다.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid 데이터베이스 읽고 쓰기</string>
-    <string name="read_write_permission_description">기존의 노트, 카드, 노트 유형, 덱에 접근하여 새로운 항목 생성하기</string>
+    <string name="read_write_permission_description">기존의 노트, 카드, 구조 유형, 덱에 접근하여 새로운 항목 생성하기</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Anki에서 찾기</string>
     <string name="context_menu_anki_card_label">Anki 카드 추가</string>

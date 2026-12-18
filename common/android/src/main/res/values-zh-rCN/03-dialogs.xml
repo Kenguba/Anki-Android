@@ -239,8 +239,8 @@
     <!--Change Note Type Dialog Fragment-->
     <string name="card_numbers_unchanged">卡号将保持不变</string>
     <!-- Subset of TR.changeNotetypeToFromCloze -->
-    <string name="extra_cloze_deletions_removed">如果更改到普通笔记类型，并且相对于可用的卡片模板，有更多的填充测验删除，任何额外的卡片将被删除</string>
-    <string name="different_note_types_selected">请只从一个笔记类型中选择笔记</string>
+    <string name="extra_cloze_deletions_removed">如果更改到普通结构类型，并且相对于可用的卡片模板，有更多的填充测验删除，任何额外的卡片将被删除</string>
+    <string name="different_note_types_selected">请只从一个结构类型中选择笔记</string>
     <string name="error_no_changes_to_save">没有要保存的更改</string>
     <string name="choose_color">选择颜色</string>
     <!-- Special Fields -->
@@ -254,7 +254,7 @@
     <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">笔记%s的标签</string>
     <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">卡片%s的ID</string>
     <string name="special_field_card_help" comment="%s: either blank or \' %s\'">卡片模板%s 的名称</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">笔记类型%s的名称</string>
+    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">结构类型%s的名称</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">从</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">到</string>

@@ -94,10 +94,10 @@
     <string name="cardeditor_title_edit_card" maxLength="28">نوٹ میں ترمیم کریں</string>
     <string name="discard">رد کر دیں</string>
     <string name="note_editor_no_cards_created">کوئی کارڈ نہیں بنایا۔ براہ کرم مزید فیلڈز پُر کریں۔</string>
-    <string name="note_editor_no_cards_created_all_fields">موجودہ نوٹ کی قسم نے کوئی کارڈ تیار نہیں کیا۔\nبراہ کرم نوٹ کی کوئی اور قسم منتخب کریں، یا \'کارڈز\' پر کلک کریں اور ایک فیلڈ متبادل شامل کریں۔</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">کلوز کو حذف کرنا صرف کلوز نوٹ کی قسم پر کام کرے گا۔</string>
+    <string name="note_editor_no_cards_created_all_fields">موجودہ ساخت کی قسم نے کوئی کارڈ تیار نہیں کیا۔\nبراہ کرم نوٹ کی کوئی اور قسم منتخب کریں، یا \'کارڈز\' پر کلک کریں اور ایک فیلڈ متبادل شامل کریں۔</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">کلوز کو حذف کرنا صرف کلوز ساخت کی قسم پر کام کرے گا۔</string>
     <string name="saving_facts">نوٹ محفوظ کرنا</string>
-    <string name="saving_model">نوٹ کی قسم کو محفوظ کرنا</string>
+    <string name="saving_model">ساخت کی قسم کو محفوظ کرنا</string>
     <string name="save" maxLength="28">محفوظ کریں</string>
     <string name="close">بند کریں</string>
     <string name="select">منتخب کریں</string>
@@ -307,8 +307,8 @@
     <string name="field_editor_model_not_available">مجموعہ تک رسائی حاصل کرنے میں ناکام۔ دوبارہ کوشش کریں!</string>
     <string name="cd_manage_notetypes_add">نوٹ کی ایک نئی قسم شامل کریں</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">کم مطالعہ کریں</string>
@@ -364,7 +364,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">تصدیق کے بغیر ڈیک کو حذف کریں۔</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">نوٹ کی قسم منتخب کریں۔</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ساخت کی قسم منتخب کریں۔</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ٹیگ ایڈیٹر</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">سامنے والے ٹیمپلیٹ میں ترمیم کریں۔</string>

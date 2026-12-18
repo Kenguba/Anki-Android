@@ -96,15 +96,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Рэдагаваць нататку</string>
     <string name="discard">Адхіліць</string>
     <string name="note_editor_no_cards_created">Карткі не створаныя. Калі ласка, запоўніце больш палёў.</string>
-    <string name="note_editor_no_cards_created_all_fields">Бягучы тып нататкі не мае ніводнай карткі.\nВыберыце іншы тып нататкі або націсніце «Карткі» і дадайце поле падстаноўкі.</string>
+    <string name="note_editor_no_cards_created_all_fields">Бягучы тып структуры не мае ніводнай карткі.\nВыберыце іншы тып структуры або націсніце «Карткі» і дадайце поле падстаноўкі.</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Заданні з пропускамі будуць працаваць толькі ў тыпе нататкі з пропускамі</string>
     <string name="saving_facts">Захаванне нататкі</string>
-    <string name="saving_model">Захоўваецца тып нататкі</string>
+    <string name="saving_model">Захоўваецца тып структуры</string>
     <string name="save" maxLength="28">Захаваць</string>
     <string name="close">Закрыць</string>
     <string name="select">Выбраць</string>
     <string name="field_remapping">%1$s (з “%2$s”)</string>
-    <string name="missing_note_type">Такі тып нататкі не знойдзены</string>
+    <string name="missing_note_type">Такі тып структуры не знойдзены</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (пуста)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Павярнуць</string>
@@ -310,9 +310,9 @@
     <string name="expand_tag">Разгарнуць метку «%s»</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Збой атрымання доступу да калекцыі. Калі ласка, паспрабуйце яшчэ раз!</string>
-    <string name="cd_manage_notetypes_add">Дадаць новы тып нататкі</string>
+    <string name="cd_manage_notetypes_add">Дадаць новы тып структуры</string>
     <plurals name="note_types_selected">
-        <item quantity="one">Выбраны %d тып нататкі</item>
+        <item quantity="one">Выбраны %d тып структуры</item>
         <item quantity="few">Выбраны %d тыпы нататкі</item>
         <item quantity="many">Выбраны %d тыпаў нататкі</item>
         <item quantity="other">Выбраны %d тыпаў нататкі</item>
@@ -373,7 +373,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Выбар калоды</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Выдаліць калоду без пацвярджэння</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Рэдактар нататак</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Выберыце тып запісу</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Выберыце тып структуры</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Рэдактар метак</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Рэдактар шаблонаў картак</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Рэдагаваць пярэдні шаблон</string>

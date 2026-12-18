@@ -200,15 +200,6 @@ class ControlsSettingsFragment :
     }
 
     private fun setupNewStudyScreenSettings() {
-        if (!Prefs.isNewStudyScreenEnabled) {
-            findPreference<Preference>(R.string.gestures_corner_touch_preference)?.dependency = getString(R.string.gestures_preference)
-            findPreference<Preference>(R.string.pref_swipe_sensitivity_key)?.dependency = getString(R.string.gestures_preference)
-            findPreference<Preference>(R.string.pref_key_whiteboard_undo)?.isVisible = false
-            findPreference<Preference>(R.string.pref_key_whiteboard_toggle_eraser)?.isVisible = false
-            findPreference<Preference>(R.string.pref_key_whiteboard_redo)?.isVisible = false
-            findPreference<Preference>(R.string.pref_key_whiteboard_clear)?.isVisible = false
-            return
-        }
         for (keyRes in legacyStudyScreenSettings) {
             val key = getString(keyRes)
             findPreference<Preference>(key)?.isVisible = false
@@ -299,7 +290,7 @@ enum class ControlPreferenceScreen(
 
     fun getActions(): List<MappableAction<*>> =
         when (this) {
-            REVIEWER -> if (Prefs.isNewStudyScreenEnabled) ViewerAction.entries else ViewerCommand.entries
+            REVIEWER -> ViewerAction.entries
             PREVIEWER -> PreviewerAction.entries
         }
 }

@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Het kaarttype voor de huidige kaart is verwijderd.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lees en schrijf naar de AnkiDroid database</string>
-    <string name="read_write_permission_description">toegang tot bestaande notities, kaarten, notitietypen en sets, eventueel nieuwe aanmaken</string>
+    <string name="read_write_permission_description">toegang tot bestaande notities, kaarten, structuurtypen en sets, eventueel nieuwe aanmaken</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

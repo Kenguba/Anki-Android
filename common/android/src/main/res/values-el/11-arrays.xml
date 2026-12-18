@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">Ρωτήστε με</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">Χρήση προσωρινής τράπουλας</string>
-    <string name="add_to_deck_decide_by_note_type">Απόφαση κατά τύπο σημείωσης</string>
+    <string name="add_to_deck_decide_by_note_type">Απόφαση κατά τύπο δομής</string>
     <!-- theme labels -->
     <string name="theme_follow_system">Βάσει συστήματος</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Day</string>

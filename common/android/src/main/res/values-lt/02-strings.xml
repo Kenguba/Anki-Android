@@ -96,7 +96,7 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Keisti užrašą</string>
     <string name="discard">Išmesti</string>
     <string name="note_editor_no_cards_created">Kortelės nesukurtos. Užpildykite daugiau laukų</string>
-    <string name="note_editor_no_cards_created_all_fields">Dabartinis užrašų tipas nepateikė jokių kortelių.\nPrašome pasirinkti kitą užrašų tipą arba spustelėkite \"Kortelės\" ir pridėkite lauko pakaitalą.</string>
+    <string name="note_editor_no_cards_created_all_fields">Dabartinis struktūros tipai nepateikė jokių kortelių.\nPrašome pasirinkti kitą struktūros tipaią arba spustelėkite \"Kortelės\" ir pridėkite lauko pakaitalą.</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Cloze ištrynimai veikia tik Cloze tipo užrašuose.</string>
     <string name="saving_facts">Užrašas įrašomas</string>
     <string name="saving_model">Pastabos tipo išsaugojimas</string>
@@ -104,7 +104,7 @@
     <string name="close">Uždaryti</string>
     <string name="select">Pažymėti</string>
     <string name="field_remapping">%1$s (nuo “%2$s”)</string>
-    <string name="missing_note_type">Nerastas joks užrašo tipas</string>
+    <string name="missing_note_type">Nerastas joks struktūros tipas</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (tuščia)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -312,12 +312,12 @@
     <string name="expand_tag">Išplėsti žymą \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Nepavyko pasiekti kolekcijos. Bandykite dar kartą!</string>
-    <string name="cd_manage_notetypes_add">Pridėti naują pastabos tipą</string>
+    <string name="cd_manage_notetypes_add">Pridėti naują struktūros tipasą</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="few">%d note types selected</item>
-        <item quantity="many">%d note types selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="few">%d structure types selected</item>
+        <item quantity="many">%d structure types selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Studijuokite mažiau</string>
@@ -375,7 +375,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Ištrinti kortelių rinkinį be patvirtinimo</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Pasirinkite pastabos tipą</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Pasirinkite struktūros tipasą</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Žymos redaktorius</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Redaguoti priekinį šabloną</string>

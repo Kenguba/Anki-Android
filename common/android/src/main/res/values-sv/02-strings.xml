@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Redigera anteckning</string>
     <string name="discard">Kasta</string>
     <string name="note_editor_no_cards_created">Inga kort skapade. Vänligen fyll i fler fält</string>
-    <string name="note_editor_no_cards_created_all_fields">Den aktuella anteckningstypen producerade inga kort.\nVälj en annan anteckningstyp, eller klicka på ‘Kort’ och lägg till ett fältbyte</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Textluckor fungerar bara för anteckningstypen Lucktext</string>
+    <string name="note_editor_no_cards_created_all_fields">Den aktuella strukturtypen producerade inga kort.\nVälj en annan strukturtyp, eller klicka på ‘Kort’ och lägg till ett fältbyte</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Textluckor fungerar bara för strukturtypen Lucktext</string>
     <string name="saving_facts">Sparar anteckning</string>
-    <string name="saving_model">Sparar anteckningstyp</string>
+    <string name="saving_model">Sparar strukturtyp</string>
     <string name="save" maxLength="28">Spara</string>
     <string name="close">Stäng</string>
     <string name="select">Välj</string>
     <string name="field_remapping">%1$s (från \"%2$s\")</string>
-    <string name="missing_note_type">Anteckningstyp saknas</string>
+    <string name="missing_note_type">Strukturtyp saknas</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (tom)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotera</string>
@@ -305,10 +305,10 @@
     <string name="expand_tag">Expandera etiketten \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Misslyckades att komma åt samling. Försök igen!</string>
-    <string name="cd_manage_notetypes_add">Lägg till en ny anteckningstyp</string>
+    <string name="cd_manage_notetypes_add">Lägg till en ny strukturtyp</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d anteckningstyp vald</item>
-        <item quantity="other">%d anteckningstyper valda</item>
+        <item quantity="one">%d strukturtyp vald</item>
+        <item quantity="other">%d strukturtyper valda</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Studera mindre</string>
@@ -364,7 +364,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Kortleksväljare</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Ta bort kortlek utan konfirmation</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Redigerare för anteckningar</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Välj anteckningstyp</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Välj strukturtyp</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Taggredigerare</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Redigerare för kortmallar</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Ändra framsidesmallen</string>
@@ -372,7 +372,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Ändra stil</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Kopiera mallen som markdown</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Redigera webbläsarens utseende</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">Användaråtgärd %s är inte inställd i denna anteckningstyp. Vänligen konfigurera den</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">Användaråtgärd %s är inte inställd i denna strukturtyp. Vänligen konfigurera den</string>
     <string name="feature_not_supported_by_study_screen">Det här kortet har funktioner som inte stöds än av den nya studieskärmen.</string>
     <string name="directory_inaccessible_info">Läs mer om hur du återställer åtkomsten här: %s, eller gå till inställningarna för att uppdatera samlingsmappen.</string>
     <!-- Scheduler Upgrade Required Dialog title-->

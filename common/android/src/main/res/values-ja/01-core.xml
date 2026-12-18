@@ -121,7 +121,7 @@
     <string name="template_for_current_card_deleted">現在のカードのカードタイプが削除されました。</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroidデータベースの読み取りと書き込み</string>
-    <string name="read_write_permission_description">ノート、カード、ノートタイプ、デッキへのアクセスや、それらの新規作成を行います。</string>
+    <string name="read_write_permission_description">ノート、カード、構造タイプ、デッキへのアクセスや、それらの新規作成を行います。</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">AnkiDroid検索</string>
     <string name="context_menu_anki_card_label">Ankiカード</string>

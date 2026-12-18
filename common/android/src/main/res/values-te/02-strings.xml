@@ -94,7 +94,7 @@
     <string name="cardeditor_title_edit_card" maxLength="28">గమనికను సవరించండి</string>
     <string name="discard">విస్మరించండి</string>
     <string name="note_editor_no_cards_created">కార్డులు సృష్టించబడలేదు. దయచేసి మరిన్ని ఫీల్డ్‌లను పూరించండి</string>
-    <string name="note_editor_no_cards_created_all_fields">ప్రస్తుత గమనిక రకం ఏ కార్డ్‌లను రూపొందించలేదు.\nదయచేసి మరొక గమనిక రకాన్ని ఎంచుకోండి లేదా \'కార్డ్‌లు\' క్లిక్ చేసి ఫీల్డ్ ప్రత్యామ్నాయాన్ని జోడించండి</string>
+    <string name="note_editor_no_cards_created_all_fields">ప్రస్తుత నిర్మాణ రకం ఏ కార్డ్‌లను రూపొందించలేదు.\nదయచేసి మరొక నిర్మాణ రకం ఎంచుకోండి లేదా \'కార్డ్‌లు\' క్లిక్ చేసి ఫీల్డ్ ప్రత్యామ్నాయాన్ని జోడించండి</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">క్లోజ్ డిలీట్‌లు క్లోజ్ నోట్ రకంపై మాత్రమే పని చేస్తాయి</string>
     <string name="saving_facts">గమనికను సేవ్ చేస్తోంది</string>
     <string name="saving_model">నోట్ రకాన్ని సేవ్ చేస్తోంది</string>
@@ -102,7 +102,7 @@
     <string name="close">మూయుట</string>
     <string name="select">ఎంచుకోండి</string>
     <string name="field_remapping">%1$s (from “%2$s”)</string>
-    <string name="missing_note_type">గమనిక రకం కనుగొనబడలేదు</string>
+    <string name="missing_note_type">నిర్మాణ రకం కనుగొనబడలేదు</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (empty)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotate</string>
@@ -306,8 +306,8 @@
     <string name="field_editor_model_not_available">సేకరణను యాక్సెస్ చేయడంలో విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి!</string>
     <string name="cd_manage_notetypes_add">కొత్త నోట్ రకాన్ని జోడించండి</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="other">%d note types selected</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="other">%d structure types selected</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">తక్కువ చదవండి</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">నిర్ధారణ లేకుండా డెక్‌ను తొలగించండి</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">గమనిక రకాన్ని ఎంచుకోండి</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">నిర్మాణ రకం ఎంచుకోండి</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ట్యాగ్ ఎడిటర్</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">ముందు టెంప్లేట్‌ని సవరించండి</string>

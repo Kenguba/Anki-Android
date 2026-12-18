@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">ମୋତେ ପଚାରନ୍ତୁ</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">ଚଳିତ କେରୀ ବ୍ୟବହାର କରିବା</string>
-    <string name="add_to_deck_decide_by_note_type">ନୋଟ୍ ପ୍ରକାର ଅନୁଯାୟୀ ନିଷ୍ପତ୍ତି ନିଅନ୍ତୁ</string>
+    <string name="add_to_deck_decide_by_note_type">ଗଠନ ପ୍ରକାର ଅନୁଯାୟୀ ନିଷ୍ପତ୍ତି ନିଅନ୍ତୁ</string>
     <!-- theme labels -->
     <string name="theme_follow_system">ସିଷ୍ଟମ୍‌କୁ ଅନୁସରଣ କରିବା</string>
     <string name="theme_day" comment="Day/Light theme color scheme">ଦିନ</string>

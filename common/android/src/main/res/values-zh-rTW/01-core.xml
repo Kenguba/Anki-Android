@@ -122,7 +122,7 @@
     <string name="template_for_current_card_deleted">當前卡片的卡片類型已被刪除。</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">讀寫 AnkiDroid 資料庫</string>
-    <string name="read_write_permission_description">瀏覽現有的筆記、卡片、筆記類型和牌組，或者自己動手建立新的~</string>
+    <string name="read_write_permission_description">瀏覽現有的筆記、卡片、結構類型和牌組，或者自己動手建立新的~</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki 卡片</string>

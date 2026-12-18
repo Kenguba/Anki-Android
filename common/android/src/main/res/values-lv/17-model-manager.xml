@@ -18,11 +18,11 @@
 <!-- This file contains strings related to the note types. Note type used to be called "model", hence the name of the file. -->
 <resources>
     <!--Menu Labels-->
-    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Pārvaldīt piezīmju veidus</string>
+    <string name="model_browser_label" comment="Label of the browser of note types. The text can\'t be found in AnkiDroid directly." maxLength="28">Pārvaldīt struktūras veids</string>
     <string name="model_editor_label" comment="Label of the window to edit the fields of a note type. This text can\'t be found in Ankidroid directly">Pārvaldīt laukus</string>
     <!--Toasts-->
-    <string name="toast_last_model">Nevar izdzēst savu pēdējo piezīmju veidu</string>
-    <string name="toast_last_field">Piezīmju veidos jābūt vismaz vienam laukam</string>
+    <string name="toast_last_model">Nevar izdzēst savu pēdējo struktūras veids</string>
+    <string name="toast_last_field">Struktūras veids jābūt vismaz vienam laukam</string>
     <string name="toast_empty_name">Jāievada nosaukums</string>
     <string name="toast_duplicate_field">Lauka nosaukums jau tiek izmantots</string>
     <!--Plurals-->
@@ -32,10 +32,10 @@
         <item quantity="other">%d piezīmes</item>
     </plurals>
     <!--Browser-->
-    <string name="model_browser_delete">Izdzēst piezīmju veidu</string>
+    <string name="model_browser_delete">Izdzēst struktūras veids</string>
     <string name="model_browser_template">Labot kartītes</string>
     <!--Rename-->
-    <string name="rename_model">Pārdēvēt piezīmju veidu</string>
+    <string name="rename_model">Pārdēvēt struktūras veids</string>
     <string name="rename_card_type" maxLength="28">Pārdēvēt kartīšu veidu</string>
     <!--Language Hint-->
     <string name="model_field_editor_language_hint_dialog_success_result">Iestatīt valodas norādi %s</string>
@@ -50,13 +50,13 @@
     <string name="delete_card_type" maxLength="28">Izdzēst kartīšu veidu</string>
     <string name="add_card_type" maxLength="28">Pievienot kartīšu veidu</string>
     <!--Warnings-->
-    <string name="model_delete_warning">Vai tiešām izdzēst šo piezīmju veidu?</string>
+    <string name="model_delete_warning">Vai tiešām izdzēst šo struktūras veids?</string>
     <!--
         Example output:
         Delete the note types below?
         Basic, Basic (and reversed card), Cloze
      -->
-    <string name="model_delete_multiple_warning">Izdzēst zemāk esošos piezīmju veidus?\n %s</string>
+    <string name="model_delete_multiple_warning">Izdzēst zemāk esošos struktūras veids?\n %s</string>
     <string name="field_delete_warning">Vai tiešām izdzēst šo lauku?</string>
     <!--Model Add Suffixes-->
     <string name="model_browser_add_add">Pievienot: %1$s</string>

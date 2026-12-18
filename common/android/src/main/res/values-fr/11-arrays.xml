@@ -27,7 +27,7 @@
     <string name="error_reporting_choice_ask_user">Me demander</string>
     <!-- add_to_cur_labels -->
     <string name="add_to_deck_use_current_deck">Utilisez le paquet courant</string>
-    <string name="add_to_deck_decide_by_note_type">Décider par type de note</string>
+    <string name="add_to_deck_decide_by_note_type">Décider par type de structure</string>
     <!-- theme labels -->
     <string name="theme_follow_system">Suivre le système</string>
     <string name="theme_day" comment="Day/Light theme color scheme">Jour</string>

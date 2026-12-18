@@ -121,7 +121,7 @@
     <string name="template_for_current_card_deleted">当前卡片的模板已被删除</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">读取并写入 AnkiDroid 数据库</string>
-    <string name="read_write_permission_description">创建或访问现有的笔记、卡片、笔记模板和牌组</string>
+    <string name="read_write_permission_description">创建或访问现有的笔记、卡片、结构类型和牌组</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">卡片浏览器</string>
     <string name="context_menu_anki_card_label">Anki 卡片</string>

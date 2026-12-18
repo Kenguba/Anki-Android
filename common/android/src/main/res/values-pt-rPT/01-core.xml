@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">O tipo de ficha da ficha atual foi eliminado.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Ler e escrever na base de dados do AnkiDroid</string>
-    <string name="read_write_permission_description">aceder às notas, fichas, tipos de nota e baralhos existentes, bem como criar novos</string>
+    <string name="read_write_permission_description">aceder às notas, fichas, tipos de estrutura e baralhos existentes, bem como criar novos</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

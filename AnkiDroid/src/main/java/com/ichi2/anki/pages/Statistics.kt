@@ -169,7 +169,7 @@ private val PrintJob.isActive: Boolean
 @VisibleForTesting
 internal fun View.scrolledUpToBottom(dy: Int) = dy < 0 && canScrollVertically(-1) && !canScrollVertically(1)
 
-internal class StatisticsWebViewClient(
+internal open class StatisticsWebViewClient(
     private val isNightTheme: Boolean,
     private val themeCssVariables: String = "",
 ) : PageWebViewClient() {

@@ -93,15 +93,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">ノートを編集</string>
     <string name="discard">破棄</string>
     <string name="note_editor_no_cards_created">カードが作成されていません。他のフィールドにも入力してください。</string>
-    <string name="note_editor_no_cards_created_all_fields">現在のノートタイプではカードを生成できませんでした。\n別のノートタイプを選択するか、「カード」をタップしてフィールドを挿入してください。</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">穴埋め問題箇所を示す文字列は、穴埋め問題型のノートタイプでのみ機能します</string>
+    <string name="note_editor_no_cards_created_all_fields">現在の構造タイプではカードを生成できませんでした。\n別の構造タイプを選択するか、「カード」をタップしてフィールドを挿入してください。</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">穴埋め問題箇所を示す文字列は、穴埋め問題型の構造タイプでのみ機能します</string>
     <string name="saving_facts">ノートを保存しています</string>
-    <string name="saving_model">ノートタイプを保存しています</string>
+    <string name="saving_model">構造タイプを保存しています</string>
     <string name="save" maxLength="28">保存</string>
     <string name="close">閉じる</string>
     <string name="select">選択</string>
     <string name="field_remapping">%1$s (\'%2$s\'から)</string>
-    <string name="missing_note_type">ノートタイプが見つかりませんでした</string>
+    <string name="missing_note_type">構造タイプが見つかりませんでした</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (空)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">回転</string>
@@ -300,9 +300,9 @@
     <string name="expand_tag">タグ \'%s \' を展開</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">コレクションにアクセスできませんでした。もう一度試してみてください</string>
-    <string name="cd_manage_notetypes_add">新しいノートタイプを追加</string>
+    <string name="cd_manage_notetypes_add">新しい構造タイプを追加</string>
     <plurals name="note_types_selected">
-        <item quantity="other">%d個のノートタイプを選択</item>
+        <item quantity="other">%d個の構造タイプを選択</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">負担は小さく</string>
@@ -357,7 +357,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">デッキリスト</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">デッキを削除（確認なし）</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">ノート編集画面</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ノートタイプを選択</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">構造タイプを選択</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">タグを編集</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">カードテンプレートエディタ</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">表面テンプレートを編集</string>
@@ -365,7 +365,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">スタイルを編集</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">テンプレートをMarkdowin形式でコピー</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">カードブラウザ用の表示設定を編集</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">ユーザーアクション %s はこのノートタイプに設定されていません。設定してください</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">ユーザーアクション %s はこの構造タイプに設定されていません。設定してください</string>
     <string name="feature_not_supported_by_study_screen">このカードには、新しい学習画面ではまだサポートされていない機能があります。</string>
     <string name="directory_inaccessible_info">アクセスを回復する方法の詳細を %s で確認するか、設定画面に移動してコレクションフォルダを更新してください。</string>
     <!-- Scheduler Upgrade Required Dialog title-->

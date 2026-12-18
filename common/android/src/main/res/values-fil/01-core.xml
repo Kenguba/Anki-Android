@@ -126,7 +126,7 @@
     <string name="template_for_current_card_deleted">Nabura ang uri ng card sa kasalukuyang card.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Basahin at isulat sa database ng AnkiDroid</string>
-    <string name="read_write_permission_description">i-access ang mga umiiral na tala, kard, mga uri ng tala, at mga deck, pati na rin ang gumawa ng mga bago</string>
+    <string name="read_write_permission_description">i-access ang mga umiiral na tala, kard, mga uri ng istruktura, at mga deck, pati na rin ang gumawa ng mga bago</string>
     <!-- Context Menu -->
     <string name="card_browser_context_menu" comment="The value which appears in the system context menu.">Card browser</string>
     <string name="context_menu_anki_card_label">Anki card</string>

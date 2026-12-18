@@ -95,15 +95,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Uredi bilješku</string>
     <string name="discard">Odbaci</string>
     <string name="note_editor_no_cards_created">Nijedna kartica nije stvorena. Ispunite više polja</string>
-    <string name="note_editor_no_cards_created_all_fields">Trenutni tip bilješke nije proizveo nijednu karticu.\nOdaberite drugi tip bilješke ili kliknite ‘kartice’ i dodajte zamjenu polja</string>
+    <string name="note_editor_no_cards_created_all_fields">Trenutni tip strukture nije proizveo nijednu karticu.\nOdaberite drugi tip strukture ili kliknite ‘kartice’ i dodajte zamjenu polja</string>
     <string name="note_editor_insert_cloze_no_cloze_note_type">Nadopunjavanja funkcioniraju samo na tipu bilješke na nadopunjavanje</string>
     <string name="saving_facts">Spremanje bilješke</string>
-    <string name="saving_model">Spremanje tipa bilješke</string>
+    <string name="saving_model">Spremanje tipa strukture</string>
     <string name="save" maxLength="28">Spremi</string>
     <string name="close">Zatvori</string>
     <string name="select">Odaberi</string>
     <string name="field_remapping">%1$s (od“%2$s”)</string>
-    <string name="missing_note_type">Nije pronađen nijedan tip bilješke</string>
+    <string name="missing_note_type">Nije pronađen nijedan tip strukture</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (prazno)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Rotiraj</string>
@@ -308,10 +308,10 @@
     <string name="expand_tag">Proširi oznaku \'%s\'</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Pristup kolekciji nije uspio. Pokušajte ponovno!</string>
-    <string name="cd_manage_notetypes_add">Dodaj novi tip bilješke</string>
+    <string name="cd_manage_notetypes_add">Dodaj novi tip strukture</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d note type selected</item>
-        <item quantity="few">Odabrana %d tipa bilješke</item>
+        <item quantity="one">%d structure type selected</item>
+        <item quantity="few">Odabrana %d tipa strukture</item>
         <item quantity="other">Odabrano %d tipova bilješki</item>
     </plurals>
     <!-- App Intro -->
@@ -369,7 +369,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Izbriši špil bez potvrđivanja</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Note editor</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Odaberi tip bilješke</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Odaberi tip strukture</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Uređivač oznaka</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Uredi predložak prednje strane</string>

@@ -368,6 +368,9 @@ android {
         resources {
             excludes += listOf("META-INF/DEPENDENCIES")
         }
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 

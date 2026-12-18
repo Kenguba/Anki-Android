@@ -94,15 +94,15 @@
     <string name="cardeditor_title_edit_card" maxLength="28">Notu düzenle</string>
     <string name="discard">Vazgeç</string>
     <string name="note_editor_no_cards_created">Hiçbir kart yaratılmadı. Lütfen daha fazla alan doldurun</string>
-    <string name="note_editor_no_cards_created_all_fields">Seçili not türü hiç kart çıkarmadı.\nLütfen başka bir not türü seçin, veya \"Kartlar\"a basıp alan değişikliği ekleyin.</string>
-    <string name="note_editor_insert_cloze_no_cloze_note_type">Boşluk doldurma sadece Boşluklu not türünde çalışır</string>
+    <string name="note_editor_no_cards_created_all_fields">Seçili yapı türü hiç kart çıkarmadı.\nLütfen başka bir yapı türü seçin, veya \"Kartlar\"a basıp alan değişikliği ekleyin.</string>
+    <string name="note_editor_insert_cloze_no_cloze_note_type">Boşluk doldurma sadece Boşluklu yapı türünde çalışır</string>
     <string name="saving_facts">Not kaydediliyor</string>
-    <string name="saving_model">Not tipi kaydediliyor</string>
+    <string name="saving_model">Yapı tipi kaydediliyor</string>
     <string name="save" maxLength="28">Kaydet</string>
     <string name="close">Kapat</string>
     <string name="select">Seç</string>
     <string name="field_remapping">%1$s (\'%2$s\' içinden)</string>
-    <string name="missing_note_type">Not türü bulunmuyor</string>
+    <string name="missing_note_type">Yapı türü bulunmuyor</string>
     <string name="card_previewer_empty_front_indicator" comment="Extra text appended onto a tab title in the card previewer so that the user can see at a glance whether a card has no front.">%1$s (boş)</string>
     <!-- Image cropper -->
     <string name="image_cropper_action_rotate" maxLength="28" comment="Action in image cropper screen">Döndür</string>
@@ -304,10 +304,10 @@
     <string name="expand_tag">\"%s\" etiketini genişlet</string>
     <!-- Manage note types -->
     <string name="field_editor_model_not_available">Koleksiyona erişilemedi. Lütfen tekrar deneyin!</string>
-    <string name="cd_manage_notetypes_add">Yeni bir not türü ekle</string>
+    <string name="cd_manage_notetypes_add">Yeni bir yapı türü ekle</string>
     <plurals name="note_types_selected">
-        <item quantity="one">%d not türü seçili</item>
-        <item quantity="other">%d not türü seçili</item>
+        <item quantity="one">%d yapı türü seçili</item>
+        <item quantity="other">%d yapı türü seçili</item>
     </plurals>
     <!-- App Intro -->
     <string name="intro_ankidroid_tagline_one">Daha az ders çalış</string>
@@ -363,7 +363,7 @@
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deste seçici</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Desteyi onay sormadan sil</string>
     <string name="note_editor_group" comment="Label for the group of shortcuts related to the note editor">Not düzenleyici</string>
-    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Not türü seç</string>
+    <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Yapı türü seç</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Etiket düzenleyici</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Kart şablonu düzenleyici</string>
     <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Ön şablonu düzenle</string>
@@ -371,7 +371,7 @@
     <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Stili düzenle</string>
     <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Şablonu markdown olarak kopyala</string>
     <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Tarayıcı görünümünü düzenle</string>
-    <string name="missing_user_action_dialog_message" comment="%s is the user action number">%s kullanıcı eylemi bu not türünde belirlenmemiş. Lütfen eylemi ayarlayın</string>
+    <string name="missing_user_action_dialog_message" comment="%s is the user action number">%s kullanıcı eylemi bu yapı türünde belirlenmemiş. Lütfen eylemi ayarlayın</string>
     <string name="feature_not_supported_by_study_screen">Bu kart, yeni çalışma ekranı tarafından henüz desteklenmeyen özellikleri bulunduruyor.</string>
     <string name="directory_inaccessible_info">Erişimin nasıl yeniden sağlanıldığına dair daha fazlasını burda %s öğrenin ya da koleksiyon klasörünü değiştirmek için ayarlara gidin.</string>
     <!-- Scheduler Upgrade Required Dialog title-->
