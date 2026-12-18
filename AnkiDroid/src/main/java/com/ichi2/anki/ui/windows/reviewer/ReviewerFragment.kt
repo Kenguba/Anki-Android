@@ -226,7 +226,7 @@ class ReviewerFragment :
                         webViewLayout.evaluateJavascript(
                             "(function(){var q=document.getElementById('qa');for(var e of[q&&q.firstElementChild,document.querySelector('.card'),document.body,document.documentElement]){var c=e&&getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return ''})()",
                         ) { raw ->
-                            val m = Regex("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)").find(raw ?: "") ?: return@evaluateJavascript
+                            val m = Regex("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)").find(raw) ?: return@evaluateJavascript
                             val (r, g, b) = m.destructured
                             (parentFragment as? com.ichi2.anki.preferences.ReviewerOptionsFragment)?.syncPreviewTopColor(
                                 android.graphics.Color.rgb(r.toInt(), g.toInt(), b.toInt()),
