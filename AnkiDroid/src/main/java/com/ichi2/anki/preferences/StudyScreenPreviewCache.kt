@@ -43,6 +43,7 @@ internal object StudyScreenPreviewCache {
     private var contextWrapper: MutableContextWrapper? = null
     private var cachedWebView: WebView? = null
     private var lastLoadedHtml: String? = null
+    private var lastColKey: String? = null
     private var memoryCallbackRegistered = false
     private var observedActivityRef: WeakReference<FragmentActivity>? = null
 
@@ -135,6 +136,15 @@ internal object StudyScreenPreviewCache {
         appContextRef?.let { contextWrapper?.baseContext = it }
         mainHandler.removeCallbacks(idleClearRunnable)
         mainHandler.postDelayed(idleClearRunnable, IDLE_TTL_MS)
+    }
+
+    fun syncColKey(key: String) {
+        if (lastColKey != null && lastColKey != key) clear()
+        lastColKey = key
+    }
+
+    fun setPaused(paused: Boolean) {
+        cachedWebView?.let { if (paused) it.onPause() else it.onResume() }
     }
 
     fun hasWarmWebView(): Boolean = cachedWebView != null

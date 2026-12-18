@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup.MarginLayoutParams
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -36,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.ichi2.anki.AbstractFlashcardViewer.Companion.RESULT_NO_MORE_CARDS
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CommonString
@@ -121,6 +123,7 @@ class ReviewerFragment :
     private val whiteboardFragment get() = childFragmentManager.findFragmentByTag(WhiteboardFragment::class.jvmName) as? WhiteboardFragment
     private val isBigScreen: Boolean get() = resources.configuration.smallestScreenWidthDp >= 720
     private val isPreviewMode: Boolean get() = arguments?.getBoolean(ARG_PREVIEW_MODE, false) == true
+    private var cardDef: Array<Any>? = null
 
     override val baseSnackbarBuilder: SnackbarBuilder = {
         anchorView =
@@ -260,12 +263,13 @@ class ReviewerFragment :
             navigate(destination)
         }
 
+        if (isPreviewMode) {
+            val c = binding.webViewContainer
+            cardDef = arrayOf((c.layoutParams as? MarginLayoutParams)?.leftMargin ?: 0, c.cardElevation, c.shapeAppearanceModel, c.strokeWidth)
+        }
         binding.webViewContainer.setFrameStyle()
-
-        if (Prefs.showAnswerFeedback) {
-            viewModel.answerFeedbackFlow.collectInViewLifecycle { rating ->
-                binding.answerFeedback.show(rating)
-            }
+        viewModel.answerFeedbackFlow.collectInViewLifecycle { rating ->
+            if (Prefs.showAnswerFeedback) binding.answerFeedback.show(rating)
         }
 
         if (Prefs.keepScreenOn) {
@@ -524,44 +528,72 @@ class ReviewerFragment :
     }
 
     private fun setupToolbarPosition() {
-        when (Prefs.toolbarPosition) {
-            ToolbarPosition.TOP -> return
-            ToolbarPosition.NONE -> binding.toolsLayout.isVisible = false
-            ToolbarPosition.BOTTOM -> {
+        val pos = Prefs.toolbarPosition
+        val idx = binding.mainLayout.indexOfChild(binding.toolsLayout)
+        binding.toolsLayout.isVisible = pos != ToolbarPosition.NONE
+        if (pos == ToolbarPosition.TOP && idx != 0) {
+            binding.mainLayout.removeView(binding.toolsLayout)
+            binding.mainLayout.addView(binding.toolsLayout, 0)
+            if (binding.answerArea.parent === binding.toolsLayout) {
+                binding.toolsLayout.removeView(binding.answerArea)
+                binding.bottomLayout.addView(binding.answerArea)
+            }
+        } else if (pos == ToolbarPosition.BOTTOM) {
+            if (idx != binding.mainLayout.childCount - 1) {
                 binding.mainLayout.removeView(binding.toolsLayout)
                 binding.mainLayout.addView(binding.toolsLayout)
-
-                // Put the answer buttons inside the toolbar on big screens
-                if (!isBigScreen || !Prefs.showAnswerButtons) return
-                binding.bottomLayout.removeView(binding.answerArea)
-                binding.toolsLayout.addView(binding.answerArea)
-                binding.answerArea.updateLayoutParams<ConstraintLayout.LayoutParams> {
-                    width = 0
-                    matchConstraintPercentWidth = 0.6F
-                    matchConstraintMaxWidth = 480.dp.toPx(requireContext())
-                    topToTop = ConstraintLayout.LayoutParams.PARENT_ID
-                    bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
-                    startToStart = ConstraintLayout.LayoutParams.PARENT_ID
-                    endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
-                }
-                binding.reviewerMenuView.updateLayoutParams<ConstraintLayout.LayoutParams> {
-                    width = 0
-                    matchConstraintPercentWidth = 0.16F
-                    startToEnd = ConstraintLayout.LayoutParams.UNSET
-                }
+            }
+            if (!isBigScreen || !Prefs.showAnswerButtons || binding.answerArea.parent === binding.toolsLayout) return
+            binding.bottomLayout.removeView(binding.answerArea)
+            binding.toolsLayout.addView(binding.answerArea)
+            binding.answerArea.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                width = 0
+                matchConstraintPercentWidth = 0.6F
+                matchConstraintMaxWidth = 480.dp.toPx(requireContext())
+                topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+                bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+                startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+                endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+            }
+            binding.reviewerMenuView.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                width = 0
+                matchConstraintPercentWidth = 0.16F
+                startToEnd = ConstraintLayout.LayoutParams.UNSET
             }
         }
     }
 
-    /**
-     * Updates margins based on the possible combinations
-     * of [Prefs.toolbarPosition], [Prefs.frameStyle] and `Hide answer buttons`
-     */
     private fun setupMargins() {
-        if (Prefs.toolbarPosition == ToolbarPosition.BOTTOM && !isBigScreen) {
-            binding.bottomLayout.showDividers =
+        binding.bottomLayout.showDividers =
+            if (Prefs.toolbarPosition == ToolbarPosition.BOTTOM && !isBigScreen) {
                 LinearLayout.SHOW_DIVIDER_MIDDLE or LinearLayout.SHOW_DIVIDER_BEGINNING
+            } else {
+                LinearLayout.SHOW_DIVIDER_NONE
+            }
+    }
+
+    internal fun applyPreviewSettings(showProgress: Boolean) {
+        if (!isPreviewMode || view == null) return
+        setupImmersiveMode()
+        setupToolbarPosition()
+        setupMargins()
+        if (Prefs.frameStyle == FrameStyle.BOX) {
+            binding.webViewContainer.setFrameStyle()
+        } else {
+            cardDef?.let { d ->
+                binding.webViewContainer.apply {
+                    val m = d[0] as Int
+                    updateLayoutParams<MarginLayoutParams> {
+                        leftMargin = m
+                        rightMargin = m
+                    }
+                    cardElevation = d[1] as Float
+                    shapeAppearanceModel = d[2] as ShapeAppearanceModel
+                    strokeWidth = d[3] as Int
+                }
+            }
         }
+        binding.studyCounts.isVisible = showProgress
     }
 
     private fun setupAnswerTimer() {

@@ -12,7 +12,10 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.PowerManager
+import android.text.TextPaint
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -31,6 +34,8 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.core.animation.doOnCancel
+import androidx.core.animation.doOnEnd
 import androidx.core.graphics.ColorUtils
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.preference.ListPreference
@@ -38,6 +43,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import com.ichi2.anki.common.style.ShareStyleTokens as S
@@ -59,7 +65,7 @@ object AnchoredPreferenceDropdown {
     private const val KEY_HIDE_SYSTEM_BARS = "hideSystemBars"
     private const val KEY_FULLSCREEN_MODE = "fullscreenMode"
     private const val MAX_INLINE_SEG_OPTIONS = 3
-    private const val SLIDE_ANIM_MS = 280L
+    internal const val SLIDE_ANIM_MS = 280L
     private const val FADE_ANIM_MS = 200L
     private const val MAX_INLINE_CJK_LEN = 3
     private const val MAX_INLINE_LATIN_LEN = 6
@@ -580,6 +586,47 @@ object AnchoredPreferenceDropdown {
      *   no checkmarks and zero blue tap highlight.
      */
     @SuppressLint("ViewConstructor")
+    @SuppressLint("ViewConstructor")
+    internal class PillIndicatorView(
+        context: Context,
+        private val radius: Float,
+        private val dy: Float,
+        @ColorInt color: Int,
+    ) : View(context) {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        private val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = 0x18000000 }
+        internal val rect = RectF()
+        internal var hasPill = false
+
+        fun setColor(
+            @ColorInt c: Int,
+        ) {
+            if (fill.color != c) {
+                fill.color = c
+                invalidate()
+            }
+        }
+
+        fun setBounds(
+            l: Float,
+            t: Float,
+            r: Float,
+            b: Float,
+        ) {
+            rect.set(l, t, r, b)
+            hasPill = r > l && b > t
+            invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (!hasPill) return
+            rect.offset(0f, dy)
+            canvas.drawRoundRect(rect, radius, radius, shade)
+            rect.offset(0f, -dy)
+            canvas.drawRoundRect(rect, radius, radius, fill)
+        }
+    }
+
     internal class SegmentedDirectSelectView(
         context: Context,
         val multiSelect: Boolean,
@@ -594,19 +641,11 @@ object AnchoredPreferenceDropdown {
                 clipToPadding = false
                 clipChildren = false
                 outlineProvider = null
-                translationZ = dp(S.SP_2).toFloat() + 1f
             }
-        internal val slidingIndicator: View? =
+        internal val slidingIndicator: PillIndicatorView? =
             if (!multiSelect) {
-                View(context).apply {
+                PillIndicatorView(context, S.SP_8 * d, d, S.clCard(context)).apply {
                     tag = TAG_SLIDING_INDICATOR
-                    elevation = dp(S.SP_2).toFloat()
-                    background =
-                        GradientDrawable().apply {
-                            cornerRadius = S.SP_8 * d
-                            setColor(S.clCard(context))
-                        }
-                    visibility = View.INVISIBLE
                 }
             } else {
                 null
@@ -628,7 +667,7 @@ object AnchoredPreferenceDropdown {
                     cornerRadius = S.SP_12 * d
                     setColor(S.clPriSoft(context))
                 }
-            slidingIndicator?.let { addView(it, LayoutParams(0, 0, Gravity.START or Gravity.TOP)) }
+            slidingIndicator?.let { addView(it, LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
             addView(labelsRow, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
             labelsRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 if (!multiSelect && slideAnimator?.isRunning != true) {
@@ -638,6 +677,12 @@ object AnchoredPreferenceDropdown {
         }
 
         private fun dp(v: Int): Int = (v * d).roundToInt()
+
+        internal fun isSlideAnimating(): Boolean = slideAnimator?.isRunning == true
+
+        private fun canAnimate(): Boolean =
+            ValueAnimator.areAnimatorsEnabled() &&
+                context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true
 
         fun configure(
             labels: List<CharSequence>,
@@ -659,6 +704,8 @@ object AnchoredPreferenceDropdown {
                 segmentViews.clear()
                 multiPills.clear()
                 multiAnimators.clear()
+                val hPad = dp(horizontalPadDp)
+                val vPad = dp(verticalPadDp)
                 labels.forEachIndexed { i, label ->
                     val pill =
                         if (multiSelect) {
@@ -676,7 +723,8 @@ object AnchoredPreferenceDropdown {
                             textSize = textSizeSp
                             maxLines = 1
                             gravity = Gravity.CENTER
-                            setPadding(dp(horizontalPadDp), dp(verticalPadDp), dp(horizontalPadDp), dp(verticalPadDp))
+                            setPadding(hPad, vPad, hPad, vPad)
+                            minWidth = ceil(TextPaint(paint).apply { typeface = Typeface.DEFAULT_BOLD }.measureText(label.toString())).toInt() + hPad * 2
                             background = pill
                             foreground = null
                             isClickable = true
@@ -716,52 +764,65 @@ object AnchoredPreferenceDropdown {
             activeFlags = flags.toList()
             val pri = S.clPri(context)
             val tx2 = S.clTx2(context)
+            val allow = animate && canAnimate()
             if (!multiSelect) {
                 val nextIdx = flags.indexOfFirst { it }
                 val prevIdx = currentSingleIndex
                 currentSingleIndex = nextIdx
+                val ind = slidingIndicator ?: return
+                ind.setColor(S.clCard(context))
+                val target = segmentViews.getOrNull(nextIdx)
+                val doSlide = allow && isLaidOut && target != null && target.width > 0 && ind.hasPill && prevIdx != nextIdx
                 segmentViews.forEachIndexed { i, seg ->
                     val on = i == nextIdx
                     seg.isSelected = on
                     seg.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                    if (!animate || (i != prevIdx && i != nextIdx)) {
+                    if (!doSlide || (i != prevIdx && i != nextIdx)) {
                         seg.setTextColor(if (on) pri else tx2)
                     }
                 }
-                val ind = slidingIndicator ?: return
-                if (nextIdx !in segmentViews.indices) {
-                    ind.visibility = View.INVISIBLE
+                if (target == null) {
+                    slideAnimator?.cancel()
+                    ind.setBounds(0f, 0f, 0f, 0f)
                     return
                 }
-                val target = segmentViews[nextIdx]
-                val canAnimate = animate && isLaidOut && target.width > 0 && ind.visibility == View.VISIBLE && ind.width > 0 && prevIdx != nextIdx
-                if (canAnimate) {
+                if (doSlide) {
+                    val startL = ind.rect.left
+                    val startR = ind.rect.right
                     slideAnimator?.cancel()
-                    val startX = ind.translationX
-                    val endX = target.left.toFloat()
-                    val startW = ind.layoutParams.width.takeIf { it > 0 } ?: ind.width
-                    val endW = target.width
-                    val endH = target.height
-                    if (ind.layoutParams.height != endH) ind.layoutParams.height = endH
-                    val leavingSeg = segmentViews.getOrNull(prevIdx)
+                    val endL = target.left.toFloat()
+                    val endR = target.right.toFloat()
+                    val top = target.top.toFloat()
+                    val bottom = target.bottom.toFloat()
+                    val leaving = segmentViews.getOrNull(prevIdx)
+                    ind.setLayerType(LAYER_TYPE_HARDWARE, null)
+                    var canceled = false
                     slideAnimator =
                         ValueAnimator.ofFloat(0f, 1f).apply {
                             duration = SLIDE_ANIM_MS
                             interpolator = this@SegmentedDirectSelectView.interpolator
                             addUpdateListener { anim ->
                                 val f = anim.animatedValue as Float
-                                ind.translationX = startX + (endX - startX) * f
-                                val w = (startW + (endW - startW) * f).roundToInt()
-                                if (ind.layoutParams.width != w) {
-                                    ind.layoutParams.width = w
-                                    ind.requestLayout()
-                                }
+                                ind.setBounds(startL + (endL - startL) * f, top, startR + (endR - startR) * f, bottom)
                                 target.setTextColor(colorEval.evaluate(f, tx2, pri) as Int)
-                                leavingSeg?.setTextColor(colorEval.evaluate(f, pri, tx2) as Int)
+                                leaving?.setTextColor(colorEval.evaluate(f, pri, tx2) as Int)
+                            }
+                            doOnCancel {
+                                canceled = true
+                                ind.setLayerType(LAYER_TYPE_NONE, null)
+                            }
+                            doOnEnd {
+                                ind.setLayerType(LAYER_TYPE_NONE, null)
+                                if (!canceled) {
+                                    ind.setBounds(endL, top, endR, bottom)
+                                    target.setTextColor(pri)
+                                    leaving?.setTextColor(tx2)
+                                }
                             }
                             start()
                         }
                 } else {
+                    slideAnimator?.cancel()
                     target.setTextColor(pri)
                     snapIndicatorTo(nextIdx)
                 }
@@ -773,12 +834,10 @@ object AnchoredPreferenceDropdown {
                     seg.isSelected = on
                     seg.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                     val pill = multiPills.getOrNull(i) ?: return@forEachIndexed
-                    if (animate && isLaidOut && on != wasOn) {
-                        multiAnimators[i]?.cancel()
-                        val from = pill.alpha / 255f
-                        val to = if (on) 1f else 0f
+                    multiAnimators[i]?.cancel()
+                    if (allow && isLaidOut && on != wasOn) {
                         multiAnimators[i] =
-                            ValueAnimator.ofFloat(from, to).apply {
+                            ValueAnimator.ofFloat(pill.alpha / 255f, if (on) 1f else 0f).apply {
                                 duration = FADE_ANIM_MS
                                 interpolator = this@SegmentedDirectSelectView.interpolator
                                 addUpdateListener { anim ->
@@ -790,7 +849,6 @@ object AnchoredPreferenceDropdown {
                                 start()
                             }
                     } else {
-                        multiAnimators[i]?.cancel()
                         pill.alpha = if (on) 255 else 0
                         seg.elevation = if (on) maxElev else 0f
                         seg.setTextColor(if (on) pri else tx2)
@@ -803,18 +861,10 @@ object AnchoredPreferenceDropdown {
             val ind = slidingIndicator ?: return
             val target = segmentViews.getOrNull(index)
             if (target == null || target.width <= 0 || target.height <= 0) {
-                ind.visibility = if (target != null) View.INVISIBLE else View.GONE
+                ind.setBounds(0f, 0f, 0f, 0f)
                 return
             }
-            ind.visibility = View.VISIBLE
-            ind.translationX = target.left.toFloat()
-            ind.translationY = target.top.toFloat()
-            val lp = ind.layoutParams
-            if (lp.width != target.width || lp.height != target.height) {
-                lp.width = target.width
-                lp.height = target.height
-                ind.layoutParams = lp
-            }
+            ind.setBounds(target.left.toFloat(), target.top.toFloat(), target.right.toFloat(), target.bottom.toFloat())
         }
 
         private fun cancelAnimations() {

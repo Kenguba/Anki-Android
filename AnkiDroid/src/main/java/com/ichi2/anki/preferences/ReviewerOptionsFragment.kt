@@ -44,6 +44,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
+import com.ichi2.anki.CollectionHelper
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
@@ -90,7 +91,8 @@ class ReviewerOptionsFragment :
     private var previewCounts: Triple<Int, Int, Int> = Triple(12, 3, 24)
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
-    private var lastModernPreviewSignature: String? = null
+    private var lastNight: Boolean? = null
+    private var pendingBuild: Runnable? = null
     private var classicRootView: View? = null
     private var classicShowingAnswer: Boolean = false
 
@@ -216,7 +218,7 @@ class ReviewerOptionsFragment :
         val root = binding.root
         val previewBox = FrameLayout(ctx).apply { clipChildren = true }
         val modernBox = FragmentContainerView(ctx).apply { id = previewHostId }
-        val classicBox = FrameLayout(ctx).apply { isVisible = false }
+        val classicBox = FrameLayout(ctx).apply { visibility = View.INVISIBLE }
         previewBox.addView(modernBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         previewBox.addView(classicBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
@@ -386,8 +388,10 @@ class ReviewerOptionsFragment :
     override fun onDestroyView() {
         restoreHostWindowBars()
         StudyScreenPreviewCache.releaseToCache()
+        pendingBuild?.let { previewContainer?.removeCallbacks(it) }
+        pendingBuild = null
         classicRootView = null
-        lastModernPreviewSignature = null
+        lastNight = null
         previewContainer = null; modernHost = null; classicPreviewHost = null
         dividerBarView = null; segmentedBarView = null; segmentedHeaderView = null
         classicTab = null; modernTab = null; studyNowButton = null
@@ -412,7 +416,9 @@ class ReviewerOptionsFragment :
             Prefs.isNewStudyScreenEnabled = useNew
             NavigationDrawerActivity.enablePostShortcut(requireContext().applicationContext)
         }
-        updateModeToggleUi(animate = true); applyModeVisibility(); refreshPreview()
+        updateModeToggleUi(animate = true)
+        applyModeVisibility()
+        refreshPreview(defer = true)
         loadAndApplyModeSettings(useNew)
     }
 
@@ -433,6 +439,7 @@ class ReviewerOptionsFragment :
     }
 
     private fun loadRealSampleCard() {
+        StudyScreenPreviewCache.syncColKey(CollectionHelper.getCollectionPath(requireContext()))
         launchCatchingTask {
             val loaded = runCatching {
                 withCol {
@@ -460,46 +467,52 @@ class ReviewerOptionsFragment :
         }
     }
 
-    private fun modernPreviewSignature(): String {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        return listOf(
-            Prefs.hideSystemBars.name,
-            Prefs.ignoreDisplayCutout.toString(),
-            prefs.getString(getString(R.string.reviewer_frame_style_key), ""),
-            prefs.getString(getString(R.string.reviewer_toolbar_position_key), ""),
-            showProgressState.toString(),
-            showEstimatesState.toString(),
-            prefs.getBoolean(getString(R.string.show_answer_feedback_key), true).toString(),
-            Themes.isNightTheme.toString(),
-        ).joinToString("|")
+    private fun setHost(
+        host: ViewGroup,
+        active: Boolean,
+    ) {
+        host.visibility = if (active) View.VISIBLE else View.INVISIBLE
+        host.importantForAccessibility =
+            if (active) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        host.isEnabled = active
+        host.isClickable = active
+        host.isFocusable = active
+        if (active) host.bringToFront()
     }
 
-    private fun refreshPreview() {
+    private fun refreshPreview(defer: Boolean = false) {
         val modernBox = modernHost ?: return
         val classicBox = classicPreviewHost ?: return
         if (!isAdded || childFragmentManager.isStateSaved) return
-        if (Prefs.isNewStudyScreenEnabled) {
-            if (classicRootView != null) {
-                StudyScreenPreviewCache.releaseToCache()
-                classicBox.removeAllViews()
-                classicRootView = null
-            }
-            classicBox.isVisible = false; modernBox.isVisible = true
-            val sig = modernPreviewSignature()
-            val existing = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER)
-            if (existing == null || lastModernPreviewSignature != sig) {
-                lastModernPreviewSignature = sig
-                childFragmentManager.commitNow(allowStateLoss = true) {
-                    replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
+        pendingBuild?.let { previewContainer?.removeCallbacks(it) }
+        pendingBuild = null
+        val isNew = Prefs.isNewStudyScreenEnabled
+        setHost(modernBox, isNew)
+        setHost(classicBox, !isNew)
+        StudyScreenPreviewCache.setPaused(isNew)
+        val first = if (isNew) childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) == null else classicRootView == null
+        val task =
+            Runnable {
+                if (!isAdded || childFragmentManager.isStateSaved || Prefs.isNewStudyScreenEnabled != isNew) return@Runnable
+                if (isNew) {
+                    val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
+                    if (cur == null || lastNight != Themes.isNightTheme) {
+                        lastNight = Themes.isNightTheme
+                        childFragmentManager.commitNow(allowStateLoss = true) {
+                            replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
+                        }
+                    } else {
+                        cur.applyPreviewSettings(showProgressState)
+                    }
+                } else {
+                    inflateRealClassicLayout(classicBox)
                 }
             }
+        if (first && defer && segmentedBarView?.isSlideAnimating() == true) {
+            pendingBuild = task
+            previewContainer?.postDelayed(task, AnchoredPreferenceDropdown.SLIDE_ANIM_MS)
         } else {
-            childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER)?.let {
-                childFragmentManager.commitNow(allowStateLoss = true) { remove(it) }
-            }
-            lastModernPreviewSignature = null
-            modernBox.isVisible = false; classicBox.isVisible = true
-            inflateRealClassicLayout(classicBox)
+            task.run()
         }
     }
 

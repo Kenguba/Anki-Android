@@ -24,6 +24,7 @@ import com.ichi2.anki.previewer.CardViewerActivity
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.HideSystemBars
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
+import com.ichi2.utils.AnchoredPreferenceDropdown
 import com.ichi2.preferences.RelatedSettingsPreference
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.containsString
@@ -206,6 +207,71 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(StudyScreenPreviewCache.loadHtmlIfChanged(webView, loadedData), equalTo(false))
                 StudyScreenPreviewCache.clear()
                 assertThat(StudyScreenPreviewCache.hasWarmWebView(), equalTo(false))
+            }
+        }
+    }
+
+    @Test
+    fun `r18 - zero requestLayout slider, INVISIBLE dual preview reuse, in-place modern update, and collection key guard`() {
+        ActivityScenario.launch(PreferencesActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val fragment = ReviewerOptionsFragment()
+                activity.supportFragmentManager.commitNow {
+                    replace(R.id.settings_container, fragment)
+                }
+                val segBar = AnchoredPreferenceDropdown.SegmentedDirectSelectView(activity, multiSelect = false).apply {
+                    configure(listOf("Classic", "Modern"), listOf(true, false)) {}
+                }
+                val ind = segBar.slidingIndicator!!
+                var layoutRequests = 0
+                val trackedSeg =
+                    object : android.widget.FrameLayout(activity) {
+                        override fun requestLayout() {
+                            layoutRequests++
+                            super.requestLayout()
+                        }
+                    }
+                trackedSeg.addView(segBar)
+                trackedSeg.measure(
+                    View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.AT_MOST),
+                    View.MeasureSpec.makeMeasureSpec(120, View.MeasureSpec.AT_MOST),
+                )
+                trackedSeg.layout(0, 0, trackedSeg.measuredWidth, trackedSeg.measuredHeight)
+                layoutRequests = 0
+                // Rapid-tap interruption lands on final state with 0 requestLayout
+                segBar.updateSelection(listOf(false, true), animate = true)
+                segBar.updateSelection(listOf(true, false), animate = true)
+                segBar.updateSelection(listOf(false, true), animate = true)
+                assertThat(layoutRequests, equalTo(0))
+                assertThat(ind.hasPill, equalTo(true))
+                assertThat(segBar.segmentViews[1].isSelected, equalTo(true))
+
+                // Switch Classic -> Modern -> Classic reuses both hosts with INVISIBLE + a11y/click blocking
+                val classicHost = fragment.classicPreviewHost!!
+                fragment.modernTab?.performClick()
+                val modernFrag1 = fragment.childFragmentManager.fragments.filterIsInstance<ReviewerFragment>().first()
+                assertThat(classicHost.visibility, equalTo(View.INVISIBLE))
+                assertThat(classicHost.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS))
+                assertThat(classicHost.isClickable, equalTo(false))
+
+                // In-place update does not replace ReviewerFragment instance
+                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+                prefs.edit().putString(activity.getString(R.string.reviewer_toolbar_position_key), "bottom").commit()
+                val modernFrag2 = fragment.childFragmentManager.fragments.filterIsInstance<ReviewerFragment>().first()
+                assertThat(modernFrag2 === modernFrag1, equalTo(true))
+
+                // Switching back to Classic preserves modern Fragment and hides modernHost with INVISIBLE
+                fragment.classicTab?.performClick()
+                assertThat(classicHost.visibility, equalTo(View.VISIBLE))
+                assertThat(classicHost.isClickable, equalTo(true))
+                assertThat(fragment.childFragmentManager.fragments.filterIsInstance<ReviewerFragment>().first() === modernFrag1, equalTo(true))
+
+                // Collection key guard clears cache on switch
+                StudyScreenPreviewCache.syncColKey("/col/a.anki2")
+                StudyScreenPreviewCache.cachedSampleData =
+                    StudyScreenPreviewCache.SamplePreviewData("DeckA", "Q", "A", Triple(1, 2, 3))
+                StudyScreenPreviewCache.syncColKey("/col/b.anki2")
+                assertThat(StudyScreenPreviewCache.cachedSampleData, org.hamcrest.Matchers.nullValue())
             }
         }
     }
