@@ -14,6 +14,7 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.Build
 import android.os.PowerManager
 import android.text.TextPaint
 import android.graphics.drawable.ColorDrawable
@@ -626,6 +627,7 @@ object AnchoredPreferenceDropdown {
         }
     }
 
+    @SuppressLint("ViewConstructor")
     internal class SegmentedDirectSelectView(
         context: Context,
         val multiSelect: Boolean,
@@ -680,7 +682,7 @@ object AnchoredPreferenceDropdown {
         internal fun isSlideAnimating(): Boolean = slideAnimator?.isRunning == true
 
         private fun canAnimateNow(): Boolean =
-            ValueAnimator.areAnimatorsEnabled() &&
+            (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()) &&
                 context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true
 
         fun configure(
