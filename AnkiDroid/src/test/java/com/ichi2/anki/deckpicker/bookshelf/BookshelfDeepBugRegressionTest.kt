@@ -462,4 +462,48 @@ class BookshelfDeepBugRegressionTest : RobolectricTest() {
         studyBtn.performClick()
         assertEquals(701L, studiedDid)
     }
+
+    @Test
+    fun `overlay more button expands touch target to at least 48dp without moving title or overlapping action buttons`() {
+        val parent = FrameLayout(targetContext)
+        val host = FrameLayout(targetContext)
+        val anchor = View(targetContext)
+        parent.addView(anchor, FrameLayout.LayoutParams(200, 280))
+        parent.addView(host, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        parent.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
+        parent.layout(0, 0, 1080, 2200)
+        var menuDid = -1L
+        val controller = BookExpandOverlayController(host, false, { false }, {}, { menuDid = it }, {})
+        controller.showFloatingCard(makeNode("みんなの日本語 初級", 801L, 0), anchor)
+        host.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2200, MeasureSpec.EXACTLY))
+        host.layout(0, 0, 1080, 2200)
+
+        val shell = host.getChildAt(2) as LinearLayout
+        val content = shell.getChildAt(0) as LinearLayout
+        val hdr = content.getChildAt(1) as LinearLayout
+        val info = hdr.getChildAt(1) as LinearLayout
+        val titleRow = info.getChildAt(0) as LinearLayout
+        val titleTv = titleRow.getChildAt(0) as TextView
+        val moreBtn = titleRow.getChildAt(1) as TextView
+        val btnRow = info.getChildAt(2) as LinearLayout
+        val d = targetContext.resources.displayMetrics.density
+        val minTouchPx = (com.ichi2.anki.common.style.ShareStyleTokens.TP_48 * d + 0.5f).toInt()
+
+        val mr = android.graphics.Rect(0, 0, moreBtn.width, moreBtn.height).also { hdr.offsetDescendantRectToMyCoords(moreBtn, it) }
+        val br = android.graphics.Rect(0, 0, btnRow.width, btnRow.height).also { hdr.offsetDescendantRectToMyCoords(btnRow, it) }
+        val hit = BookExpandOverlayController.computeExpandedTouchRect(mr, hdr.width, hdr.height, minTouchPx, br.top)
+
+        assertTrue("Touch width must be >= 48dp", hit.width() >= minTouchPx)
+        assertTrue("Touch height must be >= 48dp", hit.height() >= minTouchPx)
+        assertTrue("Touch rect must not overlap study/lang button row", hit.bottom <= br.top)
+        assertTrue("Title must keep non-zero width without squeeze", titleTv.width > 0)
+        assertEquals("More button visual padding must remain unchanged", (8 * d + 0.5f).toInt(), moreBtn.paddingLeft)
+        assertTrue("Header must install TouchDelegate for more button", hdr.touchDelegate != null)
+
+        val tapX = (hit.right - 2).toFloat()
+        val tapY = (hit.top + 2).toFloat()
+        hdr.dispatchTouchEvent(MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, tapX, tapY, 0))
+        hdr.dispatchTouchEvent(MotionEvent.obtain(0L, 20L, MotionEvent.ACTION_UP, tapX, tapY, 0))
+        assertEquals("Expanded hit area tap must trigger deck menu callback", 801L, menuDid)
+    }
 }

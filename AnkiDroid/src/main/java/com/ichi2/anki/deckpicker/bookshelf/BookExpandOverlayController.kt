@@ -15,6 +15,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils.TruncateAt
 import android.view.Gravity
+import android.view.TouchDelegate
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -232,6 +233,15 @@ class BookExpandOverlayController(
         btnRow.addView(studyBtn, LinearLp(WRAP_CONTENT, btnH)); btnRow.addView(langBtn, LinearLp(WRAP_CONTENT, btnH).apply { marginStart = dp(S.SP_8) })
         info.addView(titleRow); info.addView(countsTv); info.addView(btnRow)
         hdr.addView(info, LinearLp(0, WRAP_CONTENT, 1f)); content.addView(hdr)
+        val syncMoreHit = {
+            if (moreBtn.width > 0 && moreBtn.height > 0 && hdr.width > 0 && hdr.height > 0) {
+                val mr = Rect(0, 0, moreBtn.width, moreBtn.height); hdr.offsetDescendantRectToMyCoords(moreBtn, mr)
+                val br = Rect(0, 0, btnRow.width, btnRow.height); hdr.offsetDescendantRectToMyCoords(btnRow, br)
+                hdr.touchDelegate = TouchDelegate(computeExpandedTouchRect(mr, hdr.width, hdr.height, dp(S.TP_48), br.top), moreBtn)
+            }
+        }
+        hdr.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncMoreHit() }
+        moreBtn.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncMoreHit() }
         tocBox = col().apply { padDp(16, 0, 16, 16) }
         scroll = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; addView(tocBox) }
         content.addView(scroll, LinearLp(MATCH_PARENT, 0, 1f)); shell.addView(content, LinearLp(MATCH_PARENT, MATCH_PARENT)); host.addView(shell)
@@ -299,5 +309,14 @@ class BookExpandOverlayController(
             return AnimationGeometry(cL, cT, cL + cw, cT + ch, (anchorRect.left - (shellLeft + cL)).toFloat(), (anchorRect.top - (shellTop + cT)).toFloat())
         }
         fun computeLayerAlphas(progress: Float): LayerAlphas { val t = progress.coerceIn(0f, 1f); return LayerAlphas(t, t, (t / 0.35f).coerceIn(0f, 1f)) }
+        fun computeExpandedTouchRect(target: Rect, parentW: Int, parentH: Int, minSizePx: Int, maxBottomPx: Int): Rect {
+            val px = ((minSizePx - target.width()).coerceAtLeast(0) + 1) / 2
+            val py = ((minSizePx - target.height()).coerceAtLeast(0) + 1) / 2
+            var l = target.left - px; var r = target.right + px; var t = target.top - py; var b = target.bottom + py
+            if (r > parentW) { l -= (r - parentW); r = parentW }; if (l < 0) { r = (r - l).coerceAtMost(parentW); l = 0 }
+            val bLim = maxBottomPx.coerceIn(0, parentH)
+            if (b > bLim) { t -= (b - bLim); b = bLim }; if (t < 0) { b = (b - t).coerceAtMost(bLim); t = 0 }
+            return Rect(l.coerceAtLeast(0), t.coerceAtLeast(0), r.coerceAtMost(parentW), b.coerceAtMost(bLim))
+        }
     }
 }
