@@ -1,4 +1,4 @@
-用户=ken/风（一缕清风）；下文「用户」即指本人，改名仍认，规矩不写死具体名。
+用户=ken/风；下文「用户」即指本人，改名仍认，规矩不写死具体名。
 - Follow the repository's [AI policy](AI_POLICY.md).
 - Keep changes focused on the requested task. Avoid unrelated refactors, formatting, and settings changes.
 - Keep branch history linear. Do not create merge commits.
