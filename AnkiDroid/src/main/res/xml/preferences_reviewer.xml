@@ -58,7 +58,7 @@
     <PreferenceCategory android:title="@string/screen">
 
         <ListPreference
-            android:defaultValue="@string/reviewer_frame_style_card_value"
+            android:defaultValue="@string/reviewer_frame_style_box_value"
             android:entries="@array/reviewer_frame_style_entries"
             android:entryValues="@array/reviewer_frame_style_values"
             android:key="@string/reviewer_frame_style_key"

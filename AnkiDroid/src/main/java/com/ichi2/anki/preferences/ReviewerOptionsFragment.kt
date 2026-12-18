@@ -458,7 +458,10 @@ class ReviewerOptionsFragment :
     private fun applyModeVisibility() {
         val isNew = Prefs.isNewStudyScreenEnabled
         findPreference<Preference>(getString(R.string.study_screen_category_key))?.isVisible = !isNew
-        findPreference<Preference>(getString(R.string.reviewer_frame_style_key))?.parent?.isVisible = isNew
+        findPreference<Preference>(getString(R.string.reviewer_frame_style_key))?.let {
+            it.parent?.isVisible = isNew
+            it.isVisible = false
+        }
         findPreference<Preference>(getString(R.string.reviewer_menu_settings_key))?.parent?.isVisible = isNew
         findPreference<Preference>(getString(R.string.show_answer_feedback_key))?.isVisible = isNew
         findPreference<Preference>(getString(R.string.answer_buttons_settings_key))?.isVisible = isNew

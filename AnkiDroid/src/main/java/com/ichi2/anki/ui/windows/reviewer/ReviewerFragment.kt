@@ -472,13 +472,14 @@ class ReviewerFragment :
             } else {
                 0
             }
+        binding.root.fitsSystemWindows = false
+        binding.root.statusBarBackground = null
+        val ignoreDisplayCutout = Prefs.ignoreDisplayCutout
         if (isPreviewMode) {
-            binding.root.fitsSystemWindows = false
             val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
-            val ignoreCutout = Prefs.ignoreDisplayCutout
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
                 val statusTop = if (hideStatus) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-                val cutoutTop = if (hideStatus && ignoreCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
+                val cutoutTop = if (hideStatus && ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
                 val side = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 v.updatePadding(
                     left = side.left,
@@ -491,22 +492,22 @@ class ReviewerFragment :
             ViewCompat.requestApplyInsets(binding.root)
             return
         }
-        val barsToHide =
-            when (hideMode) {
-                HideSystemBars.NONE -> return
-                HideSystemBars.STATUS_BAR -> WindowInsetsCompat.Type.statusBars()
-                HideSystemBars.NAVIGATION_BAR -> WindowInsetsCompat.Type.navigationBars()
-                HideSystemBars.ALL -> WindowInsetsCompat.Type.systemBars()
-            }
-
-        val window = requireActivity().window
-        with(WindowInsetsControllerCompat(window, window.decorView)) {
-            hide(barsToHide)
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-
-        val ignoreDisplayCutout = Prefs.ignoreDisplayCutout
+        val wantHideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
+        val hideNav = hideMode == HideSystemBars.NAVIGATION_BAR || hideMode == HideSystemBars.ALL
+        var lastBarMask: Int? = null
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val cutoutTop = insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
+            val hideStatus = wantHideStatus && (ignoreDisplayCutout || cutoutTop == 0)
+            val barMask = (if (hideStatus) 1 else 0) or (if (hideNav) 2 else 0)
+            if (lastBarMask != barMask) {
+                lastBarMask = barMask
+                val window = requireActivity().window
+                with(WindowInsetsControllerCompat(window, window.decorView)) {
+                    systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    if (hideStatus) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
+                    if (hideNav) hide(WindowInsetsCompat.Type.navigationBars()) else show(WindowInsetsCompat.Type.navigationBars())
+                }
+            }
             val defaultTypes = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
             val typeMask =
                 if (ignoreDisplayCutout) {
@@ -525,6 +526,7 @@ class ReviewerFragment :
             )
             WindowInsetsCompat.CONSUMED
         }
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun setupToolbarPosition() {

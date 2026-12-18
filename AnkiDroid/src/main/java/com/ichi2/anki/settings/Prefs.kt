@@ -410,7 +410,7 @@ open class PrefsRepository protected constructor(
     val swipeSensitivity: Float
         get() = swipeSensitivityPercent / 100F
 
-    var frameStyle: FrameStyle by enumPref(R.string.reviewer_frame_style_key, FrameStyle.CARD)
+    var frameStyle: FrameStyle by enumPref(R.string.reviewer_frame_style_key, FrameStyle.BOX)
     val hideSystemBars: HideSystemBars by enumPref(R.string.hide_system_bars_key, HideSystemBars.NONE)
     var toolbarPosition: ToolbarPosition by enumPref(R.string.reviewer_toolbar_position_key, ToolbarPosition.TOP)
 

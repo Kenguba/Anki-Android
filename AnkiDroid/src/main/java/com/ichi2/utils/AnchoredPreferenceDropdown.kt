@@ -44,6 +44,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SimpleItemAnimator
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -150,6 +151,7 @@ object AnchoredPreferenceDropdown {
 
     /** Installs right-side `value + ⌄⌃` rendering and long-press drag-slide gesture on [listView]. */
     fun install(listView: RecyclerView) {
+        (listView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
         fun rebindVisible() {
             for (i in 0 until listView.childCount) {
                 bindRow(listView, listView.getChildAt(i))
@@ -679,6 +681,8 @@ object AnchoredPreferenceDropdown {
 
         private fun dp(v: Int): Int = (v * d).roundToInt()
 
+        internal fun isSlideAnimating(): Boolean = slideAnimator?.isRunning == true
+
         override fun onLayout(
             changed: Boolean,
             left: Int,
@@ -783,6 +787,7 @@ object AnchoredPreferenceDropdown {
             if (!multiSelect) {
                 val nextIdx = flags.indexOfFirst { it }
                 val prevIdx = currentSingleIndex
+                if (nextIdx == prevIdx && slideAnimator?.isRunning == true) return
                 currentSingleIndex = nextIdx
                 val ind = slidingIndicator ?: return
                 ind.setColor(S.clCard(context))
@@ -849,6 +854,7 @@ object AnchoredPreferenceDropdown {
                     seg.isSelected = on
                     seg.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                     val pill = multiPills.getOrNull(i) ?: return@forEachIndexed
+                    if (on == wasOn && multiAnimators[i]?.isRunning == true) return@forEachIndexed
                     multiAnimators[i]?.cancel()
                     if (allow && isLaidOut && on != wasOn) {
                         multiAnimators[i] =

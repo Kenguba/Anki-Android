@@ -9,6 +9,7 @@ package com.ichi2.anki.preferences
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -445,7 +446,7 @@ class OptDialog : DialogFragment() {
             w.setBackgroundDrawable(ColorDrawable(bg))
             bar?.setBackgroundColor(bg)
             @Suppress("DEPRECATION")
-            w.statusBarColor = bg
+            w.statusBarColor = Color.TRANSPARENT
             WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars = ColorUtils.calculateLuminance(bg) > 0.5
         } else {
             w.addFlags(FLAG_DIM_BEHIND)

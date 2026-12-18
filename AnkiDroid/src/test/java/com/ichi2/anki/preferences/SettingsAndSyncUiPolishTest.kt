@@ -29,6 +29,7 @@ import android.widget.ScrollView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.MenuItemCompat
 import androidx.preference.ListPreference
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.ichi2.anki.SyncActionProvider
 import com.ichi2.anki.SyncWaterFillView
 import com.ichi2.anki.common.style.ShareStyleTokens as S
@@ -655,22 +656,30 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 navBtn.performClick()
                 assertThat(hidePref.value, equalTo(hidePref.entryValues[0].toString()))
 
-                // R17: Single-select segmented control uses one sliding indicator and no tap highlight
-                val frameRow = AnchoredPreferenceDropdown.findAnchorView(rv, framePref)!!
-                val frameSeg =
-                    frameRow.findViewWithTag<AnchoredPreferenceDropdown.SegmentedDirectSelectView>(
+                // R21: FrameStyle defaults to BOX and is hidden in Modern study screen; toolbarPosition keeps 280ms slide on rebind
+                assertThat(com.ichi2.anki.settings.Prefs.frameStyle, equalTo(com.ichi2.anki.settings.enums.FrameStyle.BOX))
+                assertThat(framePref.isVisible, equalTo(false))
+                assertThat((rv.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations, equalTo(false))
+
+                // R17 + R21: Single-select segmented control (toolbarPosition) uses one sliding indicator, no tap highlight, and keeps 280ms slide across rebind
+                val toolbarRow = AnchoredPreferenceDropdown.findAnchorView(rv, toolbarPref)!!
+                val toolbarSeg =
+                    toolbarRow.findViewWithTag<AnchoredPreferenceDropdown.SegmentedDirectSelectView>(
                         AnchoredPreferenceDropdown.TAG_INLINE_SEGMENTED,
                     )!!
-                assertThat(frameSeg.multiSelect, equalTo(false))
-                assertThat(frameSeg.slidingIndicator, notNullValue())
-                assertThat(frameSeg.findViewWithTag<View>(AnchoredPreferenceDropdown.TAG_SLIDING_INDICATOR), notNullValue())
-                frameSeg.segmentViews.forEach { seg ->
+                assertThat(toolbarSeg.multiSelect, equalTo(false))
+                assertThat(toolbarSeg.slidingIndicator, notNullValue())
+                assertThat(toolbarSeg.findViewWithTag<View>(AnchoredPreferenceDropdown.TAG_SLIDING_INDICATOR), notNullValue())
+                toolbarSeg.segmentViews.forEach { seg ->
                     assertThat(seg.background, nullValue())
                     assertThat(seg.foreground, nullValue())
                 }
-                frameSeg.segmentViews[1].performClick()
-                assertThat(framePref.value, equalTo(framePref.entryValues[1].toString()))
-                assertThat(frameSeg.segmentViews[1].isSelected, equalTo(true))
+                toolbarSeg.segmentViews[1].performClick()
+                assertThat(toolbarPref.value, equalTo(toolbarPref.entryValues[1].toString()))
+                assertThat(toolbarSeg.segmentViews[1].isSelected, equalTo(true))
+                val wasAnimating = toolbarSeg.isSlideAnimating()
+                AnchoredPreferenceDropdown.bindRow(rv, toolbarRow)
+                assertThat(toolbarSeg.isSlideAnimating(), equalTo(wasAnimating))
 
                 // R20: Top Classic/Modern switcher restored to pre-R17 LinearLayout style (2 tabs)
                 val modeSeg = revFrag.segmentedBarView!!

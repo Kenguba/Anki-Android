@@ -24,6 +24,7 @@ import com.ichi2.anki.common.destinations.launchActivity
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.previewer.CardViewerActivity
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.FrameStyle
 import com.ichi2.anki.settings.enums.HideSystemBars
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.utils.AnchoredPreferenceDropdown
@@ -184,7 +185,11 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(Prefs.isNewStudyScreenEnabled, equalTo(true))
                 assertThat(classicCat?.isVisible, equalTo(false))
                 assertThat(frameStyle?.parent?.isVisible, equalTo(true))
-                assertThat(fragment.childFragmentManager.fragments.firstOrNull(), instanceOf(ReviewerFragment::class.java))
+                assertThat(frameStyle?.isVisible, equalTo(false))
+                assertThat(Prefs.frameStyle, equalTo(FrameStyle.BOX))
+                val modernPreview = fragment.childFragmentManager.fragments.firstOrNull() as ReviewerFragment
+                assertThat(modernPreview.binding.root.fitsSystemWindows, equalTo(false))
+                assertThat(modernPreview.binding.root.statusBarBackground, org.hamcrest.Matchers.nullValue())
                 showProgressPref.callChangeListener(true)
                 assertThat(prefs.getBoolean("modern_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", false), equalTo(true))
                 assertThat(prefs.getBoolean("classic_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", true), equalTo(false))
