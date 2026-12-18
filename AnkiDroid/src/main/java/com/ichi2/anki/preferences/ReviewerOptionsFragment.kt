@@ -39,7 +39,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
-import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
@@ -57,7 +56,8 @@ import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.previewer.stdHtml
 import com.ichi2.anki.reviewer.ActionButtons
 import com.ichi2.anki.settings.Prefs
-import com.ichi2.anki.settings.enums.HideSystemBars
+import com.google.android.material.R as MaterialR
+import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.study.StudyAvailability
 import com.ichi2.anki.study.StudyCompletionUi
@@ -91,6 +91,8 @@ class ReviewerOptionsFragment :
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
     private var lastNight: Boolean? = null
+    private var savedLightBars: Boolean? = null
+    private var modernTopBg: Int? = null
     private var classicRootView: View? = null
     private var classicShowingAnswer: Boolean = false
 
@@ -131,12 +133,6 @@ class ReviewerOptionsFragment :
     }
 
     override fun initSubscreen() {
-        val cutout = requirePreference<SwitchPreferenceCompat>(R.string.ignore_display_cutout_key).apply {
-            isEnabled = Prefs.hideSystemBars == HideSystemBars.STATUS_BAR || Prefs.hideSystemBars == HideSystemBars.ALL
-        }
-        requirePreference<ListPreference>(R.string.hide_system_bars_key).setOnPreferenceChangeListener { v ->
-            cutout.isEnabled = v == getString(HideSystemBars.STATUS_BAR.entryResId) || v == getString(HideSystemBars.ALL.entryResId)
-        }
         requirePreference<SwitchPreferenceCompat>(R.string.show_estimates_preference).apply {
             setOnPreferenceChangeListener { v ->
                 showEstimatesState = v
@@ -400,13 +396,14 @@ class ReviewerOptionsFragment :
         refreshPreview()
     }
 
-    override fun onStop() { restoreHostWindowBars(); super.onStop() }
+    override fun onStop() { restoreHostWindowBars(true); super.onStop() }
 
     override fun onDestroyView() {
-        restoreHostWindowBars()
+        restoreHostWindowBars(true)
         StudyScreenPreviewCache.releaseToCache()
         classicRootView = null
         lastNight = null
+        modernTopBg = null
         previewContainer = null; modernHost = null; classicPreviewHost = null
         dividerBarView = null; segmentedBarView = null; segmentedHeaderView = null
         classicTab = null; modernTab = null; studyNowButton = null
@@ -420,10 +417,24 @@ class ReviewerOptionsFragment :
         applyModeVisibility(); refreshPreview()
     }
 
-    /** Keep the host settings page's real system status/navigation bars visible at all times. */
-    private fun restoreHostWindowBars() {
-        val window = activity?.window ?: return
-        WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+    /** Keep host system bars visible and restore status bar icon polarity on exit. */
+    private fun restoreHostWindowBars(restoreLight: Boolean = false) {
+        val w = activity?.window ?: return
+        WindowInsetsControllerCompat(w, w.decorView).apply {
+            show(WindowInsetsCompat.Type.systemBars())
+            if (restoreLight) savedLightBars?.let { isAppearanceLightStatusBars = it; savedLightBars = null }
+        }
+    }
+
+    internal fun syncPreviewTopColor(color: Int, fromModern: Boolean = false) {
+        if (fromModern) modernTopBg = color
+        if (fromModern && !Prefs.isNewStudyScreenEnabled) return
+        previewContainer?.setBackgroundColor(color)
+        val w = activity?.window ?: return
+        WindowInsetsControllerCompat(w, w.decorView).let {
+            if (savedLightBars == null) savedLightBars = it.isAppearanceLightStatusBars
+            it.isAppearanceLightStatusBars = ColorUtils.calculateLuminance(color) > 0.5
+        }
     }
 
     internal fun selectMode(useNew: Boolean) {
@@ -519,17 +530,22 @@ class ReviewerOptionsFragment :
             val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
             if (cur == null || lastNight != Themes.isNightTheme) {
                 lastNight = Themes.isNightTheme
+                modernTopBg = null
                 childFragmentManager.commitNow(allowStateLoss = true) {
                     replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
                 }
             } else if (!modeSwitchOnly) {
                 cur.applyPreviewSettings(showProgressState)
             }
+            syncPreviewTopColor(modernTopBg ?: ThemeUtils.getThemeAttrColor(requireContext(), MaterialR.attr.colorSurfaceDim))
         } else {
             if (!modeSwitchOnly || classicRootView?.parent !== classicBox || lastNight != Themes.isNightTheme) {
                 lastNight = Themes.isNightTheme
                 inflateRealClassicLayout(classicBox)
             }
+            val ctx = requireContext()
+            val fs = PreferenceManager.getDefaultSharedPreferences(ctx).getString(getString(R.string.fullscreen_mode_preference), "0") ?: "0"
+            syncPreviewTopColor(ThemeUtils.getThemeAttrColor(ctx, if (fs != "2") CommonR.attr.appBarColor else android.R.attr.colorBackground))
         }
     }
 

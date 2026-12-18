@@ -222,6 +222,18 @@ class ReviewerFragment :
                     if ("null" == result) {
                         viewModel.onStateMutationCallback()
                     }
+                    if (isPreviewMode) {
+                        webViewLayout.evaluateJavascript(
+                            "(function(){var q=document.getElementById('qa');for(var e of[q&&q.firstElementChild,document.querySelector('.card'),document.body,document.documentElement]){var c=e&&getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return ''})()",
+                        ) { raw ->
+                            val m = Regex("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)").find(raw ?: "") ?: return@evaluateJavascript
+                            val (r, g, b) = m.destructured
+                            (parentFragment as? com.ichi2.anki.preferences.ReviewerOptionsFragment)?.syncPreviewTopColor(
+                                android.graphics.Color.rgb(r.toInt(), g.toInt(), b.toInt()),
+                                true,
+                            )
+                        }
+                    }
                 }
             }.launchIn(viewScope)
 
@@ -479,9 +491,9 @@ class ReviewerFragment :
             binding.root.background = null
             val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-                val statusTop = if (hideStatus) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-                val cutoutTop = if (hideStatus && ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
-                val side = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                val statusTop = if (hideStatus || ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                val cutoutTop = if (ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
+                val side = insets.getInsets(WindowInsetsCompat.Type.systemBars() or if (ignoreDisplayCutout) 0 else WindowInsetsCompat.Type.displayCutout())
                 v.updatePadding(
                     left = side.left,
                     top = max(max(statusTop, cutoutTop), minTopPadding),
@@ -518,7 +530,7 @@ class ReviewerFragment :
                 }
             val bars = insets.getInsets(typeMask)
             // don't let a 'card' frame reach the top of the screen
-            val topPadding = max(bars.top, minTopPadding)
+            val topPadding = if (ignoreDisplayCutout) minTopPadding else max(bars.top, minTopPadding)
             v.updatePadding(
                 left = bars.left,
                 top = topPadding,

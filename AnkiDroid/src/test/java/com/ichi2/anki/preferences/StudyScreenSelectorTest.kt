@@ -180,14 +180,11 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(classicCat?.isVisible, equalTo(true))
                 assertThat(frameStyle?.parent?.isVisible, equalTo(false))
                 val hideBarsPref = fragment.findPreference<androidx.preference.ListPreference>(activity.getString(R.string.hide_system_bars_key))!!
-                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.NONE.entryResId)), equalTo(true))
-                assertThat(cutout?.isEnabled, equalTo(false))
-                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.NAVIGATION_BAR.entryResId)), equalTo(true))
-                assertThat(cutout?.isEnabled, equalTo(false))
-                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.STATUS_BAR.entryResId)), equalTo(true))
                 assertThat(cutout?.isEnabled, equalTo(true))
-                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.ALL.entryResId)), equalTo(true))
-                assertThat(cutout?.isEnabled, equalTo(true))
+                listOf(HideSystemBars.NONE, HideSystemBars.NAVIGATION_BAR, HideSystemBars.STATUS_BAR, HideSystemBars.ALL).forEach { mode ->
+                    assertThat(hideBarsPref.callChangeListener(activity.getString(mode.entryResId)), equalTo(true))
+                    assertThat(cutout?.isEnabled, equalTo(true))
+                }
 
                 fragment.modernTab?.performClick()
                 assertThat(Prefs.isNewStudyScreenEnabled, equalTo(true))
@@ -200,6 +197,24 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 assertThat(modernPreview.binding.root.statusBarBackground, org.hamcrest.Matchers.nullValue())
                 assertThat(modernPreview.binding.root.background, org.hamcrest.Matchers.nullValue())
                 assertThat((fragment.requireView().findViewById<View>(android.R.id.list_container).parent as View).background, org.hamcrest.Matchers.nullValue())
+                val statusCtrl = androidx.core.view.WindowInsetsControllerCompat(activity.window, activity.window.decorView)
+                val origLightStatusBars = statusCtrl.isAppearanceLightStatusBars
+                val darkPreview = 0xFF1C1C1E.toInt()
+                fragment.syncPreviewTopColor(darkPreview, fromModern = true)
+                val previewBox = fragment.classicPreviewHost!!.parent as View
+                assertThat((previewBox.background as android.graphics.drawable.ColorDrawable).color, equalTo(darkPreview))
+                assertThat(statusCtrl.isAppearanceLightStatusBars, equalTo(false))
+                // Toggling cutout on/off while HideSystemBars=NONE keeps dark backdrop without white flash
+                Prefs.hideSystemBars = HideSystemBars.NONE
+                Prefs.ignoreDisplayCutout = true
+                modernPreview.applyPreviewSettings(true)
+                assertThat((previewBox.background as android.graphics.drawable.ColorDrawable).color, equalTo(darkPreview))
+                Prefs.ignoreDisplayCutout = false
+                modernPreview.applyPreviewSettings(true)
+                assertThat((previewBox.background as android.graphics.drawable.ColorDrawable).color, equalTo(darkPreview))
+                // Exiting restores original host status bar icon polarity without polluting other settings pages
+                fragment.onStop()
+                assertThat(statusCtrl.isAppearanceLightStatusBars, equalTo(origLightStatusBars))
                 val toolbarCat = fragment.findPreference<Preference>(activity.getString(R.string.reviewer_toolbar_position_key))!!.parent!!
                 assertThat(toolbarCat.getPreference(0).key, equalTo(activity.getString(R.string.reviewer_toolbar_position_key)))
                 assertThat(toolbarCat.getPreference(1).key, equalTo(activity.getString(R.string.reviewer_menu_settings_key)))
