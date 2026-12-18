@@ -42,9 +42,6 @@
     <string name="no_tags">سىز تېخى ھېچقانداق خەتكۈچ قوشمىدىڭىز</string>
     <string name="updated_version">%s نەشرىگە يېڭىلاندى</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">ئاق دوسكىنى ساقلا</string>
-    <string name="enable_stylus" maxLength="28">قەلەمدە يېزىشنى قوزغات</string>
-    <string name="disable_stylus">قەلەمدە يېزىشنى چەكلە</string>
     <string name="eraser" maxLength="28">ئۆچۈرگۈچ</string>
     <string name="add_brush" maxLength="28">چوتكا قوش</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">سول</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">ئالدىنقى چوتكىنى چىقىرىۋېتەلمەيدۇ</string>
     <string name="enable_whiteboard" maxLength="28">ئاق دوسكىنى قوزغات</string>
     <string name="disable_whiteboard">ئاق دوسكىنى چەكلە</string>
-    <string name="show_whiteboard">ئاق دوسكىنى كۆرسەت</string>
-    <string name="enable_eraser" maxLength="28">ئۆچۈرگۈچنى قوزغات</string>
-    <string name="disable_eraser" maxLength="28">ئۆچۈرگۈچنى چەكلە</string>
-    <string name="hide_whiteboard" maxLength="28">ئاق دوسكىنى يوشۇر</string>
     <string name="clear_whiteboard" maxLength="28">ئاق دوسكىنى تازىلا</string>
     <string name="hide_toolbar" maxLength="28">قورال بالداقنى يوشۇر</string>
     <string name="replay_media" maxLength="28">ۋاسىتىنى قايتا قوي</string>
-    <string name="leech_suspend_notification">كارتىغا ئۇنتۇلغاق ۋە كېچىكتۈرۈلگەن بەلگىسى قويۇلغان</string>
-    <string name="leech_notification">كارتىغا ئۇنتۇلغاق دەپ بەلگىسى قويۇلغان</string>
     <string name="webview_crash_unknown">يوچۇن خاتالىق</string>
-    <string name="webview_crash_unknwon_detailed">بۇنى WebView دىكى ئىچكى خاتالىق كەلتۈرۈپ چىقارغان</string>
-    <string name="webview_crash_oom">ئەسلەك يېتىشمىدى</string>
-    <string name="webview_crash_oom_details">WebView نى سىستېما توختاتقان. بۇ ئادەتتە چوڭ خەت نۇسخىسى ياكى ۋاسىتە سەۋەبىدىن ئەپ ئىجرا قىلىنىدىغان ئەسلەك يېتىشمىگەندە يۈز بېرىدۇ.</string>
-    <string name="webview_crash_nonfatal">WebView ھاسىللىغۇچ يىمىرىلدى. سەۋەبى: %s</string>
-    <string name="webview_crash_fatal">ئېغىر خاتالىق: WebView ھاسىللىغۇچ يىمىرىلدى. سەۋەبى: %s</string>
-    <string name="webview_crash_loop_dialog_title">سىستېما WebView ھاسىللىيالمىدى</string>
-    <string name="webview_crash_loop_dialog_content">سىستېما WebView دا «%1$s» كارتىنى ھاسىللىيالمىدى.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">سۈرۈلسە ۋاز كەچ</string>
     <string name="filter_by_flags" maxLength="41">بايراق</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">بويىغا ئايلاندۇر</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">مۆھلەتكە يەتتى</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">‏‎%1$d كارتا %2$s تا ئۆگىنىلدى</item>
-        <item quantity="other">‏‎%1$d كارتا %2$s تا ئۆگىنىلدى</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d مىنۇت</item>
-        <item quantity="other">%1$d مىنۇت</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid كارتا</string>
     <string name="note_editor_copy_note" maxLength="28">خاتىرە كۆچۈر</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">قايتا تەرتىپلە</string>
     <string name="card_editor_reset_card" maxLength="28">ئىلگىرىلەشنى ئەسلىگە قايتۇر</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">قايتا كۈنتەرتىپلە</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">ئالدىن كۆزەت</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Markdown سۈپىتىدە كۆچۈر</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d/%2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">چىقىرىدىغان ھۆججەتنى ساقلاۋاتىدۇ&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">تاللانما</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">ئۆگىنىش تاللانما</string>
-    <string name="select_tts" maxLength="28">تېكىستتىن تىلغا تىل تەڭشىكى</string>
     <string name="dyn_deck_desc">بۇ ئادەتتىكى كۈنتەرتىپنىڭ سىرتىدىكى مەزمۇننى ئۆگىنىدىغان ئالاھىدە دەستە. كارتىنى تەكرارلىغاندىن كېيىن ئەسلىدىكى دەستەسىگە قايتۇرۇلىدۇ. ئەگەر دەستە تىزىمىدىن بۇ دەستە ئۆچۈرۈلسە، قېپقالغان كارتا دەسلەپكى دەستە ئورنىغا ئەسلىگە قايتۇرۇلىدۇ.</string>
     <string name="tag_editor_add_feedback">«%2$s» نى چېكىپ «%1$s» نى قوشۇش  جەزملىنىدۇ</string>
     <string name="tag_editor_add_feedback_existing">مەۋجۇت «%1$s» بەلگە تاللاندى</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">كۆڭۈلدىكىگە قايتۇر</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">ئۆچۈرگۈچ ھالىتى قوزغىتىلدى</string>
-    <string name="white_board_eraser_disabled">ئۆچۈرگۈچ ھالىتى توختىتىلدى</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">ۋاسىتە بەك چوڭ</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">«%1$s» (%2$s) ھۆججىتى AnkiWeb نىڭ چېكى %3$s نى ئاشۇرۇۋەتتى قەدەمداشلىيالمايدۇ. قوشۇۋېرەمدۇ؟</string>
     <string name="media_file_size_add_anyway">قوشۇۋەر.</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">ئاق دوسكا سۈرىتىنى ساقلىيالمىدى %s</string>
-    <string name="white_board_image_saved">ئاق دوسكا سۈرىتى %s غا ساقلاندى</string>
     <string name="title_whiteboard_editor" maxLength="28">ئاق دوسكا تەھرىرلىگۈچ</string>
     <string name="user_is_a_robot">ئاپتوماتلاشقان سىناق بايقالدى. ئەگەر ئىنسان بولسىڭىز، AnkiDroid قوللىغۇچىلىرى بىلەن ئالاقىلىشىڭ</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">باش بەت</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">كارتا يوشۇرۇلدى.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d كارتا كېچىكتۈرۈلدى.</item>
-        <item quantity="other">%d كارتا كېچىكتۈرۈلدى.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">%s بۆلەكنى مۇقىملاشتۇرىدۇ</string>
     <string name="scoped_storage_learn_more">تەپسىلاتى</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">كارتا تۈرىنى ئۆچۈرەلمەيدۇ</string>
     <string name="orphan_note_message">بۇ كارتا تۈرى ئۆچۈرۈلسە بەزى كارتىسىز خاتىرە قېپقالىدۇ.</string>
-    <string name="voice_not_supported">ئاۋازنى قوللىمايدۇ. باشقا بىرىنى سىناڭ ياكى ئاۋاز موتورىدىن بىرنى ئورنىتىڭ.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">دەستە تاللىغۇچ</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">دەستىنى سورىمايلا ئۆچۈرىدۇ</string>

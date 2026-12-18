@@ -30,8 +30,6 @@
         <item quantity="other">Ĉu forigi ĉiujn kartojn el %1$s? Ĝi enhavas %2$d kartojn</item>
     </plurals>
     <string name="delete_cram_deck_message">Ĉu forigi la filtritan kartaron %s kaj movi ĉiujn ĝiajn kartojn reen al iliaj originalaj kartaroj?</string>
-    <string name="no_tts_available_message">Neniu parolsintezilo disponebla</string>
-    <string name="tts_no_tts">Ne paroli</string>
     <string name="reposition_card_not_new_error">Nur novaj kartoj povas esti repoziciitaj</string>
     <string name="reset_card_dialog_title">Nuligi progreson de karto</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nLibera spaco: %s.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Eraro dum malkodi datumojn el la karto</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Datumbazo ŝlosita</string>

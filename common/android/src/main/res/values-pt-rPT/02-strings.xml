@@ -42,9 +42,6 @@
     <string name="no_tags">Ainda não adicionou quaisquer etiquetas.</string>
     <string name="updated_version">Atualizada para a versão %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Guardar o quadro de escrita</string>
-    <string name="enable_stylus" maxLength="28">Activar a escrita com caneta</string>
-    <string name="disable_stylus">Desactivar a escrita com caneta</string>
     <string name="eraser" maxLength="28">Eraser</string>
     <string name="add_brush" maxLength="28">Add brush</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Left</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">The last brush may not be removed</string>
     <string name="enable_whiteboard" maxLength="28">Activar quadro de escrita</string>
     <string name="disable_whiteboard">Desactivar quadro de escrita</string>
-    <string name="show_whiteboard">Mostrar quadro</string>
-    <string name="enable_eraser" maxLength="28">Enable eraser</string>
-    <string name="disable_eraser" maxLength="28">Disable eraser</string>
-    <string name="hide_whiteboard" maxLength="28">Esconder quadro</string>
     <string name="clear_whiteboard" maxLength="28">Limpar quadro</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">Reproduzir multimédia</string>
-    <string name="leech_suspend_notification">Ficha marcada como sanguessuga e suspensa</string>
-    <string name="leech_notification">Ficha marcada como sanguessuga</string>
     <string name="webview_crash_unknown">Erro desconhecido</string>
-    <string name="webview_crash_unknwon_detailed">Isto foi causado por um erro interno na WebView</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">A WebView foi destruída pelo sistema. Isto normalmente acontece quando a aplicação fica sem memória, muitas das vezes por causa do uso de tipos de letra grande ou ficheiros de multimédia grande.</string>
-    <string name="webview_crash_nonfatal">O processador do \"WebView\" falhou. Causa: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">O \"WebView\" de sistema falhou no processamento da ficha \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Slide to cancel</string>
     <string name="filter_by_flags" maxLength="41">Bandeiras</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Flip vertically</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Limite de Tempo Atingido</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d ficha estudada em %2$s</item>
-        <item quantity="other">%1$d fichas estudadas em %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Ficha AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Copiar a nota</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Reposicionar</string>
     <string name="card_editor_reset_card" maxLength="28">Reiniciar progresso</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Reagendar</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Pré-visualizar</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Copiar como Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d de %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">A guardar o ficheiro exportado&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Opções</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Opções de estudo</string>
-    <string name="select_tts" maxLength="28">Definir língua do sistema de Texto para Fala</string>
     <string name="dyn_deck_desc">Este é um baralho especial para estudar fora do horário normal. As fichas serão automaticamente devolvidas aos seus baralhos originais depois das rever. Ao eliminar este baralho da lista de baralhos irá devolver todas as fichas restantes ao seu baralho original.</string>
     <string name="tag_editor_add_feedback">Toque em \"%2$s\" para confirmar a adição de \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">Etiqueta \"%1$s\" selecionada</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Eraser mode activated</string>
-    <string name="white_board_eraser_disabled">Eraser mode deactivated</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Falha ao guardar a imagem do quadro de escrita. %s</string>
-    <string name="white_board_image_saved">Imagem do quadro de escrita guardado em %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Editor do quadro de escrita</string>
     <string name="user_is_a_robot">Detectado teste automático. Se é um humano, por favor contacto o apoio do AnkiDroid.</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Página Inicial</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Ficha adiada</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d ficha suspensa.</item>
-        <item quantity="other">%d fichas suspensas.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Manter o texto do campo %s</string>
     <string name="scoped_storage_learn_more">Descubra mais</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">Apagar este tipo de ficha implica deixar algumas notas sem fichas.</string>
-    <string name="voice_not_supported">Voz não suportada. Tente outra ou instale um motor de voz.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Eliminar baralho sem confirmação</string>

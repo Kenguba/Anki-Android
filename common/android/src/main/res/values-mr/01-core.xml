@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">कठीण</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">चांगले</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">सोपे</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' सक्षम केले आहे</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">पूर्ववत् करा</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">पुन्हा करा</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">स्ट्रोक पूर्ववत करा</string>
     <string name="move_all_to_deck">सर्व डेकम्धे पाठवा</string>
     <string name="create_shortcut">शॉर्टकट तयार करा</string>
     <string name="browse_cards">Browse cards</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">जोडा</string>
     <string name="menu_add_note" maxLength="28">नोंदी जोडा</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">खाते समक्रमित करा</string>
-    <string name="menu_dismiss_note" maxLength="41">लपवा / हटवा</string>
     <string name="rename_flag">ध्वजांचे नाव बदला</string>
     <string name="menu_edit_tags" maxLength="28">टॅग संपादित करा</string>
-    <string name="delete_note_message">खरोखर ही टीप आणि त्याची सर्व कार्ड हटवायची?\n%s</string>
     <string name="menu_search" maxLength="28">%1$s मध्ये पहा</string>
     <string name="menu_unmark_note">अचिन्हांची नोंद</string>
-    <string name="menu_enable_voice_playback" maxLength="28">व्हॉइस प्लेबॅक सक्षम करा</string>
-    <string name="menu_disable_voice_playback">व्हॉइस प्लेबॅक अक्षम करा</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">फिल्टर केलेले डेक तयार करा</string>
     <string name="directory_inaccessible">AnkiDroid निर्देशिका प्रवेश करण्यायोग्य आहे</string>

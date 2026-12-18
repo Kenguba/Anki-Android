@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">ضبط به مشکل خورد</string>
     <string name="multimedia_editor_audio_view_playing_failed">پخش به مشکل خورد</string>
-    <string name="multimedia_editor_audio_view_create_failed">تولید نوار ابزار ضبط ممکن نیست</string>
     <!-- Crop function-->
     <string name="crop_image">از برش این تصویر اطمینان دارید؟</string>
     <string name="crop_button" maxLength="28">برش</string>

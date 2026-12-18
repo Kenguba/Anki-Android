@@ -56,12 +56,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">어려움</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">알맞음</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">쉬움</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">%s 활성화됨</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">실행 취소</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">다시 실행</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">실행 취소</string>
     <string name="move_all_to_deck">모두 덱으로 이동</string>
     <string name="create_shortcut">바로가기 만들기</string>
     <string name="browse_cards">카드 찾아보기</string>
@@ -69,14 +67,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">추가</string>
     <string name="menu_add_note" maxLength="28">노트 추가</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">계정 동기화</string>
-    <string name="menu_dismiss_note" maxLength="41">숨김 / 삭제</string>
     <string name="rename_flag">플래그 이름 변경</string>
     <string name="menu_edit_tags" maxLength="28">태그 수정</string>
-    <string name="delete_note_message">다음 노트와 그 노트의 모든 카드를 정말로 삭제하시겠습니까?\n%s</string>
     <string name="menu_search" maxLength="28">%1$s에서 찾아보기</string>
     <string name="menu_unmark_note">노트 표시 해제</string>
-    <string name="menu_enable_voice_playback" maxLength="28">목소리 재생 켜기</string>
-    <string name="menu_disable_voice_playback">목소리 재생 끄기</string>
     <string name="menu_create_backup" maxLength="28">백업 생성</string>
     <string name="new_dynamic_deck">필터링된 덱 만들기</string>
     <string name="directory_inaccessible">AnkiDroid 폴더에 접근할 수 없습니다</string>

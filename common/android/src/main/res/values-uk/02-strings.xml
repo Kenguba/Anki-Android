@@ -42,9 +42,6 @@
     <string name="no_tags">Ви ще не додали жодного тегу</string>
     <string name="updated_version">Оновлено до версії %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Зберегти написане</string>
-    <string name="enable_stylus" maxLength="28">Увімкнути режим стилусу</string>
-    <string name="disable_stylus">Вимкнути режим стилусу</string>
     <string name="eraser" maxLength="28">Гумка</string>
     <string name="add_brush" maxLength="28">Додати пензлик</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Зліва</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">Останній пензлик не може бути видалений</string>
     <string name="enable_whiteboard" maxLength="28">Увімкнути дошку</string>
     <string name="disable_whiteboard">Вимкнути дошку</string>
-    <string name="show_whiteboard">Показати дошку</string>
-    <string name="enable_eraser" maxLength="28">Увімкнути гумку</string>
-    <string name="disable_eraser" maxLength="28">Вимкнути гумку</string>
-    <string name="hide_whiteboard" maxLength="28">Сховати дошку</string>
     <string name="clear_whiteboard" maxLength="28">Очистити дошку</string>
     <string name="hide_toolbar" maxLength="28">Приховати панель інструментів</string>
     <string name="replay_media" maxLength="28">Відтворити медіафайл</string>
-    <string name="leech_suspend_notification">Картку позначено як набридливу і призупинено</string>
-    <string name="leech_notification">Картку позначено як набридливу</string>
     <string name="webview_crash_unknown">Невідома помилка</string>
-    <string name="webview_crash_unknwon_detailed">Викликано внутрішньою помилкою в WebView</string>
-    <string name="webview_crash_oom">Недостатньо пам\'яті</string>
-    <string name="webview_crash_oom_details">WebView припинено системою. Зазвичай таке буває коли додаток використовує забагато пам\'яті, часто через великий розмір шрифтів та медіа.</string>
-    <string name="webview_crash_nonfatal">Помилка WebView. Причина: %s</string>
-    <string name="webview_crash_fatal">Критична помилка: збій рендерера WebView. Причина: %s</string>
-    <string name="webview_crash_loop_dialog_title">Збій рендерингу системного WebView</string>
-    <string name="webview_crash_loop_dialog_content">Системою WebView не вдалося показати картку \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Проведіть, щоб скасувати</string>
     <string name="filter_by_flags" maxLength="41">Прапорці</string>
     <!-- filtered deck options -->
@@ -113,24 +97,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Перевернути вертикально</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Досягнуто часу</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d картка переглянута за %2$s</item>
-        <item quantity="few">%1$d картки переглянуті за %2$s</item>
-        <item quantity="many">%1$d карток переглянуто за %2$s</item>
-        <item quantity="other">%1$d картки переглянуті за %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d хвилина</item>
-        <item quantity="few">%1$d хвилини</item>
-        <item quantity="many">%1$d хвилин</item>
-        <item quantity="other">%1$d хвилин</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Картка AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Копіювати запис</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Перемістити</string>
     <string name="card_editor_reset_card" maxLength="28">Скинути перебіг</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Перепланувати</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Попередній перегляд</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Копіювати як Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d з %2$d</string>
@@ -172,7 +143,6 @@
     <string name="export_saving_exported_collection">Збереження експортованого файлу&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Налаштування</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Налаштування навчання</string>
-    <string name="select_tts" maxLength="28">Обрати TTS мову</string>
     <string name="dyn_deck_desc">Це спеціальна колода для навчання поза межами нормального графіку. Картки будуть автоматично повернуті до своїх колод після повторення. Видалення цієї колоди поверне всі карточки до своїх колод.</string>
     <string name="tag_editor_add_feedback">Натисніть \"%2$s\", аби підтвердити додавання \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">Обрано наявну позначку \"%1$s\"</string>
@@ -195,15 +165,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Відновити налаштування за замовчуванням</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Режим гумки активовано</string>
-    <string name="white_board_eraser_disabled">Режим гумки деактивовано</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Медіафайл занадто великий</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Файл \"%1$s\" (%2$s) перевищує ліміт AnkiWeb (до %3$s) і не може бути синхронізований. Додати все одно?</string>
     <string name="media_file_size_add_anyway">Все одно додати</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Не вдалося зберегти зображення дошки. %s</string>
-    <string name="white_board_image_saved">Зображення дошки збережено до %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Редактор дошки</string>
     <string name="user_is_a_robot">Виявлено автоматизований тест. Якщо Ви — людина, зверніться до підтримки AnkiDroid</string>
     <!-- JS api -->
@@ -291,13 +257,6 @@
     <string name="home" maxLength="28">Головна</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Картку відкладено.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d картку призупинено.</item>
-        <item quantity="few">%d картки призупинено.</item>
-        <item quantity="many">%d карток призупинено.</item>
-        <item quantity="other">%d карток призупинено.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Зробити поле %s липким</string>
     <string name="scoped_storage_learn_more">Докладніше</string>
@@ -370,7 +329,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Неможливо видалити тип картки</string>
     <string name="orphan_note_message">Якщо видалити цей тип картки, деякі записи залишаться без карток.</string>
-    <string name="voice_not_supported">Голос не підтримується. Спробуйте інший або встановіть голосовий рушій.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Вибір колоди</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Видалити колоду без підтвердження</string>

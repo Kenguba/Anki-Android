@@ -30,8 +30,6 @@
         <item quantity="other">Cheres iscantzellare totu sas cartas in %1$s? Cuntenet %2$d cartas</item>
     </plurals>
     <string name="delete_cram_deck_message">Cheres iscantzellare su matzu filtradu %s e torrare a imbiare totu sas cartas a sos matzos originales issoro?</string>
-    <string name="no_tts_available_message">Non b\'at a disponimentu peruna limba de sìntesi vocale</string>
-    <string name="tts_no_tts">Non chistiones</string>
     <string name="reposition_card_not_new_error">Petzi sas cartas noas si podent torrare a positzionare</string>
     <string name="reset_card_dialog_title">Riprìstina su progressu de sa carta</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nComo tenes %s de ispàtziu lìberu.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Errore decodifichende sos datos dae sa carta</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Base de datos blocada</string>

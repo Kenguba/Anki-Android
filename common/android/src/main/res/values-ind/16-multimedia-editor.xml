@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Perekaman gagal</string>
     <string name="multimedia_editor_audio_view_playing_failed">Memutar media gagal</string>
-    <string name="multimedia_editor_audio_view_create_failed">Tidak dapat membuat tool bar perekam</string>
     <!-- Crop function-->
     <string name="crop_image">Apa kamu ingin memangkas gambar ini?</string>
     <string name="crop_button" maxLength="28">Crop</string>

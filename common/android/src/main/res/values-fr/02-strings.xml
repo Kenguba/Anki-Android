@@ -42,9 +42,6 @@
     <string name="no_tags">Vous n\'avez pas encore ajouté d\'étiquettes</string>
     <string name="updated_version">Mis à jour à la version %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Enregistrer le tableau blanc</string>
-    <string name="enable_stylus" maxLength="28">Activer le mode stylet</string>
-    <string name="disable_stylus">Désactiver le mode stylet</string>
     <string name="eraser" maxLength="28">Gomme</string>
     <string name="add_brush" maxLength="28">Ajouter un pinceau</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Gauche</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">Le dernier pinceau n\'a pas pu être supprimé</string>
     <string name="enable_whiteboard" maxLength="28">Activer le tableau blanc</string>
     <string name="disable_whiteboard">Désactiver le tableau blanc</string>
-    <string name="show_whiteboard">Afficher le tableau blanc</string>
-    <string name="enable_eraser" maxLength="28">Activer l\'efface</string>
-    <string name="disable_eraser" maxLength="28">Désactiver l\'efface</string>
-    <string name="hide_whiteboard" maxLength="28">Masquer le tableau blanc</string>
     <string name="clear_whiteboard" maxLength="28">Effacer le tableau blanc</string>
     <string name="hide_toolbar" maxLength="28">Masquer la barre d\'outils</string>
     <string name="replay_media" maxLength="28">Rejouer la vidéo</string>
-    <string name="leech_suspend_notification">Carte marquée comme sangsue et suspendue</string>
-    <string name="leech_notification">Carte marquée « encombrante »</string>
     <string name="webview_crash_unknown">Erreur inconnue</string>
-    <string name="webview_crash_unknwon_detailed">Erreur interne dans le système WebView</string>
-    <string name="webview_crash_oom">Mémoire insuffisante</string>
-    <string name="webview_crash_oom_details">WebView a été arrêté par le système. Cela se produit généralement lorsque l\'application manque de mémoire, souvent en raison de la taille des polices ou des fichiers.</string>
-    <string name="webview_crash_nonfatal">Plantage du moteur de rendu Webview. Cause : %s</string>
-    <string name="webview_crash_fatal">Erreur fatale : Plantage du moteur de rendu WebView. Cause : %s</string>
-    <string name="webview_crash_loop_dialog_title">Échec de rendu du système WebView</string>
-    <string name="webview_crash_loop_dialog_content">Le système WebView n\'a pas réussi à afficher la carte « %1$s ».\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Glissez pour annuler</string>
     <string name="filter_by_flags" maxLength="41">Marqueurs</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Retourner verticalement</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Le temps imparti est écoulé</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d carte étudiée en %2$s</item>
-        <item quantity="other">%1$d cartes étudiées en %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Carte AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Copier la note</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Repositionner</string>
     <string name="card_editor_reset_card" maxLength="28">Remettre les compteurs à 0</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Replanifier</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Aperçu</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Copier en tant que Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d sur %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">Enregistrement du fichier exporté&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Options</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Options de révision</string>
-    <string name="select_tts" maxLength="28">Définir la langue de synthèse vocale</string>
     <string name="dyn_deck_desc">Ceci est un paquet pour l\'étude en dehors des horaires normaux. Les cartes reviendront automatiquement à leur paquet d\'origine après leur révision. La suppression de ce paquet remettra toutes les cartes restantes dans leur paquet d\'origine.</string>
     <string name="tag_editor_add_feedback">Appuyez sur « %2$s » pour confirmer l\'addition de « %1$s »</string>
     <string name="tag_editor_add_feedback_existing">Étiquette existante «%1$s» sélectionnée</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restaurer les valeurs par défaut</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Mode efface activé</string>
-    <string name="white_board_eraser_disabled">Mode efface désactivé</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Média trop volumineux</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Le fichier \"%1$s\" (%2$s) dépasse la limite AnkiWeb de %3$s et ne peut pas être synchronisé. Ajouter quand même ?</string>
     <string name="media_file_size_add_anyway">Ajouter quand même</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Impossible d\'enregistrer l\'image du tableau blanc. %s</string>
-    <string name="white_board_image_saved">Image du tableau blanc enregistrée dans %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Éditeur de tableau blanc</string>
     <string name="user_is_a_robot">Test automatisé détecté. Si vous êtes humain, contactez l\'assistance AnkiDroid</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Accueil</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Carte enterrée.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d carte suspendue.</item>
-        <item quantity="other">%d cartes suspendues.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Rendre le champ %s collant</string>
     <string name="scoped_storage_learn_more">En savoir plus</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Impossible de supprimer le type de carte</string>
     <string name="orphan_note_message">Supprimer ce type de carte laissera certaines notes sans cartes.</string>
-    <string name="voice_not_supported">Voix non prise en charge. Essayez une autre ou installez un moteur vocal.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Sélectionneur de paquet</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Supprimer le paquet sans confirmation</string>

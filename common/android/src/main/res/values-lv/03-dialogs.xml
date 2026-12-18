@@ -31,8 +31,6 @@
         <item quantity="other">Izdzēst visas kartītes no %1$s? Tajā ir %2$d kartītes</item>
     </plurals>
     <string name="delete_cram_deck_message">Izdzēst pielāgoto kavu %s un nosūtīt visas kartītes atpakaļ uz to sākotnējām kavām?</string>
-    <string name="no_tts_available_message">Nav pieejama neviena teksta pārvēršanas runā valoda</string>
-    <string name="tts_no_tts">Nerunāt</string>
     <string name="reposition_card_not_new_error">Pārkārto var tikai jaunās kartītes</string>
     <string name="reset_card_dialog_title">Atiestatīt kartīšu virzību</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -116,7 +114,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nPašreiz ir %s brīvas vietas.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Kļūda kartītes datu atšifrēšanā</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Datubāze slēgta</string>

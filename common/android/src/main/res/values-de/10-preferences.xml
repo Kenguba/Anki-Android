@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Dateinamen in der Kartenübersicht anzeigen</string>
     <string name="card_browser_hide_media_summary">Audiodateinamen anzeigen in den Frage-/Antwortfeldern der Kartenübersicht</string>
     <string name="col_path" maxLength="41">AnkiDroid-Verzeichnis</string>
-    <string name="fullscreen_review" maxLength="41">Vollbildmodus</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Aus</string>
-    <string name="full_screen_system">Systemleisten ausblenden</string>
-    <string name="full_screen_complete">Systemleisten und Antwortschaltflächen ausblenden</string>
     <string name="answer_buttons_position" maxLength="41">Position der Antwortschaltflächen</string>
     <string-array name="answer_buttons_position_labels">
         <item>Oben</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Mehr als %d Karten fällig</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibrieren</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Blinken</string>
-    <string name="select_locale_title">Sprache wählen</string>
     <string name="software_render" maxLength="41">Karten-Hardware-Rendering deaktivieren</string>
     <string name="software_render_summ">Hardware-Rendering ist schneller, kann aber Probleme haben, insbesondere auf Android 8/8.1. Wenn Sie Teile der Benutzeroberfläche der Karte nicht sehen können, versuchen Sie diese Einstellung.</string>
     <string name="disable_extended_text_ui" maxLength="41">Der Einzelfeld-Bearbeitungsmodus deaktivieren</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Ein zweites Antippen der Antworttasten wird ignoriert, wenn diese Zeit nicht verstrichen ist. Dies verhindert versehentliches doppeltes Antippen</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Dauer des Gedrückthaltens zum Antwort zeigen</string>
     <string name="pref_show_answer_long_press_time_summary">Die minimale Druckzeit, bevor die Schaltfläche \"Antwort anzeigen\" eine Berührung registriert.</string>
-    <string name="show_estimates" maxLength="41">Wiederholungszeiten anzeigen</string>
-    <string name="show_estimates_summ">Zeigt Zeiten bis zur nächsten Wiederholung auf den Antwortschaltflächen</string>
     <string name="show_large_answer_buttons" maxLength="41">Große Antwortschaltflächen anzeigen</string>
     <string name="show_large_answer_buttons_summ">Antwort-Fläche in 2 Zeilen anzeigen</string>
     <string name="remove_animations" maxLength="41">Animationen entfernen</string>
     <string name="remove_animations_summary">Auch aktiviert, wenn Animationen in den Systemeinstellungen entfernt wurden</string>
-    <string name="show_top_bar" maxLength="41">Obere Leiste anzeigen</string>
-    <string name="show_top_bar_summary">Kartenzähler, Antwort-Timer, Flagge und Markierung in der oberen Leiste anzeigen</string>
     <string name="show_progress" maxLength="41">Fällige anzeigen</string>
     <string name="show_progress_summ">Verbleibende Anzahl der Karten anzeigen</string>
     <string name="show_eta" maxLength="41">Ankunftszeit anzeigen</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Bildschirm-Timeout deaktivieren</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid-API aktivieren</string>
     <string name="enable_api_summary">Verbindungen anderer Apps mit AnkiDroid zulassen und sie ohne weitere Eingriffe Daten lesen und schreiben lassen</string>
-    <string name="custom_buttons" maxLength="41">Leistenschaltflächen</string>
-    <string name="custom_buttons_summary">In der App-Leiste anzuzeigende Aktionen anpassen</string>
     <string name="custom_buttons_setting_always_show">Immer anzeigen</string>
-    <string name="custom_buttons_setting_if_room">Anzeigen, falls genug Platz</string>
     <string name="custom_buttons_setting_menu_only">Nur Menü</string>
     <string name="reset_custom_buttons" maxLength="41">Auf Standard zurücksetzen</string>
-    <string name="reset_settings_to_default">Auf Standardeinstellungen zurücksetzen</string>
     <string name="reset">Zurücksetzen</string>
     <string name="thirdparty_apps_title" maxLength="41">API-Apps von Drittanbietern</string>
     <string name="thirdparty_apps_summary">Eine Liste von Anwendungen anzeigen, die die AnkiDroid-API verwenden (z. B. Wörterbücher, Werkzeuge etc.)</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Schlagwörter auswählen</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Allgemein</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Suchen</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Helfen Sie mit, AnkiDroid zu verbessern!</string>

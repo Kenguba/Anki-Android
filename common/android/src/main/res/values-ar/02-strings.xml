@@ -42,9 +42,6 @@
     <string name="no_tags">لم تضف أي وسوم بعد</string>
     <string name="updated_version">تم التحديث إلى الإصدار: %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">حفظ السبورة</string>
-    <string name="enable_stylus" maxLength="28">تفعيل وضع القلم</string>
-    <string name="disable_stylus">تعطيل وضع القلم</string>
     <string name="eraser" maxLength="28">ممحاة</string>
     <string name="add_brush" maxLength="28">إضافة فرشة</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">شمال</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">لا يمكن إزالة آخر فرشة</string>
     <string name="enable_whiteboard" maxLength="28">تفعيل السبورة</string>
     <string name="disable_whiteboard">تعطيل السبورة</string>
-    <string name="show_whiteboard">إظهار السبورة</string>
-    <string name="enable_eraser" maxLength="28">تفعيل الممحاة</string>
-    <string name="disable_eraser" maxLength="28">تعطيل الممحاة</string>
-    <string name="hide_whiteboard" maxLength="28">إخفاء السبورة</string>
     <string name="clear_whiteboard" maxLength="28">محو السَّبورة</string>
     <string name="hide_toolbar" maxLength="28">إخفاء شريط الأدوات</string>
     <string name="replay_media" maxLength="28">إعادة تشغيل الوسائط</string>
-    <string name="leech_suspend_notification">عُلِّمت البطاقة كمستعصية وعُلِّقت</string>
-    <string name="leech_notification">عُلِّمت البطاقة كمستعصية</string>
     <string name="webview_crash_unknown">‏‏خلل مجهول</string>
-    <string name="webview_crash_unknwon_detailed">حدث هذا بسبب خلل داخلي في الويب فيو</string>
-    <string name="webview_crash_oom">الذاكرة ممتلئة</string>
-    <string name="webview_crash_oom_details">تم إنهاء الويب فيو من قبل النظام. يحدث هذا عادةً عند نفاد ذاكرة التطبيق والذي غالبًا ما يكون نتيجة خطوطٍ أو وسائطٍ كبيرة.</string>
-    <string name="webview_crash_nonfatal">تَعطَّل معالج الويب فيو. السبب: %s</string>
-    <string name="webview_crash_fatal">خلل فادح: عارض الـ WebView تعطل. السبب: %s</string>
-    <string name="webview_crash_loop_dialog_title">فشل متعلق بعرض WebView النظام</string>
-    <string name="webview_crash_loop_dialog_content">فَشِلَ ويب فيو الخاص بالنظام في عرض البطاقة %1$s.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">اسحب للإلغاء</string>
     <string name="filter_by_flags" maxLength="41">الأعلام</string>
     <!-- filtered deck options -->
@@ -115,28 +99,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">عكس عمودي</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">انتهت مهلة التأطير الزمني</string>
-    <plurals name="timebox_reached">
-        <item quantity="zero">درست %1$d بطاقة خلال %2$s</item>
-        <item quantity="one">درست %1$d بطاقة خلال %2$s</item>
-        <item quantity="two">درست %1$d بطاقة خلال %2$s</item>
-        <item quantity="few">درست %1$d بطاقات خلال %2$s</item>
-        <item quantity="many">درست %1$d بطاقة خلال %2$s</item>
-        <item quantity="other">درست %1$d بطاقة خلال %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="zero">%1$d دقيقة</item>
-        <item quantity="one">%1$d دقيقة</item>
-        <item quantity="two">%1$d دقيقة</item>
-        <item quantity="few">%1$d دقائق</item>
-        <item quantity="many">%1$d دقيقة</item>
-        <item quantity="other">%1$d دقيقة</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">بطاقة آنكي درويد</string>
     <string name="note_editor_copy_note" maxLength="28">نسخ الملحوظة</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">تغيير الموضع</string>
     <string name="card_editor_reset_card" maxLength="28">إعادة ضبط التقدم</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">إعادة الجدولة</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">معاينة</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">نسخ كـ«Markdown»</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d من %2$d</string>
@@ -178,7 +145,6 @@
     <string name="export_saving_exported_collection">يتم حفظ الملف المُصَدَّر&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">الخيارات</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">خيارات الدراسة</string>
-    <string name="select_tts" maxLength="28">تعيين لغة تحويل النص إلى كلام</string>
     <string name="dyn_deck_desc">هذه رزمة خاصة للدراسة خارج الجدول المعتاد. ستعود البطاقات إلى رزمها الأصلية تلقائيًا بعد مراجعتها. يؤدي حذف هذه الرزمة من قائمة الرزم إلى إعادة كل البطاقات المتبقية إلى رزمها الأصلية.</string>
     <string name="tag_editor_add_feedback">انقر «%2$s» لتُأكِّد إضافة «%1$s»</string>
     <string name="tag_editor_add_feedback_existing">تم تحديد الوسم الموجود «%1$s»</string>
@@ -201,15 +167,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">استعادة الافتراضي</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">تم تفعيل وضع الممحاة</string>
-    <string name="white_board_eraser_disabled">تم تعطيل وضع الممحاة</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">مِلف الوسائط كبير جدًا</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">المِلف «%1$s» (%2$s) يفوق حد آنكي ويب الذي هو %3$s ولا يمكن مزامنته. أتريد إضافته مع ذلك؟</string>
     <string name="media_file_size_add_anyway">إضافة على أي حال</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">فشل حفظ صورة السبورة. %s</string>
-    <string name="white_board_image_saved">تم حفظ صورة السبورة في %s</string>
     <string name="title_whiteboard_editor" maxLength="28">محرر السبورة</string>
     <string name="user_is_a_robot">تم الكشف عن اختبار تلقائي. إن كنت بشرًا، اتصل بدعم آنكي درويد</string>
     <!-- JS api -->
@@ -297,15 +259,6 @@
     <string name="home" maxLength="28">الصفحة الرئيسية</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">تم دفن البطاقة</string>
-    <plurals name="note_suspended">
-        <item quantity="zero">تم تعليق بطاقة %d.</item>
-        <item quantity="one">تم تعليق بطاقة %d.</item>
-        <item quantity="two">تم تعليق بطاقة %d.</item>
-        <item quantity="few">تم تعليق %d بطاقات.</item>
-        <item quantity="many">تم تعليق %d بطاقات.</item>
-        <item quantity="other">تم تعليق %d بطاقة.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">تفعيل ثبات النص لـ %s</string>
     <string name="scoped_storage_learn_more">تعلم المزيد</string>
@@ -382,7 +335,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">لا يمكنك حذف البطاقات من هذا النوع</string>
     <string name="orphan_note_message">حذف هذا النوع من البطاقات سيترك بعض الملحوظات بدون أي بطاقة.</string>
-    <string name="voice_not_supported">الصوت غير مدعوم. جرب صوتًا آخر أو نصب محركًا صوتيًا.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">مُخيِّر الرِزم</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">إحذف الرزم بلا تأكيد</string>

@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">Δύσκολη</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">Καλή</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">Εύκολη</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' is enabled</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">Αναίρεση</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">Επανεκτέλεση</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">Αναίρεση γραμμής</string>
     <string name="move_all_to_deck">Μετακίνηση όλων στην τράπουλα</string>
     <string name="create_shortcut">Δημιουργία συντόμευσης</string>
     <string name="browse_cards">Περιήγηση καρτών</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">Προσθήκη</string>
     <string name="menu_add_note" maxLength="28">Προσθήκη σημείωσης</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">Συγχρονισμός λογαριασμού</string>
-    <string name="menu_dismiss_note" maxLength="41">Απόκρυψη / διαγραφή</string>
     <string name="rename_flag">Μετονομασία σημαιών</string>
     <string name="menu_edit_tags" maxLength="28">Επεξεργασία ετικετών</string>
-    <string name="delete_note_message">Πραγματικά να διαγραφεί αυτή η σημείωση και όλες οι κάρτες της;\n%s</string>
     <string name="menu_search" maxLength="28">Αναζήτηση στο %1$s</string>
     <string name="menu_unmark_note">Ξεμαρκάρισμα σημείωσης</string>
-    <string name="menu_enable_voice_playback" maxLength="28">Ενεργοποίηση αναπαραγωγής φωνής</string>
-    <string name="menu_disable_voice_playback">Απενεργοποίηση αναπαραγωγής φωνής</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">Δημιουργία φιλτραρισμένης τράπουλας</string>
     <string name="directory_inaccessible">Δεν είναι δυνατή η πρόσβαση στον κατάλογο του AnkiDroid</string>

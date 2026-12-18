@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Salvestamine ebaõnnestus</string>
     <string name="multimedia_editor_audio_view_playing_failed">Esitamine ebaõnnestus</string>
-    <string name="multimedia_editor_audio_view_create_failed">Salvestaja tööriistariba loomine ebaõnnestus</string>
     <!-- Crop function-->
     <string name="crop_image">Kas soovid seda pilti kärpida?</string>
     <string name="crop_button" maxLength="28">Crop</string>

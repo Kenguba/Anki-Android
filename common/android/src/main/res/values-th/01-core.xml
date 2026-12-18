@@ -56,12 +56,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">ยาก</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">ดี</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">ง่าย</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' เปิดอยู่</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">เรียกคืน</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">ทำใหม่</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">ย้อนกลับการขีดเส้น</string>
     <string name="move_all_to_deck">ย้ายทั้งหมดไปที่สำรับ</string>
     <string name="create_shortcut">สร้างทางลัด</string>
     <string name="browse_cards">ค้นหาการ์ด</string>
@@ -69,14 +67,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">เพิ่ม</string>
     <string name="menu_add_note" maxLength="28">เพิ่มโน้ต</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">เชื่อมบัญชีผู้ใช้</string>
-    <string name="menu_dismiss_note" maxLength="41">ซ่อน / ลบ</string>
     <string name="rename_flag">ตั้งชื่อธง</string>
     <string name="menu_edit_tags" maxLength="28">แก้ไขแท็ก</string>
-    <string name="delete_note_message">คุณต้องการจะลบโน้ตนี้และการ์ดภายในทั้งหมดหรือไม่?\n%s</string>
     <string name="menu_search" maxLength="28">ค้นหาใน %1$s</string>
     <string name="menu_unmark_note">ยกเลิกการทำเครื่องหมายโน้ต</string>
-    <string name="menu_enable_voice_playback" maxLength="28">เปิดใช้งานการเล่นเสียง</string>
-    <string name="menu_disable_voice_playback">ปิดการเล่นเสียง</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">สร้าง สำรับแบบกรอง</string>
     <string name="directory_inaccessible">เข้าถึงที่เก็บข้อมูล AnkiDroid ไม่ได้</string>

@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">𐌿𐌽𐌰𐌶𐌴𐍄</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">𐍅𐌰𐌹𐌻𐌰</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">𐌰𐌶𐌴𐍄</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' 𐌲𐌰𐌻𐌰𐌲𐌹𐌳 𐌹𐍃𐍄</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">𐌱𐌻𐌰𐌿𐌸𐌾𐌰𐌽</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">𐌰𐍆𐍄𐍂𐌰 𐍄𐌰𐌿𐌾𐌰𐌽</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">𐍃𐍄𐍂𐌹𐌺 𐌱𐌻𐌰𐌿𐌸𐌾𐌰𐌽</string>
     <string name="move_all_to_deck">𐌰𐌻𐌻 𐌼𐌹𐌸𐍃𐌰𐍄𐌾𐌰𐌽 𐌳𐌿 𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌰</string>
     <string name="create_shortcut">𐌼𐌰𐌿𐍂𐌲𐌿𐍅𐌹𐌲 𐍃𐌺𐌰𐍀𐌾𐌰𐌽</string>
     <string name="browse_cards">𐌺𐌰𐍂𐍄𐍉𐍃 𐌱𐌹𐍃𐌰𐌹𐍈𐌰𐌽</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">𐌱𐌹𐌰𐌹𐌺𐌰𐌽</string>
     <string name="menu_add_note" maxLength="28">𐌼𐌴𐌻𐌴𐌹𐌽 𐌱𐌹𐌰𐌹𐌺𐌰𐌽</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">𐌲𐌰𐌻𐌴𐌹𐌺 𐍂𐌰𐌷𐌽𐌴𐌹𐌽𐌰𐌹𐍃</string>
-    <string name="menu_dismiss_note" maxLength="41">𐌰𐍆𐍆𐌹𐌻𐌷𐌰𐌽 / 𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽</string>
     <string name="rename_flag">𐍆𐌰𐌽𐌰𐌽𐍃 𐌰𐍆𐍄𐍂𐌰𐌷𐌰𐌹𐍄𐌰𐌽</string>
     <string name="menu_edit_tags" maxLength="28">𐍃𐍉𐌺𐌽𐌹𐍅𐌰𐌿𐍂𐌳𐌰 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽</string>
-    <string name="delete_note_message">𐍅𐌹𐌻𐌴𐌹𐌶𐌿 𐌱𐌹 𐍃𐌿𐌽𐌾𐌰𐌹 𐌸𐌹𐌶𐌰𐌹 𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹 𐌾𐌰𐌷 𐌰𐌻𐌻𐌰𐌹𐌼 𐌺𐌰𐍂𐍄𐍉𐌼 𐍃𐌴𐌹𐌽𐌰𐌹𐌼 𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽?\n%s</string>
     <string name="menu_search" maxLength="28">𐌲𐌰𐍃𐍉𐌺𐌾𐌰𐌽 𐌹𐌽 %1$s</string>
     <string name="menu_unmark_note">𐌼𐌴𐌻𐌴𐌹𐌽 𐌿𐌽𐌲𐌰𐍄𐌰𐍂𐌷𐌾𐌰𐌽</string>
-    <string name="menu_enable_voice_playback" maxLength="28">𐍃𐍄𐌹𐌱𐌽𐍉𐍃 𐌰𐍆𐍄𐍂𐌰𐍃𐍀𐌹𐌻𐍉𐌽 𐌲𐌰𐌻𐌰𐌲𐌾𐌰𐌽</string>
-    <string name="menu_disable_voice_playback">𐍃𐍄𐌹𐌱𐌽𐍉𐍃 𐌰𐍆𐍄𐍂𐌰𐍃𐍀𐌹𐌻𐍉𐌽 𐌿𐌽𐌲𐌰𐌻𐌰𐌲𐌾𐌰𐌽</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳 𐌼𐌹𐌸 𐍆𐌹𐌻𐍄𐍂𐌰 𐍃𐌺𐌰𐍀𐌾𐌰𐌽</string>
     <string name="directory_inaccessible">𐌰𐌽𐌺𐌴𐌹𐌳𐍂𐌰𐌿𐌳 𐍃𐍄𐌰𐌸 𐌰𐍄𐌲𐌰𐌲𐌲𐌰𐌽 𐌼𐌰𐌷𐍄𐍃 𐌽𐌹𐍃𐍄</string>

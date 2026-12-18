@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">Трудно</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">Добре</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">Лесно</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' е активирано</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">Отмяна</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">Върни напред</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">Отмени чертата</string>
     <string name="move_all_to_deck">Премести всички към тесте</string>
     <string name="create_shortcut">Създай пряк път</string>
     <string name="browse_cards">Разглеждане на картичките</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">Добавяне</string>
     <string name="menu_add_note" maxLength="28">Добави бележка</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">Акаунт за синхронизириране</string>
-    <string name="menu_dismiss_note" maxLength="41">Скриване / изтриване</string>
     <string name="rename_flag">Преименувай флаговеге</string>
     <string name="menu_edit_tags" maxLength="28">Редакция на етикети</string>
-    <string name="delete_note_message">Наистина изтрий тази бележка и всичките и карти? \n%s</string>
     <string name="menu_search" maxLength="28">Търсене в %1$s</string>
     <string name="menu_unmark_note">Размаркирай бележка</string>
-    <string name="menu_enable_voice_playback" maxLength="28">Включи гласов плейбек</string>
-    <string name="menu_disable_voice_playback">Изключи гласов плейбек</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">Създайте филтрирано тесте</string>
     <string name="directory_inaccessible">AnkiDroid директорията е недостъпна</string>

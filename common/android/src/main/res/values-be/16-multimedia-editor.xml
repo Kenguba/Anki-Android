@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Збой запісу</string>
     <string name="multimedia_editor_audio_view_playing_failed">Памылка прайгравання</string>
-    <string name="multimedia_editor_audio_view_create_failed">Немагчыма стварыць панэль інструментаў для кіравання запісам</string>
     <!-- Crop function-->
     <string name="crop_image">Вы сапраўды хочаце абрэзаць гэты відарыс?</string>
     <string name="crop_button" maxLength="28">Абрэзаць</string>

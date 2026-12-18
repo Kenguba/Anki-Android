@@ -31,8 +31,6 @@
         <item quantity="other">Ștergi toate cardurile din %1$s? Conține %2$d carduri</item>
     </plurals>
     <string name="delete_cram_deck_message">Ștergi pachetul %s și trimiți toate cardurile înapoi la pachetele originale?</string>
-    <string name="no_tts_available_message">Nu există limbă valabilă pentru text-to-speech</string>
-    <string name="tts_no_tts">Nu vorbi</string>
     <string name="reposition_card_not_new_error">Doar carduri noi pot fi reașezate</string>
     <string name="reset_card_dialog_title">Resetează progresul de carduri</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -116,7 +114,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nAcum ai %s liber.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Nu s-au decodat datele de pe card</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Bază de date blocată</string>

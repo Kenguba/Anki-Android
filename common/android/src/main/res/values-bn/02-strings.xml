@@ -42,9 +42,6 @@
     <string name="no_tags">আপনি এখনো কোন ট্যাগ যুক্ত করেননি</string>
     <string name="updated_version">%s সংস্করণে আপডেট করা হয়েছে</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">হোয়াইটবোর্ড সংরক্ষণ করুন</string>
-    <string name="enable_stylus" maxLength="28">স্টাইলাস মোড অন করুন</string>
-    <string name="disable_stylus">স্টাইলাস মোড অফ করুন</string>
     <string name="eraser" maxLength="28">Eraser</string>
     <string name="add_brush" maxLength="28">Add brush</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Left</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">The last brush may not be removed</string>
     <string name="enable_whiteboard" maxLength="28">হোয়াইটবোর্ড সক্রিয় করুন</string>
     <string name="disable_whiteboard">হোয়াইটবোর্ড নিষ্ক্রিয় করুন</string>
-    <string name="show_whiteboard">হোয়াইটবোর্ড প্রদর্শন করুন</string>
-    <string name="enable_eraser" maxLength="28">Enable eraser</string>
-    <string name="disable_eraser" maxLength="28">Disable eraser</string>
-    <string name="hide_whiteboard" maxLength="28">হোয়াইটবোর্ড আড়াল করুন</string>
     <string name="clear_whiteboard" maxLength="28">হোয়াইটবোর্ড পরিষ্কার করুন</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">Replay media</string>
-    <string name="leech_suspend_notification">কার্ডটি লীচ হিসেবে চিহ্নিত হয়েছে এবং স্থগিত  হয়েছে</string>
-    <string name="leech_notification">কার্ডটি লীচ হিসেবে চিহ্নিত হয়েছে</string>
     <string name="webview_crash_unknown">অজানা সমস্যা</string>
-    <string name="webview_crash_unknwon_detailed">ওয়েবভিউ-এর কোনো অভ্যন্তরীণ ত্রুটির কারণে এমনটি হচ্ছে</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">ওয়েবভিউ সিস্টেম কর্তৃক থামিয়ে দেয়া হয়েছে। সাধারণত যখন অ্যাপ মেমরি সংকটে পড়ে কিংবা বড় ফন্ট, বড় মিডিয়া ইত্যাদি কারণে এমনটি হয়।</string>
-    <string name="webview_crash_nonfatal">ওযেবভিউ রেন্ডারার ক্র্যাশ করেছে। কারণ: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">সিস্টেম ওয়েব-ভিউ \'%1$s\'.\n %2$s কার্ড রেন্ডার করতে ব্যর্থ হয়েছে</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Slide to cancel</string>
     <string name="filter_by_flags" maxLength="41">নিশান</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Flip vertically</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">সময়সীমা অতিক্রান্ত হয়েছে</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d টি কার্ড অধ্যয়িত হয়েছে %2$s মিনিটে</item>
-        <item quantity="other">%1$d টি কার্ড অধ্যয়িত হয়েছে %2$s এ</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d মিনিট</item>
-        <item quantity="other">%1$d মিনিট</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">আনকি-ড্রয়েড</string>
     <string name="note_editor_copy_note" maxLength="28">নোট কপি কর</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">পুনঃস্থাপন</string>
     <string name="card_editor_reset_card" maxLength="28">অগ্রগতি পুনঃস্থাপন কর</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">সময় পুনঃনির্ধারণ</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">একটু দেখাও</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">মার্কডাউন হিসাবে অনুলিপি করুন</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%2$d -র মধ্যে %1$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">রপ্তানি করা ফাইল সংরক্ষণ করা হচ্ছে</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">বিকল্প</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">অধ্যয়নের বিকল্প</string>
-    <string name="select_tts" maxLength="28">TTS ভাষা সেট করুন</string>
     <string name="dyn_deck_desc">স্বাভাবিক সময়সূচীর বাইরে অধ্যয়ন করার জন্য এটি একটি বিশেষ ডেক। রিভিউয়ের পর কার্ডসমূহকে স্বয়ংক্রিয়ভাবে তাদের আসল ডেকসমূহে ফিরিয়ে দেয়া হবে। এই ডেকটি মুছে ফেলা হলে বাকি থাকা কার্ডগুলিকে তাদের আসল ডেকে ফিরিয়ে দেয়া হবে।</string>
     <string name="tag_editor_add_feedback">Touch “%2$s” to confirm adding “%1$s”</string>
     <string name="tag_editor_add_feedback_existing">Existing tag “%1$s” selected</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Eraser mode activated</string>
-    <string name="white_board_eraser_disabled">Eraser mode deactivated</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">হোয়াইটবোর্ড ছবি সংরক্ষণ করতে ব্যর্থ হয়েছে. %s</string>
-    <string name="white_board_image_saved">হোয়াইটবোর্ড ছবি %s-এ সংরক্ষিত হয়েছে</string>
     <string name="title_whiteboard_editor" maxLength="28">হোয়াইটবোর্ড সম্পাদক</string>
     <string name="user_is_a_robot">স্বয়ংক্রিয় পরীক্ষা সনাক্ত করা হয়েছে. আপনি যদি একজন মানুষ হন তবে AnkiDroid সহায়তার সাথে যোগাযোগ করুন</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">বাড়ি</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">কার্ড কবর দেওয়া হয়</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d কার্ড সাসপেন্ড করা হয়েছে।</item>
-        <item quantity="other">%d কার্ড সাসপেন্ড করা হয়েছে</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">ক্ষেত্র %s স্টিকি করুন</string>
     <string name="scoped_storage_learn_more">আরও জানুন</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">এই কার্ডের ধরন মুছে ফেলার ফলে কোনো কার্ড ছাড়াই কিছু নোট চলে যাবে।</string>
-    <string name="voice_not_supported">ভয়েস সমর্থিত নয়। অন্য একটি চেষ্টা করুন বা একটি ভয়েস ইঞ্জিন ইনস্টল করুন৷</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">নিশ্চিতকরণ ছাড়াই ডেক মুছুন</string>

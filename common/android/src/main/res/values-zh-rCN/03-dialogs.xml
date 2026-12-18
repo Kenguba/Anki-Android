@@ -29,8 +29,6 @@
         <item quantity="other">删除 %1$s 中包含的 %2$d 张卡牌吗？</item>
     </plurals>
     <string name="delete_cram_deck_message">删除筛选过的牌组 %s 并将所有卡片发回原牌组？</string>
-    <string name="no_tts_available_message">没有可用的文字转语音（TTS）语言</string>
-    <string name="tts_no_tts">不要朗读</string>
     <string name="reposition_card_not_new_error">只有新卡牌可被更改位置</string>
     <string name="reset_card_dialog_title">重设卡片进度</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -110,7 +108,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\n您当前有 %s 可用</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">从卡片解码数据时出错</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">数据库已锁定</string>

@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">ریکارڈنگ ناکام ہوگئی</string>
     <string name="multimedia_editor_audio_view_playing_failed">کھیلنا ناکام ہوگیا</string>
-    <string name="multimedia_editor_audio_view_create_failed">ریکارڈر ٹول بار بنانے سے قاصر</string>
     <!-- Crop function-->
     <string name="crop_image">کیا آپ اس تصویر کو تراشنا چاہتے ہیں؟</string>
     <string name="crop_button" maxLength="28">Crop</string>

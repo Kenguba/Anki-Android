@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">نمایش نام فایل‌ها در مرورگر کارت</string>
     <string name="card_browser_hide_media_summary">نمایش نام فایل‌های صوتی در کادر‌های پرسش/پاسخ مرورگر کارت</string>
     <string name="col_path" maxLength="41">مسیر قرارگیری AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">حالت تمام‌صفحه</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">خاموش</string>
-    <string name="full_screen_system">پنهان کردن نوار سیستم</string>
-    <string name="full_screen_complete">پنهان کردن نوارهای سیستم و دکمه های پاسخ</string>
     <string name="answer_buttons_position" maxLength="41">موقعیت دکمه های پاسخ</string>
     <string-array name="answer_buttons_position_labels">
         <item>بالا</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">بیش از %d کارت در نوبت مرور</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">لرزش</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">چشمک زدن نور</string>
-    <string name="select_locale_title">انتخاب زبان</string>
     <string name="software_render" maxLength="41">غیر فعال کردن رندر سخت‌افزار کارت</string>
     <string name="software_render_summ">رندر سخت افزاری سریع تر است ولی ممکن است مشکل داشته باشد، مخصوصا روی اندروید 8 یا 8.1. اگر بعضی از دکمه های مرور کارت ها را نمیبینید، این تنظیمات را امتحان کنید.</string>
     <string name="disable_extended_text_ui" maxLength="41">غیرفعال کردن حالت ویرایش تک‌فیلدی</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">ضربه دوم به دکمه های پاسخ صرف نظر می شود اگر این مدت زمان سپری نشده باشد. این عمل از دوبار ضربه های تصادفی جلوگیری میکند</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">زمان نگه‌داشتن طولانی برای نمایش پاسخ</string>
     <string name="pref_show_answer_long_press_time_summary">حداقل زمان فشردن قبل از ثبت لمس دکمه نمایش پاسخ.</string>
-    <string name="show_estimates" maxLength="41">نمایش  دکمه زمان</string>
-    <string name="show_estimates_summ">نمایش زمان مرور بعدی در بالای دکمه پاسخ</string>
     <string name="show_large_answer_buttons" maxLength="41">دکمه های بزرگ جواب نشان بده</string>
     <string name="show_large_answer_buttons_summ">نمایش دکمه پاسخ در ۲ ردیف</string>
     <string name="remove_animations" maxLength="41">غیرفعال‌سازی انیمیشن‌ها</string>
     <string name="remove_animations_summary">در صورت حذف انیمیشن‌ها در تنظیمات سیستم، این گزینه همچنین فعال می‌شود.</string>
-    <string name="show_top_bar" maxLength="41">نمایش نوار بالا</string>
-    <string name="show_top_bar_summary">نمایش تعداد کارت ها، ساعت شمار پاسخ، پرچم و علامت در نوار بالا</string>
     <string name="show_progress" maxLength="41">نمایش باقیمانده</string>
     <string name="show_progress_summ">نمایش تعداد کارت‌های باقیمانده</string>
     <string name="show_eta" maxLength="41">نمایش زمان تخمینی</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">غیرفعال کردن زمان خاموش شدن صفحه نمایش</string>
     <string name="enable_api_title" maxLength="41">فعال کردن API این برنامه</string>
     <string name="enable_api_summary">به دیگر برنامه ها اجازه دهید تا با AnkiDroid ارتباط داشته و اطلاعات را بدون دخالت شما بخوانند و بنویسند</string>
-    <string name="custom_buttons" maxLength="41">دکمه های نوار برنامه</string>
-    <string name="custom_buttons_summary">اینکه چه عملى در نوار برنامه ظاهر شود را شخصی سازی کنید</string>
     <string name="custom_buttons_setting_always_show">همیشه نمایش بده</string>
-    <string name="custom_buttons_setting_if_room">نشان بده اگر جا باشد</string>
     <string name="custom_buttons_setting_menu_only">فقط در فهرست</string>
     <string name="reset_custom_buttons" maxLength="41">بازگشت به حالت پیش فرض</string>
-    <string name="reset_settings_to_default">بازگشت تنظیمات به پیشفرض</string>
     <string name="reset">تنظیم مجدد</string>
     <string name="thirdparty_apps_title" maxLength="41">ای پی آی سایر نرم‌افزارها</string>
     <string name="thirdparty_apps_summary">لیستی از برنامه‌هایی که از API انکی‌دروید استفاده می‌کنند، مانند دیکشنری‌ها و ابزارها را ببینید.</string>
@@ -300,7 +287,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">انتخاب برچسبها</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">عمومی</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">جستجو</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">کمک به بهتر شدن AnkiDroid!</string>

@@ -30,8 +30,6 @@
         <item quantity="other">𐌰𐌻𐌻𐌰𐌹𐌼 𐌺𐌰𐍂𐍄𐍉𐌼 𐌹𐌽 %1$s 𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽? 𐌷𐌰𐌱𐌰𐌹𐌸 %2$d 𐌺𐌰𐍂𐍄𐍉𐍃</item>
     </plurals>
     <string name="delete_cram_deck_message">Delete filtered deck %s and send all cards back to their original decks?</string>
-    <string name="no_tts_available_message">𐌱𐍉𐌺𐍉-𐌳𐌿-𐍃𐍄𐌹𐌱𐌽𐌰𐌹 𐍂𐌰𐌶𐌳𐌰 𐌽𐌹𐍃𐍄</string>
-    <string name="tts_no_tts">𐌽𐌹 𐌵𐌹𐌸</string>
     <string name="reposition_card_not_new_error">𐌸𐌰𐍄𐌰𐌹𐌽𐌴𐌹 𐌺𐌰𐍂𐍄𐍉𐍃 𐌽𐌹𐌿𐌾𐍉𐍃 𐌼𐌰𐌲𐍄 𐌻𐌰𐌲𐌾𐌰𐌽 𐌹𐌽 𐍃𐍄𐌰𐌸 𐌰𐌽𐌸𐌰𐍂𐌰𐌽𐌰</string>
     <string name="reset_card_dialog_title">𐌺𐌰𐍂𐍄𐍉 𐍆𐍂𐌰𐌼𐌲𐌰𐌷𐍄 𐌰𐍆𐍄𐍂𐌰𐌻𐌰𐌲𐌾𐌰𐌽</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\n𐌽𐌿 𐌷𐌰𐌱𐌰𐌹𐍃 %s 𐍆𐍂𐌴𐌹.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Error decoding data from card</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">𐌳𐌰𐍄𐌰𐌷𐌿𐌶𐌳 𐌻𐌿𐌺𐌰𐌽</string>

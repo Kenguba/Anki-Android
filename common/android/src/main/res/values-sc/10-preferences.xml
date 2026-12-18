@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Ammustra sos nùmenes de sos documentos</string>
     <string name="card_browser_hide_media_summary">Ammustra sos nùmenes de sos documentos de àudio in sos campos de pregunta/risposta de su navigadore de cartas</string>
     <string name="col_path" maxLength="41">Cartella de AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Modalidade a ischermu intreu</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Disativu</string>
-    <string name="full_screen_system">Cua sas istangas de sistema</string>
-    <string name="full_screen_complete">Cua sas istangas de sistema e sos butones de risposta</string>
     <string name="answer_buttons_position" maxLength="41">Positzione de sos butones de risposta</string>
     <string-array name="answer_buttons_position_labels">
         <item>In artu</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Prus de %d cartas de revisionare</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibra</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Lampìgiu</string>
-    <string name="select_locale_title">Seletziona sa limba</string>
     <string name="software_render" maxLength="41">Disabìlita sa rapresentatzione hardware</string>
     <string name="software_render_summ">Sa rapresentatzione hardware est prus lestra ma diat pòdere tènnere problemas, mescamente in Android 8/8.1. Si non resesses a bìdere unas cantas partes de s\'interfache de revisione de sas cartas, proa custa impostatzione.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disabìlita sa modìfica campu pro campu</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Su de duos tocos in sos butones de risposta s\'at a ignorare si custu tempus no at a èssere coladu. Custu prevenit tocos dòpios atzidentales</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Tempus de incarcada pro sa risposta</string>
     <string name="pref_show_answer_long_press_time_summary">Tempus mìnimu de incarcada in antis chi su butone pro ammustrare sa risposta registret unu tocu.</string>
-    <string name="show_estimates" maxLength="41">Ammustra s\'iscadèntzia de sos butones</string>
-    <string name="show_estimates_summ">Ammustra s\'iscadèntzia imbeniente in subra de sos butones de risposta</string>
     <string name="show_large_answer_buttons" maxLength="41">Ammustra sos butones de risposta mannos</string>
     <string name="show_large_answer_buttons_summ">Ammustra sos butones de risposta in 2 rigas</string>
     <string name="remove_animations" maxLength="41">Boga sas animatziones</string>
     <string name="remove_animations_summary">Abilitadu fintzas si sas animatziones sunt bogadas in sas impostatziones de sistema</string>
-    <string name="show_top_bar" maxLength="41">Ammustra s\'istanga de susu</string>
-    <string name="show_top_bar_summary">Ammustra su nùmeru de cartas, tempus de risposta, sa bandera e su marcadore in s\'istanga de susu</string>
     <string name="show_progress" maxLength="41">Ammustra ite mancat</string>
     <string name="show_progress_summ">Ammustra su nùmeru de cartas chi mancant</string>
     <string name="show_eta" maxLength="41">Ammustra su tempus carculadu chi mancat</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Disabìlita s\'istudadura automàtica de s\'ischermu</string>
     <string name="enable_api_title" maxLength="41">Abìlita s\'API de AnkiDroid</string>
     <string name="enable_api_summary">Permite a àteras aplicatziones de si connètere a AnkiDroid e lèghere / iscrìere datos chene s\'interventu tuo</string>
-    <string name="custom_buttons" maxLength="41">Butones de s\'istanga de s\'aplicatzione</string>
-    <string name="custom_buttons_summary">Personaliza sas atziones de s\'istanga de s\'aplicatzione</string>
     <string name="custom_buttons_setting_always_show">Ammustra semper</string>
-    <string name="custom_buttons_setting_if_room">Ammustra si b\'at logu</string>
     <string name="custom_buttons_setting_menu_only">Menù ebbia</string>
     <string name="reset_custom_buttons" maxLength="41">Riprìstina sos valores predefinidos</string>
-    <string name="reset_settings_to_default">Riprìstina sas impostatziones predefinidas</string>
     <string name="reset">Riprìstina</string>
     <string name="thirdparty_apps_title" maxLength="41">Aplicatziones API de tertzas partes</string>
     <string name="thirdparty_apps_summary">Pòmpia·ti una lista de aplicatziones chi impreant s\'API de AnkiDroid che a ditzionàrios o àteras ainas.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Seletziona sas etichetas</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Generale</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Chirca</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Agiuda·nos a megiorare AnkiDroid!</string>

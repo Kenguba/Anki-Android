@@ -71,10 +71,6 @@
     <string name="card_browser_hide_media" maxLength="41">在卡片瀏覽器展示檔案名</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">AnkiDroid 路徑</string>
-    <string name="fullscreen_review" maxLength="41">全螢幕模式</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">關閉</string>
-    <string name="full_screen_system">隱藏系統狀態欄</string>
-    <string name="full_screen_complete">隱藏系統狀態欄和回答按鈕</string>
     <string name="answer_buttons_position" maxLength="41">顯示答案按鈕位置</string>
     <string-array name="answer_buttons_position_labels">
         <item>頂部</item>
@@ -136,7 +132,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">More than %d cards due</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">震動</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">提示燈</string>
-    <string name="select_locale_title">選擇語言</string>
     <string name="software_render" maxLength="41">禁用卡片硬體渲染</string>
     <string name="software_render_summ">硬體渲染速度較快，但可能存在問題，特別是位於 Android 8/8.1 中。如果您看不到部分卡片復習使用者頁面，請嘗試此設定。</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -148,14 +143,10 @@
     <string name="pref_double_tap_time_interval_summary">如果時間不到，按二次答案按鍵是無效的，這樣可以避免不小心雙擊按鍵。</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">顯示答案長按時間</string>
     <string name="pref_show_answer_long_press_time_summary">顯示答案按鈕生效前的最短按壓時間</string>
-    <string name="show_estimates" maxLength="41">顯示按鈕的時間</string>
-    <string name="show_estimates_summ">在答案按鈕上顯示下一次複習的時間</string>
     <string name="show_large_answer_buttons" maxLength="41">顯示大的答案按鍵</string>
     <string name="show_large_answer_buttons_summ">Show answer button in 2 rows</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">顯示頂部列</string>
-    <string name="show_top_bar_summary">在頂部列顯示卡片計數、回答計時器、旗標和標記</string>
     <string name="show_progress" maxLength="41">顯示剩餘數量</string>
     <string name="show_progress_summ">顯示剩餘卡片數量</string>
     <string name="show_eta" maxLength="41">顯示預計完成時間</string>
@@ -178,13 +169,9 @@
     <string name="pref_keep_screen_on_summ">關閉螢幕逾時</string>
     <string name="enable_api_title" maxLength="41">開啟 AnkiDroid API</string>
     <string name="enable_api_summary">讓其他應用程式不需經過你同意，即可連結到 AnkiDroid 且讀寫檔案</string>
-    <string name="custom_buttons" maxLength="41">頂欄按鈕</string>
-    <string name="custom_buttons_summary">自訂頂部列按鈕</string>
     <string name="custom_buttons_setting_always_show">總是顯示</string>
-    <string name="custom_buttons_setting_if_room">有空間時顯示</string>
     <string name="custom_buttons_setting_menu_only">僅限菜單</string>
     <string name="reset_custom_buttons" maxLength="41">重置為預設</string>
-    <string name="reset_settings_to_default">將設定重設為預設值</string>
     <string name="reset">重置</string>
     <string name="thirdparty_apps_title" maxLength="41">第三方 API 應用程式</string>
     <string name="thirdparty_apps_summary">查看一系列使用 AnkiDroid API 的應用程式，如字典，實用工具。</string>
@@ -297,7 +284,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">選擇標籤</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">一般</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">搜尋</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">幫助 AnkiDroid 做得更好！</string>

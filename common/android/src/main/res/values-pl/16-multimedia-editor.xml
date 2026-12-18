@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Nagranie nie powiodło się</string>
     <string name="multimedia_editor_audio_view_playing_failed">Odtwarzanie nie powiodło się</string>
-    <string name="multimedia_editor_audio_view_create_failed">Nie udało się utworzyć paska  narzędzi nagrywania</string>
     <!-- Crop function-->
     <string name="crop_image">Czy chcesz przyciąć ten obraz?</string>
     <string name="crop_button" maxLength="28">Przytnij</string>

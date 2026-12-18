@@ -73,10 +73,6 @@
     <string name="card_browser_hide_media" maxLength="41">Kartīšu pārlūkā attēlot datņu nosaukumus</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">AnkiDroid mape</string>
-    <string name="fullscreen_review" maxLength="41">Pilnekrāna skats</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Izslēgts</string>
-    <string name="full_screen_system">Paslēpt sistēmas joslas</string>
-    <string name="full_screen_complete">Paslēpt sistēmas joslas un atbilžu pogas</string>
     <string name="answer_buttons_position" maxLength="41">Atbilžu pogu novietojums</string>
     <string-array name="answer_buttons_position_labels">
         <item>Augšā</item>
@@ -139,7 +135,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Pienācis vairāk kā %d kartīšu laiks</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Trīcēt</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Mirgojoša gaisma</string>
-    <string name="select_locale_title">Atlasīt valodu</string>
     <string name="software_render" maxLength="41">Atspējot kartīšu aparatūras atveidotāju</string>
     <string name="software_render_summ">Aparatūras atveidotājs ir ātrāks, bet tam var būt sarežģījumi, it īpaši ar Android 8/8.1. Šis iestatījums jāmēģina, ja kartīšu nav redzamas atsevišķas kartīšu izskatīšanas saskarnes daļas.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -151,14 +146,10 @@
     <string name="pref_double_tap_time_interval_summary">Otrais atbilžu pogu piesitiens netiks ņemts vērā, ja nebūs aizritējis šis laiks. Tas novērš nejaušus divkāršos piesitienus</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">\"Rādīt atbildi\" ilgas piespiešanas laiks</string>
     <string name="pref_show_answer_long_press_time_summary">Mazākais piespiešanas laiks, pirms poga \"Parādīt atbildi\" pieņem pieskārienu.</string>
-    <string name="show_estimates" maxLength="41">Rādīt laiku uz pogas</string>
-    <string name="show_estimates_summ">Rādīt nākamās pārskatīšanas laiku uz atbilžu pogām</string>
     <string name="show_large_answer_buttons" maxLength="41">Rādīt lielas atbilžu pogas</string>
     <string name="show_large_answer_buttons_summ">Rādīt atbilžu pogas 2 rindās</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Rādīt augšējo joslu</string>
-    <string name="show_top_bar_summary">Rādīt kartīšu skaitu, atbildes laika skaitītāju, karogu un iezīmi augšējā joslā</string>
     <string name="show_progress" maxLength="41">Rādīt atlikušās</string>
     <string name="show_progress_summ">Rādīt atlikušo kartīšu skaitu</string>
     <string name="show_eta" maxLength="41">Rādīt paredzamo laiku</string>
@@ -185,13 +176,9 @@
     <string name="pref_keep_screen_on_summ">Atspējot ekrāna noildzi</string>
     <string name="enable_api_title" maxLength="41">Iespējot AnkiDroid API</string>
     <string name="enable_api_summary">Ļaut citām lietotnēm savienoties ar AnkiDroid un lasīt/rakstīt datus bez Tavas iejaukšanāš</string>
-    <string name="custom_buttons" maxLength="41">Lietotnes joslas pogas</string>
-    <string name="custom_buttons_summary">Pielāgot, kuras darbības ir redzamas lietotnes joslā</string>
     <string name="custom_buttons_setting_always_show">Rādīt vienmēr</string>
-    <string name="custom_buttons_setting_if_room">Rādīt, ja pietiek vietas</string>
     <string name="custom_buttons_setting_menu_only">Tikai izvēlnē</string>
     <string name="reset_custom_buttons" maxLength="41">Atiestatīt uz noklusējumu</string>
-    <string name="reset_settings_to_default">Atiestatīt iestatījumus uz noklusējumu</string>
     <string name="reset">Atiestatīt</string>
     <string name="thirdparty_apps_title" maxLength="41">Trešo pušu lietotnes</string>
     <string name="thirdparty_apps_summary">Apskatīt sarakstu ar lietotnēm, kas izmanto AnkiDroid API, piemēram, vārdnīcas, palīglietotnes.</string>
@@ -305,7 +292,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Atlasīt birkas</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Vispārīgi</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Meklēt</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Palīdzi padarīt AnkiDroid labāku!</string>

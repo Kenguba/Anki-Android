@@ -42,9 +42,6 @@
     <string name="no_tags">Dar nepridėjote jokių žymių</string>
     <string name="updated_version">Atnaujinta versija %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Išsaugoti lentą</string>
-    <string name="enable_stylus" maxLength="28">Įjungti rašymą plunksna</string>
-    <string name="disable_stylus">Išjungti rašymą plunksna</string>
     <string name="eraser" maxLength="28">Eraser</string>
     <string name="add_brush" maxLength="28">Add brush</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Left</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">The last brush may not be removed</string>
     <string name="enable_whiteboard" maxLength="28">Įjungti rašymo lentą</string>
     <string name="disable_whiteboard">Išjungti rašymo lentą</string>
-    <string name="show_whiteboard">Rodyti rašymo lentą</string>
-    <string name="enable_eraser" maxLength="28">Enable eraser</string>
-    <string name="disable_eraser" maxLength="28">Disable eraser</string>
-    <string name="hide_whiteboard" maxLength="28">Slėpti rašymo lentą</string>
     <string name="clear_whiteboard" maxLength="28">Išvalyti lentą</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">Replay media</string>
-    <string name="leech_suspend_notification">Kortelė pažymėta kaip sunkiai įsimenama, todėl buvo atidėta</string>
-    <string name="leech_notification">Kortelė buvo pažymėta kaip sunkiai įsimenama</string>
     <string name="webview_crash_unknown">Nežinoma klaida</string>
-    <string name="webview_crash_unknwon_detailed">Taip nutiko dėl vidinės \"WebView\" klaidos</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">Sistema nutraukė \"WebView\". Taip paprastai nutinka, kai programai pritrūksta atminties, dažnai dėl didelių šriftų ar laikmenų.</string>
-    <string name="webview_crash_nonfatal">Sugedo \"WebView\" atvaizdavimo priemonė. Priežastis: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">System WebView failed to render card \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Slide to cancel</string>
     <string name="filter_by_flags" maxLength="41">Žymos</string>
     <!-- filtered deck options -->
@@ -113,24 +97,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Flip vertically</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Pasiektas tvarkaraštis</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">Per %2$s išmokote %1$d kortelę</item>
-        <item quantity="few">Per %2$s išmokote %1$d korteles</item>
-        <item quantity="many">Per %2$s išmokote %1$d kortelių</item>
-        <item quantity="other">Per %2$s išmokote %1$d kort.</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d minutę</item>
-        <item quantity="few">%1$d minutes</item>
-        <item quantity="many">%1$d minučių</item>
-        <item quantity="other">%1$d min.</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">„AnkiDroid“ kortelė</string>
     <string name="note_editor_copy_note" maxLength="28">Kopijuoti pastabas</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Keisti išdėstymą</string>
     <string name="card_editor_reset_card" maxLength="28">Atkurti pažangą</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Atidėti</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Peržiūra</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Kopijuoti kaip Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d iš %2$d</string>
@@ -172,7 +143,6 @@
     <string name="export_saving_exported_collection">Eksportuoto failo išsaugojimas&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Parinktys</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Studijų galimybių nustatymai</string>
-    <string name="select_tts" maxLength="28">Nustatyti skaitymo balsu kalbą</string>
     <string name="dyn_deck_desc">Tai yra specialus rinkinys, skirtas mokytis papildomai. Peržiūrėjus korteles, jos bus automatiškai grąžintos į savo pagrindinius rinkinius. Ištrynus šį rinkinį iš sąrašo, visos kortelės bus grąžintos į savo pradinį rinkinį.</string>
     <string name="tag_editor_add_feedback">Norėdami pridėti „%1$s“, spauskite „%2$s“</string>
     <string name="tag_editor_add_feedback_existing">Pasirinkta esama žymė „%1$s“</string>
@@ -195,15 +165,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Eraser mode activated</string>
-    <string name="white_board_eraser_disabled">Eraser mode deactivated</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Nepavyko išsaugoti lentos vaizdo. %s</string>
-    <string name="white_board_image_saved">Lentos vaizdas įrašytas į %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Lentos redaktorius</string>
     <string name="user_is_a_robot">Aptiktas automatinis testas. Jei esate žmogus, kreipkitės į \"AnkiDroid\" palaikymą</string>
     <!-- JS api -->
@@ -291,13 +257,6 @@
     <string name="home" maxLength="28">Namai</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Kortelė paslėpta</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d card suspended.</item>
-        <item quantity="few">%d cards suspended.</item>
-        <item quantity="many">%d cards suspended.</item>
-        <item quantity="other">%d cards suspended.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Padarykite lauką %s lipniu</string>
     <string name="scoped_storage_learn_more">Sužinokite daugiau</string>
@@ -370,7 +329,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">Pašalinus šio tipo korteles, kai kurie užrašai liks be kortelių.</string>
-    <string name="voice_not_supported">Balsas nepalaikomas. Išbandykite kitą arba įdiekite balso variklį.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Ištrinti kortelių rinkinį be patvirtinimo</string>

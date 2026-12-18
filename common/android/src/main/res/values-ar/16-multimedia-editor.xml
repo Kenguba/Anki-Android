@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">فشل التسجيل</string>
     <string name="multimedia_editor_audio_view_playing_failed">فشل التشغيل</string>
-    <string name="multimedia_editor_audio_view_create_failed">تعذر إنشاء شريط أدوات المسجل</string>
     <!-- Crop function-->
     <string name="crop_image">أتريد قص هذه الصورة؟</string>
     <string name="crop_button" maxLength="28">قص</string>

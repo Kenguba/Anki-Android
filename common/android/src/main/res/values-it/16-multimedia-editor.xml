@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Registrazione non riuscita</string>
     <string name="multimedia_editor_audio_view_playing_failed">Riproduzione non riuscita</string>
-    <string name="multimedia_editor_audio_view_create_failed">Impossibile creare la barra degli strumenti di registrazione</string>
     <!-- Crop function-->
     <string name="crop_image">Vuoi ritagliare questa immagine?</string>
     <string name="crop_button" maxLength="28">Crop</string>

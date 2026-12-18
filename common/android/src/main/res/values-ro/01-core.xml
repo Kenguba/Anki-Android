@@ -62,12 +62,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">Greu</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">Bine</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">Ușor</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' este activat(ă)</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">Anulare</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">Refacere</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">Anulare trăsătură</string>
     <string name="move_all_to_deck">Mută totul în folder</string>
     <string name="create_shortcut">Creați o scurtătură</string>
     <string name="browse_cards">Răsfoiește carduri</string>
@@ -75,14 +73,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">Adaugă</string>
     <string name="menu_add_note" maxLength="28">Adaugă notă</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">Sincronizare cont</string>
-    <string name="menu_dismiss_note" maxLength="41">Ascunde / Elimină</string>
     <string name="rename_flag">Redenumește steagurile</string>
     <string name="menu_edit_tags" maxLength="28">Editează etichetele</string>
-    <string name="delete_note_message">Sigur dorești să ștergi această notă și toate cardurile sale?\n%s</string>
     <string name="menu_search" maxLength="28">Căutare în %1$s</string>
     <string name="menu_unmark_note">Demarchează nota</string>
-    <string name="menu_enable_voice_playback" maxLength="28">Activează redarea vocii</string>
-    <string name="menu_disable_voice_playback">Dezactivează redarea vocii</string>
     <string name="menu_create_backup" maxLength="28">Creează copie de siguranță</string>
     <string name="new_dynamic_deck">Creează folder filtrat</string>
     <string name="directory_inaccessible">Directorul AnkiDroid este inaccesibil</string>

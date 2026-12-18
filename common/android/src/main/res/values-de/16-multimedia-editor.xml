@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Aufnahme fehlgeschlagen</string>
     <string name="multimedia_editor_audio_view_playing_failed">Abspielen fehlgeschlagen</string>
-    <string name="multimedia_editor_audio_view_create_failed">Aufnahme-Werkzeugleiste konnte nicht erstellt werden</string>
     <!-- Crop function-->
     <string name="crop_image">Wollen Sie dieses Bild zuschneiden?</string>
     <string name="crop_button" maxLength="28">Zuschneiden</string>

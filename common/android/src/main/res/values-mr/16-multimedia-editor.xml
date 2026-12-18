@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">रेकॉर्डिंग अयशस्वी</string>
     <string name="multimedia_editor_audio_view_playing_failed">खेळणे अयशस्वी झाले</string>
-    <string name="multimedia_editor_audio_view_create_failed">रेकॉर्डर टूल बार तयार करण्यात अक्षम</string>
     <!-- Crop function-->
     <string name="crop_image">आपण ही प्रतिमा क्रॉप करू इच्छिता?</string>
     <string name="crop_button" maxLength="28">Crop</string>

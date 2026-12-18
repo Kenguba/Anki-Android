@@ -76,10 +76,6 @@
     <string name="card_browser_hide_media" maxLength="41">عرض أسماء الملفات في متصفح البطاقات</string>
     <string name="card_browser_hide_media_summary">عرض أسماء الملفات الصوتية في حقول السؤال والجواب في متصفح البطاقات</string>
     <string name="col_path" maxLength="41">مجلد آنكي درويد</string>
-    <string name="fullscreen_review" maxLength="41">وضع ملء الشاشة</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">غير مفعل</string>
-    <string name="full_screen_system">إخفاء أشرطة النظام</string>
-    <string name="full_screen_complete">إخفاء أشرطة النظام وأزرار الإجابة</string>
     <string name="answer_buttons_position" maxLength="41">موضع أزرار الإجابة</string>
     <string-array name="answer_buttons_position_labels">
         <item>في الأعلى</item>
@@ -142,7 +138,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">أكثر من %d بطاقة مستحقة</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">اهتزاز</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">وميض الضوء</string>
-    <string name="select_locale_title">حدد اللغة</string>
     <string name="software_render" maxLength="41">عطِّل عارض البطاقات العَتادي</string>
     <string name="software_render_summ">عرض العتاد أسرع لكنه قد يسبب مشاكل، خصوصًا على أندرويد ٨ أو ٨٫١. إذا لم تكن ترى جزءًا من واجهة مراجعة البطاقة، جرب هذا الخيار.</string>
     <string name="disable_extended_text_ui" maxLength="41">تعطيل وضع تحرير الحقل الفردي</string>
@@ -154,14 +149,10 @@
     <string name="pref_double_tap_time_interval_summary">سيتم تجاهل نقرة ثانية على أزرار الإجابة إذا لم يمر الوقت. يمنع هذا النقر المزدوج غير المقصود</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">مدة الضغط المطول لإظهار الجواب</string>
     <string name="pref_show_answer_long_press_time_summary">أدنى مدة تكفي ليسجل زر «أظهر الإجابة» النقر.</string>
-    <string name="show_estimates" maxLength="41">إظهار وقت الأزرار</string>
-    <string name="show_estimates_summ">إظهار وقت المراجعة التالية على أزرار الإجابة</string>
     <string name="show_large_answer_buttons" maxLength="41">إظهار أزرار إجابة كبيرة</string>
     <string name="show_large_answer_buttons_summ">أظهر أزرار الإجابة في صفين</string>
     <string name="remove_animations" maxLength="41">إزالة تأثيرات الحركة</string>
     <string name="remove_animations_summary">يُفعل هذا الخِيار أيضا إذا كانت تأثيرات الحركة مزالة من إعدادات النظام</string>
-    <string name="show_top_bar" maxLength="41">إظهار الشريط العلوي</string>
-    <string name="show_top_bar_summary">أظهر عدد البطاقات ومؤقت الإجابة والعَلم والعلامة في الشريط العلوي</string>
     <string name="show_progress" maxLength="41">إظهار المتبقي</string>
     <string name="show_progress_summ">إظهار عدد البطاقات المتبقية</string>
     <string name="show_eta" maxLength="41">إظهار الوقت التقديري المتبقي</string>
@@ -194,13 +185,9 @@
     <string name="pref_keep_screen_on_summ">تعطيل مهلة الشاشة</string>
     <string name="enable_api_title" maxLength="41">تفعيل واجهة برمجة آنكي درويد</string>
     <string name="enable_api_summary">يسمح للتطبيقات الأخرى بالاتصال بآنكي درويد وقراءة أو كتابة البيانات دون تدخلك</string>
-    <string name="custom_buttons" maxLength="41">أزرار شريط التطبيق</string>
-    <string name="custom_buttons_summary">تخصيص الإجراءات التي تظهر في شريط التطبيق</string>
     <string name="custom_buttons_setting_always_show">إظهار دائمًا</string>
-    <string name="custom_buttons_setting_if_room">إظهار إذا كانت هناك مساحة</string>
     <string name="custom_buttons_setting_menu_only">القائمة فقط</string>
     <string name="reset_custom_buttons" maxLength="41">استعادة الافتراضيات</string>
-    <string name="reset_settings_to_default">إعادة تعيين الإعدادات إلى الافتراضي</string>
     <string name="reset">إعادة ضبط</string>
     <string name="thirdparty_apps_title" maxLength="41">تطبيقات الطرف الثالث التي تستخدم واجهة البرمجة</string>
     <string name="thirdparty_apps_summary">اطلع على قائمة لتطبيقات تستخدم واجهة برمجة آنكي درويد مثل القواميس والأدوات.</string>
@@ -317,7 +304,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">اختيار وسوم</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">عام</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">البحث</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">ساعد في تحسين آنكي درويد!</string>

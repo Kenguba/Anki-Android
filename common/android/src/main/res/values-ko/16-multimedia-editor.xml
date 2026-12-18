@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">녹음 실패</string>
     <string name="multimedia_editor_audio_view_playing_failed">재생 실패</string>
-    <string name="multimedia_editor_audio_view_create_failed">녹음 도구 모음을 생성할 수 없음</string>
     <!-- Crop function-->
     <string name="crop_image">이 이미지를 자르시겠습니까?</string>
     <string name="crop_button" maxLength="28">Crop</string>

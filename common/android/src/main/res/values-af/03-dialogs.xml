@@ -30,8 +30,6 @@
         <item quantity="other">Verwyder alle kaarte in %1$s? Dit bevat %2$d kaarte</item>
     </plurals>
     <string name="delete_cram_deck_message">Verwyder gefilterde pak %s en stuur alle kaarte terug na hul oorspronklike pakke?</string>
-    <string name="no_tts_available_message">Geen teks-na-spraak taal beskikbaar nie</string>
-    <string name="tts_no_tts">Moet nie praat nie</string>
     <string name="reposition_card_not_new_error">Slegs nuwe kaarte kan herposisioneer word</string>
     <string name="reset_card_dialog_title">Herstel kaart vordering</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nJy het tans %s vry.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Fout met die dekodering van data vanaf kaart</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Databasis Is Vergrendel</string>

@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐌲𐌰𐌼𐌰𐌿𐌳𐌾𐌰𐌽</string>
     <string name="multimedia_editor_audio_view_playing_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍃𐍀𐌹𐌻𐍉𐌽</string>
-    <string name="multimedia_editor_audio_view_create_failed">Unable to create recorder tool bar</string>
     <!-- Crop function-->
     <string name="crop_image">𐍅𐌹𐌻𐌴𐌹𐌶𐌿 𐌸𐍉 𐍆𐍂𐌹𐍃𐌰𐌷𐍄 𐌰𐍆𐌼𐌰𐌹𐍄𐌰𐌽?</string>
     <string name="crop_button" maxLength="28">Crop</string>

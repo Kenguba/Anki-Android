@@ -42,9 +42,6 @@
     <string name="no_tags">עוד אין תגיות</string>
     <string name="updated_version">עודקן לגירסה %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">שמור לוח</string>
-    <string name="enable_stylus" maxLength="28">הפעל מצב סטיילוס</string>
-    <string name="disable_stylus">כבה מצב סטיילוס</string>
     <string name="eraser" maxLength="28">מחק</string>
     <string name="add_brush" maxLength="28">הוסף מברשת</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">שמאלה</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">ייתכן שלא ניתן להסיר את המברשת האחרונה</string>
     <string name="enable_whiteboard" maxLength="28">לאפשר ציור</string>
     <string name="disable_whiteboard">בטל הציור</string>
-    <string name="show_whiteboard">הצג לוח ציור</string>
-    <string name="enable_eraser" maxLength="28">הפעל מחק</string>
-    <string name="disable_eraser" maxLength="28">כבה מחק</string>
-    <string name="hide_whiteboard" maxLength="28">הסתר לוח ציור</string>
     <string name="clear_whiteboard" maxLength="28">נקה לוח ציור</string>
     <string name="hide_toolbar" maxLength="28">הסתר סרגל כלים</string>
     <string name="replay_media" maxLength="28">השמע שוב</string>
-    <string name="leech_suspend_notification">כרטיס מסומן כעלוקה ומושעה</string>
-    <string name="leech_notification">כרטיס מסומן כעלוקה</string>
     <string name="webview_crash_unknown">שגיאה לא מוכרת</string>
-    <string name="webview_crash_unknwon_detailed">זה נגרם בגלל שגיאה פנימית בWebView</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">ה - WebView נסגר על ידי המערכת. זה קורה בדרך כלל כשנגמר למערכת הזכרון הפנוי, לעיתים קרובות עקב פונטים או מדיה גדולים מדי.</string>
-    <string name="webview_crash_nonfatal">הדמיית ה WebView קרסה. הסיבה: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">מנוע התצוגה נכשל להציג את הכרטיס: %1$s. \n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">החלק כדי לבטל</string>
     <string name="filter_by_flags" maxLength="41">דגלים</string>
     <!-- filtered deck options -->
@@ -112,22 +96,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">הפוך אנכית</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">קופסת הזמן הגיעה</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d כרטסיה נלמדו ב%2$s</item>
-        <item quantity="two">%1$d כרטסיות נלמדו ב%2$s</item>
-        <item quantity="other">%1$d כרטסיות נלמדו ב%2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">דקה אחת</item>
-        <item quantity="two">%1$d דקות</item>
-        <item quantity="other">%1$d דקות</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">כרטיס AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">העתק רשומה</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">מיקום מחדש</string>
     <string name="card_editor_reset_card" maxLength="28">איפוס התקדמות</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">תזמן מחדש</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">תצוגה מקדימה</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">העתק בתור Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d מ-%2$d</string>
@@ -169,7 +142,6 @@
     <string name="export_saving_exported_collection">שומר את הקובץ המיוצא&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">אפשרויות</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">אפשרויות למידה</string>
-    <string name="select_tts" maxLength="28">הגדר שפת TTS</string>
     <string name="dyn_deck_desc">חפיסה זאת הינה חפיסה מיוחדת ללמידה מחוץ ללו\"ז הרגיל. הכרטיסים יוחזרו באופן אוטומטי לחפיסותיהם המקוריות לאחר סיום הלמידה. מחיקת החפיסה תחזיר את כל הכרטיסים שנותרו בה לחפיסותיהם המקוריות.</string>
     <string name="tag_editor_add_feedback">לחץ \"%2$s\" לאישור הוספת \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">תגית קיימת \"%1$s\" נבחרה</string>
@@ -192,15 +164,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">החזר למקורי</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">מצב מחק הופעל</string>
-    <string name="white_board_eraser_disabled">מצב מחק מושבת</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">הוסף בכל זאת</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">נכשל לשמור תמונת לוח. %s</string>
-    <string name="white_board_image_saved">תמונת לוח נשמרה ל %s</string>
     <string name="title_whiteboard_editor" maxLength="28">עורך לוח</string>
     <string name="user_is_a_robot">זוהה אוטומציה ממוחשבת, אם אתה אנושי, צור קשר עם תמיכת AnkiDroid</string>
     <!-- JS api -->
@@ -288,12 +256,6 @@
     <string name="home" maxLength="28">בית</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">הכרטיס הוטמן.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">כרטיס %d הושעה.</item>
-        <item quantity="two">%d כרטיסים הושעו.</item>
-        <item quantity="other">%d כרטיסים הושעו.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">הפוך שדה %s לדביק</string>
     <string name="scoped_storage_learn_more">מידע נוסף</string>
@@ -364,7 +326,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">אי אפשר למחוק סוג פריט</string>
     <string name="orphan_note_message">מחיקת סוג כרטיס זה תשאיר כמה פתקים ללא כרטיס.</string>
-    <string name="voice_not_supported">קול אינו נתמך. נסה אחר או התקן מנוע קול.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">מחק את החפיסה ללא אישור</string>

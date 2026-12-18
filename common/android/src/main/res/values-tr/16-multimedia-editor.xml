@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Kayıt başarısız</string>
     <string name="multimedia_editor_audio_view_playing_failed">Çalma başarısız</string>
-    <string name="multimedia_editor_audio_view_create_failed">Kaydedici araç çubuğu oluşturulamıyor</string>
     <!-- Crop function-->
     <string name="crop_image">Bu resmi kırpmak istiyor musunuz?</string>
     <string name="crop_button" maxLength="28">Kırp</string>

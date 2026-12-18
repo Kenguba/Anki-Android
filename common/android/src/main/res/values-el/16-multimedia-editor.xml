@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Αποτυχία ηχογράφησης</string>
     <string name="multimedia_editor_audio_view_playing_failed">Αποτυχία αναπαραγωγής</string>
-    <string name="multimedia_editor_audio_view_create_failed">Αδυναμία δημιουργίας γραμμής εργαλείων ηχογράφησης</string>
     <!-- Crop function-->
     <string name="crop_image">Θέλετε να περικόψετε αυτή την εικόνα;</string>
     <string name="crop_button" maxLength="28">Crop</string>

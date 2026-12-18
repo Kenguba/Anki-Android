@@ -73,10 +73,6 @@
     <string name="card_browser_hide_media" maxLength="41">הצגת שמות הקבצים בדפדפן הכרטיסים</string>
     <string name="card_browser_hide_media_summary">הצגת שמות קבצי שמע בשדות השאלות/תשובות של דפדפן הכרטיסים</string>
     <string name="col_path" maxLength="41">ספריית AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">מצב מסך מלא</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">כבוי</string>
-    <string name="full_screen_system">הסתרת שורות המערכת</string>
-    <string name="full_screen_complete">הסתרת שורות המערכת וכפתורי התשובה</string>
     <string name="answer_buttons_position" maxLength="41">מיקום כפתור המענה</string>
     <string-array name="answer_buttons_position_labels">
         <item>למעלה</item>
@@ -139,7 +135,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">תאריך היעד של יותר מ-%d כרטיסים עבר</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">רטט</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">אור מהבהב</string>
-    <string name="select_locale_title">בחר שפה</string>
     <string name="software_render" maxLength="41">השבת את עיבוד החומרה של הכרטיס</string>
     <string name="software_render_summ">עיבוד החומרה מהיר יותר אך עשוי ליצור בעיות, במיוחד באנדרואיד 8/8.1. אם אינך יכול לראות חלקים מממשק המשתמש של סקירת הכרטיסים, נסה את ההגדרה הזו.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -151,14 +146,10 @@
     <string name="pref_double_tap_time_interval_summary">לחיצה שנייה על כפתורי התשובה תתעלם אם הזמן הזה לא חלף. זה מונע הקשה כפולה בשוגג</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">הצג תשובה בלחיצה ארוכה</string>
     <string name="pref_show_answer_long_press_time_summary">משך לחיצה מינימלי לפני שכפתור הצג תשובה מגיב למגע</string>
-    <string name="show_estimates" maxLength="41">הצג כפתורי זמן</string>
-    <string name="show_estimates_summ">הצג את זמן הסקירה הבאה על כפתורי התשובה</string>
     <string name="show_large_answer_buttons" maxLength="41">לחצני תשובה גדולים</string>
     <string name="show_large_answer_buttons_summ">הצג כפתורי תשובה בשתי שורות</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">הצג סרגל עליון</string>
-    <string name="show_top_bar_summary">הצג ספירת כרטיסים, טיימר תשובה, דגל וסימון בסרגל העליון</string>
     <string name="show_progress" maxLength="41">הצג נותרים</string>
     <string name="show_progress_summ">הצג את מספר הכרטיסים שנותרו</string>
     <string name="show_eta" maxLength="41">הצג הערכת זמן לסיום</string>
@@ -185,13 +176,9 @@
     <string name="pref_keep_screen_on_summ">השבת כיבוי מסך</string>
     <string name="enable_api_title" maxLength="41">הפעלת ה־API של AnkiDroid</string>
     <string name="enable_api_summary">אפשר לאפליקציות אחרות להתחבר ל-AnkiDroid ולקרוא / לכתוב נתונים ללא התערבותך</string>
-    <string name="custom_buttons" maxLength="41">כפתורי סרגל האפליקציה</string>
-    <string name="custom_buttons_summary">התאם אישית אילו פעולות יופיעו בסרגל האפליקציות</string>
     <string name="custom_buttons_setting_always_show">תמיד להציג</string>
-    <string name="custom_buttons_setting_if_room">הצג אם יש מקום</string>
     <string name="custom_buttons_setting_menu_only">תפריט בלבד</string>
     <string name="reset_custom_buttons" maxLength="41">איפוס לבררת מחדל</string>
-    <string name="reset_settings_to_default">איפוס הגדרות לברירת המחדל</string>
     <string name="reset">איפוס</string>
     <string name="thirdparty_apps_title" maxLength="41">יישומי צד שלישי</string>
     <string name="thirdparty_apps_summary">ראה רשימת יישומים המשתמשים ב- API של AnkiDroid כגון מילונים, כלי עזר.</string>
@@ -304,7 +291,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">בחר תגיות</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">כללי</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">חיפוש</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">סיוע בשיפור AnkiDroid!</string>

@@ -74,10 +74,6 @@
     <string name="card_browser_hide_media" maxLength="41">Адлюстроўваць назвы файлаў</string>
     <string name="card_browser_hide_media_summary">Адлюстроўваць назвы аўдыяфайлаў у аглядальніку картак у палях пытанні/адказы</string>
     <string name="col_path" maxLength="41">Каталог AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Поўнаэкранны рэжым</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Выключаны</string>
-    <string name="full_screen_system">Схаваць сістэмную панэль</string>
-    <string name="full_screen_complete">Схаваць сістэмную панэль і панэль кнопак адказу</string>
     <string name="answer_buttons_position" maxLength="41">Становішча кнопак адказу</string>
     <string-array name="answer_buttons_position_labels">
         <item>Зверху</item>
@@ -140,7 +136,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">У чарзе наступная колькасць картак: %d</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Вібрацыя</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Мігаценне святлодыёда</string>
-    <string name="select_locale_title">Выберыце мову</string>
     <string name="software_render" maxLength="41">Адключыць апаратны апрацоўшчык картак</string>
     <string name="software_render_summ">Апаратны апрацоўшчык працуе хутчэй, але можа выклікаць праблемы (асабліва ў АС Android 8/8.1). Паспрабуйце гэтыя налады, калі ў вас праблемы з адлюстраваннем картак у рэжыме паўтарэння.</string>
     <string name="disable_extended_text_ui" maxLength="41">Адключыць рэжым рэдагавання аднаго поля</string>
@@ -152,14 +147,10 @@
     <string name="pref_double_tap_time_interval_summary">Другі націск на кнопку адказу будзе праігнараваны, калі час яшчэ не мінуў. Гэта прадухіляе выпадковы двайны націск</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Працягласць націску для адказу</string>
     <string name="pref_show_answer_long_press_time_summary">Мінімальны час націску да таго, як кнопка дотыку пакажа адказ.</string>
-    <string name="show_estimates" maxLength="41">Паказваць кнопку часу</string>
-    <string name="show_estimates_summ">Паказваць наступны час паўтарэння над кнопкай адказу</string>
     <string name="show_large_answer_buttons" maxLength="41">Паказваць вялікія кнопкі адказу</string>
     <string name="show_large_answer_buttons_summ">Паказваць кнопкі адказу ў 2 радкі</string>
     <string name="remove_animations" maxLength="41">Выдаліць анімацыю</string>
     <string name="remove_animations_summary">Таксама ўключана, калі анімацыя выдалена ў сістэмных наладах</string>
-    <string name="show_top_bar" maxLength="41">Паказваць верхнюю панэль</string>
-    <string name="show_top_bar_summary">Паказваць лічыльнік картак, таймер адказу і пазнакі на верхняй панэлі</string>
     <string name="show_progress" maxLength="41">Паказваць тое, што засталося</string>
     <string name="show_progress_summ">Паказваць лічыльнік картак, якія засталіся</string>
     <string name="show_eta" maxLength="41">Паказваць прыблізны час</string>
@@ -188,13 +179,9 @@
     <string name="pref_keep_screen_on_summ">Адключыць час чакання экрана</string>
     <string name="enable_api_title" maxLength="41">Уключыць AnkiDroid API</string>
     <string name="enable_api_summary">Дазваляе іншым праграмам падключацца да AnkiDroid для чытання / запісу даных без вашага ўдзелу</string>
-    <string name="custom_buttons" maxLength="41">Панэль кнопак праграмы</string>
-    <string name="custom_buttons_summary">Налада кнопак на панэлі праграмы</string>
     <string name="custom_buttons_setting_always_show">Заўсёды паказваць</string>
-    <string name="custom_buttons_setting_if_room">Паказваць, калі ёсць месца</string>
     <string name="custom_buttons_setting_menu_only">Толькі меню</string>
     <string name="reset_custom_buttons" maxLength="41">Скінуць да прадвызначаных</string>
-    <string name="reset_settings_to_default">Скінуць налады да прадвызначаных</string>
     <string name="reset">Скінуць</string>
     <string name="thirdparty_apps_title" maxLength="41">Праграмныя API іншых распрацоўшчыкаў</string>
     <string name="thirdparty_apps_summary">Паглядзець спіс праграм, якія выкарыстоўваць API AnkiDroid (слоўнікі, службовыя праграмы і г.д.).</string>
@@ -310,7 +297,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Выберыце меткі</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Агульныя</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Пошук</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Дапамажыце зрабіць AnkiDroid яшчэ лепш!</string>

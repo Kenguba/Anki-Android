@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">録音に失敗しました</string>
     <string name="multimedia_editor_audio_view_playing_failed">再生に失敗しました</string>
-    <string name="multimedia_editor_audio_view_create_failed">録音ツールバーを作成できません</string>
     <!-- Crop function-->
     <string name="crop_image">この画像をトリミングしますか？</string>
     <string name="crop_button" maxLength="28">クロップ</string>

@@ -32,8 +32,6 @@
         <item quantity="other">Выдаліць усе карткі ў %1$s? Папка змяшчае %2$d картак</item>
     </plurals>
     <string name="delete_cram_deck_message">Выдаліць фільтраваную калоду %s і адправіць усе карткі назад у іх арыгінальныя калоды?</string>
-    <string name="no_tts_available_message">Сінтэз маўлення недаступны</string>
-    <string name="tts_no_tts">Не прамаўляць</string>
     <string name="reposition_card_not_new_error">Толькі новыя карткі могуць быць перамешчаныя</string>
     <string name="reset_card_dialog_title">Скінуць дасягненні па картцы</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -119,7 +117,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nУ цяперашні час у вас %s вольнага месца.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Памылка дэкадзіравання даных карткі</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">База даных заблакаваная</string>

@@ -30,8 +30,6 @@
         <item quantity="other">¿Eliminar todas las tarjetas en %1$s? Contiene %2$d tarjetas</item>
     </plurals>
     <string name="delete_cram_deck_message">¿Borrar el mazo filtrado %s y devolver todas las cartas a sus mazos originales?</string>
-    <string name="no_tts_available_message">No hay un idioma de texto-a-voz disponible</string>
-    <string name="tts_no_tts">No hable</string>
     <string name="reposition_card_not_new_error">Sólo las tarjetas nuevas pueden ser reposicionadas</string>
     <string name="reset_card_dialog_title">Resetear el progreso de las tarjetas</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nActualmente tienes %s libre.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Error al decodificar datos de la tarjeta</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Base de datos bloqueada</string>

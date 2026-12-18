@@ -29,8 +29,6 @@
         <item quantity="other">Xoá tất cả thẻ trong %1$s? Bộ thẻ này đang chứa %2$d thẻ</item>
     </plurals>
     <string name="delete_cram_deck_message">Xoá bộ thẻ lọc %s và chuyển tất cả thẻ về các bộ thẻ gốc?</string>
-    <string name="no_tts_available_message">Không có ngôn ngữ chuyển-văn-bản-thành-lời</string>
-    <string name="tts_no_tts">Đừng phát âm</string>
     <string name="reposition_card_not_new_error">Chỉ thẻ mới có thể được định vị lại</string>
     <string name="reset_card_dialog_title">Đặt lại tiến trình thẻ</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -110,7 +108,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nBạn hiện có %s trống.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Lỗi giải mã dữ liệu từ thẻ</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Cơ sở dữ liệu đã khóa</string>

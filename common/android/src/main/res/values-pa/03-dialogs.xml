@@ -30,8 +30,6 @@
         <item quantity="other">ਕੀ %1$s ਦੇ ਸਾਰੇ ਕਾਰਡ ਮਿਟਾਉਣੇ ਹਨ? ਇਸ ਵਿੱਚ %2$d ਕਾਰਡ ਹਨ</item>
     </plurals>
     <string name="delete_cram_deck_message">ਫਿਲਟਰ ਕੀਤੇ ਡੈੱਕ %s ਨੂੰ ਮਿਟਾਉਣਾ ਹੈ ਅਤੇ ਸਾਰੇ ਕਾਰਡਾਂ ਨੂੰ ਉਹਨਾਂ ਦੇ ਅਸਲ ਡੈੱਕ \'ਤੇ ਵਾਪਸ ਕਰਨਾ ਹੈ?</string>
-    <string name="no_tts_available_message">ਕੋਈ ਟੈਕਸਟ-ਟੂ-ਸਪੀਚ ਭਾਸ਼ਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ</string>
-    <string name="tts_no_tts">ਨਾ ਬੋਲੋ</string>
     <string name="reposition_card_not_new_error">ਸਿਰਫ਼ ਨਵੇਂ ਕਾਰਡਾਂ ਨੂੰ ਹੀ ਮੁੜ-ਸਥਾਪਿਤ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ</string>
     <string name="reset_card_dialog_title">ਕਾਰਡ ਦੀ ਪ੍ਰਗਤੀ ਨੂੰ ਰੀਸੈਟ ਕਰੋ</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nਤੁਹਾਡੇ ਕੋਲ ਇਸ ਵੇਲੇ %s ਮੁਫ਼ਤ ਹੈ।</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">ਕਾਰਡ ਤੋਂ ਡਾਟਾ ਡੀਕੋਡ ਕਰਨ ਵਿੱਚ ਤਰੁੱਟੀ</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">ਡਾਟਾਬੇਸ ਲਾਕ ਕੀਤਾ</string>

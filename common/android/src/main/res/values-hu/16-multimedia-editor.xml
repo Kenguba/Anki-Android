@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Felvétel nem sikerült</string>
     <string name="multimedia_editor_audio_view_playing_failed">Lejátszás sikertelen</string>
-    <string name="multimedia_editor_audio_view_create_failed">Nem lehet hangfelvevő eszköztárat létrehozni</string>
     <!-- Crop function-->
     <string name="crop_image">Meg akarod vágni ezt a képet?</string>
     <string name="crop_button" maxLength="28">Crop</string>

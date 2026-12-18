@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">കാർഡ് ബ്രൗസറിൽ ഫയൽനാമങ്ങൾ പ്രദർശിപ്പിക്കുക</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">AnkiDroid ഡയറക്ടറി</string>
-    <string name="fullscreen_review" maxLength="41">പൂർണ്ണസ്ക്രീൻ മോഡ്</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">ഓഫ്</string>
-    <string name="full_screen_system">സിസ്റ്റം ബാറുകൾ മറയ്‌ക്കുക</string>
-    <string name="full_screen_complete">സിസ്റ്റം ബാറുകളും ഉത്തര ബട്ടണുകളും മറയ്‌ക്കുക</string>
     <string name="answer_buttons_position" maxLength="41">ഉത്തരം ബട്ടണുകളുടെ സ്ഥാനം</string>
     <string-array name="answer_buttons_position_labels">
         <item>മുകളിൽ</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">More than %d cards due</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">വൈബ്രേറ്റുചെയ്യുക</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">ബ്ലിങ്ക് ലൈറ്റ്</string>
-    <string name="select_locale_title">ഭാഷ തിരഞ്ഞെടുക്കുക</string>
     <string name="software_render" maxLength="41">കാർഡ് ഹാർഡ്‌വെയർ റെൻഡർ പ്രവർത്തനരഹിതമാക്കുക</string>
     <string name="software_render_summ">ഹാർഡ്‌വെയർ റെൻഡർ വേഗതയേറിയതാണെങ്കിലും പ്രശ്‌നങ്ങളുണ്ടാകാം, പ്രത്യേകിച്ചും Android 8 / 8.1. കാർഡ് അവലോകന ഉപയോക്തൃ ഇന്റർഫേസിന്റെ ഭാഗങ്ങൾ നിങ്ങൾക്ക് കാണാൻ കഴിയുന്നില്ലെങ്കിൽ, ഈ ക്രമീകരണം പരീക്ഷിക്കുക.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">ഈ സമയം കഴിഞ്ഞില്ലെങ്കിൽ ഉത്തര ബട്ടണുകളുടെ രണ്ടാമത്തെ ടാപ്പ് അവഗണിക്കപ്പെടും. ഇത് ആകസ്മികമായ ഇരട്ട ടാപ്പുകൾ തടയുന്നു</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">ഉത്തരം ദീർഘനേരം അമർത്തി കാണിക്കുക</string>
     <string name="pref_show_answer_long_press_time_summary">ഷോ ഉത്തരം ബട്ടൺ ഒരു ടച്ച് രജിസ്റ്റർ ചെയ്യുന്നതിന് മുമ്പുള്ള ഏറ്റവും കുറഞ്ഞ അമർത്തൽ സമയം.</string>
-    <string name="show_estimates" maxLength="41">ബട്ടൺ സമയം കാണിക്കുക</string>
-    <string name="show_estimates_summ">ഉത്തര ബട്ടണുകളിൽ അടുത്ത അവലോകന സമയം കാണിക്കുക</string>
     <string name="show_large_answer_buttons" maxLength="41">വലിയ ഉത്തര ബട്ടണുകൾ കാണിക്കുക</string>
     <string name="show_large_answer_buttons_summ">Show answer button in 2 rows</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">മുകളിലെ ബാർ കാണിക്കുക</string>
-    <string name="show_top_bar_summary">കാർഡുകളുടെ എണ്ണം കാണിക്കുക, ഉത്തരം ടൈമർ, ഫ്ലാഗ്, മുകളിലെ ബാറിൽ അടയാളപ്പെടുത്തുക</string>
     <string name="show_progress" maxLength="41">ബാക്കി കാണിക്കുക</string>
     <string name="show_progress_summ">ശേഷിക്കുന്ന കാർഡ് എണ്ണം കാണിക്കുക</string>
     <string name="show_eta" maxLength="41">ETA കാണിക്കുക</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">സ്‌ക്രീൻ കാലഹരണപ്പെടൽ പ്രവർത്തനരഹിതമാക്കുക</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid API പ്രവർത്തനക്ഷമമാക്കുക</string>
     <string name="enable_api_summary">Allow other apps to connect to AnkiDroid and read/write data without your intervention</string>
-    <string name="custom_buttons" maxLength="41">ആപ്പ് ബാർ ബട്ടണുകൾ</string>
-    <string name="custom_buttons_summary">ആപ്പ് ബാറിൽ ദൃശ്യമാകുന്ന പ്രവർത്തനങ്ങൾ ഇഷ്ടാനുസൃതമാക്കുക</string>
     <string name="custom_buttons_setting_always_show">എപ്പോഴും കാണിക്കുക</string>
-    <string name="custom_buttons_setting_if_room">സ്ഥലമുണ്ടെങ്കിൽ കാണിക്കൂ</string>
     <string name="custom_buttons_setting_menu_only">മെനു മാത്രം</string>
     <string name="reset_custom_buttons" maxLength="41">ഡിഫോൾട്ടിലേക്ക് റീസെറ്റ് ചെയ്യുക</string>
-    <string name="reset_settings_to_default">ക്രമീകരണങ്ങൾ സ്ഥിരസ്ഥിതിയായി പുനഃസജ്ജമാക്കുക</string>
     <string name="reset">പുനഃസജ്ജമാക്കുക</string>
     <string name="thirdparty_apps_title" maxLength="41">മൂന്നാം കക്ഷി API ആപ്പുകൾ</string>
     <string name="thirdparty_apps_summary">നിഘണ്ടുക്കളും യൂട്ടിലിറ്റികളും പോലുള്ള AnkiDroid API ഉപയോഗിക്കുന്ന ആപ്ലിക്കേഷനുകളുടെ ഒരു ലിസ്റ്റ് കാണുക.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">ടാഗ് തിരഞ്ഞെടുക്കുക</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">പൊതുവായ</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">തിരയുക</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">AnkiDroid മികച്ചതാക്കാൻ സഹായിക്കൂ!</string>

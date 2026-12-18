@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">Difícil</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">Ben</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">Doado</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' está activado</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">Desfacer</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">Refacer</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">Desfacer trazo</string>
     <string name="move_all_to_deck">Mover todos cara á baralla</string>
     <string name="create_shortcut">Crear atallo</string>
     <string name="browse_cards">Explorar tarxetas</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">Engadir</string>
     <string name="menu_add_note" maxLength="28">Engadir nota</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">Sincronizar conta</string>
-    <string name="menu_dismiss_note" maxLength="41">Ocultar / eliminar</string>
     <string name="rename_flag">Renomear bandeiras</string>
     <string name="menu_edit_tags" maxLength="28">Editar etiquetas</string>
-    <string name="delete_note_message">Tes a certeza de querer eliminar esta nota e tódalas súas tarxetas?\n%s</string>
     <string name="menu_search" maxLength="28">Procurar en %1$s</string>
     <string name="menu_unmark_note">Desmarcar nota</string>
-    <string name="menu_enable_voice_playback" maxLength="28">Activar reprodución de voz</string>
-    <string name="menu_disable_voice_playback">Desactivar reprodución de voz</string>
     <string name="menu_create_backup" maxLength="28">Crear unha copia de seguranza</string>
     <string name="new_dynamic_deck">Crear baralla filtrada</string>
     <string name="directory_inaccessible">O directorio AnkiDroid non é accesíbel</string>

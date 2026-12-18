@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">કાર્ડ બ્રાઉઝરમાં ફાઇલનામો દર્શાવો</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">AnkiDroid ડિરેક્ટરી</string>
-    <string name="fullscreen_review" maxLength="41">પૂર્ણસ્ક્રીન મોડ</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">બંધ</string>
-    <string name="full_screen_system">સિસ્ટમ બાર છુપાવો</string>
-    <string name="full_screen_complete">સિસ્ટમ બાર અને જવાબ બટનો છુપાવો</string>
     <string name="answer_buttons_position" maxLength="41">Answer buttons position</string>
     <string-array name="answer_buttons_position_labels">
         <item>ટોપ</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">More than %d cards due</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">વાઇબ્રેટ</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">ઝબકતો પ્રકાશ</string>
-    <string name="select_locale_title">ભાષા પસંદ કરો</string>
     <string name="software_render" maxLength="41">કાર્ડ હાર્ડવેર રેન્ડરને અક્ષમ કરો</string>
     <string name="software_render_summ">હાર્ડવેર રેન્ડર ઝડપી છે પરંતુ ખાસ કરીને Android 8/8.1 પર સમસ્યાઓ આવી શકે છે. જો તમે કાર્ડ રિવ્યુ યુઝર ઈન્ટરફેસના ભાગો જોઈ શકતા નથી, તો આ સેટિંગ અજમાવી જુઓ.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">A second tap of the answer buttons will be ignored if this time has not elapsed. This prevents accidental double taps</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">જવાબ લાંબો સમય દબાવવાનો સમય બતાવો</string>
     <string name="pref_show_answer_long_press_time_summary">શો જવાબ બટન રજીસ્ટર થાય તે પહેલા ન્યૂનતમ દબાવવાનો સમય વધારે છે.</string>
-    <string name="show_estimates" maxLength="41">સમય બતાવો બટન</string>
-    <string name="show_estimates_summ">જવાબ બટનો પર આગામી સમીક્ષા સમય બતાવો</string>
     <string name="show_large_answer_buttons" maxLength="41">મોટા જવાબ બટનો બતાવો</string>
     <string name="show_large_answer_buttons_summ">Show answer button in 2 rows</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">ટોચની પટ્ટી બતાવો</string>
-    <string name="show_top_bar_summary">ટોચના બારમાં કાર્ડની ગણતરી, જવાબ ટાઈમર, ધ્વજ અને આયકન બતાવો</string>
     <string name="show_progress" maxLength="41">બાકીના બતાવો</string>
     <string name="show_progress_summ">બાકીના કાર્ડની સંખ્યા બતાવો</string>
     <string name="show_eta" maxLength="41">ETA બતાવો</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">સ્ક્રીન સમયસમાપ્તિ અક્ષમ કરો</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid API ને સક્ષમ કરો</string>
     <string name="enable_api_summary">અન્ય એપ્લિકેશનોને તમારા હસ્તક્ષેપ વિના AnkiDroid સાથે કનેક્ટ થવા દો અને ડેટા વાંચવા/લખવા દો</string>
-    <string name="custom_buttons" maxLength="41">એપ્લિકેશન બાર બટનો</string>
-    <string name="custom_buttons_summary">એપ્લિકેશન બારમાં કઈ ક્રિયાઓ દેખાય તે કસ્ટમાઇઝ કરો</string>
     <string name="custom_buttons_setting_always_show">હંમેશા બતાવો</string>
-    <string name="custom_buttons_setting_if_room">જો રૂમ બતાવો</string>
     <string name="custom_buttons_setting_menu_only">માત્ર મેનુ</string>
     <string name="reset_custom_buttons" maxLength="41">ડિફૉલ્ટ પર ફરીથી સેટ કરો</string>
-    <string name="reset_settings_to_default">સેટિંગ્સને ડિફોલ્ટ પર રીસેટ કરો</string>
     <string name="reset">રીસેટ કરો</string>
     <string name="thirdparty_apps_title" maxLength="41">તૃતીય-પક્ષ API એપ્લિકેશન્સ</string>
     <string name="thirdparty_apps_summary">એપ્લીકેશનની યાદી જુઓ જે AnkiDroid API નો ઉપયોગ કરે છે જેમ કે શબ્દકોશો, ઉપયોગિતાઓ.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">ટૅગ્સ પસંદ કરો</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">જનરલ</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">શોધો</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">AnkiDroid ને બહેતર બનાવવામાં મદદ કરો!</string>

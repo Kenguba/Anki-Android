@@ -42,9 +42,6 @@
     <string name="no_tags">No as galu annantu eticheta peruna</string>
     <string name="updated_version">Atualizadu a sa versione %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Sarva sa lavagna</string>
-    <string name="enable_stylus" maxLength="28">Abìlita sa modalidade penninu</string>
-    <string name="disable_stylus">Disabìlita sa modalidade penninu</string>
     <string name="eraser" maxLength="28">Gomma</string>
     <string name="add_brush" maxLength="28">Annanghe unu pinzellu</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">A manca</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">S\'ùrtimu pinzellu non si podet bogare</string>
     <string name="enable_whiteboard" maxLength="28">Abìlita sa lavagna</string>
     <string name="disable_whiteboard">Disabìlita sa lavagna</string>
-    <string name="show_whiteboard">Ammustra sa lavagna</string>
-    <string name="enable_eraser" maxLength="28">Abìlita sa gomma</string>
-    <string name="disable_eraser" maxLength="28">Disabìlita sa gomma</string>
-    <string name="hide_whiteboard" maxLength="28">Cua sa lavagna</string>
     <string name="clear_whiteboard" maxLength="28">Isbòida sa lavagna</string>
     <string name="hide_toolbar" maxLength="28">Cua s\'istanga de sas ainas</string>
     <string name="replay_media" maxLength="28">Riprodui sos mèdios</string>
-    <string name="leech_suspend_notification">Carta marcada comente sambisua e suspèndida</string>
-    <string name="leech_notification">Carta marcada comente sambisua</string>
     <string name="webview_crash_unknown">Faddina disconnota</string>
-    <string name="webview_crash_unknwon_detailed">Custu est capitadu pro neghe de una faddina interna de sa WebView</string>
-    <string name="webview_crash_oom">Memòria insufitziente</string>
-    <string name="webview_crash_oom_details">Su sistema at serradu sa WebView. Custu de sòlitu acontesset cando s\'aplicatzione non tenet prus memòria lìbera, fatu-fatu pro neghe de caràteres o documentos multimediales mannos.</string>
-    <string name="webview_crash_nonfatal">Su motore de rapresentatzione de sa WebView s\'est blocadu. Càusa: %s</string>
-    <string name="webview_crash_fatal">Faddina fatale: su motore de rapresentatzione de sa WebView s\'est blocadu. Càusa: %s</string>
-    <string name="webview_crash_loop_dialog_title">Faddina de rapresentatzione de sa WebView de sistema</string>
-    <string name="webview_crash_loop_dialog_content">Sa WebView de sistema no est resèssida a rapresentare sa carta \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Trìsina pro annullare</string>
     <string name="filter_by_flags" maxLength="41">Banderas</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Fùrria in verticale</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Lìmite de tempus barigadu</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d carta istudiada in %2$s</item>
-        <item quantity="other">%1$d cartas istudiadas in %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d minutu</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Carta de AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Còpia sa nota</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Muda de positzione</string>
     <string name="card_editor_reset_card" maxLength="28">Riprìstina su progressu</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Torra a programmare</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Anteprima</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Còpia comente Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d de %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">Sarvende s\'archìviu esportadu&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Optziones</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Optziones de istùdiu</string>
-    <string name="select_tts" maxLength="28">Imposta sa limba TTS</string>
     <string name="dyn_deck_desc">Custu est unu matzu ispetziale pro istudiare in foras de sa programmatzione normale. Sas cartas ant a torrare in manera automàtica a sos matzos originales issoro a pustis chi las as a revisionare. Si iscantzellas custu matzu dae sa lista de matzos, totu sas cartas chi abarrant ant a torrare a sos matzos originales issoro.</string>
     <string name="tag_editor_add_feedback">Toca “%2$s” pro cunfirmare s\'annanta de “%1$s”</string>
     <string name="tag_editor_add_feedback_existing">Eticheta chi esistit “%1$s” seletzionada</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Riprìstina su predefinidu</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Modalidade gomma ativada</string>
-    <string name="white_board_eraser_disabled">Modalidade gomma disativada</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Documentu multimediale tropu mannu</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Su documentu \"%1$s\" (%2$s) bàrigat su lìmite de AnkiWeb de %3$s e non si podet sincronizare. Lu cheres annànghere in cada manera?</string>
     <string name="media_file_size_add_anyway">Annanghe in cada manera</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Sarvamentu de s\'immàgine de sa lavagna fallidu. %s</string>
-    <string name="white_board_image_saved">Immàgine de sa lavagna sarvada in %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Editore de sa lavagna</string>
     <string name="user_is_a_robot">Rilevada una proa automàtica. Si ses una persone, cuntata su suportu de AnkiDroid</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Pàgina printzipale</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Carta interrada.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d carta suspèndida.</item>
-        <item quantity="other">%d cartas suspèndidas.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Fissa su campu %s</string>
     <string name="scoped_storage_learn_more">Àteras informatziones</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Non faghet a iscantzellare sa casta de carta</string>
     <string name="orphan_note_message">S\'iscantzelladura de custa casta de carta at a lassare unas cantas notas chene carta peruna.</string>
-    <string name="voice_not_supported">Boghe non suportada. Proa·nde un\'àtera o installa unu motore vocale.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Lista de matzos</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Iscantzella su matzu chene cunfirma</string>

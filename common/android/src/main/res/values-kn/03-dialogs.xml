@@ -30,8 +30,6 @@
         <item quantity="other">%1$s ನಲ್ಲಿ ಎಲ್ಲಾ ಕಾರ್ಡ್‌ಗಳನ್ನು ಅಳಿಸುವುದೇ? ಇದು %2$d ಕಾರ್ಡ್‌ಗಳನ್ನು ಒಳಗೊಂಡಿದೆ</item>
     </plurals>
     <string name="delete_cram_deck_message">ಫಿಲ್ಟರ್ ಮಾಡಿದ ಡೆಕ್ %s ಅನ್ನು ಅಳಿಸಿ ಮತ್ತು ಎಲ್ಲಾ ಕಾರ್ಡ್‌ಗಳನ್ನು ಅವುಗಳ ಮೂಲ ಡೆಕ್‌ಗಳಿಗೆ ಹಿಂತಿರುಗಿಸುವುದೇ?</string>
-    <string name="no_tts_available_message">ಯಾವುದೇ ಪಠ್ಯದಿಂದ ಭಾಷಣಕ್ಕೆ ಭಾಷೆ ಲಭ್ಯವಿಲ್ಲ</string>
-    <string name="tts_no_tts">ಮಾತನಾಡಬೇಡ</string>
     <string name="reposition_card_not_new_error">ಹೊಸ ಕಾರ್ಡ್‌ಗಳನ್ನು ಮಾತ್ರ ಮರುಸ್ಥಾಪಿಸಬಹುದು</string>
     <string name="reset_card_dialog_title">ಕಾರ್ಡ್ ಪ್ರಗತಿಯನ್ನು ಮರುಹೊಂದಿಸಿ</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nನೀವು ಪ್ರಸ್ತುತ %s ಅನ್ನು ಉಚಿತವಾಗಿ ಹೊಂದಿರುವಿರಿ.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">ಕಾರ್ಡ್‌ನಿಂದ ಡೇಟಾ ಡಿಕೋಡಿಂಗ್ ದೋಷ</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">ಡೇಟಾಬೇಸ್ ಲಾಕ್ ಆಗಿದೆ</string>

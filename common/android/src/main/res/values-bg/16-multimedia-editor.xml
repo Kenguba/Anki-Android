@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Записът неуспешен</string>
     <string name="multimedia_editor_audio_view_playing_failed">Неуспешно възпроизвеждане</string>
-    <string name="multimedia_editor_audio_view_create_failed">Unable to create recorder tool bar</string>
     <!-- Crop function-->
     <string name="crop_image">Искате ли да изрежете изображението?</string>
     <string name="crop_button" maxLength="28">Crop</string>

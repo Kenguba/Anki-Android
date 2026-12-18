@@ -30,8 +30,6 @@
         <item quantity="other">Excluir todos os cartões em %1$s? Ele contém %2$d cartões</item>
     </plurals>
     <string name="delete_cram_deck_message">Excluir baralho filtrado %s e enviar todos os cartões de volta para seus baralhos originais?</string>
-    <string name="no_tts_available_message">Nenhum idioma de texto para fala disponível</string>
-    <string name="tts_no_tts">Não fale</string>
     <string name="reposition_card_not_new_error">Apenas novos cartões podem ser reposicionados</string>
     <string name="reset_card_dialog_title">Redefinir progresso do cartão</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nVocê tem atualmente %s livre.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Erro ao decodificar dados do card</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Banco de dados bloqueado</string>

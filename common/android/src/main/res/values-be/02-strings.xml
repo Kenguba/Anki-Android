@@ -42,9 +42,6 @@
     <string name="no_tags">Вы пакуль не дадалі ніводнай меткі</string>
     <string name="updated_version">Абноўлена да версіі %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Захаваць дошку</string>
-    <string name="enable_stylus" maxLength="28">Уключыць рэжым стылуса</string>
-    <string name="disable_stylus">Адключыць рэжым стылуса</string>
     <string name="eraser" maxLength="28">Гумка</string>
     <string name="add_brush" maxLength="28">Дадаць пэндзаль</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Злева</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">Апошні пэндзаль не можа быць выдалены</string>
     <string name="enable_whiteboard" maxLength="28">Уключыць дошку</string>
     <string name="disable_whiteboard">Адключыць дошку</string>
-    <string name="show_whiteboard">Паказаць дошку</string>
-    <string name="enable_eraser" maxLength="28">Уключыць гумку</string>
-    <string name="disable_eraser" maxLength="28">Адключыць гумку</string>
-    <string name="hide_whiteboard" maxLength="28">Схаваць дошку</string>
     <string name="clear_whiteboard" maxLength="28">Ачысціць дошку</string>
     <string name="hide_toolbar" maxLength="28">Схаваць панэль інструментаў</string>
     <string name="replay_media" maxLength="28">Паўтарыць медыя</string>
-    <string name="leech_suspend_notification">Картка пазначана як надакучлівая і была прыпынена</string>
-    <string name="leech_notification">Картка пазначаная як надакучлівая</string>
     <string name="webview_crash_unknown">Невядомая памылка</string>
-    <string name="webview_crash_unknwon_detailed">Выклікана ўнутранай памылкай у WebView</string>
-    <string name="webview_crash_oom">Недастаткова памяці</string>
-    <string name="webview_crash_oom_details">WebView завершаны сістэмай. Звычайны гэта здараецца, калі праграме пачынае не хапаць сістэмнай памяці з-за вялікіх шрыфтоў або медыяфайлаў.</string>
-    <string name="webview_crash_nonfatal">Збой апрацоўшчыка WebView. Прычына: %s</string>
-    <string name="webview_crash_fatal">Крытычная памылка: збой апрацоўшчыка WebView. Прычына: %s</string>
-    <string name="webview_crash_loop_dialog_title">Збой сістэмнага апрацоўшчыка WebView</string>
-    <string name="webview_crash_loop_dialog_content">Сістэмнаму WebView не атрымалася апрацаваць картку \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Правядзіце, каб скасаваць</string>
     <string name="filter_by_flags" maxLength="41">Пазнакі</string>
     <!-- filtered deck options -->
@@ -113,24 +97,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Павярнуць вертыкальна</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Дасягнутыя абмежаванні па часе</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d картка вывучана за %2$s</item>
-        <item quantity="few">%1$d карткі вывучаныя за %2$s</item>
-        <item quantity="many">%1$d картак вывучаныя за %2$s</item>
-        <item quantity="other">%1$d картак вывучаныя за %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d хвіліну</item>
-        <item quantity="few">%1$d хвіліны</item>
-        <item quantity="many">%1$d хвілін</item>
-        <item quantity="other">%1$d хвілін</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Картка AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Скапіяваць нататку</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Перамясціць</string>
     <string name="card_editor_reset_card" maxLength="28">Скінуць дасягненні</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Перапланаваць</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Папярэдні прагляд</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Капіяваць як Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d з %2$d</string>
@@ -170,7 +141,6 @@
     <string name="export_saving_exported_collection">Захаванне экспартаванага файла&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Параметры</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Параметры навучання</string>
-    <string name="select_tts" maxLength="28">Прызначыць сінтэз маўлення</string>
     <string name="dyn_deck_desc">Гэта спецыяльная калода для навучання па-за межамі звыклага графіка. Пасля паўтору, карткі будуць аўтаматычна вяртацца ў сваю першапачатковую калоду. Выдаленне гэтай калоды верне ўсе карткі ў іх першапачатковую калоду.</string>
     <string name="tag_editor_add_feedback">Націсніце “%2$s”, каб пацвердзіць даданне “%1$s”</string>
     <string name="tag_editor_add_feedback_existing">Выбрана існуючая метка \"%1$s\"</string>
@@ -193,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Аднавіць да прадвызначаных</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Рэжым гумкі актываваны</string>
-    <string name="white_board_eraser_disabled">Рэжым гумкі дэактываваны</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Медыяфайл занадта вялікі</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Файл «%1$s» (памер якога складае %2$s) перавышае абмежаванне AnkiWeb у %3$s і не можа быць сінхранізаваны. Усё роўна дадаць?</string>
     <string name="media_file_size_add_anyway">Усё роўна дадаць</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Не атрымалася захаваць відарыс дошкі. %s</string>
-    <string name="white_board_image_saved">Відарыс дошкі захаваны ў %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Рэдактар дошкі</string>
     <string name="user_is_a_robot">Выяўлены аўтаматычны тэст. У выпадку, калі вы чалавек, калі ласка, напішыце ў падтрымку AnkiDroid</string>
     <!-- JS api -->
@@ -289,13 +255,6 @@
     <string name="home" maxLength="28">Галоўная</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Картка адкладзена.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">Прыпынена %d картка.</item>
-        <item quantity="few">Прыпынены %d карткі.</item>
-        <item quantity="many">Прыпынены %d картак.</item>
-        <item quantity="other">Прыпынены %d картак.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Зрабіць поле %s ліпучым</string>
     <string name="scoped_storage_learn_more">Падрабязней</string>
@@ -368,7 +327,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Немагчыма выдаліць тып карткі</string>
     <string name="orphan_note_message">Выдаленне гэтага тыпу карткі пакіне некаторыя нататкі без ніводнай карткі.</string>
-    <string name="voice_not_supported">Падтрымка голасу адсутнічае. Паспрабуйце іншы рухавік голасу або пераўсталюйце бягучы.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Выбар калоды</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Выдаліць калоду без пацвярджэння</string>

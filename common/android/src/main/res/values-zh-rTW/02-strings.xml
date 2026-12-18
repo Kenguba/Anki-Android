@@ -42,9 +42,6 @@
     <string name="no_tags">你還沒新增任何標籤</string>
     <string name="updated_version">更新到版本 %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">儲存白板</string>
-    <string name="enable_stylus" maxLength="28">啟用手寫筆模式</string>
-    <string name="disable_stylus">關閉手寫筆模式</string>
     <string name="eraser" maxLength="28">橡皮擦</string>
     <string name="add_brush" maxLength="28">增加筆刷</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">靠左</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">無法刪除上一個筆刷</string>
     <string name="enable_whiteboard" maxLength="28">開啟白板</string>
     <string name="disable_whiteboard">關閉白板</string>
-    <string name="show_whiteboard">顯示白板</string>
-    <string name="enable_eraser" maxLength="28">橡皮擦已啟用</string>
-    <string name="disable_eraser" maxLength="28">橡皮擦已停用</string>
-    <string name="hide_whiteboard" maxLength="28">隱藏白板</string>
     <string name="clear_whiteboard" maxLength="28">清除白板</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">重新播放媒體</string>
-    <string name="leech_suspend_notification">卡片已擱置，同時標為榨時卡</string>
-    <string name="leech_notification">卡片標為榨時卡</string>
     <string name="webview_crash_unknown">未知錯誤</string>
-    <string name="webview_crash_unknwon_detailed">此錯誤由 WebView 內部錯誤導致</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">WebView 已被系統終止。 當應用程式記憶體不足時通常會發生這種情況，這通常是因為字型或媒體佔用較大。</string>
-    <string name="webview_crash_nonfatal">WebView 渲染器已崩潰。原因：%s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">系統 WebView 渲染卡片 ‘%1$s’ 失敗。\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">滑動取消</string>
     <string name="filter_by_flags" maxLength="41">標籤</string>
     <!-- filtered deck options -->
@@ -110,18 +94,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">豎向翻轉</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">達到計時器限制！</string>
-    <plurals name="timebox_reached">
-        <item quantity="other">使用 %2$s 學習共 %1$d 張卡片</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="other">%1$d 分鐘</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid 卡片</string>
     <string name="note_editor_copy_note" maxLength="28">複製筆記</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">變更位置</string>
     <string name="card_editor_reset_card" maxLength="28">重設卡片進度</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">重新排程</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">預覽</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">複製為 Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d / %2$d</string>
@@ -163,7 +140,6 @@
     <string name="export_saving_exported_collection">儲存已匯出的檔案&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">選項</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">學習選項</string>
-    <string name="select_tts" maxLength="28">設定 TTS 語言</string>
     <string name="dyn_deck_desc">這是專門用來進行額外學習進度的牌組。卡片在你複習完以後會自動回歸原本的牌組。如果在牌組列表中刪除這個牌組，其他剩下的卡片也會回歸它們原本的牌組。</string>
     <string name="tag_editor_add_feedback">輕觸 \"%2$s\" 確認新增 \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">現有標籤 \"%1$s\" 已選擇</string>
@@ -186,15 +162,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">消除模式開啟</string>
-    <string name="white_board_eraser_disabled">消除模式關閉</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">儲存白板圖像失敗。%s</string>
-    <string name="white_board_image_saved">白板圖像儲存至%s</string>
     <string name="title_whiteboard_editor" maxLength="28">白板編輯器</string>
     <string name="user_is_a_robot">已偵測到自動測驗。如果您不是機器人，請聯絡AnkiDroid支援.</string>
     <!-- JS api -->
@@ -282,10 +254,6 @@
     <string name="home" maxLength="28">首頁</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">卡片暫時隱藏。</string>
-    <plurals name="note_suspended">
-        <item quantity="other">%d 卡片被暫時停用。</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">固定欄位 %s</string>
     <string name="scoped_storage_learn_more">瞭解更多</string>
@@ -352,7 +320,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">刪除此卡類型會使某些筆記本沒有任何卡片。</string>
-    <string name="voice_not_supported">不支援語音。請嘗試另一個或安裝語音引擎。</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Delete deck without confirmation</string>

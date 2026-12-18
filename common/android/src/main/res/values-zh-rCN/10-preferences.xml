@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">在卡牌浏览器中显示文件名</string>
     <string name="card_browser_hide_media_summary">在卡牌浏览器问题/回答字段中显示音频文件名</string>
     <string name="col_path" maxLength="41">AnkiDroid 路径</string>
-    <string name="fullscreen_review" maxLength="41">全屏显示</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">关闭</string>
-    <string name="full_screen_system">隐藏系统状态栏</string>
-    <string name="full_screen_complete">隐藏系统状态栏和回答按钮</string>
     <string name="answer_buttons_position" maxLength="41">显示答案按钮位置</string>
     <string-array name="answer_buttons_position_labels">
         <item>顶部</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">超过 %d 张卡片待复习</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">振动</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">呼吸灯</string>
-    <string name="select_locale_title">选择语言</string>
     <string name="software_render" maxLength="41">禁用卡牌硬件渲染</string>
     <string name="software_render_summ">硬件渲染速度较快，但可能有问题，特别是在 Android 8/8.1；如果您看不到部分卡片复习用户界面，请尝试此设置</string>
     <string name="disable_extended_text_ui" maxLength="41">禁用单字段编辑模式</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">若未达到设定的时间间隔，系统将忽略对答案按钮的第二次点击，以避免误触或连点操作</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">“显示回答”长按时间</string>
     <string name="pref_show_answer_long_press_time_summary">显示回答按钮生效前的最短按压时间</string>
-    <string name="show_estimates" maxLength="41">显示回答按钮的时间</string>
-    <string name="show_estimates_summ">在答案按钮上方显示下次复习的时间</string>
     <string name="show_large_answer_buttons" maxLength="41">增加答题按钮大小</string>
     <string name="show_large_answer_buttons_summ">以两行显示回答按钮</string>
     <string name="remove_animations" maxLength="41">删除动画</string>
     <string name="remove_animations_summary">如因系统设置删除动画则同样启用</string>
-    <string name="show_top_bar" maxLength="41">显示顶部栏</string>
-    <string name="show_top_bar_summary">在顶部栏显示卡牌计数、回答计时器、标记和记号</string>
     <string name="show_progress" maxLength="41">显示剩余数量</string>
     <string name="show_progress_summ">显示剩余卡片数量</string>
     <string name="show_eta" maxLength="41">显示剩余时间</string>
@@ -179,13 +170,9 @@
     <string name="pref_keep_screen_on_summ">防止自动息屏</string>
     <string name="enable_api_title" maxLength="41">启用 AnkiDroid API</string>
     <string name="enable_api_summary">让其他的应用程序连接到 AnkiDroid 读写数据</string>
-    <string name="custom_buttons" maxLength="41">顶栏按钮</string>
-    <string name="custom_buttons_summary">自定义顶栏按钮</string>
     <string name="custom_buttons_setting_always_show">总是显示</string>
-    <string name="custom_buttons_setting_if_room">有空间时显示</string>
     <string name="custom_buttons_setting_menu_only">仅限菜单</string>
     <string name="reset_custom_buttons" maxLength="41">重置为默认设置</string>
-    <string name="reset_settings_to_default">重置设置为默认</string>
     <string name="reset">重置</string>
     <string name="thirdparty_apps_title" maxLength="41">第三方 API 应用</string>
     <string name="thirdparty_apps_summary">查看使用 AnkiDroid API 的应用程序清单，如字典、实用工具</string>
@@ -320,7 +307,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">选择标签</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">常规</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">搜索</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">帮助改进 AnkiDroid！</string>
@@ -468,7 +454,6 @@
     <string name="toolbar_position" maxLength="28">工具栏位置</string>
     <string name="new_study_screen" maxLength="41">新学习屏</string>
     <string name="new_study_screen_summ"><![CDATA[完善了新学习屏，它会取代当前的学习屏；旧屏幕的一些功能已经更改或删除；请报告任何<a href="%1$s">反馈</a>或<a href="%2$s">故障</a>]]></string>
-    <string name="study_screen_classic_title" maxLength="41">经典学习界面</string>
     <string name="study_screen_classic_summary">传统布局，旧版选项</string>
     <string name="study_screen_modern_title" maxLength="41">现代学习界面</string>
     <string name="study_screen_modern_summary">重新设计的精简布局</string>

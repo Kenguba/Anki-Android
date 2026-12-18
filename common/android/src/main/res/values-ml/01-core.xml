@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">കഠിനമാണ്</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">നല്ലതാണ്</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">എളുപ്പമാണ്</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' is enabled</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">പഴയപടിയാക്കുക</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">വീണ്ടും ചെയ്യുക</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">സ്ട്രോക്ക് പഴയപടിയാക്കുക</string>
     <string name="move_all_to_deck">എല്ലാം ഡെക്കിലേക്ക് നീക്കുക</string>
     <string name="create_shortcut">കുറുക്കുവഴി സൃഷ്ടിക്കുക</string>
     <string name="browse_cards">കാർഡുകൾ ബ്രൗസ് ചെയ്യുക</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">ചേർക്കുക</string>
     <string name="menu_add_note" maxLength="28">കുറിപ്പ് ചേർക്കുക</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">അക്കൗണ്ട് സമന്വയിപ്പിക്കുക</string>
-    <string name="menu_dismiss_note" maxLength="41">മറയ്‌ക്കുക / ഇല്ലാതാക്കുക</string>
     <string name="rename_flag">പതാകകളുടെ പേരുമാറ്റുക</string>
     <string name="menu_edit_tags" maxLength="28">ടാഗുകൾ എഡിറ്റുചെയ്യുക</string>
-    <string name="delete_note_message">ഈ കുറിപ്പും അതിന്റെ എല്ലാ കാർഡുകളും ശരിക്കും ഇല്ലാതാക്കുക?\n%s</string>
     <string name="menu_search" maxLength="28">%1$s ൽ തിരയുക</string>
     <string name="menu_unmark_note">കുറിപ്പ് അടയാളപ്പെടുത്തുക</string>
-    <string name="menu_enable_voice_playback" maxLength="28">വോയ്‌സ് പ്ലേബാക്ക് പ്രവർത്തനക്ഷമമാക്കുക</string>
-    <string name="menu_disable_voice_playback">വോയ്‌സ് പ്ലേബാക്ക് പ്രവർത്തനരഹിതമാക്കുക</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">ഫിൽട്ടർ ചെയ്ത ഡെക്ക് സൃഷ്ടിക്കുക</string>
     <string name="directory_inaccessible">AnkiDroid ഡയറക്‌ടറി ആക്‌സസ്സുചെയ്യാനാകില്ല</string>

@@ -42,9 +42,6 @@
     <string name="no_tags">Bạn chưa thêm bất kỳ đuôi nào</string>
     <string name="updated_version">Đã cập nhật lên phiên bản %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Lưu bảng viết</string>
-    <string name="enable_stylus" maxLength="28">Bật tính năng viết bằng bút cảm ứng</string>
-    <string name="disable_stylus">Tắt tính năng viết bằng bút cảm ứng</string>
     <string name="eraser" maxLength="28">Eraser</string>
     <string name="add_brush" maxLength="28">Add brush</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Trái</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">The last brush may not be removed</string>
     <string name="enable_whiteboard" maxLength="28">Bật bảng viết</string>
     <string name="disable_whiteboard">Tắt bảng viết</string>
-    <string name="show_whiteboard">Hiện bảng viết</string>
-    <string name="enable_eraser" maxLength="28">Kích hoạt tẩy</string>
-    <string name="disable_eraser" maxLength="28">Tắt tẩy</string>
-    <string name="hide_whiteboard" maxLength="28">Ẩn bảng viết</string>
     <string name="clear_whiteboard" maxLength="28">Xoá bảng viết</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">Chơi lại media</string>
-    <string name="leech_suspend_notification">Thẻ được đánh dấu là thẻ khó và đã tạm dừng</string>
-    <string name="leech_notification">Thẻ được đánh dấu là thẻ khó</string>
     <string name="webview_crash_unknown">Lỗi không xác định</string>
-    <string name="webview_crash_unknwon_detailed">Lỗi nội bộ trong webview</string>
-    <string name="webview_crash_oom">Hết bộ nhớ</string>
-    <string name="webview_crash_oom_details">WebView đã bị ngắt bởi hệ thống. Việc này thường xảy ra khi ứng dụng hết bộ nhớ vì font chữ hoặc file media quá lớn.</string>
-    <string name="webview_crash_nonfatal">Trình kết xuất WebView bị lỗi. Nguyên nhân: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">Hệ thống WebView không thể hiển thị thẻ \'%1$s\'.\ n%2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Trượt để hủy</string>
     <string name="filter_by_flags" maxLength="41">Cờ</string>
     <!-- filtered deck options -->
@@ -110,18 +94,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Lật theo chiều dọc</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Đã đạt đến giới hạn thời gian</string>
-    <plurals name="timebox_reached">
-        <item quantity="other">Đã học %1$d thẻ trong %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="other">%1$d phút</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Thẻ AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Sao chép ghi chú</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Đặt lại vị trí</string>
     <string name="card_editor_reset_card" maxLength="28">Thiết lập lại quá trình học</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Lên lịch lại</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Xem trước</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Sao chép dưới dạng Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d của %2$d</string>
@@ -163,7 +140,6 @@
     <string name="export_saving_exported_collection">Đang lưu tệp đã xuất&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Tuỳ chọn</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Tùy chọn học tập</string>
-    <string name="select_tts" maxLength="28">Thiết lập ngôn ngữ TTS</string>
     <string name="dyn_deck_desc">Đây là bộ thẻ đặc biệt phục vụ cho việc học ngoài lịch trình thông thường. Các thẻ sẽ tự động quay lại bộ thẻ ban đầu của chúng sau khi ôn tập. Xoá bộ thẻ này khỏi danh sách sẽ chuyển toàn bộ thẻ còn lại về bộ thẻ ban đầu của chúng.</string>
     <string name="tag_editor_add_feedback">Bấm \"%2$s\" để xác nhận thêm \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">Đã chọn đuôi hiện hữu \"%1$s\"</string>
@@ -186,15 +162,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Khôi phục mặc định</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Đã kích hoạt tẩy</string>
-    <string name="white_board_eraser_disabled">Đã tắt tẩy</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Đa phương tiện quá nặng</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Tệp \"%1$s\" (%2$s) vượt quá giới hạn %3$s của AnkiWeb và không thể đồng bộ. Vẫn thêm vào?</string>
     <string name="media_file_size_add_anyway">Vẫn thêm</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Không thể lưu hình ảnh bảng trắng. %s</string>
-    <string name="white_board_image_saved">Hình ảnh bảng trắng được lưu vào %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Trình chỉnh sửa bảng trắng</string>
     <string name="user_is_a_robot">Đã phát hiện kiểm tra tự động. Nếu bạn là con người, hãy liên hệ với bộ phận hỗ trợ AnkiDroid</string>
     <!-- JS api -->
@@ -282,10 +254,6 @@
     <string name="home" maxLength="28">Trang chủ</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Các thẻ bị chôn</string>
-    <plurals name="note_suspended">
-        <item quantity="other">%d thẻ bị khóa.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Làm cho trường %s cố định</string>
     <string name="scoped_storage_learn_more">Tìm hiểu thêm</string>
@@ -352,7 +320,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Không thể xoá loại thẻ</string>
     <string name="orphan_note_message">Việc xóa loại thẻ này sẽ để lại một số ghi chú không có thẻ nào liên kết.</string>
-    <string name="voice_not_supported">Giọng nói không được hỗ trợ. Hãy thử cái khác hoặc cài đặt một công cụ giọng nói.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Xoá bộ thẻ mà không cần xác nhận</string>

@@ -42,9 +42,6 @@
     <string name="no_tags">Henüz herhangi bir etiket eklemediniz</string>
     <string name="updated_version">%s versiyonuna güncellendi</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Yazı tahtasını kaydet</string>
-    <string name="enable_stylus" maxLength="28">Kalem modunu aç</string>
-    <string name="disable_stylus">Kalem kodunu kapat</string>
     <string name="eraser" maxLength="28">Silgi</string>
     <string name="add_brush" maxLength="28">Fırça ekle</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Sol</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">Son fırça kaldırılamaz</string>
     <string name="enable_whiteboard" maxLength="28">Yazı tahtasını etkinleştir</string>
     <string name="disable_whiteboard">Yazı tahtasını devre dışı bırak</string>
-    <string name="show_whiteboard">Yazı tahtasını göster</string>
-    <string name="enable_eraser" maxLength="28">Silgiyi etkinleştir</string>
-    <string name="disable_eraser" maxLength="28">Silgiyi devre dışı bırak</string>
-    <string name="hide_whiteboard" maxLength="28">Yazı tahtasını gizle</string>
     <string name="clear_whiteboard" maxLength="28">Yazı tahtasını temizle</string>
     <string name="hide_toolbar" maxLength="28">Araç çubuğunu gizle</string>
     <string name="replay_media" maxLength="28">Medyayı yeniden oynat</string>
-    <string name="leech_suspend_notification">Kart asalak olarak işaretlenip askıya alınmış</string>
-    <string name="leech_notification">Kart asalak olarak işaretlenmiş</string>
     <string name="webview_crash_unknown">Bilinmeyen hata</string>
-    <string name="webview_crash_unknwon_detailed">Bu, Web Görünümü\'ndeki dahili bir hatadan kaynaklandı</string>
-    <string name="webview_crash_oom">Bellek doldu</string>
-    <string name="webview_crash_oom_details">Web Görünümü sistem tarafından sonlandırıldı. Bu, genellikle büyük yazı tipleri veya ortamlar nedeniyle uygulamanın belleği bittiğinde meydana gelir.</string>
-    <string name="webview_crash_nonfatal">WebView oluşturucusu çöktü. Neden: %s</string>
-    <string name="webview_crash_fatal">Kritik hata: WebView rendererı çöktü. Sebep: %s</string>
-    <string name="webview_crash_loop_dialog_title">Sistem WebView render arızası</string>
-    <string name="webview_crash_loop_dialog_content">Sistem WebView bu kartı işleyemedi: \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">İptal etmek için kaydır</string>
     <string name="filter_by_flags" maxLength="41">Bayraklar</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Dikey ters çevir</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Zaman sınırına ulaşıldı</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%2$s dakikada %1$d kart çalışıldı</item>
-        <item quantity="other">%2$s dakikada %1$d kart çalışıldı</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d dakika</item>
-        <item quantity="other">%1$d dakika</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid kartı</string>
     <string name="note_editor_copy_note" maxLength="28">Notu kopyala</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Yerini değiştir</string>
     <string name="card_editor_reset_card" maxLength="28">İlerlemeyi sıfırla</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Yeniden planla</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Önizle</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Markdown olarak kopyala</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%2$d içinden %1$d tanesi</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">Dışarı aktarılan dosya kaydediliyor&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Seçenekler</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Çalışma seçenekleri</string>
-    <string name="select_tts" maxLength="28">Metin okuma dilini ayarla</string>
     <string name="dyn_deck_desc">Bu normal programın dışında çalışmak için özel bir deste. Kartlar çalışıldıktan sonra otomatik olarak kendi destelerine geri dönecekler. Bu desteyi deste listesinden silmek kalan bütün kartları kendi destelerine geri döndürecek.</string>
     <string name="tag_editor_add_feedback">\"%1$s\" eklemek için buna dokunun: \"%2$s\"</string>
     <string name="tag_editor_add_feedback_existing">Varolan bir etiketi seçtiniz: \"%1$s\"</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Varsayılana döndür</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Silgi modu etkinleştirildi</string>
-    <string name="white_board_eraser_disabled">Silgi modu devre dışı bırakıldı</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s /%2$s</string>
     <string name="media_file_size_warning_title">Dosya çok büyük</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Dosya \"%1$s\" (%2$s) AnkiWeb\'in limitini %3$s  aşıyor ve senkronize olamıyor. Yine de ekle?</string>
     <string name="media_file_size_add_anyway">Yine de ekle</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Yazı tahtası resmi kaydedilemedi. %s</string>
-    <string name="white_board_image_saved">Yazı tahtası resmi bu adrese kaydedildi: %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Yazı tahtası düzenleyici</string>
     <string name="user_is_a_robot">Otomatik test saptandı. Eğer insansanız, AnkiDroid desteğiyle iletişime geçin</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Ana sayfa</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Kart gizlendi.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d kart askıya alındı.</item>
-        <item quantity="other">%d kart askıya alındı.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">%s alanını yapışkan yap</string>
     <string name="scoped_storage_learn_more">Daha fazlasını öğren</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Kart türü silinemiyor</string>
     <string name="orphan_note_message">Bu kart türünü silmek bazı notları kartsız bırakacak.</string>
-    <string name="voice_not_supported">Seslendirme desteklenmiyor. Başka bir seslendirme motoru deneyin ya da bir tane yükleyin.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deste seçici</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Desteyi onay sormadan sil</string>

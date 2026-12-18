@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Optagelse mislykkes</string>
     <string name="multimedia_editor_audio_view_playing_failed">Afspilning mislykkes</string>
-    <string name="multimedia_editor_audio_view_create_failed">Unable to create recorder tool bar</string>
     <!-- Crop function-->
     <string name="crop_image">Vil du beskære billedet?</string>
     <string name="crop_button" maxLength="28">Crop</string>

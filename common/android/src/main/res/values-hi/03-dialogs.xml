@@ -30,8 +30,6 @@
         <item quantity="other">%1$s में सभी कार्ड हटाएं? इसमें %2$d कार्ड शामिल हैं</item>
     </plurals>
     <string name="delete_cram_deck_message">फ़िल्टर किए गए डेक %s को हटाएं और सभी कार्डों को उनके मूल डेक पर वापस भेजें?</string>
-    <string name="no_tts_available_message">कोई लेख-से-बोली भाषा उपलब्ध नहीं</string>
-    <string name="tts_no_tts">बात न करें</string>
     <string name="reposition_card_not_new_error">केवल नए कार्डों को बदला जा सकता है</string>
     <string name="reset_card_dialog_title">पत्ता प्रगति रीसेट करें</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\n आपके पास वर्तमान में %s खाली स्थान है।</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">कार्ड से डेटा डिकोड करने में त्रुटि</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">डेटाबेस लॉक है</string>

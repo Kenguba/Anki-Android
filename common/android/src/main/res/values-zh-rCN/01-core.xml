@@ -56,12 +56,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">困难</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">良好</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">简单</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' 已启用</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">撤销</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">重做</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">撤销笔迹</string>
     <string name="move_all_to_deck">全部移动至牌组</string>
     <string name="create_shortcut">创建快捷方式</string>
     <string name="browse_cards">浏览卡片</string>
@@ -69,14 +67,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">添加</string>
     <string name="menu_add_note" maxLength="28">添加笔记</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">同步帐户</string>
-    <string name="menu_dismiss_note" maxLength="41">隐藏/删除</string>
     <string name="rename_flag">重命名旗标</string>
     <string name="menu_edit_tags" maxLength="28">编辑标签​​​​​</string>
-    <string name="delete_note_message">确定要删除此笔记及生成的卡片？\n%s</string>
     <string name="menu_search" maxLength="28">在%1$s中查找</string>
     <string name="menu_unmark_note">取消标记</string>
-    <string name="menu_enable_voice_playback" maxLength="28">启用语音播放</string>
-    <string name="menu_disable_voice_playback">禁用语音播放</string>
     <string name="menu_create_backup" maxLength="28">创建备份</string>
     <string name="new_dynamic_deck">创建筛选牌组</string>
     <string name="directory_inaccessible">无法访问AnkiDroid目录</string>

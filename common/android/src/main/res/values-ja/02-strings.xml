@@ -42,9 +42,6 @@
     <string name="no_tags">まだタグが一つも作成されていません</string>
     <string name="updated_version">バージョン%sにアップデートしました</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">ホワイトボードの内容を保存</string>
-    <string name="enable_stylus" maxLength="28">スタイラスモードをオン</string>
-    <string name="disable_stylus">スタイラスモードをオフ</string>
     <string name="eraser" maxLength="28">描線を消す</string>
     <string name="add_brush" maxLength="28">ブラシを追加</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">左</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">最後のブラシは削除できません</string>
     <string name="enable_whiteboard" maxLength="28">ホワイトボード機能をオン</string>
     <string name="disable_whiteboard">ホワイトボード機能をオフ</string>
-    <string name="show_whiteboard">ホワイトボードを表示</string>
-    <string name="enable_eraser" maxLength="28">消しゴム機能をオン</string>
-    <string name="disable_eraser" maxLength="28">消しゴム機能をオフ</string>
-    <string name="hide_whiteboard" maxLength="28">ホワイトボードを隠す</string>
     <string name="clear_whiteboard" maxLength="28">ホワイトボードの内容を消去</string>
     <string name="hide_toolbar" maxLength="28">ツールバーを非表示</string>
     <string name="replay_media" maxLength="28">音声・動画を再生</string>
-    <string name="leech_suspend_notification">このカードに \"leech\"  (苦戦、忘却多発) というタグを付け、学習を休止しました</string>
-    <string name="leech_notification">このカードに \"leech\" (苦戦、忘却多発) というタグを付けました</string>
     <string name="webview_crash_unknown">原因不明のエラー</string>
-    <string name="webview_crash_unknwon_detailed">これはWebViewの内部エラーによって引き起こされました。</string>
-    <string name="webview_crash_oom">メモリが不足しています</string>
-    <string name="webview_crash_oom_details">WebViewはシステムによって終了されました。これは通常、アプリケーションがメモリ不足時に発生します。多くの場合、データ量の多いフォントやメディアが原因です。</string>
-    <string name="webview_crash_nonfatal">WebViewレンダラーがクラッシュしました。原因: %s</string>
-    <string name="webview_crash_fatal">致命的なエラー: WebViewレンダラーがクラッシュしました。原因: %s</string>
-    <string name="webview_crash_loop_dialog_title">システムのWebViewのレンダリングエラー</string>
-    <string name="webview_crash_loop_dialog_content">AndroidシステムのWebViewがカード \'%1$s\' のレンダリングに失敗しました。\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">左にｽﾗｲﾄﾞでｷｬﾝｾﾙ</string>
     <string name="filter_by_flags" maxLength="41">フラグ</string>
     <!-- filtered deck options -->
@@ -110,18 +94,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">上下反転</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">タイムボックスの時間です</string>
-    <plurals name="timebox_reached">
-        <item quantity="other">%2$sで%1$d枚のカードを学習しました</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="other">%1$d分</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid カード</string>
     <string name="note_editor_copy_note" maxLength="28">ノートを複製</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">位置（新規カード番号）を変更</string>
     <string name="card_editor_reset_card" maxLength="28">新規カードにリセット</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">スケジュールを変更</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">プレビュー</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Markdown形式でコピー</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d / %2$d</string>
@@ -163,7 +140,6 @@
     <string name="export_saving_exported_collection">エクスポートしたファイルを保存しています&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">オプション</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">学習オプション</string>
-    <string name="select_tts" maxLength="28">読み上げ用の言語を選択</string>
     <string name="dyn_deck_desc">これは標準のスケジュールから外れて学習する特別なデッキです。 復習が終わったカードは自動的に元のデッキに戻ります。 このデッキを削除すると、残りのカードもすべて元のデッキに戻ります。</string>
     <string name="tag_editor_add_feedback">「%1$s」の追加を確定するには「%2$s」をタップしてください</string>
     <string name="tag_editor_add_feedback_existing">既存のタグ「%1$s」を選択しました</string>
@@ -186,15 +162,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">デフォルトに戻す</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">消しゴム機能をオンにしました</string>
-    <string name="white_board_eraser_disabled">消しゴム機能をオフにしました</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">メディアが大きすぎます</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">ファイル \"%1$s\" (%2$s) はAnkiWebで対応可能なファイルサイズの上限 (%3$s) を超えているため、このファイルをAnkiWebと同期することはできません。それでもこのファイルをノートに添付しますか？</string>
     <string name="media_file_size_add_anyway">それでも添付</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">ホワイトボード画像の保存に失敗しました。 %s</string>
-    <string name="white_board_image_saved">ホワイトボードの画像を \"%s\" に保存しました</string>
     <string name="title_whiteboard_editor" maxLength="28">ホワイトボードエディタ</string>
     <string name="user_is_a_robot">自動テストが検出されました。人間による操作の場合は、AnkiDroidサポートにお問い合わせください。</string>
     <!-- JS api -->
@@ -282,10 +254,6 @@
     <string name="home" maxLength="28">ホーム</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">カードを今日は非表示にしました。</string>
-    <plurals name="note_suspended">
-        <item quantity="other">%d枚のカードを休止しました。</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">フィールド「%s」の内容を固定する</string>
     <string name="scoped_storage_learn_more">詳細</string>
@@ -352,7 +320,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">カードタイプを削除できません</string>
     <string name="orphan_note_message">このカードタイプを削除すると、カードが無いノートが生じます。</string>
-    <string name="voice_not_supported">読み上げ音声がサポートされていません。別の音声を試すか、音声エンジンをインストールしてください。</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">デッキリスト</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">デッキを削除（確認なし）</string>

@@ -71,10 +71,6 @@
     <string name="card_browser_hide_media" maxLength="41">카드 탐색기에서 파일명 보기</string>
     <string name="card_browser_hide_media_summary">카드 탐색기의 질문/답변 필드에 미디어 파일 이름을 표시합니다.</string>
     <string name="col_path" maxLength="41">AnkiDroid 디렉토리</string>
-    <string name="fullscreen_review" maxLength="41">전체 화면 모드</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">끔</string>
-    <string name="full_screen_system">시스템 바 숨기기</string>
-    <string name="full_screen_complete">시스템 바와 답변 버튼 숨기기</string>
     <string name="answer_buttons_position" maxLength="41">답변 버튼 위치</string>
     <string-array name="answer_buttons_position_labels">
         <item>상단</item>
@@ -136,7 +132,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">예정된 카드가 %d개 이상일 때</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">진동</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">LED 깜빡이기</string>
-    <string name="select_locale_title">언어 선택</string>
     <string name="software_render" maxLength="41">카드 하드웨어 렌더링 비활성화</string>
     <string name="software_render_summ">하드웨어 렌더링은 더 빠르지만 특히 Android 8/8.1에서 문제가 있을 수 있습니다.  카드 복습 사용자 인터페이스의 일부가 표시되지 않으면 이 설정을 시도해 보십시오.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -148,14 +143,10 @@
     <string name="pref_double_tap_time_interval_summary">이 간격보다 짧은 간격의 더블 탭은 무시됩니다. (실수 방지)</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">정답 보기 버튼 홀드 시간</string>
     <string name="pref_show_answer_long_press_time_summary">정답 보기 버튼을 눌러야 하는 최소 시간입니다.</string>
-    <string name="show_estimates" maxLength="41">버튼에 시간 표시</string>
-    <string name="show_estimates_summ">답변 버튼에 다음 복습 시간을 표시합니다</string>
     <string name="show_large_answer_buttons" maxLength="41">버튼 크기 크게</string>
     <string name="show_large_answer_buttons_summ">답변 버튼을 두 줄로 표시합니다.</string>
     <string name="remove_animations" maxLength="41">애니메이션 제거</string>
     <string name="remove_animations_summary">시스템 설정에서 애니메이션이 비활성화 된 경우에도 이 설정이 활성화됩니다.</string>
-    <string name="show_top_bar" maxLength="41">상단 바 표시</string>
-    <string name="show_top_bar_summary">카드 수, 타이머, 플래그, 강조를 상단 바에 표시합니다.</string>
     <string name="show_progress" maxLength="41">남은 개수 표시</string>
     <string name="show_progress_summ">남은 카드 개수 표시</string>
     <string name="show_eta" maxLength="41">예상 시간 표시</string>
@@ -178,13 +169,9 @@
     <string name="pref_keep_screen_on_summ">화면 꺼짐 비활성화하기</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid API 활성화하기</string>
     <string name="enable_api_summary">사용자의 개입 없이 다른 앱이 AnkiDroid에 연결해 데이터를 읽고 쓸 수 있도록 허용하기</string>
-    <string name="custom_buttons" maxLength="41">앱 바 버튼</string>
-    <string name="custom_buttons_summary">앱 바에 표시될 동작 지정하기</string>
     <string name="custom_buttons_setting_always_show">항상 표시하기</string>
-    <string name="custom_buttons_setting_if_room">공간이 있는 경우 표시하기</string>
     <string name="custom_buttons_setting_menu_only">메뉴만 표시하기</string>
     <string name="reset_custom_buttons" maxLength="41">기본값으로 초기화하기</string>
-    <string name="reset_settings_to_default">기본값으로 초기화하기</string>
     <string name="reset">초기화하기</string>
     <string name="thirdparty_apps_title" maxLength="41">타사 API 앱</string>
     <string name="thirdparty_apps_summary">AnkiDroid API를 사용하는 어플 목록 보기 (사전, 편집기 등)</string>
@@ -296,7 +283,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">태그 선택하기</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">일반</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">검색</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">AnkiDroid를 개선하는데 도움을 주세요!</string>

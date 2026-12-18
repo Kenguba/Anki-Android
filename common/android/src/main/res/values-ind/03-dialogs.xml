@@ -29,8 +29,6 @@
         <item quantity="other">Hapus semua kartu di %1$s? Terdapat kartu %2$d didalamnya</item>
     </plurals>
     <string name="delete_cram_deck_message">Hapus deck yang difilter %s and kirim seluruh kartu kembali ke deck aslinya?</string>
-    <string name="no_tts_available_message">Tidak ada bahasa teks-ke-ucapan tersedia</string>
-    <string name="tts_no_tts">Jangan bicara</string>
     <string name="reposition_card_not_new_error">Hanya kartu baru yang dapat pindah posisi</string>
     <string name="reset_card_dialog_title">Reset kemajuan kartu</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -110,7 +108,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nKamu memiliki %s bebas saat ini.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Galat pendekodean data dari kartu</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Basisdata terkunci</string>

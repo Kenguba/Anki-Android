@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">ರೆಕಾರ್ಡಿಂಗ್ ವಿಫಲವಾಗಿದೆ</string>
     <string name="multimedia_editor_audio_view_playing_failed">ಆಟವಾಡುವುದು ವಿಫಲವಾಗಿದೆ</string>
-    <string name="multimedia_editor_audio_view_create_failed">ರೆಕಾರ್ಡರ್ ಟೂಲ್‌ಬಾರ್ ರಚಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</string>
     <!-- Crop function-->
     <string name="crop_image">ನೀವು ಈ ಚಿತ್ರವನ್ನು ಕ್ರಾಪ್ ಮಾಡಲು ಬಯಸುವಿರಾ?</string>
     <string name="crop_button" maxLength="28">Crop</string>

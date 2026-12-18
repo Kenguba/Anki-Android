@@ -30,8 +30,6 @@
         <item quantity="other">%1$s دىكى ھەممە كارتىنى ئۆچۈرەمدۇ؟ ئۇنىڭدا %2$d كارتا بار</item>
     </plurals>
     <string name="delete_cram_deck_message">سۈزۈلگەن دەستە %s نى ئۆچۈرۈپ، ھەممە كارتىنى ئەسلىدىكى دەستىگە قايتۇرامدۇ؟</string>
-    <string name="no_tts_available_message">بۇ تىلدا ئىشلەتكىلى بولىدىغان تېكىستتىن ئاۋازغا موتورى يوق</string>
-    <string name="tts_no_tts">سۆزلىمە</string>
     <string name="reposition_card_not_new_error">پەقەت يېڭى كارتىنىڭ ئورنىنىلا يۆتكىگىلى بولىدۇ</string>
     <string name="reset_card_dialog_title">كارتا ئىلگىرىلەش جەريانىنى ئەسلىگە قايتۇر</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nھازىر %s ئەركىن بوشلۇقىڭىز بار.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">كارتىدىن سانلىق مەلۇمات كودىنى يېشىشتە خاتالىق كۆرۈلدى</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">ساندان قۇلۇپلانغان</string>

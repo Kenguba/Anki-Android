@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Vidigi dosiernomojn en kart‑foliumilo</string>
     <string name="card_browser_hide_media_summary">Vidigi dosiernomojn de sonoj en la kampoj “demando”/“respondo” de la kart‑foliumilo</string>
     <string name="col_path" maxLength="41">Dosierujo de AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Plenekrana reĝimo</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Malaktiva</string>
-    <string name="full_screen_system">Kaŝi striojn de operaciumo</string>
-    <string name="full_screen_complete">Kaŝi striojn de operaciumo kaj respondobutonojn</string>
     <string name="answer_buttons_position" maxLength="41">Pozicio de respondobutonoj</string>
     <string-array name="answer_buttons_position_labels">
         <item>Supre</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Pri pli ol %d kartoj por lerni</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibri</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Lumpulsi</string>
-    <string name="select_locale_title">Elekti lingvon</string>
     <string name="software_render" maxLength="41">Malaktivigi aparataran bildigilon de kartoj</string>
     <string name="software_render_summ">Aparatara bildigilo estas pli rapida, sed povas kaŭzi problemojn, precipe ĉe Android 8/8.1. Se parto de fasado ĉe la ekrano “ripeti karton” ne aperas, provu aktivigi tiun ĉi agordon.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">La dua frapeto al la respondobutono estos ignorita, se ĝi okazos antaŭ la agordita tempo Tio ĉi preventas de fari neatenditajn duoblaj frapetojn</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Montri respondon post frapetadi</string>
     <string name="pref_show_answer_long_press_time_summary">Minimuma tempo de frapetado post kiu la butono “Montri respondon” registras frapeton.</string>
-    <string name="show_estimates" maxLength="41">Montri tempon ĉe butono</string>
-    <string name="show_estimates_summ">Montri tempon de sekva ripeto ĉe butonoj de respondoj</string>
     <string name="show_large_answer_buttons" maxLength="41">Grandaj respondobutonoj</string>
     <string name="show_large_answer_buttons_summ">Montri respondobutonojn en 2 vicoj</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Montri supran strion</string>
-    <string name="show_top_bar_summary">Montri nombron da kartoj, tempon de respondo, flagon kaj markon sur la supra strio</string>
     <string name="show_progress" maxLength="41">Montri pliajn kartojn</string>
     <string name="show_progress_summ">Montri nombron da pliaj kartoj</string>
     <string name="show_eta" maxLength="41">Montri proksimuman tempon</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Ne malŝalti ekranon</string>
     <string name="enable_api_title" maxLength="41">Aktivigi AnkiDroid-API</string>
     <string name="enable_api_summary">Ebligi al aliaj aplikaĵoj konekti al AnkiDroid kaj legi/skribi datumojn sen via ago</string>
-    <string name="custom_buttons" maxLength="41">Butonoj sur ilarstrio</string>
-    <string name="custom_buttons_summary">Alĝustigi agojn por vidigi en la aplikaĵa ilarstrio</string>
     <string name="custom_buttons_setting_always_show">Ĉiam montri</string>
-    <string name="custom_buttons_setting_if_room">Nur se spaco disponebla</string>
     <string name="custom_buttons_setting_menu_only">Nur en menuo</string>
     <string name="reset_custom_buttons" maxLength="41">Restarigi normojn</string>
-    <string name="reset_settings_to_default">Restarigi agordojn al implicitaj valoroj</string>
     <string name="reset">Restarigi</string>
     <string name="thirdparty_apps_title" maxLength="41">Eksteraj aplikaĵoj uzantaj API</string>
     <string name="thirdparty_apps_summary">Vidigi listojn de aplikaĵoj, kiuj uzas AnkiDroid API kiel vortaroj kaj iloj.</string>
@@ -296,7 +283,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Elekti etikedojn</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Ĝeneralaj</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Serĉi</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Helpu, ke AnkiDroid fariĝos pli bona!</string>

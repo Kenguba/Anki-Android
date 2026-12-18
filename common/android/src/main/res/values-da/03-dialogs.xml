@@ -30,8 +30,6 @@
         <item quantity="other">Slet alle kort i %1$s? Den indeholder %2$d kort</item>
     </plurals>
     <string name="delete_cram_deck_message">Slet filtrerede deck %s og send alle kortene tilbage til deres originalle deck?</string>
-    <string name="no_tts_available_message">Intet Tekst-Til-Tale sprog tilgængelig</string>
-    <string name="tts_no_tts">Don’t speak</string>
     <string name="reposition_card_not_new_error">Udelukkende nye kort kan repositioneres</string>
     <string name="reset_card_dialog_title">Reset card progress</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nDu har i øjeblikket %s gratis.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Error decoding data from card</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Database Låst</string>

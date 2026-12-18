@@ -32,8 +32,6 @@
         <item quantity="other">Delete all cards in %1$s? It contains %2$d cards</item>
     </plurals>
     <string name="delete_cram_deck_message">Ištrinti filtruotą kortelių rinkinį %s ir grąžinti visas kortas į jų pradinius kortelių rinkinius?</string>
-    <string name="no_tts_available_message">Teksto perskaityti nurodyta kalba negalime</string>
-    <string name="tts_no_tts">Nekalbėkite</string>
     <string name="reposition_card_not_new_error">Gali būti keičiamas tik naujų kortelių išdėstymas</string>
     <string name="reset_card_dialog_title">Atkurti kortelių eigą</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -119,7 +117,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nŠiuo metu turite %s laisvų vietų.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Klaida dekoduojant duomenis iš kortelės</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Duomenų bazė užrakinta</string>

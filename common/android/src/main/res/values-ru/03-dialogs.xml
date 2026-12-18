@@ -32,8 +32,6 @@
         <item quantity="other">Удалить все карточки в %1$s? В ней %2$d карточек</item>
     </plurals>
     <string name="delete_cram_deck_message">Удалить отфильтрованную колоду %s и отправить все карточки обратно в оригинальные колоды?</string>
-    <string name="no_tts_available_message">Синтез речи недоступен</string>
-    <string name="tts_no_tts">Не произносить</string>
     <string name="reposition_card_not_new_error">Можно переместить только новые карточки</string>
     <string name="reset_card_dialog_title">Сбросить состояние карточек</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -120,7 +118,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nСейчас свободно %s.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Ошибка при декодировании данных карточки</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">База данных заблокирована</string>

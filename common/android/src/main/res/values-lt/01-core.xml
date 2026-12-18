@@ -65,12 +65,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">Sunku</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">Lengva</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">L. lengva</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' is enabled</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">Atšaukti</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">Atkurti</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">Naikinti užrašymą</string>
     <string name="move_all_to_deck">Viską perkelti į rinkinį</string>
     <string name="create_shortcut">Sukurti trumpinį</string>
     <string name="browse_cards">Naršyti korteles</string>
@@ -78,14 +76,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">Pridėti</string>
     <string name="menu_add_note" maxLength="28">Pridėti užrašą</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">Sinchronizuoti paskyrą</string>
-    <string name="menu_dismiss_note" maxLength="41">Paslėpti / ištrinti</string>
     <string name="rename_flag">Pervardinti žymeklį</string>
     <string name="menu_edit_tags" maxLength="28">Redaguoti žymes</string>
-    <string name="delete_note_message">Ar tikrai norite ištrinti šį užrašą ir visas su juo susijusias korteles?\n%s</string>
     <string name="menu_search" maxLength="28">Ieškoti: %1$s</string>
     <string name="menu_unmark_note">Atžymėti užrašą</string>
-    <string name="menu_enable_voice_playback" maxLength="28">Leisti balso atkartojimą</string>
-    <string name="menu_disable_voice_playback">Neleisti garso atkartojimo</string>
     <string name="menu_create_backup" maxLength="28">Create backup</string>
     <string name="new_dynamic_deck">Kurti rinktinį rinkinį</string>
     <string name="directory_inaccessible">„AnkiDroid“ katalogas yra nepasiekiamas</string>

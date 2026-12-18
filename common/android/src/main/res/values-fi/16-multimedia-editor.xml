@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Äänittäminen epäonnistui</string>
     <string name="multimedia_editor_audio_view_playing_failed">Toisto epäonnistui</string>
-    <string name="multimedia_editor_audio_view_create_failed">Ääninauhurin työkalupalkin luominen epäonnistui</string>
     <!-- Crop function-->
     <string name="crop_image">Haluatko rajata kuvan?</string>
     <string name="crop_button" maxLength="28">Crop</string>

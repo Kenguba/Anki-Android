@@ -71,12 +71,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">صعب</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">جيد</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">سهل</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">«%s» مفعل</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">تراجع</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">إعادة إجراء</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">تراجع خط</string>
     <string name="move_all_to_deck">نقل الكل إلى الرزمة</string>
     <string name="create_shortcut">إنشاء اختصار</string>
     <string name="browse_cards">تصفح البطاقات</string>
@@ -84,14 +82,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">إضافة</string>
     <string name="menu_add_note" maxLength="28">إضافة ملحوظة</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">مزامنة الحساب</string>
-    <string name="menu_dismiss_note" maxLength="41">إخفاء / حذف</string>
     <string name="rename_flag">تغيير أسماء الأعلام</string>
     <string name="menu_edit_tags" maxLength="28">تعديل الوسوم</string>
-    <string name="delete_note_message">هل تريد حقًا حذف هذه الملحوظة وكل بطاقاتها؟\n%s</string>
     <string name="menu_search" maxLength="28">البحث في %1$s</string>
     <string name="menu_unmark_note">إلغاء تعليم الملحوظة</string>
-    <string name="menu_enable_voice_playback" maxLength="28">تفعيل مسجل الصوت</string>
-    <string name="menu_disable_voice_playback">تعطيل مسجل الصوت</string>
     <string name="menu_create_backup" maxLength="28">إنشاء نسخة احتياطية</string>
     <string name="new_dynamic_deck">إنشاء رِزمة مفروزة</string>
     <string name="directory_inaccessible">تعذر الوصول إلى مجلد آنكي درويد</string>

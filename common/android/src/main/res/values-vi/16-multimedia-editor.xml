@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Ghi âm không thành công</string>
     <string name="multimedia_editor_audio_view_playing_failed">Phát không thành công</string>
-    <string name="multimedia_editor_audio_view_create_failed">Không thể tạo thanh công cụ ghi</string>
     <!-- Crop function-->
     <string name="crop_image">Bạn có muốn cắt hình ảnh này không?</string>
     <string name="crop_button" maxLength="28">Crop</string>

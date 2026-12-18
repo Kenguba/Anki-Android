@@ -30,8 +30,6 @@
         <item quantity="other">Apagar todas as fichas em %1$s? Este tem %2$d fichas</item>
     </plurals>
     <string name="delete_cram_deck_message">Apagar baralho filtrado %s e devolver fichas aos seus baralhos originais?</string>
-    <string name="no_tts_available_message">Nenhuma língua disponível para o sistema de conversão de texto para fala</string>
-    <string name="tts_no_tts">Não falar</string>
     <string name="reposition_card_not_new_error">Apenas novas fichas podem ser reposicionadas.</string>
     <string name="reset_card_dialog_title">Reiniciar progresso da ficha</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nActualmente, tem %s de espaço livre.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Erro ao descodificar os dados da ficha.</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Base de Dados Bloqueada</string>

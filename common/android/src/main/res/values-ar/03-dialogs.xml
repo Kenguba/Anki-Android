@@ -34,8 +34,6 @@
         <item quantity="other">إحذف كل البطاقات من %1$s؟ إنها تحتوي على %2$d بطاقة</item>
     </plurals>
     <string name="delete_cram_deck_message">إحذف الرزمة المستخلصة %s وأعد جميع البطاقات إلا رزمها الأصلية؟</string>
-    <string name="no_tts_available_message">لا يتوفر دعم تحويل النص إلى كلام لأي لغة</string>
-    <string name="tts_no_tts">لا تتكلم</string>
     <string name="reposition_card_not_new_error">يمكن تغيير موضع البطاقات الجديدة فقط</string>
     <string name="reset_card_dialog_title">تصفير تقدم البطاقة</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -125,7 +123,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nلديك حاليًا مساحة %s خالية.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">تعذر فك ترميز البيانات من البطاقة</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">تم قفل قاعدة البيانات</string>

@@ -31,8 +31,6 @@
         <item quantity="other">Izbrisati sve kartice u %1$s? On sadrži %2$d kartica</item>
     </plurals>
     <string name="delete_cram_deck_message">Izbrisati filtrirani špil %s i poslati sve kartice nazad u njihove originalne špilove?</string>
-    <string name="no_tts_available_message">Nije dostupan nijedan jezika za sintezu govora</string>
-    <string name="tts_no_tts">Bez govora</string>
     <string name="reposition_card_not_new_error">Only new cards can be repositioned</string>
     <string name="reset_card_dialog_title">Resetiraj napredak kartice</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -116,7 +114,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nTrenutno imate %s slobodno.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Greška pri dekodiranju podataka s kartice</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Baza podataka zaključana</string>

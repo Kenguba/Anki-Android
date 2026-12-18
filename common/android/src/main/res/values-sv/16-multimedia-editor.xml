@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Inspelning misslyckades</string>
     <string name="multimedia_editor_audio_view_playing_failed">Uppspelning misslyckades</string>
-    <string name="multimedia_editor_audio_view_create_failed">Kan inte skapa verktygsfältet för inspelaren</string>
     <!-- Crop function-->
     <string name="crop_image">Vill du beskära den här bilden?</string>
     <string name="crop_button" maxLength="28">Beskär</string>

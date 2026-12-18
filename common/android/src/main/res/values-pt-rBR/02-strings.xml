@@ -42,9 +42,6 @@
     <string name="no_tags">Você ainda não adicionou nenhuma tag.</string>
     <string name="updated_version">Atualizado para a versão %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Salvar quadro.</string>
-    <string name="enable_stylus" maxLength="28">Ativar o modo stylus</string>
-    <string name="disable_stylus">Desativar o modo stylus</string>
     <string name="eraser" maxLength="28">Apagar</string>
     <string name="add_brush" maxLength="28">Adicionar pincel</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Esquerda</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">O último pincel não pode ser removido</string>
     <string name="enable_whiteboard" maxLength="28">Habilitar quadro</string>
     <string name="disable_whiteboard">Desabilitar quadro</string>
-    <string name="show_whiteboard">Mostrar quadro</string>
-    <string name="enable_eraser" maxLength="28">Ativar borracha</string>
-    <string name="disable_eraser" maxLength="28">Desativar borracha</string>
-    <string name="hide_whiteboard" maxLength="28">Ocultar quadro</string>
     <string name="clear_whiteboard" maxLength="28">Limpar quadro</string>
     <string name="hide_toolbar" maxLength="28">Ocultar barra de ferramentas</string>
     <string name="replay_media" maxLength="28">Repetição de mídia</string>
-    <string name="leech_suspend_notification">Cartão marcado como sanguessuga e suspenso</string>
-    <string name="leech_notification">Cartão marcado como sanguessuga</string>
     <string name="webview_crash_unknown">Erro desconhecido</string>
-    <string name="webview_crash_unknwon_detailed">Isso foi causado por um erro interno no WebView</string>
-    <string name="webview_crash_oom">Memória insuficiente</string>
-    <string name="webview_crash_oom_details">O WebView foi encerrado pelo sistema. Isso normalmente acontece quando o aplicativo fica sem memória, muitas vezes devido a fontes ou mídias grandes.</string>
-    <string name="webview_crash_nonfatal">WebView renderer crashou. Causa: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">O System WebView falhou ao renderizar o card \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Deslize para cancelar</string>
     <string name="filter_by_flags" maxLength="41">Bandeiras</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Virar Verticalmente</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Caixa do tempo alcançada</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d card estudado em %2$s</item>
-        <item quantity="other">%1$d cards estudados em %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">Cartão AnkiDroid</string>
     <string name="note_editor_copy_note" maxLength="28">Copiar nota</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Reposicionar</string>
     <string name="card_editor_reset_card" maxLength="28">Redefinir progresso</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Reagendar</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Pré-visualizar</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Copiar como Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d de %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">Salvando arquivo exportado&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Opções</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Opções de estudo</string>
-    <string name="select_tts" maxLength="28">Definir idioma TTS</string>
     <string name="dyn_deck_desc">Esse é um baralho especial para estudar fora do planejamento normal. Os cards retornarão um a um para os baralhos originais após revisá-los. Ao apagar esse baralho os cards restantes retornarão automaticamente à seus baralhos originais.</string>
     <string name="tag_editor_add_feedback">Toque \"%2$s\" para confirmar a adição de \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">Tag existente \"%1$s\" selecionada</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restaurar padrão</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Borracha ativada</string>
-    <string name="white_board_eraser_disabled">Borracha desativada</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Mídia muito grande</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">O arquivo \"%1$s\" (%2$s) excede o limite de AnkiWeb do %3$s e não pode ser sincronizado. Adicionar mesmo assim?</string>
     <string name="media_file_size_add_anyway">Adicionar</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Falha ao salvar imagem do quadro. %s</string>
-    <string name="white_board_image_saved">Imagem do quadro branco salva em %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Editor de quadro branco</string>
     <string name="user_is_a_robot">Teste automático detectado. Se você é humano, entre em contato com o suporte do AnkiDroid</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Início</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Cartão enterrado.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d Cartão suspenso.</item>
-        <item quantity="other">%d Cartões suspensos.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Fixar o campo %s</string>
     <string name="scoped_storage_learn_more">Saiba mais</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Não é possível excluir tipo de cartão</string>
     <string name="orphan_note_message">Deletar essa categoria de cartão deixará algumas notas sem cartão</string>
-    <string name="voice_not_supported">Voz não suportada. Tente outra ou instale um mecanismo de voz.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Deletar baralho sem confirmação</string>

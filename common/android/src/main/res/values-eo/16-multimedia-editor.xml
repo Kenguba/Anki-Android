@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Fiaskis registri</string>
     <string name="multimedia_editor_audio_view_playing_failed">Fiaskis ludi</string>
-    <string name="multimedia_editor_audio_view_create_failed">Ne povas krei ilarstrion de registrado</string>
     <!-- Crop function-->
     <string name="crop_image">Ĉu vi volas pritondi tiun ĉi bildon?</string>
     <string name="crop_button" maxLength="28">Crop</string>

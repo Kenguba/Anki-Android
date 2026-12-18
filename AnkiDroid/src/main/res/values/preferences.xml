@@ -46,8 +46,6 @@
     <string name="night_theme_key">nightTheme</string>
     <string name="pref_deck_picker_background_key">deckPickerBackground</string>
     <string name="pref_remove_wallpaper_key">removeWallPaper</string>
-    <string name="study_screen_category_key">studyScreenAppearance</string>
-    <string name="custom_buttons_link_preference">custom_buttons_link</string>
     <string name="fullscreen_mode_preference">fullscreenMode</string>
     <string name="center_vertically_preference">centerVertically</string>
     <string name="show_estimates_preference">showEstimates</string>
@@ -61,7 +59,6 @@
     <string name="show_answer_feedback_key">showAnswerFeedback</string>
     <string name="pref_review_category_key">reviewCategory</string>
     <!-- App bar buttons -->
-    <string name="pref_app_bar_buttons_screen_key">appBarButtonsScreen</string>
     <string name="reset_custom_buttons_key">reset_custom_buttons</string>
     <string name="custom_button_undo_key">customButtonUndo</string>
     <string name="custom_button_redo_key">customButtonRedo</string>

@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Mostrar nombres de archivo en el navegador de tarjetas</string>
     <string name="card_browser_hide_media_summary">Mostrar nombres de archivos de audio en los campos de pregunta/respuesta del navegador de tarjetas</string>
     <string name="col_path" maxLength="41">Carpeta de AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Pantalla completa</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Desactivado</string>
-    <string name="full_screen_system">Ocultar las barras de sistema</string>
-    <string name="full_screen_complete">Ocultar las barras de sistema y los botones de respuesta</string>
     <string name="answer_buttons_position" maxLength="41">Posición de botones de respuesta</string>
     <string-array name="answer_buttons_position_labels">
         <item>Arriba</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Más de %d tarjetas vencidas</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibración</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Parpadeo de luz</string>
-    <string name="select_locale_title">Selecciona idioma</string>
     <string name="software_render" maxLength="41">Deshabilitar el procesamiento de hardware de la tarjeta</string>
     <string name="software_render_summ">El procesamiento de hardware es más rápido, pero puede tener problemas, específicamente en Android 8/8.1. Si no puede ver partes de la interfaz de usuario de la tarjeta, prueba esta opción.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Un segundo toque de los botones de respuesta será ignorado si este tiempo no ha transcurrido. Esto previene doble toque accidental.</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Tiempo de pulsación larga para mostrar respuesta</string>
     <string name="pref_show_answer_long_press_time_summary">Tiempo mínimo de pulsación antes de que el botón Mostrar Respuesta registre un toque.</string>
-    <string name="show_estimates" maxLength="41">Mostrar botón tiempo</string>
-    <string name="show_estimates_summ">Mostrar el próximo repaso en los botones de respuesta</string>
     <string name="show_large_answer_buttons" maxLength="41">Mostrar botones de respuestas grandes</string>
     <string name="show_large_answer_buttons_summ">Mostrar botón de respuesta en 2 filas</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Mostrar Barra Superior</string>
-    <string name="show_top_bar_summary">Mostrar recuento de cartas, temporizador de respuesta, bandera y marca en la barra superior</string>
     <string name="show_progress" maxLength="41">Mostrar restante</string>
     <string name="show_progress_summ">Mostrar contador de tarjetas restantes</string>
     <string name="show_eta" maxLength="41">Mostrar tiempo restante</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Desactivar el tiempo de espera de pantalla</string>
     <string name="enable_api_title" maxLength="41">Habilitar API de AnkiDroid</string>
     <string name="enable_api_summary">Permitir que otras aplicaciones conecten a AnkiDroid y lean / escriban datos sin tu intervención</string>
-    <string name="custom_buttons" maxLength="41">Botones de la barra de la aplicación</string>
-    <string name="custom_buttons_summary">Personalizar qué acciones aparecen en la barra de la aplicación</string>
     <string name="custom_buttons_setting_always_show">Mostrar siempre</string>
-    <string name="custom_buttons_setting_if_room">Mostrar si hay espacio</string>
     <string name="custom_buttons_setting_menu_only">Sólo el menú</string>
     <string name="reset_custom_buttons" maxLength="41">Restaurar a predeterminado</string>
-    <string name="reset_settings_to_default">Restablecer los ajustes por defecto</string>
     <string name="reset">Restablecer</string>
     <string name="thirdparty_apps_title" maxLength="41">Aplicaciones API de terceros</string>
     <string name="thirdparty_apps_summary">Vea una lista de aplicaciones que hacen uso de la API de AnkiDroid como diccionarios, utilidades.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Seleccionar etiquetas</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">General</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Buscar</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">¡Ayuda a mejorar AnkiDroid!</string>

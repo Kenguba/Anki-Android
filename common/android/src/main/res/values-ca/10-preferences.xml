@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Mostrar noms de fitxer al navegador</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">Directori de l\'AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Mode de pantalla completa</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Desactivat</string>
-    <string name="full_screen_system">Amagar les barres del sistema</string>
-    <string name="full_screen_complete">Amagar les barres del sistema i els botons de resposta</string>
     <string name="answer_buttons_position" maxLength="41">Posició dels botons de resposta</string>
     <string-array name="answer_buttons_position_labels">
         <item>A dalt</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">More than %d cards due</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibra</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Parpellejar el llum</string>
-    <string name="select_locale_title">Seleccioneu l\'idioma</string>
     <string name="software_render" maxLength="41">Desactiva hardware de mostrar carta</string>
     <string name="software_render_summ">La mostra per hardware és més ràpida, però pot tenir problemes, concretament a Android 8 / 8.1. Si no podeu veure parts de la carta, proveu aquesta configuració.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Un segon toc dels botons de resposta s\'ignorarà si aquest temps no ha passat. D’aquesta manera s’impedeixen dobles cops accidentals</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Show answer long-press time</string>
     <string name="pref_show_answer_long_press_time_summary">Minimum pressing time before the show answer button registers a touch.</string>
-    <string name="show_estimates" maxLength="41">Mostra el temps al botó</string>
-    <string name="show_estimates_summ">Mostra el temps de la pròxima revisió al botons de resposta</string>
     <string name="show_large_answer_buttons" maxLength="41">Mostra botons de resposta grans</string>
     <string name="show_large_answer_buttons_summ">Show answer button in 2 rows</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Mostra la barra de dalt</string>
-    <string name="show_top_bar_summary">Show card counts, answer timer, flag and mark in top bar</string>
     <string name="show_progress" maxLength="41">Mostra el romanent</string>
     <string name="show_progress_summ">Mostra el recompte de cartes restants</string>
     <string name="show_eta" maxLength="41">Show ETA</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Desactiva la pantalla de bloqueig</string>
     <string name="enable_api_title" maxLength="41">Activa l\'API de l\'AnkiDroid</string>
     <string name="enable_api_summary">Deixar altres apps connectar-se a AnkiDroid i llegir / escriure dades sense la seva intervenció</string>
-    <string name="custom_buttons" maxLength="41">Butons de la barra lateral</string>
-    <string name="custom_buttons_summary">Personalitzar quines accions apareixen a la barra lateral</string>
     <string name="custom_buttons_setting_always_show">Mostrar sempre</string>
-    <string name="custom_buttons_setting_if_room">Mostrar si hi ha espai</string>
     <string name="custom_buttons_setting_menu_only">Només el menú</string>
     <string name="reset_custom_buttons" maxLength="41">Restableix als valors per defecte</string>
-    <string name="reset_settings_to_default">Restableix la configuració per omissió</string>
     <string name="reset">Reinicia</string>
     <string name="thirdparty_apps_title" maxLength="41">Aplicacions de terceres parts</string>
     <string name="thirdparty_apps_summary">Consulteu una llista d\'aplicacions que fan ús de l\'API AnkiDroid, com ara diccionaris i utilitats.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Trieu les etiquetes</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">General</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Cerca</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Ajuda a que AnkiDroid sigui millor!</string>

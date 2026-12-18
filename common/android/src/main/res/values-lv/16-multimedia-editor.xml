@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Ierakstīšana neizdevās</string>
     <string name="multimedia_editor_audio_view_playing_failed">Atskaņošana neizdevās</string>
-    <string name="multimedia_editor_audio_view_create_failed">Nav iespējams izveidot ierakstītaja rīkjoslu</string>
     <!-- Crop function-->
     <string name="crop_image">Vai apcirpt šo attēlu?</string>
     <string name="crop_button" maxLength="28">Crop</string>

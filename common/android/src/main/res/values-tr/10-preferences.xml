@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Kart gözatıcısında dosya isimlerini göster</string>
     <string name="card_browser_hide_media_summary">Kart gözatıcısı soru/cevap alanlarında ses dosyası isimlerini göster</string>
     <string name="col_path" maxLength="41">AnkiDroid dizini</string>
-    <string name="fullscreen_review" maxLength="41">Tam ekran modu</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Kapalı</string>
-    <string name="full_screen_system">Sistem çubuklarını gizle</string>
-    <string name="full_screen_complete">Sistem çubuklarını ve cevap butonlarını gizle</string>
     <string name="answer_buttons_position" maxLength="41">Cevap düğmelerinin yeri</string>
     <string-array name="answer_buttons_position_labels">
         <item>Yukarıda</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">En az %d kartın sırası geldiğinde</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Titreş</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Işığı yanıp söndür</string>
-    <string name="select_locale_title">Dil Seç</string>
     <string name="software_render" maxLength="41">Kart donanım renderını devredışı bırak</string>
     <string name="software_render_summ">Donanım renderı daha hızlıdır ama sorunları olabilir, özellikle de Android 8/8.1\'de. Kart çalışma kullanıcı arayüzünün bazı kısımlarını göremiyorsanız, bunu ayarı deneyin.</string>
     <string name="disable_extended_text_ui" maxLength="41">Tek alan düzenleme modunu devredışı bırak</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Cevaplama düğmelerine ikinci bir tıklama, bu süre geçmediyse, göz ardı edilecektir. Bu, yanlışlıkla çift tıklamayı önler</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Cevabı göster basılı tutma süresi</string>
     <string name="pref_show_answer_long_press_time_summary">Cevabı göster düğmesi dokunmayı algılayana kadar minimum basma süresi</string>
-    <string name="show_estimates" maxLength="41">Düğmede zaman göster</string>
-    <string name="show_estimates_summ">Cevap düğmelerinin üzerinde sonraki çıkma zamanını göster</string>
     <string name="show_large_answer_buttons" maxLength="41">Büyük cevap düğmelerini göster</string>
     <string name="show_large_answer_buttons_summ">Cevap düğmesini 2 satırda göster</string>
     <string name="remove_animations" maxLength="41">Animasyonları kaldır</string>
     <string name="remove_animations_summary">Sistem ayarlarında animasyonlar kaldırılırsa da etkinleştirilir</string>
-    <string name="show_top_bar" maxLength="41">Üst Çubuğu Göster</string>
-    <string name="show_top_bar_summary">Kart sayılarını, cevap kronometresini, bayrağı ve işareti üst çubukta göster</string>
     <string name="show_progress" maxLength="41">Kalanı göster</string>
     <string name="show_progress_summ">Kalan kart sayısını göster</string>
     <string name="show_eta" maxLength="41">Kalan zamanı göster</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Ekran zaman aşımını devredışı bırak</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid API etkinleştir</string>
     <string name="enable_api_summary">Diğer uygulamaların AnkiDroid\'e bağlanmasına ve müdahaleniz olmadan veriyi okuyup / yazmasına izin verir</string>
-    <string name="custom_buttons" maxLength="41">Uygulama çubuğundaki düğmeler</string>
-    <string name="custom_buttons_summary">Hangi eylemlerin uygulama çubuğunda gözüktüğünü seç</string>
     <string name="custom_buttons_setting_always_show">Hep göster</string>
-    <string name="custom_buttons_setting_if_room">Yer varsa göster</string>
     <string name="custom_buttons_setting_menu_only">Sadece menüde</string>
     <string name="reset_custom_buttons" maxLength="41">Varsayılana döndür</string>
-    <string name="reset_settings_to_default">Ayarları varsayılana sıfırla</string>
     <string name="reset">Sıfırla</string>
     <string name="thirdparty_apps_title" maxLength="41">Üçüncü parti API uygulamaları</string>
     <string name="thirdparty_apps_summary">AnkiDroid API\'ından faydalanan sözlük, araç gibi uygulamaların bir listesine bakın.</string>
@@ -300,7 +287,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Etiketleri Seçin</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Genel</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Arama</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">AnkiDroid\'in iyileştirilmesine yardım et!</string>

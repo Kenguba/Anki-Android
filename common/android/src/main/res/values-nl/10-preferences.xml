@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Bestandsnamen in kaartenbrowser weergeven</string>
     <string name="card_browser_hide_media_summary">Namen van audiobestanden in de vraag/antwoord velden van de kaartenbrowser weergeven</string>
     <string name="col_path" maxLength="41">AnkiDroid directory</string>
-    <string name="fullscreen_review" maxLength="41">Volledig schermmodus</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Uit</string>
-    <string name="full_screen_system">De systeembalken verbergen</string>
-    <string name="full_screen_complete">De systeembalken en antwoordknoppen verbergen</string>
     <string name="answer_buttons_position" maxLength="41">Antwoord knoppen positie</string>
     <string-array name="answer_buttons_position_labels">
         <item>Bovenaan</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Meer dan %d kaarten te doen</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Trillen</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Licht knipperen</string>
-    <string name="select_locale_title">Taal selecteren</string>
     <string name="software_render" maxLength="41">Hardware render kaart uitschakelen</string>
     <string name="software_render_summ">Hardware render is sneller maar kan problemen hebben, met name op Android 8/8.1. Als u delen van de gebruikersinterface voor de beoordeling van de kaart niet kunt zien, probeer dan deze instelling.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Een tweede aanraking op de antwoordknoppen wordt genegeerd als deze tijd nog niet voorbij is gegaan. Dit voorkomt dubbele aanrakingen.</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Toon antwoord lange indruktijd</string>
     <string name="pref_show_answer_long_press_time_summary">Minimale druktijd voordat de knop voor het tonen van een antwoord een aanraking registreert.</string>
-    <string name="show_estimates" maxLength="41">Herhaaltijd in knoppen</string>
-    <string name="show_estimates_summ">In de antwoordknoppen weergeven wanneer de volgende overhoring is</string>
     <string name="show_large_answer_buttons" maxLength="41">Laat grote antwoordknoppen zien</string>
     <string name="show_large_answer_buttons_summ">Toon antwoordknop in 2 rijen</string>
     <string name="remove_animations" maxLength="41">Animaties verwijderen</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Toon bovenste balk</string>
-    <string name="show_top_bar_summary">Toon aantal kaarten, vlag en markeer in de balk bovenaan</string>
     <string name="show_progress" maxLength="41">Resterende weergeven</string>
     <string name="show_progress_summ">Toon resterend aantal kaarten</string>
     <string name="show_eta" maxLength="41">ETA weergeven</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Schermtimeout uitschakelen</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid API inschakelen</string>
     <string name="enable_api_summary">Laat andere apps verbinding maken met AnkiDroid en gegevens zonder uw tussenkomst lezen/schrijven</string>
-    <string name="custom_buttons" maxLength="41">App bar knoppen</string>
-    <string name="custom_buttons_summary">Aanpassen welke acties worden weergegeven in de app-balk</string>
     <string name="custom_buttons_setting_always_show">Altijd tonen</string>
-    <string name="custom_buttons_setting_if_room">Toon als er ruimte is</string>
     <string name="custom_buttons_setting_menu_only">Alleen menu</string>
     <string name="reset_custom_buttons" maxLength="41">Standaardinstellingen herstellen</string>
-    <string name="reset_settings_to_default">Instellingen terugzetten op standaard</string>
     <string name="reset">Resetten</string>
     <string name="thirdparty_apps_title" maxLength="41">API-apps van derden</string>
     <string name="thirdparty_apps_summary">Raadpleeg de lijst van applicaties die gebruik maken van de AnkiDroid API zoals woordenboeken, hulpprogramma\'s.</string>
@@ -300,7 +287,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Selecteer Tags</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Algemeen</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Zoeken</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Help AnkiDroid te verbeteren!</string>

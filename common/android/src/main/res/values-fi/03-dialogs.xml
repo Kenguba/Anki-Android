@@ -30,8 +30,6 @@
         <item quantity="other">Poistetaanko kaikki kortit pakassa \'%1$s\'? Se sisältää %2$d korttia</item>
     </plurals>
     <string name="delete_cram_deck_message">Poistetaanko suodatettu pakka \'%1$s\'? Kaikki kortit lähetetään niiden alkuperäisiin pakkoihin.</string>
-    <string name="no_tts_available_message">Yhtään puhesyntetisaattorin tukemaa kieltä ei ole käytettävissä</string>
-    <string name="tts_no_tts">Ei puhetta</string>
     <string name="reposition_card_not_new_error">Ainoastaan uudet kortit voidaan siirtää</string>
     <string name="reset_card_dialog_title">Nollaa kortin edistyminen</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\Laitteellasi on tällä hetkellä %s vapaana.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Virhe purettaessa kortin tietoja</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Tietokanta lukittu</string>

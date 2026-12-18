@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">ფაილის სახელების ჩვენება ბარათების საძიებოში</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">AnkiDroid-ის საქაღალდე</string>
-    <string name="fullscreen_review" maxLength="41">სრულეკრანიანი რეჟიმი</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">გამორთულია</string>
-    <string name="full_screen_system">სისტემის ზოლების დამალვა</string>
-    <string name="full_screen_complete">სისტემის ზოლების და პასუხის ღილაკების დამალვა</string>
     <string name="answer_buttons_position" maxLength="41">პასუხის ღილაკის ადგილმდებარეობა</string>
     <string-array name="answer_buttons_position_labels">
         <item>ზევით</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">More than %d cards due</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">ვიბრაცია</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">სინათლის ციმციმი</string>
-    <string name="select_locale_title">ენის არჩევა</string>
     <string name="software_render" maxLength="41">ბარათების აპარატული ვიზუალიზაციის გამორთვა</string>
     <string name="software_render_summ">აპარატული ვიზუალიზაცია უფრო სწრაფია, მაგრამ შეიძლება ხარვეზები ჰქონდეს, განსაკუთრებით Android 8/8.1-ს შემთხვევაში. სცადეთ ეს პარამეტრი, თუკი ვერ ხედავთ ბარათების გადამხედველის ინტერფეისის გარკვეულ ნაწილებს.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">A second tap of the answer buttons will be ignored if this time has not elapsed. This prevents accidental double taps</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">შეხების საჭირო ხანგრძლივობა პასუხის საჩვენებლად</string>
     <string name="pref_show_answer_long_press_time_summary">ეკრანზე დაჭერის მინიმალური ხანგრძლივობა, რომ პასუხის ღილაკმა აღიქვას შეხება.</string>
-    <string name="show_estimates" maxLength="41">ღილაკზე დროის ჩვენება</string>
-    <string name="show_estimates_summ">აჩვენებს შემდეგი გადახედვის დროს პასუხის ღილაკებზე</string>
     <string name="show_large_answer_buttons" maxLength="41">დიდი პასუხის ღილაკების ჩვენება</string>
     <string name="show_large_answer_buttons_summ">Show answer button in 2 rows</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">ზედა ზოლის ჩვენება</string>
-    <string name="show_top_bar_summary">Show card counts, answer timer, flag and mark in top bar</string>
     <string name="show_progress" maxLength="41">დარჩენილის ჩვენება</string>
     <string name="show_progress_summ">ბარათების დარჩენილი რაოდენობის ჩვენება</string>
     <string name="show_eta" maxLength="41">სავარაუდოდ დარჩენილი დროის ჩვენება</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">ეკრანის თვითგამორთვის გამორთვა</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid API-ს ჩართვა</string>
     <string name="enable_api_summary">სხვა აპლიკაციებისთვის AnkiDroid-თან დაკავშირებისა და თქვენი ჩარევის გარეშე მონაცემების წაკითხვის / ჩაწერის უფლების მინიჭება</string>
-    <string name="custom_buttons" maxLength="41">აპლიკაციის ზოლის ღილაკები</string>
-    <string name="custom_buttons_summary">Customize which actions appear in the app bar</string>
     <string name="custom_buttons_setting_always_show">ყოველთვის ჩვენება</string>
-    <string name="custom_buttons_setting_if_room">ჩვენება ადგილის არსებობის შემთხვევაში</string>
     <string name="custom_buttons_setting_menu_only">მხოლოდ მენიუ</string>
     <string name="reset_custom_buttons" maxLength="41">საწყის პარამეტრებზე დაყენება</string>
-    <string name="reset_settings_to_default">პარამეტრების გადაყენება ნაგულისხმევზე</string>
     <string name="reset">საწყისი პარამეტრების აღდგენა</string>
     <string name="thirdparty_apps_title" maxLength="41">მესამე მხარეების API-აპლიკაციები</string>
     <string name="thirdparty_apps_summary">იხილეთ სია იმ აპლიკაციებისა, როგორებიცაა მაგალითად ლექსიკონები, რომლებიც AnkiDroid-ის API-ს მოიხმარებენ.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">იარლიყების მონიშვნა</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">ზოგადი</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">ძებნა</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">მოგვეხმარეთ AnkiDroid-ის გაუმჯობესებაში!</string>

@@ -74,10 +74,6 @@
     <string name="card_browser_hide_media" maxLength="41">Rodyti failų pavadinimus kortelių naršyklėje</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">„AnkiDroid“ katalogas</string>
-    <string name="fullscreen_review" maxLength="41">Viso ekrano režimas</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Išjungta</string>
-    <string name="full_screen_system">Slėpti sistemines juostas</string>
-    <string name="full_screen_complete">Slėpti sistemos juostas ir atsakymų mygtukus</string>
     <string name="answer_buttons_position" maxLength="41">Atsakymų mygtukų vieta</string>
     <string-array name="answer_buttons_position_labels">
         <item>Viršuje</item>
@@ -140,7 +136,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Daugiau nei %d mokėtinų kortelių</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibruoti</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Mirksėti švieselę</string>
-    <string name="select_locale_title">Pasirinkite kalbą</string>
     <string name="software_render" maxLength="41">Išjungti kortelės techninės įrangos atvaizdavimą</string>
     <string name="software_render_summ">Techninė įranga atvaizduoja greičiau, tačiau gali kilti problemų, ypač naudojant \"Android 8/8.1\". Jei nematote kortelių peržiūros naudotojo sąsajos dalių, išbandykite šį nustatymą.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -152,14 +147,10 @@
     <string name="pref_double_tap_time_interval_summary">Antrasis atsakymų mygtukų bakstelėjimas bus ignoruojamas, jei šis laikas dar nepraėjo. Taip išvengiama atsitiktinių dvigubų bakstelėjimų</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Rodyti atsakymo ilgą paspaudimo laiką</string>
     <string name="pref_show_answer_long_press_time_summary">Minimalus paspaudimo laikas, per kurį rodomas atsakymo mygtukas fiksuoja prisilietimą.</string>
-    <string name="show_estimates" maxLength="41">Rodyti laiko mygtuką</string>
-    <string name="show_estimates_summ">Ant atsakymo mygtukų rodyti kiek liko laiko iki sekančios peržiūros</string>
     <string name="show_large_answer_buttons" maxLength="41">Show large answer buttons</string>
     <string name="show_large_answer_buttons_summ">Rodyti atsakymo mygtuką 2 eilutėse</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Rodyti viršutinę juostą</string>
-    <string name="show_top_bar_summary">Viršutinėje juostoje rodyti kortelių skaičių, atsakymų laikmatį, vėliavėlę ir ženklą</string>
     <string name="show_progress" maxLength="41">Likusių kortelių rodymas</string>
     <string name="show_progress_summ">Rodyti kiek liko kortelių</string>
     <string name="show_eta" maxLength="41">Rodyti ETA</string>
@@ -188,13 +179,9 @@
     <string name="pref_keep_screen_on_summ">Išjungti ekrano užgesimui skirtą laiką</string>
     <string name="enable_api_title" maxLength="41">Įjungti „AnkiDroid“ programų sąsają</string>
     <string name="enable_api_summary">Leisti kitoms programoms jungtis prie „AnkiDroid“ ir nuskaityti/įrašyti duomenis be jūsų leidimo</string>
-    <string name="custom_buttons" maxLength="41">Programos juostos mygtukai</string>
-    <string name="custom_buttons_summary">Nurodykite, kokius veiksmus bus leidžiama atlikti programos juostoje</string>
     <string name="custom_buttons_setting_always_show">Visada rodyti</string>
-    <string name="custom_buttons_setting_if_room">Rodyti, jei galioja</string>
     <string name="custom_buttons_setting_menu_only">Tik meniu</string>
     <string name="reset_custom_buttons" maxLength="41">Atkurti numatytuosius parametrus</string>
-    <string name="reset_settings_to_default">Iš naujo nustatyti numatytuosius nustatymus</string>
     <string name="reset">Atstatyti</string>
     <string name="thirdparty_apps_title" maxLength="41">Trečiųjų šalių API programos</string>
     <string name="thirdparty_apps_summary">Peržiūrėkite programų, kurios naudoja \"AnkiDroid\" API, pvz., žodynus, pagalbines programas, sąrašą.</string>
@@ -310,7 +297,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Pasirinkite žymes</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Bendra</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Ieškoti</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Padėkite tobulinti „AnkiDroid“!</string>

@@ -42,9 +42,6 @@
     <string name="no_tags">你还没有添加任何标签</string>
     <string name="updated_version">更新到 %s 版本</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">保存白板</string>
-    <string name="enable_stylus" maxLength="28">启用触控笔模式</string>
-    <string name="disable_stylus">禁用触控笔模式</string>
     <string name="eraser" maxLength="28">橡皮擦</string>
     <string name="add_brush" maxLength="28">添加笔刷</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">左</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">无法删除上一个笔刷</string>
     <string name="enable_whiteboard" maxLength="28">启用白板</string>
     <string name="disable_whiteboard">禁用白板</string>
-    <string name="show_whiteboard">显示白板</string>
-    <string name="enable_eraser" maxLength="28">启用擦除</string>
-    <string name="disable_eraser" maxLength="28">禁用擦除</string>
-    <string name="hide_whiteboard" maxLength="28">隐藏白板</string>
     <string name="clear_whiteboard" maxLength="28">清空白板</string>
     <string name="hide_toolbar" maxLength="28">隐藏工具栏</string>
     <string name="replay_media" maxLength="28">重播媒体</string>
-    <string name="leech_suspend_notification">卡片被标记为「记忆难点」并暂停复习</string>
-    <string name="leech_notification">卡片被标记为「记忆难点」</string>
     <string name="webview_crash_unknown">未知错误</string>
-    <string name="webview_crash_unknwon_detailed">这是由 WebView 内部错误导致的</string>
-    <string name="webview_crash_oom">内存不足</string>
-    <string name="webview_crash_oom_details">WebView 被系统终止；这种情况通常发生在应用程序内存不足时，往往是由于使用了大型字体或媒体文件所导致</string>
-    <string name="webview_crash_nonfatal">WebView 渲染器崩溃；原因：%s</string>
-    <string name="webview_crash_fatal">严重错误：WebView 渲染器崩溃；原因：%s</string>
-    <string name="webview_crash_loop_dialog_title">系统 WebView 渲染失败</string>
-    <string name="webview_crash_loop_dialog_content">系统 WebView 渲染卡片 “%1$s” 失败\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">滑动取消</string>
     <string name="filter_by_flags" maxLength="41">旗标</string>
     <!-- filtered deck options -->
@@ -110,18 +94,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">垂直翻转</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">已到达指定时间</string>
-    <plurals name="timebox_reached">
-        <item quantity="other">在 %2$s 内学习了 %1$d 张卡片</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="other">%1$d 分钟</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid卡片</string>
     <string name="note_editor_copy_note" maxLength="28">复制笔记</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">更改位置</string>
     <string name="card_editor_reset_card" maxLength="28">重设学习进度</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">重新安排</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">预览</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">以 Markdown 格式复制</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%2$d 中的 %1$d</string>
@@ -163,7 +140,6 @@
     <string name="export_saving_exported_collection">正在保存导出文件&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">选项</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">学习选项</string>
-    <string name="select_tts" maxLength="28">设置 TTS 语言</string>
     <string name="dyn_deck_desc">这是一个在计划外学习的特殊牌组，卡片在复习后会自动返回原来的牌组\n在牌组列表中删除此牌组也将会把所有卡片都移回原来的牌组</string>
     <string name="tag_editor_add_feedback">点击「%2$s」以确认添加「%1$s」</string>
     <string name="tag_editor_add_feedback_existing">已选中 %1$s</string>
@@ -186,15 +162,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">恢复默认</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">擦除模式已激活</string>
-    <string name="white_board_eraser_disabled">擦除模式已停用</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">媒体太大</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">文件“%1$s”（%2$s）超过 AnkiWeb 的 %3$s 限制，无法同步；仍要添加吗？</string>
     <string name="media_file_size_add_anyway">仍要添加</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">保存白板图像失败；%s</string>
-    <string name="white_board_image_saved">白板图像已保存到 %s</string>
     <string name="title_whiteboard_editor" maxLength="28">白板编辑器</string>
     <string name="user_is_a_robot">检测到自动化程序；如果您是真人，请联系 AnkiDroid 支持</string>
     <!-- JS api -->
@@ -282,10 +254,6 @@
     <string name="home" maxLength="28">主页</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">已搁置卡片</string>
-    <plurals name="note_suspended">
-        <item quantity="other">%d 张卡片已暂停</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">固定字段 %s</string>
     <string name="scoped_storage_learn_more">了解更多</string>
@@ -352,7 +320,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">无法删除卡片类型</string>
     <string name="orphan_note_message">删除此卡片类型将留使一些附注没有任何卡片</string>
-    <string name="voice_not_supported">语音不支持；请尝试另一个或安装一个语音引擎</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">牌组选择器</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">不经确认删除牌组</string>

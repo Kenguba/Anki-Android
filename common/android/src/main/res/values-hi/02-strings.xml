@@ -42,9 +42,6 @@
     <string name="no_tags">अपने अभी तक कोई टैग नहीं जोड़ा है</string>
     <string name="updated_version">%s संस्करण को अद्यतित किया गया</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">श्वेतपट्ट सहेजें</string>
-    <string name="enable_stylus" maxLength="28">स्टाइलस मोड सक्षम करें</string>
-    <string name="disable_stylus">स्टाइलस मोड अक्षम करें</string>
     <string name="eraser" maxLength="28">Eraser</string>
     <string name="add_brush" maxLength="28">Add brush</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Left</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">The last brush may not be removed</string>
     <string name="enable_whiteboard" maxLength="28">श्वेतपट्ट सक्षम करें</string>
     <string name="disable_whiteboard">श्वेतपट्ट अक्षम करें</string>
-    <string name="show_whiteboard">श्वेतपट्ट दिखाएँ</string>
-    <string name="enable_eraser" maxLength="28">इरेजर सक्षम करें</string>
-    <string name="disable_eraser" maxLength="28">इरेजर अक्षम करें</string>
-    <string name="hide_whiteboard" maxLength="28">श्वेतपट्ट छिपाएं</string>
     <string name="clear_whiteboard" maxLength="28">श्वेतपट्ट साफ करें</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">मीडिया दोबारा चलाये</string>
-    <string name="leech_suspend_notification">जोंक के रूप में के रूप में चिह्नित और निलंबित कार्ड</string>
-    <string name="leech_notification">जोंक के रूप में के रूप में चिह्नित कार्ड</string>
     <string name="webview_crash_unknown">अज्ञात त्रुटि</string>
-    <string name="webview_crash_unknwon_detailed">यह WebView में आंतरिक त्रुटि के कारण हुआ</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">WebView सिस्टम द्वारा समाप्त कर दिया गया। यह आमतौर पर तब होता है जब एप्लिकेशन मेमोरी से बाहर चला जाता है, अक्सर बड़े फोंट या मीडिया के कारण होता है।</string>
-    <string name="webview_crash_nonfatal">WebView रेंडरर क्रैश हो गया। कारण: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">सिस्टम WebView कार्ड रेंडर करने में विफल रहा \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Slide to cancel</string>
     <string name="filter_by_flags" maxLength="41">झंडे</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Flip vertically</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">टाइमबॉक्स पहुँच गया</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d कार्ड में अध्ययन किया %2$s</item>
-        <item quantity="other">%1$d कार्ड में अध्ययन किया %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d मिनट</item>
-        <item quantity="other">मिनट %1$d</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid कार्ड</string>
     <string name="note_editor_copy_note" maxLength="28">नोट कॉपी करें</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">स्थानांतरित करे</string>
     <string name="card_editor_reset_card" maxLength="28">प्रगति को रीसेट</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">पुनः शेड्यूल करें</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">पूर्वावलोकन</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">मार्कडाउन के रूप में कॉपी करें</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d का %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">निर्यात की गई फ़ाइल सहेजी जा रही है&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">विकल्प</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">अध्ययन के विकल्प</string>
-    <string name="select_tts" maxLength="28">टीटीएस भाषा सेट करता है</string>
     <string name="dyn_deck_desc">यह सामान्य समय के बाहर अध्ययन करने के लिए एक विशेष डेक है। तुम उन की समीक्षा करने के बाद कार्ड स्वचालित रूप से उनके मूल डेक को लौट जाएगा। इस डेक डेक सूची से हटाने के सभी शेष कार्ड उनके मूल डेक करने के लिए वापस आ जाएगी।</string>
     <string name="tag_editor_add_feedback">\"%1$s\" जोड़ने की पुष्टि करने के लिए \"%2$s\" स्पर्श करें</string>
     <string name="tag_editor_add_feedback_existing">मौजूदा टैग \"%1$s\" चयनित</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Eraser mode activated</string>
-    <string name="white_board_eraser_disabled">Eraser mode deactivated</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">श्वेतपट्ट छवि को सहेजने में विफल। %s</string>
-    <string name="white_board_image_saved">श्वेतपट्ट छवि %s में सहेजी गई</string>
     <string name="title_whiteboard_editor" maxLength="28">श्वेतपट्ट संपादक</string>
     <string name="user_is_a_robot">स्वचालित परीक्षण का पता लगाया। यदि आप एक मानव हैं, तो AnkiDroid समर्थन से संपर्क करें</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">गृह</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">कार्ड दफन।</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d कार्ड निलंबित।</item>
-        <item quantity="other">%d कार्ड निलंबित।</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">फ़ील्ड %s को चिपचिपा बनाएं</string>
     <string name="scoped_storage_learn_more">और अधिक जानें</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">इस कार्ड प्रकार को हटाने से कुछ नोट बिना किसी कार्ड के रह जाएंगे।</string>
-    <string name="voice_not_supported">आवाज़ समर्थित नहीं है. दूसरा प्रयास करें या ध्वनि इंजन स्थापित करें।</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">पुष्टि के बिना डेक हटाएँ</string>

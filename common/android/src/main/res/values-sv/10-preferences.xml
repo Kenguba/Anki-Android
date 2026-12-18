@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Visa filnamn i kortbläddraren</string>
     <string name="card_browser_hide_media_summary">Visa mediefilnamn i kortbläddrarens fråga/svarsfält</string>
     <string name="col_path" maxLength="41">AnkiDroid sökväg</string>
-    <string name="fullscreen_review" maxLength="41">Fullskärmsläge</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Av</string>
-    <string name="full_screen_system">Dölj systemets statusfält</string>
-    <string name="full_screen_complete">Dölj systemets statusfält och svarsknapparna</string>
     <string name="answer_buttons_position" maxLength="41">Svarsknapparnas placering</string>
     <string-array name="answer_buttons_position_labels">
         <item>Högst upp</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Fler än %d kort förfaller</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibrera</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Blinka</string>
-    <string name="select_locale_title">Välj språk</string>
     <string name="software_render" maxLength="41">Inaktivera kort hårdvarurendering</string>
     <string name="software_render_summ">Hårdvarurendering är snabbare men kan få problem, särskilt på Android 8/8.1. Om du inte kan se delar av kortgranskningsgränssnittet, prova den här inställningen.</string>
     <string name="disable_extended_text_ui" maxLength="41">Inaktivera redigeringsläge för enstaka fält</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">En andra knapptryckning av svarsknappar kommer att ignoreras om den här tiden inte har förflutit. Detta förhindrar oavsiktliga dubbeltryck</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Visa svar lång trycktid</string>
     <string name="pref_show_answer_long_press_time_summary">Minimum trycktid före svarsknappen registrerar en knapptryckning</string>
-    <string name="show_estimates" maxLength="41">Visa tid på knappar</string>
-    <string name="show_estimates_summ">Visa nästa repetitionstid på svarsknapparna</string>
     <string name="show_large_answer_buttons" maxLength="41">Visa stora svarsknappar</string>
     <string name="show_large_answer_buttons_summ">Visa svarsknappen i 2 rader</string>
     <string name="remove_animations" maxLength="41">Ta bort animationer</string>
     <string name="remove_animations_summary">Aktiveras även om animationerna har tagits bort i systeminställningarna</string>
-    <string name="show_top_bar" maxLength="41">Visa översta verktygsfältet</string>
-    <string name="show_top_bar_summary">Visa korträknare, svarstimer, flagga och markering i översta raden</string>
     <string name="show_progress" maxLength="41">Visa återstående</string>
     <string name="show_progress_summ">Visa antal återstående kort</string>
     <string name="show_eta" maxLength="41">Visa ETA</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Inaktivera skärmtimeout</string>
     <string name="enable_api_title" maxLength="41">Aktivera AnkiDroid API</string>
     <string name="enable_api_summary">Låt andra appar ansluta till AnkiDroid och läsa / skriva data utan din medverkan</string>
-    <string name="custom_buttons" maxLength="41">Appfältets knappar</string>
-    <string name="custom_buttons_summary">Anpassa vilka funktioner som syns i appfältet</string>
     <string name="custom_buttons_setting_always_show">Visa alltid</string>
-    <string name="custom_buttons_setting_if_room">Visa om möjligt</string>
     <string name="custom_buttons_setting_menu_only">Endast meny</string>
     <string name="reset_custom_buttons" maxLength="41">Nollställ</string>
-    <string name="reset_settings_to_default">Återställ standardinställningar</string>
     <string name="reset">Nollställ</string>
     <string name="thirdparty_apps_title" maxLength="41">Tredjeparts API-appar</string>
     <string name="thirdparty_apps_summary">Se en lista över alla applikationer som använder AnkiDroids API, exempelvis ordböcker och händiga verktyg.</string>
@@ -301,7 +288,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Välj etiketter</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Allmänt</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Sök</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Hjälp till att förbättra AnkiDroid!</string>

@@ -42,9 +42,6 @@
     <string name="no_tags">Jy het nog geen etikette bygevoeg nie</string>
     <string name="updated_version">Opgedateer na weergawe %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Stoor witbord</string>
-    <string name="enable_stylus" maxLength="28">Aktiveer stylus skryf</string>
-    <string name="disable_stylus">Deaktiveer stylus skryf</string>
     <string name="eraser" maxLength="28">Eraser</string>
     <string name="add_brush" maxLength="28">Add brush</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Left</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">The last brush may not be removed</string>
     <string name="enable_whiteboard" maxLength="28">Aktiveer witbord</string>
     <string name="disable_whiteboard">Deaktiveer witbord</string>
-    <string name="show_whiteboard">Wys witbord</string>
-    <string name="enable_eraser" maxLength="28">Enable eraser</string>
-    <string name="disable_eraser" maxLength="28">Disable eraser</string>
-    <string name="hide_whiteboard" maxLength="28">Versteek witbord</string>
     <string name="clear_whiteboard" maxLength="28">Duidelike witbord</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">Replay media</string>
-    <string name="leech_suspend_notification">Kaart gemerk as bloedsuier en opgeskort</string>
-    <string name="leech_notification">Kaart gemerk as bloedsuier</string>
     <string name="webview_crash_unknown">Onbekende fout</string>
-    <string name="webview_crash_unknwon_detailed">Dit is veroorsaak deur \'n interne fout in die WebView.</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">Die WebView is deur die stelsel beëindig. Dit gebeur gewoonlik wanneer die toepassing uit geheue hardloop, dikwels as gevolg van groot lettertipes of media.</string>
-    <string name="webview_crash_nonfatal">WebView-weergawe het gecrash. Oorsaak: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">Stelsel webaansig kon nie kaart verbeeld nie \'%1$s\'.\n%2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Slide to cancel</string>
     <string name="filter_by_flags" maxLength="41">Etikette</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Flip vertically</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Tydkas bereik</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d kaart gestudeer in %2$s</item>
-        <item quantity="other">%1$d kaarte gestudeer in %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d minuut</item>
-        <item quantity="other">%1$d minute</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid kaart</string>
     <string name="note_editor_copy_note" maxLength="28">Kopieer nota</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Herposisioneer</string>
     <string name="card_editor_reset_card" maxLength="28">Herstel vordering</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Herskeduleer</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Voorskou</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Kopieer as Afslag</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d van %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">Stoor uitgevoerde lêer&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Opsies</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Studeer Opsies</string>
-    <string name="select_tts" maxLength="28">Stel TTS-taal</string>
     <string name="dyn_deck_desc">Dit is \'n spesiale dek vir studie buite die normale skedule. Kaartjies sal outomaties na hul oorspronklike dekke teruggestuur word nadat jy dit hersien het. Die verwydering van hierdie dek uit die deklys sal alle oorblywende kaartjies na hul oorspronklike dek terugstuur.</string>
     <string name="tag_editor_add_feedback">Raak \"%2$s\" aan om \"%1$s\" by te voeg</string>
     <string name="tag_editor_add_feedback_existing">Bestaande etiket “%1$s” gekies</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Eraser mode activated</string>
-    <string name="white_board_eraser_disabled">Eraser mode deactivated</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Kon nie witbordbeeld stoor nie. %s</string>
-    <string name="white_board_image_saved">Witbordbeeld gestoor na %s</string>
     <string name="title_whiteboard_editor" maxLength="28">Witbordredakteur</string>
     <string name="user_is_a_robot">Geoutomatiseerde toets opgespoor. As jy \'n mens is, kontak AnkiDroid-ondersteuning.</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Tuis</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Kaart begrawe.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d kaart opgeskort.</item>
-        <item quantity="other">%d kaarte opgeskort.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Maak veld %s taai</string>
     <string name="scoped_storage_learn_more">Leer Meer</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">Die verwydering van hierdie kaarttipe sal sommige notas sonder enige kaarte laat.</string>
-    <string name="voice_not_supported">Stem word nie ondersteun nie. Probeer \'n ander of installeer \'n stem-enjin</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Verwyder dek sonder bevestiging</string>

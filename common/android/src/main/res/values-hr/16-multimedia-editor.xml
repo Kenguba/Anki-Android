@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Snimanje nije uspjelo</string>
     <string name="multimedia_editor_audio_view_playing_failed">Reproduciranje nije uspjelo</string>
-    <string name="multimedia_editor_audio_view_create_failed">Greška pri stvaranju alatne trake za snimanje</string>
     <!-- Crop function-->
     <string name="crop_image">Želite li odrezati ovu sliku?</string>
     <string name="crop_button" maxLength="28">Crop</string>

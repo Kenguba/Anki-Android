@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Запись не удалась</string>
     <string name="multimedia_editor_audio_view_playing_failed">Не удалось воспроизвести</string>
-    <string name="multimedia_editor_audio_view_create_failed">Не удаётся создать панель диктофона</string>
     <!-- Crop function-->
     <string name="crop_image">Обрезать это изображение?</string>
     <string name="crop_button" maxLength="28">Crop</string>

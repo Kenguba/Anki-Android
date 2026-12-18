@@ -30,8 +30,6 @@
         <item quantity="other">%1$s এর সমস্ত কার্ড মুছবেন? এতে %2$d কার্ড রয়েছে</item>
     </plurals>
     <string name="delete_cram_deck_message">ফিল্টার করা ডেক %s মুছে ফেলবেন এবং সমস্ত কার্ড তাদের আসল ডেকে ফিরিয়ে দেবেন?</string>
-    <string name="no_tts_available_message">কোনও টেক্সট টু স্পিচ ভাষা উপলব্ধ নেই</string>
-    <string name="tts_no_tts">নিশ্চুপ</string>
     <string name="reposition_card_not_new_error">শুধু মাত্র নতুন কার্ড এর ক্রম বদলানো যাবে</string>
     <string name="reset_card_dialog_title">অগ্ৰগতি মুছে ফেলুন</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nআপনার কাছে বর্তমানে %s বিনামূল্যে আছে।</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">কার্ড থেকে ডেটা ডিকোড করতে ত্রুটি৷</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">ডাটাবেস লক করা আছে</string>

@@ -71,10 +71,6 @@
     <string name="card_browser_hide_media" maxLength="41">Tampilkan nama berkas di penelusur kartu</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">Direktori AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Mode layar penuh</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Mati</string>
-    <string name="full_screen_system">Sembunyikan bar sistem</string>
-    <string name="full_screen_complete">Sembunyikan bar sistem dan tombol jawab</string>
     <string name="answer_buttons_position" maxLength="41">Posisi tombol jawab</string>
     <string-array name="answer_buttons_position_labels">
         <item>Atas</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">More than %d cards due</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Getar</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Berkedip</string>
-    <string name="select_locale_title">Pilih bahasa</string>
     <string name="software_render" maxLength="41">Matikan perangkat keras pe-render kartu</string>
     <string name="software_render_summ">Render menggunakan perangkat keras lebih cepat namun dapat mengakibatkan masalah, terutama pada Android 8/8.1. Jika Anda tidak dapat melihat bagian peninjauan kartu dari antarmuka pengguna, coba pengaturan berikut ini.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Menyentuh tombol jawaban untuk kedua kalinya akan dihiraukan jika jumlah waktu ini belum terlewati. Hal ini akan mencegah melakukan sentuhan dua kali tanpa sengaja</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Show answer long-press time</string>
     <string name="pref_show_answer_long_press_time_summary">Minimum pressing time before the show answer button registers a touch.</string>
-    <string name="show_estimates" maxLength="41">Tampilkan waktu di tombol</string>
-    <string name="show_estimates_summ">Tampilkan waktu ulasan berikutnya di tombol jawab</string>
     <string name="show_large_answer_buttons" maxLength="41">Tunjukkan tombol jawaban berukuran besar</string>
     <string name="show_large_answer_buttons_summ">Show answer button in 2 rows</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Tampilkan bar atas</string>
-    <string name="show_top_bar_summary">Show card counts, answer timer, flag and mark in top bar</string>
     <string name="show_progress" maxLength="41">Tampilkan kartu yang tersisa</string>
     <string name="show_progress_summ">Tampilkan jumlah kartu yang tersisa</string>
     <string name="show_eta" maxLength="41">Tampilkan perkiraan waktu</string>
@@ -179,13 +170,9 @@
     <string name="pref_keep_screen_on_summ">Nonaktifkan batas waktu layar mati</string>
     <string name="enable_api_title" maxLength="41">Aktifkan API AnkiDroid</string>
     <string name="enable_api_summary">Biarkan aplikasi lain terhubung ke AnkiDroid dan baca / tulis data tanpa intervensi Anda</string>
-    <string name="custom_buttons" maxLength="41">Bar tombol aplikasi</string>
-    <string name="custom_buttons_summary">Sesuaikan tindakan mana yang muncul di bar aplikasi</string>
     <string name="custom_buttons_setting_always_show">Selalu tampilkan</string>
-    <string name="custom_buttons_setting_if_room">Tampilkan jika muat</string>
     <string name="custom_buttons_setting_menu_only">Menu saja</string>
     <string name="reset_custom_buttons" maxLength="41">Setel ulang ke awal</string>
-    <string name="reset_settings_to_default">Atur ulang pengaturan ke bawaan</string>
     <string name="reset">Atur ulang</string>
     <string name="thirdparty_apps_title" maxLength="41">Aplikasi API pihak ketiga</string>
     <string name="thirdparty_apps_summary">Lihat daftar aplikasi yang menggunakan API AnkiDroid seperti kamus, alat.</string>
@@ -297,7 +284,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Pilih tag</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Umum</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Cari</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Bantu AnkiDroid jadi lebih baik!</string>

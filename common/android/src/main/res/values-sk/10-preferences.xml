@@ -74,10 +74,6 @@
     <string name="card_browser_hide_media" maxLength="41">Zobraziť názvy súborov v prehliadači kartičiek</string>
     <string name="card_browser_hide_media_summary">Zobraziť názvy audio súborov v poliach otázka/odpoveď prehliadača kartičiek</string>
     <string name="col_path" maxLength="41">Adresár AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Celoobrazovkový režim</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Vypnúť</string>
-    <string name="full_screen_system">Skryť systémové panely</string>
-    <string name="full_screen_complete">Skryť systémové panely a tlačidlá s odpoveďami</string>
     <string name="answer_buttons_position" maxLength="41">Pozícia tlačidla pre odpoveď</string>
     <string-array name="answer_buttons_position_labels">
         <item>Hore</item>
@@ -140,7 +136,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Viac ako %d kartičiek na skúšanie.</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Vibrovať</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Blikajúce svetlo</string>
-    <string name="select_locale_title">Zvoliť jazyk</string>
     <string name="software_render" maxLength="41">Vypnúť hardvérové renderovanie kartičky</string>
     <string name="software_render_summ">Hardvérové renderovanie je rýchlejšie, ale môže spôsobiť problémy, najmä na Android 8/8.1. Ak nemôžete vidieť časti užívateľského rozhrania pri opakovaní kartičiek, skúste toto nastavenie.</string>
     <string name="disable_extended_text_ui" maxLength="41">Zakázať režim úpravy jedného poľa</string>
@@ -152,14 +147,10 @@
     <string name="pref_double_tap_time_interval_summary">Druhé stlačenie tlačidla odpovede bude ignorované, ak tento čas neuplynul. Zabraňuje to neúmyselným dvojitým dotykom</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Ukázať odpoveď po dlhom stlačení</string>
     <string name="pref_show_answer_long_press_time_summary">Minimálna dĺžka stlačenia na ukázanie odpovede</string>
-    <string name="show_estimates" maxLength="41">Zobraziť tlačidlo času</string>
-    <string name="show_estimates_summ">Zobraziť čas ďalšieho opakovania nad tlačidlami odpovedí</string>
     <string name="show_large_answer_buttons" maxLength="41">Ukázať veľké tlačidla pre odpovede</string>
     <string name="show_large_answer_buttons_summ">Ukázať tlačidlá odpovede vo dvoch riadkoch</string>
     <string name="remove_animations" maxLength="41">Odstrániť animácie</string>
     <string name="remove_animations_summary">Je povolené aj ak sú animácie odstránené systémovými nastaveniami</string>
-    <string name="show_top_bar" maxLength="41">Zobraziť hornú lištu</string>
-    <string name="show_top_bar_summary">Show card counts, answer timer, flag and mark in top bar</string>
     <string name="show_progress" maxLength="41">Zobraziť zostávajúce</string>
     <string name="show_progress_summ">Zobraziť zostávajúci počet kartičiek</string>
     <string name="show_eta" maxLength="41">Zobraziť ETA</string>
@@ -188,13 +179,9 @@
     <string name="pref_keep_screen_on_summ">Zakázať vypínanie obrazovky</string>
     <string name="enable_api_title" maxLength="41">Povoliť AnkiDroid API</string>
     <string name="enable_api_summary">Umožniť ostatným aplikáciám pripojiť sa k AnkiDroid a dovoliť čítať/zapisovať údaje bez vášho zásahu</string>
-    <string name="custom_buttons" maxLength="41">Tlačidlá panelu aplikácie</string>
-    <string name="custom_buttons_summary">Nastaviť, aké akcie sa zobrazia v paneli aplikácie</string>
     <string name="custom_buttons_setting_always_show">Vždy zobraziť</string>
-    <string name="custom_buttons_setting_if_room">Ukázať, ak je miesto</string>
     <string name="custom_buttons_setting_menu_only">Iba menu</string>
     <string name="reset_custom_buttons" maxLength="41">Obnoviť pôvodné nastavenia</string>
-    <string name="reset_settings_to_default">Obnoviť pôvodné nastavenia</string>
     <string name="reset">Obnoviť</string>
     <string name="thirdparty_apps_title" maxLength="41">Aplikácie API od tretích strán</string>
     <string name="thirdparty_apps_summary">Pozrite si zoznam aplikácií, ktoré využívajú AnkiDroid API ako sú slovníky, služby.</string>
@@ -310,7 +297,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Zvoliť štítky</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Všeobecné</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Hľadať</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Pomôžte spraviť AnkiDroid lepším!</string>

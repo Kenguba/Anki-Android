@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">రికార్డింగ్ విఫలమైంది</string>
     <string name="multimedia_editor_audio_view_playing_failed">ప్లే చేయడం విఫలమైంది</string>
-    <string name="multimedia_editor_audio_view_create_failed">రికార్డర్ టూల్‌బార్‌ని సృష్టించడం సాధ్యపడలేదు</string>
     <!-- Crop function-->
     <string name="crop_image">మీరు ఈ చిత్రాన్ని కత్తిరించాలనుకుంటున్నారా?</string>
     <string name="crop_button" maxLength="28">Crop</string>

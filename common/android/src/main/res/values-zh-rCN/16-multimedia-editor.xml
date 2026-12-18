@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">录音失败</string>
     <string name="multimedia_editor_audio_view_playing_failed">播放失败</string>
-    <string name="multimedia_editor_audio_view_create_failed">无法创建录音工具栏</string>
     <!-- Crop function-->
     <string name="crop_image">您想裁剪此图像吗？</string>
     <string name="crop_button" maxLength="28">裁切</string>

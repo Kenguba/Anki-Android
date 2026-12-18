@@ -30,8 +30,6 @@
         <item quantity="other">%1$s இல் உள்ள அனைத்து கார்டுகளையும் நீக்கவா? இதில் %2$d கார்டுகள் உள்ளன</item>
     </plurals>
     <string name="delete_cram_deck_message">வடிகட்டப்பட்ட டெக்கை %sஐ நீக்கி, எல்லா கார்டுகளையும் அவற்றின் அசல் டெக்குகளுக்கு அனுப்பவா?</string>
-    <string name="no_tts_available_message">உரையிலிருந்து பேச்சு மொழி இல்லை</string>
-    <string name="tts_no_tts">பேசாதே</string>
     <string name="reposition_card_not_new_error">புதிய அட்டைகளை மட்டுமே இடமாற்றம் செய்ய முடியும்</string>
     <string name="reset_card_dialog_title">அட்டையின் முன்னேற்றத்தை மீட்டமைக்கவும்</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nதற்போது உங்களிடம் %s இலவசம் உள்ளது.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">கார்டிலிருந்து தரவை டிகோட் செய்வதில் பிழை</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">தரவுத்தளம் பூட்டப்பட்டது</string>

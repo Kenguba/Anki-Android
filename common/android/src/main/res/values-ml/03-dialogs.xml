@@ -30,8 +30,6 @@
         <item quantity="other">%1$s-ലെ എല്ലാ കാർഡുകളും ഇല്ലാതാക്കണോ? ഇതിൽ %2$d കാർഡുകൾ അടങ്ങിയിരിക്കുന്നു</item>
     </plurals>
     <string name="delete_cram_deck_message">Delete filtered deck %s and send all cards back to their original decks?</string>
-    <string name="no_tts_available_message">ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ഭാഷ ലഭ്യമല്ല</string>
-    <string name="tts_no_tts">സംസാരിക്കരുത്</string>
     <string name="reposition_card_not_new_error">പുതിയ കാർഡുകൾ മാത്രമേ പുന  സ്ഥാപിക്കാൻ കഴിയൂ</string>
     <string name="reset_card_dialog_title">കാർഡ് പുരോഗതി പുന Res സജ്ജമാക്കുക</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nനിങ്ങൾക്ക് നിലവിൽ %s സ .ജന്യമാണ്.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">കാർഡിൽ നിന്ന് ഡാറ്റ ഡീകോഡ് ചെയ്യുന്നതിൽ പിശക്</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">ഡാറ്റാബേസ് ലോക്കുചെയ്തു</string>

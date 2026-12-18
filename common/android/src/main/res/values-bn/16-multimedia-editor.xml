@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">রেকর্ডিং ব্যর্থ হয়েছে</string>
     <string name="multimedia_editor_audio_view_playing_failed">Playing failed</string>
-    <string name="multimedia_editor_audio_view_create_failed">রেকর্ডার টুল বার তৈরি করতে অক্ষম</string>
     <!-- Crop function-->
     <string name="crop_image">আপনি কি এই ছবিটি ক্রপ করতে চান?</string>
     <string name="crop_button" maxLength="28">Crop</string>

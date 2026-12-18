@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">பதிவு செய்ய முடியவில்லை</string>
     <string name="multimedia_editor_audio_view_playing_failed">விளையாடுவது தோல்வியடைந்தது</string>
-    <string name="multimedia_editor_audio_view_create_failed">ரெக்கார்டர் கருவிப்பட்டியை உருவாக்க முடியவில்லை</string>
     <!-- Crop function-->
     <string name="crop_image">இந்தப் படத்தைச் செதுக்க விரும்புகிறீர்களா?</string>
     <string name="crop_button" maxLength="28">Crop</string>

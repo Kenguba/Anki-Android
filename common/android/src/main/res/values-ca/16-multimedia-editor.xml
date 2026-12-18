@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">La gravació ha fracassat</string>
     <string name="multimedia_editor_audio_view_playing_failed">La reproducció ha fallat</string>
-    <string name="multimedia_editor_audio_view_create_failed">No es pot crear la barra d\'eines de gravació</string>
     <!-- Crop function-->
     <string name="crop_image">Voleu retallar aquesta imatge?</string>
     <string name="crop_button" maxLength="28">Retalla</string>

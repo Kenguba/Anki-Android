@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">Ovozni yozib bölmadi</string>
     <string name="multimedia_editor_audio_view_playing_failed">Ijro etib bölmadi</string>
-    <string name="multimedia_editor_audio_view_create_failed">Diktofon asbob panelini yaratib bölmadi</string>
     <!-- Crop function-->
     <string name="crop_image">Bu rasmni kesmoqçimisiz?</string>
     <string name="crop_button" maxLength="28">Crop</string>

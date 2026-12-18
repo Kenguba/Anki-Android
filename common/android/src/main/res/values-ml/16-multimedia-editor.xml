@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">റെക്കോർഡിംഗ് പരാജയപ്പെട്ടു</string>
     <string name="multimedia_editor_audio_view_playing_failed">കളിക്കുന്നതിൽ പരാജയപ്പെട്ടു</string>
-    <string name="multimedia_editor_audio_view_create_failed">റെക്കോർഡർ ടൂൾബാർ സൃഷ്ടിക്കുന്നതിൽ പരാജയപ്പെട്ടു</string>
     <!-- Crop function-->
     <string name="crop_image">നിങ്ങൾക്ക് ഈ ചിത്രം ക്രോപ്പ് ചെയ്യണോ?</string>
     <string name="crop_button" maxLength="28">Crop</string>

@@ -59,12 +59,10 @@
     <string name="ease_button_hard" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state finding the correct answer was hard.">مشکل</string>
     <string name="ease_button_good" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state their answer was good.">عمدہ</string>
     <string name="ease_button_easy" maxLength="41" comment="In the reviewer, in the answer side. Label of the button that used by the user to state that finding the answer to the question was easy.">آسان</string>
-    <string name="show_answer_hint_long_press" comment="In the reviewer, hint is shown when touching the show answer button and the user has the long-press accessibility setting enabled">\'%s\' is enabled</string>
     <!-- General -->
     <string name="undo" maxLength="28" comment="When tapping on this text, the last action is undone.">کالعدم کریں</string>
     <string name="redo" maxLength="28" comment="Menu entry that allows to redo action that was just undone.">دوبارہ کریں</string>
     <!-- flashcard_portrait.xml -->
-    <string name="undo_action_whiteboard_last_stroke" comment="One of the display patterns of \'Undo\' item on the action menu in the Study Screen. It is shown as the title of the item when the whiteboard (handwriting) feature is enabled and visible and has any strokes (handwritten lines)" maxLength="28">اسٹروک کو کالعدم کریں۔</string>
     <string name="move_all_to_deck">سب کو ڈیک پر منتقل کریں۔</string>
     <string name="create_shortcut">شارٹ کٹ بنائیں</string>
     <string name="browse_cards">کارڈز کو براؤز کریں۔</string>
@@ -72,14 +70,10 @@
     <string name="menu_add" comment="A generic add button. Please inform us if you need more specific strings" maxLength="28">شامل کریں</string>
     <string name="menu_add_note" maxLength="28">نوٹ شامل کریں</string>
     <string name="menu_my_account" comment="Label of the window in which the user should enter their account. This text can\'t be found in AnkiDroid directly.">اکاؤنٹس کی مطابقت پذیری</string>
-    <string name="menu_dismiss_note" maxLength="41">چھپائیں / حذف کریں</string>
     <string name="rename_flag">جھنڈوں کا نام تبدیل کریں</string>
     <string name="menu_edit_tags" maxLength="28">کارڈز میں ترمیم کریں</string>
-    <string name="delete_note_message">واقعی یہ نوٹ اور اس کے تمام کارڈز حذف کریں؟ \n%s</string>
     <string name="menu_search" maxLength="28">%1$s میں تلاش کریں</string>
     <string name="menu_unmark_note">نوٹ بے نشان کریں</string>
-    <string name="menu_enable_voice_playback" maxLength="28">صوتی پلے بیک کو فعال کریں</string>
-    <string name="menu_disable_voice_playback">صوتی پلے بیک کو غیر فعال کریں</string>
     <string name="menu_create_backup" maxLength="28">بیک اپ بنائیں</string>
     <string name="new_dynamic_deck">فلٹر شدہ ڈیک بنائیں</string>
     <string name="directory_inaccessible">آنکی ڈیرائڈ ڈائریکٹری ناقابل رسائی ہے</string>

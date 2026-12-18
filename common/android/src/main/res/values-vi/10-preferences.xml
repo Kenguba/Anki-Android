@@ -71,10 +71,6 @@
     <string name="card_browser_hide_media" maxLength="41">Hiển thị tên tệp trong trình duyệt thẻ</string>
     <string name="card_browser_hide_media_summary">Display audio filenames in the card browser question/answer fields</string>
     <string name="col_path" maxLength="41">Thư mục AnkiDroid</string>
-    <string name="fullscreen_review" maxLength="41">Chế độ toàn màn hình</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Tắt</string>
-    <string name="full_screen_system">Ẩn các thanh hệ thống</string>
-    <string name="full_screen_complete">Ẩn các thanh hệ thống và các nút trả lời</string>
     <string name="answer_buttons_position" maxLength="41">Vị trí các nút trả lời</string>
     <string-array name="answer_buttons_position_labels">
         <item>Trên cùng</item>
@@ -136,7 +132,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Hơn %d thẻ đến hạn ôn tập</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Báo rung</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Nhấp nháy ánh sáng</string>
-    <string name="select_locale_title">Chọn ngôn ngữ</string>
     <string name="software_render" maxLength="41">Tắt kết xuất phần cứng thẻ</string>
     <string name="software_render_summ">Kết xuất phần cứng nhanh hơn nhưng có thể gặp sự cố, cụ thể là trên Android 8 / 8.1. Nếu bạn không thể thấy các phần của giao diện người dùng xem xét thẻ, hãy thử cài đặt này.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -148,14 +143,10 @@
     <string name="pref_double_tap_time_interval_summary">A second tap of the answer buttons will be ignored if this time has not elapsed. This prevents accidental double taps</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Hiển thị thời gian nhấn và giữ câu trả lời</string>
     <string name="pref_show_answer_long_press_time_summary">Thời gian nhấn tối thiểu trước khi nút hiển thị câu trả lời đăng ký một thao tác chạm.</string>
-    <string name="show_estimates" maxLength="41">Hiển thị nút thời gian</string>
-    <string name="show_estimates_summ">Hiển thị thời gian đánh giá tiếp theo trên các nút trả lời</string>
     <string name="show_large_answer_buttons" maxLength="41">Show large answer buttons</string>
     <string name="show_large_answer_buttons_summ">Hiển thị nút trả lời thành 2 hàng</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Hiển thị thanh trên cùng</string>
-    <string name="show_top_bar_summary">Hiển thị số lượng thẻ, đồng hồ đếm thời gian trả lời, cờ đánh dấu và dấu ở thanh trên cùng</string>
     <string name="show_progress" maxLength="41">Hiển thị còn lại</string>
     <string name="show_progress_summ">Hiển thị số thẻ còn lại</string>
     <string name="show_eta" maxLength="41">Hiển thị ETA</string>
@@ -178,13 +169,9 @@
     <string name="pref_keep_screen_on_summ">Tắt thời gian chờ của màn hình</string>
     <string name="enable_api_title" maxLength="41">Bật AnkiDroid API</string>
     <string name="enable_api_summary">Cho phép các ứng dụng khác kết nối với AnkiDroid và đọc / ghi dữ liệu mà không cần sự can thiệp của bạn</string>
-    <string name="custom_buttons" maxLength="41">Các nút trên thanh ứng dụng</string>
-    <string name="custom_buttons_summary">Tùy chỉnh những hành động nào xuất hiện trên thanh ứng dụng</string>
     <string name="custom_buttons_setting_always_show">Luôn luôn hiển thị</string>
-    <string name="custom_buttons_setting_if_room">Hiển thị nếu phòng</string>
     <string name="custom_buttons_setting_menu_only">Chỉ Menu</string>
     <string name="reset_custom_buttons" maxLength="41">Đặt lại về mặc định</string>
-    <string name="reset_settings_to_default">Thiết lập lại cài đặt gốc</string>
     <string name="reset">Thiết lập lại</string>
     <string name="thirdparty_apps_title" maxLength="41">Ứng dụng API của bên thứ ba</string>
     <string name="thirdparty_apps_summary">Xem danh sách các ứng dụng sử dụng AnkiDroid API như từ điển, tiện ích.</string>
@@ -295,7 +282,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Chọn thẻ</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Chung</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Tìm</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Giúp cải thiện AnkiDroid!</string>

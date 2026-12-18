@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Karta brauzerda fayl nomlarini körsatiş</string>
     <string name="card_browser_hide_media_summary">Audio fayl nomlarini karta brauzeri savol/javob maydonlarida körsatiş</string>
     <string name="col_path" maxLength="41">AnkiDroid katalogi</string>
-    <string name="fullscreen_review" maxLength="41">Butun ekran rejimi</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Öçiq</string>
-    <string name="full_screen_system">Tizim panellarini yaşiriş</string>
-    <string name="full_screen_complete">Tizim panellarini va javob tugmalarini yaşiriş</string>
     <string name="answer_buttons_position" maxLength="41">Javob tugmalari joylaşuvi</string>
     <string-array name="answer_buttons_position_labels">
         <item>Yuqorida</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">%d tadan ortiq kartani muddati kelsa</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Tebraniş</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Çiroqni miltillatiş</string>
-    <string name="select_locale_title">Tilni tanlaş</string>
     <string name="software_render" maxLength="41">Qurilma renderini öçiriş</string>
     <string name="software_render_summ">Qurilma renderi tezroq, lekin muammolarga duç kelişi mumkin, xususan, Android 8/8.1ʼda. Agar siz kartani takrorlaş foydalanuvçi interfeysi qismlarini körmasangiz, uşbu sozlamani sinab köring.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Agar bu vaqt ötmagan bölsa, javob tugmasini ikkinçi marta bosiş eʼtiborga olinmaydi. Bu tasodifiy ikki marta bosişni oldini oladi</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Javob körsatiş uçun uzoq bosiş vaqti</string>
     <string name="pref_show_answer_long_press_time_summary">Javobni körsatiş tugmasi bosişni aniqlagunça bosişning minimal vaqti</string>
-    <string name="show_estimates" maxLength="41">Tugmada vaqtni körsatiş</string>
-    <string name="show_estimates_summ">Javob tugmalarida keyingi takrorlaş vaqtini körsatiş</string>
     <string name="show_large_answer_buttons" maxLength="41">Katta javob tugmalarini körsatiş</string>
     <string name="show_large_answer_buttons_summ">Javob tugmalarini 2 qatorda körsatiş</string>
     <string name="remove_animations" maxLength="41">Animatsiyalarni öçiriş</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Yuqorigi panelni körsatiş</string>
-    <string name="show_top_bar_summary">Kartalar soni, javob vaqti, bayroq va belgini yuqorigi panelda körsatiş</string>
     <string name="show_progress" maxLength="41">Qança qolganini körsatiş</string>
     <string name="show_progress_summ">Qolgan kartalar sonini körsatiş</string>
     <string name="show_eta" maxLength="41">Qolgan vaqtni körsatiş</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Ekran taym-autini öçiriş</string>
     <string name="enable_api_title" maxLength="41">AnkiDroid APIʼni yoqiş</string>
     <string name="enable_api_summary">Boşqa ilovalarga AnkiDroidʼga ulanişib sizning aralaşuvingizsiz maʼlumotlarni öqiş/yozişga ruxsat beriş</string>
-    <string name="custom_buttons" maxLength="41">Ilova paneli tugmalari</string>
-    <string name="custom_buttons_summary">Ilova panelida qaysi amallar körsatilişini moslaştiring</string>
     <string name="custom_buttons_setting_always_show">Har doim körsatiladi</string>
-    <string name="custom_buttons_setting_if_room">Joy bölsa körsatiladi</string>
     <string name="custom_buttons_setting_menu_only">Faqat menyuda</string>
     <string name="reset_custom_buttons" maxLength="41">Birlamçiga qaytariş</string>
-    <string name="reset_settings_to_default">Sozlamalarni birlamçiga qaytariş</string>
     <string name="reset">Qayta tiklaş</string>
     <string name="thirdparty_apps_title" maxLength="41">Uçinçi tomon API ilovalari</string>
     <string name="thirdparty_apps_summary">Luğatlar, yordamçi dasturlar kabi AnkiDroid APIʼdan foydalanadigan ilovalar röyxatini köriş.</string>
@@ -300,7 +287,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Teglarni tanlaş</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Umumiy</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Qidiriş</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">AnkiDroidʼni yaxşilaşga yordamlaşing!</string>

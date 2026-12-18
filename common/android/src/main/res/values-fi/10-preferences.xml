@@ -72,10 +72,6 @@
     <string name="card_browser_hide_media" maxLength="41">Näytä tiedostonimet korttiselaimessa</string>
     <string name="card_browser_hide_media_summary">Näytä äänten tiedostonimet korttiselaimen kysymys-/vastaus-kentissä</string>
     <string name="col_path" maxLength="41">AnkiDroid-hakemisto</string>
-    <string name="fullscreen_review" maxLength="41">Koko näytön tila</string>
-    <string name="full_screen_off" comment="Value of the fullscreen mode preference meaning fullscreen is not used">Pois päältä</string>
-    <string name="full_screen_system">Piilota järjestelmäpalkit</string>
-    <string name="full_screen_complete">Piilota järjestelmäpalkit ja vastauspainikkeet</string>
     <string name="answer_buttons_position" maxLength="41">Vastauspainikkeiden sijainti</string>
     <string-array name="answer_buttons_position_labels">
         <item>Ylhäällä</item>
@@ -137,7 +133,6 @@
     <string name="notification_minimum_cards_due" comment="Consider keeping the unbreakable space after the digit">Yli %d korttia erääntynyt</string>
     <string name="notification_minimum_cards_due_vibrate" maxLength="41">Värinä</string>
     <string name="notification_minimum_cards_due_blink" maxLength="41">Vilkkuvalo</string>
-    <string name="select_locale_title">Valitse kieli</string>
     <string name="software_render" maxLength="41">Poista korttien laitteistokiihdytetty renderöinti käytöstä</string>
     <string name="software_render_summ">Laitteistokiihdytetty renderöinti on nopeampaa, mutta siinä voi esiintyä ongelmia, erityisesti Android 8/8.1 -käyttöjärjestelmässä. Jos et näe korttien kertauskäyttöliittymää kokonaan, kokeile tätä asetusta.</string>
     <string name="disable_extended_text_ui" maxLength="41">Disable single-field edit mode</string>
@@ -149,14 +144,10 @@
     <string name="pref_double_tap_time_interval_summary">Toista vastauspainikkeiden napauttamista ei oteta huomioon, jos näin kauan ei ole kulunut. Tämä estää vahingossa tapahtuvat kaksoisnapautukset</string>
     <string name="pref_show_answer_long_press_time" maxLength="41">Näytä vastaus: pitkän painalluksen aika</string>
     <string name="pref_show_answer_long_press_time_summary">Vähimmäispainallusaika, jonka jälkeen \"Näytä vastaus\" -painike rekisteröi kosketuksen.</string>
-    <string name="show_estimates" maxLength="41">Näytä aika painikkeissa</string>
-    <string name="show_estimates_summ">Näytä seuraava kertausaika vastauspainikkeissa</string>
     <string name="show_large_answer_buttons" maxLength="41">Näytä suuret vastauspainikkeet</string>
     <string name="show_large_answer_buttons_summ">Näytä vastauspainikkeet kahdella rivillä</string>
     <string name="remove_animations" maxLength="41">Remove animations</string>
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
-    <string name="show_top_bar" maxLength="41">Näytä yläpalkki</string>
-    <string name="show_top_bar_summary">Näytä korttien lukumäärät, vastausaika, lippu ja merkinnät yläpalkissa.</string>
     <string name="show_progress" maxLength="41">Näytä jäljelläoleva</string>
     <string name="show_progress_summ">Näytä jäljelläolevien korttien määrä</string>
     <string name="show_eta" maxLength="41">Näytä ETA</string>
@@ -181,13 +172,9 @@
     <string name="pref_keep_screen_on_summ">Poista näytön aikakatkaisu</string>
     <string name="enable_api_title" maxLength="41">Ota käyttöön AnkiDroid-rajapinta</string>
     <string name="enable_api_summary">Anna muiden sovellusten käyttää itsenäisesti AnkiDroidin tietoja</string>
-    <string name="custom_buttons" maxLength="41">Sovelluspalkin painikkeet</string>
-    <string name="custom_buttons_summary">Mukauta, mitkä toiminnot näkyvät sovelluspalkissa</string>
     <string name="custom_buttons_setting_always_show">Näytä aina</string>
-    <string name="custom_buttons_setting_if_room">Näytä, jos tilaa</string>
     <string name="custom_buttons_setting_menu_only">Vain valikossa</string>
     <string name="reset_custom_buttons" maxLength="41">Palauta oletukset</string>
-    <string name="reset_settings_to_default">Palauta oletusasetukset</string>
     <string name="reset">Palauta</string>
     <string name="thirdparty_apps_title" maxLength="41">Kolmannen osapuolen API-sovellukset</string>
     <string name="thirdparty_apps_summary">Listaa sovellukset jotka käyttävät AnkiDroid API:ta, kuten kansioita ja työkaluja.</string>
@@ -300,7 +287,6 @@
     <!-- studyoptions -->
     <string name="studyoptions_limit_select_tags">Valitse tunnisteet</string>
     <!-- Deck configurations -->
-    <string name="deck_conf_general" maxLength="41" comment="Label of the submenu for the general options of new deck">Yleistä</string>
     <string name="deck_conf_cram_search" maxLength="41" comment="Label of a text field that contains a search query.">Haku</string>
     <!-- analytics options -->
     <string name="analytics_dialog_title">Auta parantamaan AnkiDroidia!</string>

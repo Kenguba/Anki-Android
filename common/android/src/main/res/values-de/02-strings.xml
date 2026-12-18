@@ -42,9 +42,6 @@
     <string name="no_tags">Sie haben noch keine Schlagwörter hinzugefügt.</string>
     <string name="updated_version">Aktualisiert auf Version %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">Whiteboard speichern</string>
-    <string name="enable_stylus" maxLength="28">Stylus-Modus aktivieren</string>
-    <string name="disable_stylus">Stylus-Modus deaktivieren</string>
     <string name="eraser" maxLength="28">Radierer</string>
     <string name="add_brush" maxLength="28">Pinsel hinzufügen</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">Links</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">Der letzte Pinsel darf nicht entfernt werden</string>
     <string name="enable_whiteboard" maxLength="28">Whiteboard aktivieren</string>
     <string name="disable_whiteboard">Whiteboard ausschalten</string>
-    <string name="show_whiteboard">Whiteboard anzeigen</string>
-    <string name="enable_eraser" maxLength="28">Radierer aktivieren</string>
-    <string name="disable_eraser" maxLength="28">Radierer deaktivieren</string>
-    <string name="hide_whiteboard" maxLength="28">Whiteboard ausblenden</string>
     <string name="clear_whiteboard" maxLength="28">Whiteboard säubern</string>
     <string name="hide_toolbar" maxLength="28">Toolbar verstecken</string>
     <string name="replay_media" maxLength="28">Medien erneut abspielen</string>
-    <string name="leech_suspend_notification">Karte als Lernbremse markiert und ausgeschlossen</string>
-    <string name="leech_notification">Karte als Lernbremse markiert</string>
     <string name="webview_crash_unknown">Unbekannter Fehler</string>
-    <string name="webview_crash_unknwon_detailed">Dies wurde durch einen internen Fehler in der WebView verursacht</string>
-    <string name="webview_crash_oom">Nicht genügend Speicherplatz</string>
-    <string name="webview_crash_oom_details">Die WebView wurde vom System beendet. Wahrscheinlich verfügt die App über keinen freien Speicher mehr, oft verursacht durch große Schriftarten oder Medien.</string>
-    <string name="webview_crash_nonfatal">WebView-Renderer ist abgestürzt. Grund: %s</string>
-    <string name="webview_crash_fatal">Schwerwiegender Fehler: Der WebView-Renderer ist abgestürzt. Ursache: %s</string>
-    <string name="webview_crash_loop_dialog_title">Fehler beim Rendern von System-WebView</string>
-    <string name="webview_crash_loop_dialog_content">System-WebView konnte die Karte »%1$s« nicht rendern.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">Wischen zum Abbrechen</string>
     <string name="filter_by_flags" maxLength="41">Fahnen</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">Vertikal spiegeln</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">Zeitlimit erreicht</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d Karte gelernt in %2$s</item>
-        <item quantity="other">%1$d Karten gelernt in %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d Minute</item>
-        <item quantity="other">%1$d Minuten</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">AnkiDroid Karte</string>
     <string name="note_editor_copy_note" maxLength="28">Notiz kopieren</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">Position ändern</string>
     <string name="card_editor_reset_card" maxLength="28">Fortschritt zurücksetzen</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">Umplanen</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">Vorschau</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Als Markdown kopieren</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d von %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">Exportierte Datei speichern&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">Einstellungen</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">Lerneinstellungen</string>
-    <string name="select_tts" maxLength="28">Vorlesesprache festlegen</string>
     <string name="dyn_deck_desc">Dies ist ein besonderer Stapel, um außerhalb des regulären Zeitplans zu lernen. Karten werden nach dem Wiederholen automatisch in ihren ursprünglichen Stapel zurückgelegt. Beim Löschen dieses Stapels aus der Stapelliste werden alle verbleibenden Karten in ihren ursprünglichen Stapel zurückgelegt.</string>
     <string name="tag_editor_add_feedback">Tippen Sie auf »%2$s«, um das Hinzufügen von »%1$s« zu bestätigen</string>
     <string name="tag_editor_add_feedback_existing">Existierendes Schlagwort »%1$s« ausgewählt</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Standards wiederherstellen</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">Radier-Modus aktiviert</string>
-    <string name="white_board_eraser_disabled">Radier-Modus deaktiviert</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Medien zu groß</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">Die Datei \"%1$s\" (%2$s) überschreitet das Limit von %3$s für AnkiWeb und kann nicht synchronisiert werden. Trotzdem hinzufügen?</string>
     <string name="media_file_size_add_anyway">Trotzdem hinzufügen?</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">Whiteboardbild konnte nicht gespeichert werden. %s</string>
-    <string name="white_board_image_saved">Whiteboardbild in %s gespeichert</string>
     <string name="title_whiteboard_editor" maxLength="28">Whiteboard-Editor</string>
     <string name="user_is_a_robot">Automatischer Test erkannt. Wenn Sie ein Mensch sind, wenden Sie sich an AnkiDroid-Support</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">Start</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">Karte aufgeschoben.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d Karte ausgeschlossen.</item>
-        <item quantity="other">%d Karten ausgeschlossen.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Feld %s anpinnen</string>
     <string name="scoped_storage_learn_more">Erfahren Sie mehr</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Kartentyp kann nicht gelöscht werden</string>
     <string name="orphan_note_message">Das Löschen dieses Kartentyps wird einige Notizen ohne Karten hinterlassen.</string>
-    <string name="voice_not_supported">Stimme nicht unterstützt. Versuchen Sie eine andere oder installieren Sie eine Sprach-Engine.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Kartensortierer</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">Stapel ohne Bestätigung löschen</string>

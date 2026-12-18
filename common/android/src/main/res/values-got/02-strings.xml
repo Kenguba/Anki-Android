@@ -42,9 +42,6 @@
     <string name="no_tags">𐌽𐌹 𐌽𐌰𐌿𐌷 𐌱𐌹𐌰𐌹𐌰𐌿𐌺𐍄 𐍃𐍉𐌺𐌽𐌹𐍅𐌰𐌿𐍂𐌳</string>
     <string name="updated_version">𐌰𐌽𐌰𐌽𐌹𐌿𐌾𐌹𐌸 𐌳𐌿 𐌿𐍃𐌼𐌴𐍂𐌴𐌹𐌽𐌰𐌹 %s</string>
     <!-- Reviewer.kt (Study Screen) -->
-    <string name="save_whiteboard" maxLength="28">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳 𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌽</string>
-    <string name="enable_stylus" maxLength="28">𐌼𐌴𐌻𐌴𐌹𐌽 𐍃𐍄𐍅𐌻𐌰𐌿𐍃 𐌲𐌰𐍅𐌰𐌿𐍂𐌺𐌾𐌰𐌽</string>
-    <string name="disable_stylus">𐌼𐌴𐌻𐌴𐌹𐌽 𐍃𐍄𐍅𐌻𐌰𐌿𐍃 𐌱𐌻𐌰𐌿𐌸𐌾𐌰𐌽</string>
     <string name="eraser" maxLength="28">𐌰𐍆𐍈𐍂𐌰𐌹𐌽𐌾𐌰</string>
     <string name="add_brush" maxLength="28">𐌱𐍂𐌿𐍃𐌺 𐌱𐌹𐌰𐌿𐌺𐌰𐌽</string>
     <string name="whiteboard_align_left" comment="Option to align the whiteboard toolbar on the left" maxLength="28">𐌰𐍆 𐌷𐌻𐌴𐌹𐌳𐌿𐌼𐌴𐌹𐌽</string>
@@ -58,23 +55,10 @@
     <string name="cannot_remove_last_brush_message">𐍃𐌰 𐌰𐍆𐍄𐌿𐌼𐌹𐍃𐍄𐌰 𐌱𐍂𐌿𐌺𐍃 𐌽𐌹 𐌼𐌰𐌲𐍄 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
     <string name="enable_whiteboard" maxLength="28">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳𐌹𐍃 𐌱𐍂𐌿𐌺𐌾𐌰𐌽</string>
     <string name="disable_whiteboard">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳 𐌿𐌽𐍃𐌰𐍄𐌾𐌰𐌽</string>
-    <string name="show_whiteboard">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳 𐌱𐌰𐌽𐌳𐍅𐌾𐌰𐌽</string>
-    <string name="enable_eraser" maxLength="28">𐌰𐍆𐌷𐍂𐌰𐌹𐌽𐌾𐍉𐌽 𐌲𐌰𐌻𐌰𐌲𐌾𐌰𐌽</string>
-    <string name="disable_eraser" maxLength="28">𐌰𐍆𐌷𐍂𐌰𐌹𐌽𐌾𐍉𐌽 𐌿𐌽𐌲𐌰𐍄𐌰𐌿𐌾𐌰𐌽</string>
-    <string name="hide_whiteboard" maxLength="28">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳 𐌰𐍆𐍆𐌹𐌻𐌷𐌰𐌽</string>
     <string name="clear_whiteboard" maxLength="28">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳 𐌰𐍆𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
     <string name="hide_toolbar" maxLength="28">Hide toolbar</string>
     <string name="replay_media" maxLength="28">𐌰𐍆𐍄𐍂𐌰𐍃𐍀𐌹𐌻𐍉𐌽𐍃 𐌼𐌰𐌹𐌳𐌾𐌰</string>
-    <string name="leech_suspend_notification">Card marked as leech and suspended</string>
-    <string name="leech_notification">Card marked as leech</string>
     <string name="webview_crash_unknown">𐌿𐌽𐌺𐌿𐌽𐌸𐌰 𐌰𐌹𐍂𐌶𐌴𐌹</string>
-    <string name="webview_crash_unknwon_detailed">𐌸𐌰𐍄𐌰 𐍅𐌰𐍂𐌸 𐌹𐌽 𐌰𐌹𐍂𐌶𐌴𐌹𐌽 𐌹𐌽𐌽𐌰𐌽𐌰 𐌹𐌽 𐍅𐌰𐌱𐌾𐌰𐍃𐌹𐌿𐌽𐌰𐌹</string>
-    <string name="webview_crash_oom">Out of memory</string>
-    <string name="webview_crash_oom_details">𐍅𐌰𐌱𐌾𐌰𐍃𐌹𐌿𐌽𐍃 𐌿𐍃𐍄𐌰𐌿𐌷 𐍆𐍂𐌰𐌼 𐍃𐍅𐍃𐍄𐌴𐌼𐌰𐌹. 𐌸𐌰𐍄𐌰 𐌿𐍆𐍄𐌰 𐍅𐌰𐌹𐍂𐌸𐌹𐌸 𐌾𐌰𐌱𐌰𐌹 𐍃𐍉 𐌰𐍀𐍀𐌻𐌴𐌹𐌺𐌰𐍄𐍃𐌾𐍉 𐌽𐌹 𐌸𐌰𐌽𐌰𐍃𐌴𐌹𐌸𐍃 𐌷𐌰𐌱𐌰𐌹𐌸 𐌲𐌰𐌼𐌹𐌽𐌸𐌹, 𐌿𐍆𐍄𐌰 𐌹𐌽 𐍆𐌰𐌿𐌽𐍄𐌴 𐌼𐌹𐌺𐌹𐌻𐌰𐌹𐌶𐌴 𐌸𐌰𐌿 𐌼𐌰𐌹𐌳𐌾𐌴.</string>
-    <string name="webview_crash_nonfatal">𐍅𐌰𐌱𐌾𐌰𐍃𐌹𐌿𐌽𐌰𐌹𐍃 𐌰𐍄𐌰𐌿𐌲𐌾𐍉 𐌱𐍂𐌰𐌺. 𐌲𐍂𐌿𐌽𐌳𐌿𐍃: %s</string>
-    <string name="webview_crash_fatal">Fatal error: WebView renderer crashed. Cause: %s</string>
-    <string name="webview_crash_loop_dialog_title">System WebView rendering failure</string>
-    <string name="webview_crash_loop_dialog_content">System WebView failed to render card \'%1$s\'.\n %2$s</string>
     <string name="slide_to_cancel" comment="Message shown when pressing the record button">𐍃𐌻𐌴𐌹𐌳𐌰𐌽 𐌳𐌿 𐍃𐍅𐌴𐌹𐌱𐌰𐌽</string>
     <string name="filter_by_flags" maxLength="41">𐍆𐌰𐌽𐌰𐌽𐍃</string>
     <!-- filtered deck options -->
@@ -111,20 +95,11 @@
     <string name="image_cropper_action_flip_vertically" maxLength="28" comment="Submenu action in image cropper screen">𐌹𐌽 𐌷𐌰𐌿𐌷𐌴𐌹𐌽 𐌹𐌽𐍅𐌰𐌽𐌳𐌾𐌰𐌽</string>
     <!-- Timebox -->
     <string name="timebox_reached_title">𐌸𐌴𐌹𐌷𐍃𐌰𐌰𐍂𐌺𐌰 𐌰𐌽𐌰𐌵𐌰𐌼</string>
-    <plurals name="timebox_reached">
-        <item quantity="one">%1$d 𐌺𐌰𐍂𐍄𐌰 𐌲𐌰𐌻𐌰𐌹𐍃𐌹𐌳𐌴𐍃 𐌸𐌿𐌺 𐌹𐌽 %2$s</item>
-        <item quantity="other">%1$d 𐌺𐌰𐍂𐍄𐍉𐍃 𐌲𐌰𐌻𐌰𐌹𐍃𐌹𐌳𐌴𐍃 𐌸𐌿𐌺 𐌹𐌽 %2$s</item>
-    </plurals>
     <!-- minutes used in \'[studied in] x minutes\' context, causing inflexion in some languages -->
-    <plurals name="in_minutes">
-        <item quantity="one">%1$d 𐌼𐌹𐌽𐌿𐍄𐌿𐍃</item>
-        <item quantity="other">%1$d 𐌼𐌹𐌽𐌿𐍄𐌾𐌿𐍃</item>
-    </plurals>
     <string name="fact_adder_intent_title" comment="Label of the \'Add Note\' window. This title can\'t be seen in AnkiDroid directly.">𐌰𐌽𐌺𐌴𐌹𐌳𐍂𐌰𐌿𐌳 𐌺𐌰𐍂𐍄𐌰</string>
     <string name="note_editor_copy_note" maxLength="28">𐌼𐌴𐌻𐌴𐌹𐌽𐌰𐌹 𐌲𐌰𐌲𐌰𐌻𐌴𐌹𐌺𐍉𐌽</string>
     <string name="card_editor_reposition_card" comment="reposition a card in the new queue" maxLength="28">𐌰𐍆𐍄𐍂𐌰𐌻𐌰𐌲𐌴𐌹𐌽𐍃</string>
     <string name="card_editor_reset_card" maxLength="28">𐍆𐍂𐌰𐌼𐌲𐌰𐌷𐍄 𐌰𐍆𐍄𐍂𐌰𐌻𐌰𐌲𐌾𐌰𐌽</string>
-    <string name="card_editor_reschedule_card" comment="Action to reschedule a card" maxLength="28">𐌰𐍆𐍄𐍂𐌰 𐌲𐌰𐍂𐌴𐌷𐍃𐌽 𐌲𐌰𐍄𐌰𐌿𐌾𐌰𐌽</string>
     <string name="card_editor_preview_card" comment="Button offering to preview some card(s)" maxLength="28">𐍆𐌰𐌿𐍂𐌰𐍃𐌰𐌹𐍈𐌰𐌽</string>
     <string name="copy_as_markdown" comment="Copies text to the clipboard as Markdown" maxLength="28">Copy as Markdown</string>
     <string name="preview_progress_bar_text" comment="What card we are on out of how many in card previewer progress bar">%1$d 𐍆𐍂𐌰𐌼 %2$d</string>
@@ -166,7 +141,6 @@
     <string name="export_saving_exported_collection">𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌳𐌰 𐌿𐍄𐌱𐌰𐌿𐍂𐌰𐌽 𐍆𐌰𐌾𐌻&#8230;</string>
     <string name="study_options" comment="Name for a preference category in Filtered deck (aka Cram deck, aka Custom study) options" maxLength="28">𐌼𐌰𐌷𐍄𐌴𐌹𐍃</string>
     <string name="menu__study_options" comment="Menu item that opens options for a Filtered deck (aka Cram deck, aka Custom study)">𐌻𐌰𐌹𐍃𐌴𐌹𐌽𐌰𐌹𐍃 𐌼𐌰𐌷𐍄𐌴𐌹𐍃</string>
-    <string name="select_tts" maxLength="28">𐌱𐍉𐌺𐍉-𐌳𐌿-𐍃𐍄𐌹𐌱𐌽𐌰𐌹 𐍂𐌰𐌶𐌳𐌰 𐌻𐌰𐌲𐌾𐌰𐌽</string>
     <string name="dyn_deck_desc">This is a special deck for studying outside of the normal schedule. Cards will be automatically returned to their original decks after you review them. Deleting this deck from the deck list will return all remaining cards to their original deck.</string>
     <string name="tag_editor_add_feedback">\"%2$s\" 𐌰𐍄𐍄𐌴𐌺𐌰𐌽 𐌳𐌿 𐌲𐌰𐍄𐌿𐌻𐌲𐌾𐌰𐌽 𐌱𐌹𐌰𐌿𐌺𐌰𐌽 \"%1$s\"</string>
     <string name="tag_editor_add_feedback_existing">𐍅𐌹𐍃𐌰𐌽𐌳𐍉 𐍃𐍉𐌺𐌽𐌹𐍅𐌰𐌿𐍂𐌳 \"%1$s\" 𐌲𐌰𐍅𐌰𐌻𐌹𐌸</string>
@@ -189,15 +163,11 @@
     <!-- Card Template Browser Appearance -->
     <string name="restore_default" maxLength="28">Restore default</string>
     <!-- Whiteboard eraser mode toggle message in Reviewer -->
-    <string name="white_board_eraser_enabled">𐌰𐍆𐍈𐌰𐌹𐍂𐌱𐌰𐌽𐌳𐌹𐍃 𐌼𐍉𐌳𐌿𐍃 𐌹𐌽𐌻𐌰𐌲𐌹𐌸𐍃</string>
-    <string name="white_board_eraser_disabled">𐌰𐍆𐍈𐌰𐌹𐍂𐌱𐌰𐌽𐌳𐌹𐍃 𐌼𐍉𐌳𐌿𐍃 𐌿𐌽𐌻𐌰𐌲𐌹𐌸𐍃</string>
     <string comment="Progress amount e.g. \'28 MB/141 MB\'. %1$s is the current amount, %2$s is the max." name="progress_amount_bytes">%1$s/%2$s</string>
     <string name="media_file_size_warning_title">Media too large</string>
     <string name="media_file_size_warning_message" comment="1$s: File name, 2$s: File size, 3$s: The size limit (e.g. 100MB)">The file \"%1$s\" (%2$s) exceeds the AnkiWeb limit of %3$s and cannot be synced. Add anyway?</string>
     <string name="media_file_size_add_anyway">Add anyway</string>
     <!-- Whiteboard save image message in the Study Screen -->
-    <string name="white_board_image_save_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌽 𐍆𐍂𐌹𐍃𐌰𐌷𐍄 𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳𐌹𐍃. %s</string>
-    <string name="white_board_image_saved">𐍆𐍂𐌹𐍃𐌰𐌷𐍄𐍃 𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳𐌹𐍃 𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌽𐌰 𐌳𐌿 %s</string>
     <string name="title_whiteboard_editor" maxLength="28">𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐍉 𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳𐌹𐍃</string>
     <string name="user_is_a_robot">Detected automated test. If you are a human, contact AnkiDroid support</string>
     <!-- JS api -->
@@ -285,11 +255,6 @@
     <string name="home" maxLength="28">𐌲𐌰𐍂𐌳𐍃</string>
     <!-- Study Screen actions
     Each of these strings ends with a period, following the notation of Anki Desktop -->
-    <string name="card_buried">𐌺𐌰𐍂𐍄𐌰 𐌽𐌰𐍅𐌹𐍃𐍄𐍂𐍉𐌳𐌰.</string>
-    <plurals name="note_suspended">
-        <item quantity="one">%d 𐌺𐌰𐍂𐍄𐌰 𐌷𐌰𐌷𐌰𐌽𐌰.</item>
-        <item quantity="other">%d 𐌺𐌰𐍂𐍄𐍉𐍃 𐌷𐌰𐌷𐌰𐌽𐍉𐍃.</item>
-    </plurals>
     <!--  Note Editor Toggle Sticky  -->
     <string name="note_editor_toggle_sticky">Make field %s sticky</string>
     <string name="scoped_storage_learn_more">𐌻𐌰𐌹𐍃𐌴𐌹 𐌸𐌿𐌺 𐌼𐌰𐌹𐍃</string>
@@ -358,7 +323,6 @@
     <!--  AlertDialog in the deleteCardTemplate  -->
     <string name="orphan_note_title">Cannot delete card type</string>
     <string name="orphan_note_message">𐌸𐌹𐌶𐌰𐌹 𐌺𐌹𐌽𐌸𐌰𐌹 𐌺𐌰𐍂𐍄𐍉 𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽 𐌱𐌹𐌻𐌴𐌹𐌸𐌹𐌸 𐍃𐌿𐌼𐌰𐌹𐌼 𐌼𐌴𐌻𐌴𐌹𐌽𐍉 𐌹𐌽𐌿𐌷 𐌺𐌰𐍂𐍄𐍉𐍃 𐌰𐌻𐌻𐌹𐍃.</string>
-    <string name="voice_not_supported">𐍃𐍄𐌹𐌱𐌽𐌰 𐌽𐌹 𐍃𐍄𐍉𐌳𐌹𐌳𐌰. 𐍃𐍉𐌺𐌴𐌹 𐌰𐌽𐌸𐌰𐍂 𐌸𐌰𐌿 𐌲𐌰𐍃𐌿𐌻𐌴𐌹 𐌰𐌹𐌽𐌳𐌶𐌹𐌽 𐍃𐍄𐌹𐌱𐌽𐍉𐍃.</string>
     <!--Keyboard shortcuts dialog-->
     <string name="deck_picker_group" comment="Label for the group of shortcuts related to the deck picker">Deck picker</string>
     <string name="delete_deck_without_confirmation" comment="Description of the shortcut that deletes the deck without asking for confirmation">𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌰 𐌿𐍃𐌵𐌹𐍃𐍄𐌾𐌰𐌽 𐌹𐌽𐌿𐌷 𐌲𐌰𐍄𐌿𐌻𐌲𐌴𐌹𐌽</string>

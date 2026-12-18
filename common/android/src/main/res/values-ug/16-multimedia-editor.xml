@@ -46,7 +46,6 @@
     <!-- Message when recording fails -->
     <string name="multimedia_editor_audio_view_recording_failed">خاتىرىلىيەلمىدى</string>
     <string name="multimedia_editor_audio_view_playing_failed">قويالمىدى</string>
-    <string name="multimedia_editor_audio_view_create_failed">خاتىرىلىگۈچ قورال بالداقنى قۇرالمايدۇ</string>
     <!-- Crop function-->
     <string name="crop_image">بۇ سۈرەتنى قايچىلامسىز؟</string>
     <string name="crop_button" maxLength="28">كەس</string>

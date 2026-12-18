@@ -30,8 +30,6 @@
         <item quantity="other">%1$sʼdagi barça kartalar öçirilsinmi? Içida %2$d karta mavjud</item>
     </plurals>
     <string name="delete_cram_deck_message">%s filtrlangan dastani öçirib barça kartalar asl dastalariga qaytarilsinmi?</string>
-    <string name="no_tts_available_message">Nutq sintezatori tili yöq</string>
-    <string name="tts_no_tts">Ovoz çiqmasin</string>
     <string name="reposition_card_not_new_error">Faqat yangi kartalar örnini özgartiriş mumkin</string>
     <string name="reset_card_dialog_title">Karta progressini öçiriş</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nHozirda sizda %s böş joy mavjud.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Kartadan maʼlumotlarni dekodlaşda xatolik</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Maʼlumotlar bazasi qulflandi</string>

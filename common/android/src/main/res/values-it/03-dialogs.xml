@@ -30,8 +30,6 @@
         <item quantity="other">Cancellare tutte le carte in %1$s? Contiene %2$d carte</item>
     </plurals>
     <string name="delete_cram_deck_message">Cancellare il mazzo %s? Le carte torneranno nei loro mazzi originali.</string>
-    <string name="no_tts_available_message">Nessuna lingua per la sintesi vocale disponibile</string>
-    <string name="tts_no_tts">Non parlare</string>
     <string name="reposition_card_not_new_error">Solo le nuove carte possono essere riposizionate</string>
     <string name="reset_card_dialog_title">Reimposta progresso carta</string>
     <plurals name="reset_cards_dialog_acknowledge">
@@ -113,7 +111,6 @@
     <string name="integrity_check_insufficient_space_extra_content">\n\nAttualmente hai %s liberi.</string>
     <!-- Card Browser -->
     <!-- AbstractFlashCardViewer -->
-    <string name="card_viewer_url_decode_error">Errore nella decodifica dei dati dalla carta</string>
     <!-- Deck Options -->
     <!-- Database Errors-->
     <string name="database_locked_title">Banca dati bloccata</string>
