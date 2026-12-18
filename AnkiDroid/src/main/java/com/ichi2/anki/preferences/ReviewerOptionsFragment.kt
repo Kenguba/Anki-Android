@@ -132,10 +132,10 @@ class ReviewerOptionsFragment :
 
     override fun initSubscreen() {
         val cutout = requirePreference<SwitchPreferenceCompat>(R.string.ignore_display_cutout_key).apply {
-            isEnabled = Prefs.hideSystemBars != HideSystemBars.NONE
+            isEnabled = Prefs.hideSystemBars == HideSystemBars.STATUS_BAR || Prefs.hideSystemBars == HideSystemBars.ALL
         }
         requirePreference<ListPreference>(R.string.hide_system_bars_key).setOnPreferenceChangeListener { v ->
-            cutout.isEnabled = v != getString(HideSystemBars.NONE.entryResId)
+            cutout.isEnabled = v == getString(HideSystemBars.STATUS_BAR.entryResId) || v == getString(HideSystemBars.ALL.entryResId)
         }
         requirePreference<SwitchPreferenceCompat>(R.string.show_estimates_preference).apply {
             setOnPreferenceChangeListener { v ->
@@ -193,8 +193,6 @@ class ReviewerOptionsFragment :
         val ctx = requireContext()
         val d = resources.displayMetrics.density
         fun Int.dp() = (this * d + 0.5f).toInt()
-        val isDark = ColorUtils.calculateLuminance(S.clBg(ctx)) < 0.35
-
         binding.myTopAppBar.isVisible = false
         for (i in listView.itemDecorationCount - 1 downTo 0) {
             if (listView.getItemDecorationAt(i) is SettingsGroupedCardDecoration) listView.removeItemDecorationAt(i)
@@ -220,7 +218,6 @@ class ReviewerOptionsFragment :
         previewBox.addView(modernBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         previewBox.addView(classicBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        val bandColor = ColorUtils.blendARGB(S.clBg(ctx), S.clLn(ctx), if (isDark) 0.28f else 0.42f)
         val idlePill = ColorUtils.setAlphaComponent(S.clTx2(ctx), 0x73)
         val activePill = S.clPri(ctx)
         val pillBg = GradientDrawable().apply { setColor(idlePill); cornerRadius = S.SP_2.dp().toFloat() }
@@ -312,7 +309,6 @@ class ReviewerOptionsFragment :
         root.removeView(binding.listContainer)
         val contentColumn = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bandColor)
         }
         contentColumn.addView(previewBox, LinearLayout.LayoutParams(MATCH_PARENT, 220.dp()))
         contentColumn.addView(binding.listContainer, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))

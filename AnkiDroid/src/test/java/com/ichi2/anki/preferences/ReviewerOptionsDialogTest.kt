@@ -126,7 +126,11 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         dlg.applyMode()
         assertThat(dlg.isFullscreen, equalTo(false))
         assertThat(card?.clipToOutline, equalTo(true))
-        assertThat(card?.background, instanceOf(GradientDrawable::class.java))
+        val bgDrawable = card?.background as GradientDrawable
+        assertThat(bgDrawable.color?.defaultColor, equalTo(ShareStyleTokens.clBg(dlg.requireContext())))
+        val padPx = (ShareStyleTokens.PD_16 * dlg.resources.displayMetrics.density).toInt()
+        assertThat(card.paddingTop, equalTo(padPx))
+        assertThat(card.paddingBottom, equalTo(padPx))
         assertThat(v.findViewById<MyTopAppBarView>(R.id.my_top_app_bar).applyStatusBarInsets, equalTo(false))
     }
 
@@ -150,7 +154,7 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         assertThat((bar.background as ColorDrawable).color, equalTo(expectedBg))
         assertThat((w.decorView.background as ColorDrawable).color, equalTo(expectedBg))
         @Suppress("DEPRECATION")
-        assertThat(w.statusBarColor, equalTo(expectedBg))
+        assertThat(w.statusBarColor, equalTo(android.graphics.Color.TRANSPARENT))
         val light = androidx.core.view.WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars
         assertThat(light, equalTo(androidx.core.graphics.ColorUtils.calculateLuminance(expectedBg) > 0.5))
     }

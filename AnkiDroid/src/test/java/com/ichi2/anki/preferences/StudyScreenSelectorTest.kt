@@ -179,7 +179,15 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 val cutout = fragment.findPreference<SwitchPreferenceCompat>(activity.getString(R.string.ignore_display_cutout_key))
                 assertThat(classicCat?.isVisible, equalTo(true))
                 assertThat(frameStyle?.parent?.isVisible, equalTo(false))
-                assertThat(cutout?.isEnabled, equalTo(Prefs.hideSystemBars != HideSystemBars.NONE))
+                val hideBarsPref = fragment.findPreference<androidx.preference.ListPreference>(activity.getString(R.string.hide_system_bars_key))!!
+                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.NONE.entryResId)), equalTo(true))
+                assertThat(cutout?.isEnabled, equalTo(false))
+                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.NAVIGATION_BAR.entryResId)), equalTo(true))
+                assertThat(cutout?.isEnabled, equalTo(false))
+                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.STATUS_BAR.entryResId)), equalTo(true))
+                assertThat(cutout?.isEnabled, equalTo(true))
+                assertThat(hideBarsPref.callChangeListener(activity.getString(HideSystemBars.ALL.entryResId)), equalTo(true))
+                assertThat(cutout?.isEnabled, equalTo(true))
 
                 fragment.modernTab?.performClick()
                 assertThat(Prefs.isNewStudyScreenEnabled, equalTo(true))
@@ -190,6 +198,11 @@ class StudyScreenSelectorTest : RobolectricTest() {
                 val modernPreview = fragment.childFragmentManager.fragments.firstOrNull() as ReviewerFragment
                 assertThat(modernPreview.binding.root.fitsSystemWindows, equalTo(false))
                 assertThat(modernPreview.binding.root.statusBarBackground, org.hamcrest.Matchers.nullValue())
+                assertThat(modernPreview.binding.root.background, org.hamcrest.Matchers.nullValue())
+                assertThat((fragment.requireView().findViewById<View>(android.R.id.list_container).parent as View).background, org.hamcrest.Matchers.nullValue())
+                val toolbarCat = fragment.findPreference<Preference>(activity.getString(R.string.reviewer_toolbar_position_key))!!.parent!!
+                assertThat(toolbarCat.getPreference(0).key, equalTo(activity.getString(R.string.reviewer_toolbar_position_key)))
+                assertThat(toolbarCat.getPreference(1).key, equalTo(activity.getString(R.string.reviewer_menu_settings_key)))
                 showProgressPref.callChangeListener(true)
                 assertThat(prefs.getBoolean("modern_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", false), equalTo(true))
                 assertThat(prefs.getBoolean("classic_${ReviewerOptionsFragment.MODE_SHOW_PROGRESS}", true), equalTo(false))

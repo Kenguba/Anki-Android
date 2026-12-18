@@ -436,10 +436,12 @@ class OptDialog : DialogFragment() {
         val full = h == 0 || h >= maxH
         isFullscreen = full
         bar?.applyStatusBarInsets = full
+        val bg = S.clBg(requireContext())
+        val padV = if (full) 0 else (S.PD_16 * dm.density).toInt()
+        box.updatePadding(top = padV, bottom = padV)
         box.clipToOutline = !full
-        box.background = if (full) null else GradientDrawable().apply { cornerRadius = S.RD_DLG * dm.density }
+        box.background = if (full) null else GradientDrawable().apply { setColor(bg); cornerRadius = S.RD_DLG * dm.density }
         if (full) {
-            val bg = S.clBg(requireContext())
             WindowCompat.setDecorFitsSystemWindows(w, false)
             w.clearFlags(FLAG_DIM_BEHIND)
             w.addFlags(FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)

@@ -476,6 +476,7 @@ class ReviewerFragment :
         binding.root.statusBarBackground = null
         val ignoreDisplayCutout = Prefs.ignoreDisplayCutout
         if (isPreviewMode) {
+            binding.root.background = null
             val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
                 val statusTop = if (hideStatus) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
