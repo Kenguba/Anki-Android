@@ -26,11 +26,11 @@ class GestureParser(
     private val isDoubleTapEnabled: Boolean,
     private val gestureMode: TapGestureMode = Prefs.tapGestureMode,
     swipeSensitivity: Float = Prefs.swipeSensitivity,
+    private val doubleTapTimeout: Long = ViewConfiguration.getDoubleTapTimeout().toLong(),
 ) {
     private val swipeThresholdBase = 100 / swipeSensitivity
     private var lastTapTime = 0L
     private var singleTapJob: Job? = null
-    private val doubleTapTimeout = ViewConfiguration.getDoubleTapTimeout().toLong()
 
     @VisibleForTesting
     fun parseInternal(

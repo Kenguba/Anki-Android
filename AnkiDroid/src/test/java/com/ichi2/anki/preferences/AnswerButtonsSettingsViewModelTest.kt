@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.preferences
 
+import com.ichi2.anki.R
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.utils.CollectionPreferences
 import com.ichi2.testutils.JvmPreferencesRule
@@ -61,5 +62,26 @@ class AnswerButtonsSettingsViewModelTest : JvmTest() {
             assertThat(Prefs.hideHardAndEasyButtons, equalTo(true))
             assertThat(Prefs.answerButtonsUseThemeColors, equalTo(true))
             assertThat(Prefs.newStudyScreenAnswerButtonSize, equalTo(170))
+        }
+
+    @Test
+    fun `batch1 unified size migration, position and large buttons`() =
+        runTest {
+            preferences.preferences.edit().putInt(Prefs.key(R.string.answer_button_size_preference), 60).apply()
+            val vm = AnswerButtonsSettingsViewModel()
+            advanceUntilIdle()
+            assertThat(vm.uiState.value.buttonSize, equalTo(60))
+
+            vm.setButtonSize(80)
+            vm.setAnswerButtonsPosition("top")
+            vm.setLargeAnswerButtons(true)
+            assertThat(Prefs.newStudyScreenAnswerButtonSize, equalTo(80))
+            assertThat(Prefs.answerButtonsSize, equalTo(80))
+            assertThat(Prefs.answerButtonsPosition, equalTo("top"))
+            assertThat(Prefs.showAnswerButtons, equalTo(true))
+            assertThat(Prefs.showLargeAnswerButtons, equalTo(true))
+
+            vm.setAnswerButtonsPosition("none")
+            assertThat(Prefs.showAnswerButtons, equalTo(false))
         }
 }

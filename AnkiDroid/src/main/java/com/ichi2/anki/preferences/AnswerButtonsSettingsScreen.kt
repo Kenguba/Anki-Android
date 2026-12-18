@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -39,6 +40,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,7 +61,7 @@ import com.ichi2.compose.ui.preview.ThemePreviews
 import kotlin.math.roundToInt
 import com.ichi2.anki.common.android.R as CommonR
 
-private const val MIN_BUTTON_SIZE = 100
+private const val MIN_BUTTON_SIZE = 10
 private const val MAX_BUTTON_SIZE = 200
 private const val BUTTON_SIZE_STEP = 10
 
@@ -75,6 +77,8 @@ fun AnswerButtonsSettingsScreen(
     onButtonSizeChange: (Int) -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
+    onLargeAnswerButtonsChange: (Boolean) -> Unit = {},
+    onAnswerButtonsPositionChange: (String) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -128,15 +132,13 @@ fun AnswerButtonsSettingsScreen(
                         onCheckedChange = onHideHardAndEasyButtonsChange,
                         enabled = state.showAnswerButtons,
                     )
-                    switchItem(
-                        icon = R.drawable.ic_palette,
-                        title = useThemeColorsTitle,
-                        checked = state.useThemeColors,
-                        onCheckedChange = onUseThemeColorsChange,
-                        enabled = state.showAnswerButtons,
-                    )
+                    switchItem(R.drawable.ic_palette, useThemeColorsTitle, state.useThemeColors, onUseThemeColorsChange, state.showAnswerButtons)
+                    switchItem(R.drawable.ic_remove_done, stringResource(CommonR.string.show_large_answer_buttons), state.largeAnswerButtons, onLargeAnswerButtonsChange, state.showAnswerButtons)
                 }
+                val pv = stringArrayResource(R.array.answer_buttons_position)
+                val pl = stringArrayResource(CommonR.array.answer_buttons_position_labels)
                 GroupedList {
+                    item { Column { Text(stringResource(CommonR.string.answer_buttons_position)); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { pv.forEachIndexed { i, v -> FilterChip(state.answerButtonsPosition == v, { onAnswerButtonsPositionChange(v) }, { Text(pl.getOrElse(i) { v }) }) } } } }
                     item {
                         EnabledContentColor(state.showAnswerButtons) {
                             Column {
@@ -208,6 +210,7 @@ private fun AnswerAreaPreview(state: AnswerButtonsSettingsState) {
                 showHardAndEasyButtons = !state.hideHardAndEasyButtons,
                 buttonsHeightPercentage = state.buttonSize,
                 useThemeColors = state.useThemeColors,
+                largeAnswerButtons = state.largeAnswerButtons,
             )
         }
         AnimatedVisibility(

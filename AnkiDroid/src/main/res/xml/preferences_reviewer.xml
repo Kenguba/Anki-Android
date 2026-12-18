@@ -24,11 +24,6 @@
             android:title="@string/fullscreen_review"
             app:useSimpleSummaryProvider="true"/>
         <SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:key="@string/center_vertically_preference"
-            android:summary="@string/vertical_centering_summ"
-            android:title="@string/vertical_centering" />
-        <SwitchPreferenceCompat
             android:key="@string/show_estimates_preference"
             android:summary="@string/show_estimates_summ"
             android:title="@string/show_estimates" />
@@ -44,15 +39,6 @@
             android:defaultValue="true"
             android:summary="@string/show_top_bar_summary"
             android:title="@string/show_top_bar" />
-        <SwitchPreferenceCompat
-            android:key="@string/show_eta_preference"
-            android:defaultValue="false"
-            android:summary="@string/show_eta_summ"
-            android:title="@string/show_eta" />
-        <SwitchPreferenceCompat
-            android:key="@string/show_deck_title_key"
-            android:defaultValue="false"
-            android:title="@string/show_deck_title"/>
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/screen">
@@ -103,6 +89,23 @@
             android:defaultValue="true"
             tools:title="Show play buttons on cards with audio"
             />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="@string/center_vertically_preference"
+            android:summary="@string/vertical_centering_summ"
+            android:title="@string/vertical_centering" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/show_eta_preference"
+            android:defaultValue="false"
+            android:summary="@string/show_eta_summ"
+            android:title="@string/show_eta" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/show_deck_title_key"
+            android:defaultValue="false"
+            android:title="@string/show_deck_title"/>
 
         <Preference
             android:key="@string/answer_buttons_settings_key"

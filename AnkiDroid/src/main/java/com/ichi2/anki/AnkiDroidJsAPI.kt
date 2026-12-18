@@ -50,6 +50,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
+import java.net.URLDecoder
 
 typealias JvmBoolean = Boolean
 typealias JvmInt = Int
@@ -58,19 +59,44 @@ typealias JvmLong = Long
 typealias JvmString = String
 
 open class AnkiDroidJsAPI(
-    private val activity: AbstractFlashcardViewer,
+    private val host: Host,
 ) {
-    private val currentCard: Card
-        get() = activity.currentCard!!
+    constructor(viewer: AbstractFlashcardViewer) : this(ClassicHost(viewer))
 
-    private val getColUnsafe: Collection
-        get() = activity.getColUnsafe
+    interface Host {
+        val hostActivity: AnkiActivity
+        val currentCard: Card?
+        val isDisplayingAnswer: Boolean
+        val isFullscreen: Boolean
+        val prefShowTopbar: Boolean
+        val isInNightMode: Boolean
+        fun getCardDataForJsApi(): CardDataForJsApi
+        fun evalJs(s: String)
+        fun setScrollBar(h: Boolean, on: Boolean)
+        fun onHostAction(a: String, r: Rating? = null, m: FullScreenMode? = null): Boolean
+    }
 
-    /**
-     Javascript Interface class for calling Java function from AnkiDroid WebView
-     see js-api.js for available functions
-     */
+    private class ClassicHost(private val a: AbstractFlashcardViewer) : Host {
+        override val hostActivity get() = a
+        override val currentCard get() = a.currentCard
+        override val isDisplayingAnswer get() = a.isDisplayingAnswer
+        override val isFullscreen get() = a.isFullscreen
+        override val prefShowTopbar get() = a.prefShowTopbar
+        override val isInNightMode get() = a.isInNightMode
+        override fun getCardDataForJsApi() = a.getCardDataForJsApi()
+        override fun evalJs(s: String) { a.webView?.evaluateJavascript(s, null) }
+        override fun setScrollBar(h: Boolean, on: Boolean) { a.webView?.apply { if (h) isHorizontalScrollBarEnabled = on else isVerticalScrollBarEnabled = on } }
+        override fun onHostAction(a: String, r: Rating?, m: FullScreenMode?) = when (a) {
+            "BURY_CARD" -> this.a.buryCard(); "BURY_NOTE" -> this.a.buryNote(); "SUSPEND_CARD" -> this.a.suspendCard(); "SUSPEND_NOTE" -> this.a.suspendNote()
+            "TAG" -> { this.a.showTagsDialog(); true }; "nav" -> { this.a.onNavigationPressed(); true }; "ans" -> { this.a.displayCardAnswer(); true }
+            "flip" -> { r?.let(this.a::flipOrAnswerCard); true }; "fs" -> this.a is Reviewer && m != null && this.a.setFullscreenMode(m)
+            else -> ViewerCommand.entries.firstOrNull { it.name == a }?.let(this.a::executeCommand) ?: false
+        }
+    }
 
+    private val activity: AnkiActivity get() = host.hostActivity
+    private val currentCard: Card get() = host.currentCard!!
+    private val getColUnsafe: Collection get() = CollectionManager.getColUnsafe()
     private val context: Context = activity
     private val permissions = AppPermissions(context) { msg -> activity.showSnackbar(msg) }
 
@@ -212,7 +238,7 @@ open class AnkiDroidJsAPI(
             return@withContext convertToByteArray(apiContract, -1)
         }
 
-        val cardDataForJsAPI = activity.getCardDataForJsApi()
+        val cardDataForJsAPI = host.getCardDataForJsApi()
         val apiParams = apiContract.cardSuppliedData
 
         return@withContext try {
@@ -236,18 +262,18 @@ open class AnkiDroidJsAPI(
                     }
                     convertToByteArray(
                         apiContract,
-                        activity.executeCommand(flagCommands[apiParams]!!),
+                        host.onHostAction(flagCommands[apiParams]!!.name),
                     )
                 }
 
                 "markCard" ->
                     processAction({
-                        activity.executeCommand(ViewerCommand.MARK)
+                        host.onHostAction("MARK")
                     }, apiContract, ANKI_JS_ERROR_CODE_MARK_CARD, ::convertToByteArray)
 
                 "buryCard" ->
                     processAction(
-                        activity::buryCard,
+                        { host.onHostAction("BURY_CARD") },
                         apiContract,
                         ANKI_JS_ERROR_CODE_BURY_CARD,
                         ::convertToByteArray,
@@ -255,7 +281,7 @@ open class AnkiDroidJsAPI(
 
                 "buryNote" ->
                     processAction(
-                        activity::buryNote,
+                        { host.onHostAction("BURY_NOTE") },
                         apiContract,
                         ANKI_JS_ERROR_CODE_BURT_NOTE,
                         ::convertToByteArray,
@@ -263,7 +289,7 @@ open class AnkiDroidJsAPI(
 
                 "suspendCard" ->
                     processAction(
-                        activity::suspendCard,
+                        { host.onHostAction("SUSPEND_CARD") },
                         apiContract,
                         ANKI_JS_ERROR_CODE_SUSPEND_CARD,
                         ::convertToByteArray,
@@ -271,7 +297,7 @@ open class AnkiDroidJsAPI(
 
                 "suspendNote" ->
                     processAction(
-                        activity::suspendNote,
+                        { host.onHostAction("SUSPEND_NOTE") },
                         apiContract,
                         ANKI_JS_ERROR_CODE_SUSPEND_NOTE,
                         ::convertToByteArray,
@@ -330,7 +356,7 @@ open class AnkiDroidJsAPI(
                 "deckName" ->
                     convertToByteArray(
                         apiContract,
-                        Decks.basename(activity.getColUnsafe.decks.name(currentCard.did)),
+                        Decks.basename(getColUnsafe.decks.name(currentCard.did)),
                     )
 
                 "isActiveNetworkMetered" ->
@@ -373,30 +399,30 @@ open class AnkiDroidJsAPI(
                 }
 
                 "searchCardWithCallback" -> ankiSearchCardWithCallback(apiContract)
-                "isDisplayingAnswer" -> convertToByteArray(apiContract, activity.isDisplayingAnswer)
+                "isDisplayingAnswer" -> convertToByteArray(apiContract, host.isDisplayingAnswer)
                 "addTagToCard" -> {
-                    activity.runOnUiThread { activity.showTagsDialog() }
+                    activity.runOnUiThread { host.onHostAction("TAG") }
                     convertToByteArray(apiContract, true)
                 }
 
-                "isInFullscreen" -> convertToByteArray(apiContract, activity.isFullscreen)
+                "isInFullscreen" -> convertToByteArray(apiContract, host.isFullscreen)
                 "setFullscreenButtonsAndMenu" -> setFullscreenMode(FullScreenMode.BUTTONS_AND_MENU, apiContract)
                 "setFullscreenButtonsOnly" -> setFullscreenMode(FullScreenMode.BUTTONS_ONLY, apiContract)
                 "setFullscreenAllGone" -> setFullscreenMode(FullScreenMode.FULLSCREEN_ALL_GONE, apiContract)
-                "isTopbarShown" -> convertToByteArray(apiContract, activity.prefShowTopbar)
-                "isInNightMode" -> convertToByteArray(apiContract, activity.isInNightMode)
+                "isTopbarShown" -> convertToByteArray(apiContract, host.prefShowTopbar)
+                "isInNightMode" -> convertToByteArray(apiContract, host.isInNightMode)
                 "enableHorizontalScrollbar" -> {
-                    activity.webView!!.isHorizontalScrollBarEnabled = apiParams.toBoolean()
+                    host.setScrollBar(true, apiParams.toBoolean())
                     convertToByteArray(apiContract, true)
                 }
 
                 "enableVerticalScrollbar" -> {
-                    activity.webView!!.isVerticalScrollBarEnabled = apiParams.toBoolean()
+                    host.setScrollBar(false, apiParams.toBoolean())
                     convertToByteArray(apiContract, true)
                 }
 
                 "showNavigationDrawer" -> {
-                    activity.onNavigationPressed()
+                    host.onHostAction("nav")
                     convertToByteArray(apiContract, true)
                 }
 
@@ -409,33 +435,33 @@ open class AnkiDroidJsAPI(
                     val jsonObject = JSONObject(apiParams)
                     val text = jsonObject.getString("text")
                     val shortLength = jsonObject.optBoolean("shortLength", true)
-                    val msgDecode = activity.decodeUrl(text)
+                    val msgDecode = runCatching { URLDecoder.decode(text, "UTF-8") }.getOrDefault(text)
                     showThemedToast(context, msgDecode, shortLength)
                     convertToByteArray(apiContract, true)
                 }
 
                 "showAnswer" -> {
-                    activity.displayCardAnswer()
+                    host.onHostAction("ans")
                     convertToByteArray(apiContract, true)
                 }
 
                 "answerEase1" -> {
-                    activity.flipOrAnswerCard(Rating.AGAIN)
+                    host.onHostAction("flip", Rating.AGAIN)
                     convertToByteArray(apiContract, true)
                 }
 
                 "answerEase2" -> {
-                    activity.flipOrAnswerCard(Rating.HARD)
+                    host.onHostAction("flip", Rating.HARD)
                     convertToByteArray(apiContract, true)
                 }
 
                 "answerEase3" -> {
-                    activity.flipOrAnswerCard(Rating.GOOD)
+                    host.onHostAction("flip", Rating.GOOD)
                     convertToByteArray(apiContract, true)
                 }
 
                 "answerEase4" -> {
-                    activity.flipOrAnswerCard(Rating.EASY)
+                    host.onHostAction("flip", Rating.EASY)
                     convertToByteArray(apiContract, true)
                 }
 
@@ -509,10 +535,7 @@ open class AnkiDroidJsAPI(
                                         withContext(Dispatchers.Default) {
                                             JSONObject.quote(apiResult.toString())
                                         }
-                                    activity.webView!!.evaluateJavascript(
-                                        "ankiSttResult($jsonEncodedString)",
-                                        null,
-                                    )
+                                    host.evalJs("ankiSttResult($jsonEncodedString)")
                                 }
                             }
 
@@ -523,10 +546,7 @@ open class AnkiDroidJsAPI(
                                         withContext(Dispatchers.Default) {
                                             JSONObject.quote(apiResult.toString())
                                         }
-                                    activity.webView!!.evaluateJavascript(
-                                        "ankiSttResult($jsonEncodedString)",
-                                        null,
-                                    )
+                                    host.evalJs("ankiSttResult($jsonEncodedString)")
                                 }
                             }
                         }
@@ -552,7 +572,7 @@ open class AnkiDroidJsAPI(
         mode: FullScreenMode,
         apiContract: ApiContract,
     ): ByteArray {
-        val result = if (activity is Reviewer) activity.setFullscreenMode(mode) else false
+        val result = host.onHostAction("fs", m = mode)
         return convertToByteArray(apiContract, result)
     }
 
@@ -579,10 +599,7 @@ open class AnkiDroidJsAPI(
                     searchForRows(searchString, SortOrder.UseCollectionOrdering, CardsOrNotes.CARDS)
                         .map { withCol { getCard(it.cardOrNoteId) } }
                 } catch (_: Exception) {
-                    activity.webView!!.evaluateJavascript(
-                        "console.log('${context.getString(CommonString.search_card_js_api_no_results)}')",
-                        null,
-                    )
+                    host.evalJs("console.log('${context.getString(CommonString.search_card_js_api_no_results)}')")
                     showDeveloperContact(AnkiDroidJsAPIConstants.ANKI_JS_ERROR_CODE_SEARCH_CARD, apiContract.cardSuppliedDeveloperContact)
                     return@withContext convertToByteArray(apiContract, false)
                 }
@@ -608,9 +625,7 @@ open class AnkiDroidJsAPI(
 
             // quote result to prevent JSON injection attack
             val jsonEncodedString = JSONObject.quote(searchResult.toString())
-            activity.runOnUiThread {
-                activity.webView!!.evaluateJavascript("ankiSearchCard($jsonEncodedString)", null)
-            }
+            activity.runOnUiThread { host.evalJs("ankiSearchCard($jsonEncodedString)") }
             convertToByteArray(apiContract, true)
         }
 

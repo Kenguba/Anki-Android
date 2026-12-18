@@ -21,3 +21,10 @@ img {
   width: 100%;
   font-family: "Noto Sans Mono";
 }
+
+body.vertically_centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+}

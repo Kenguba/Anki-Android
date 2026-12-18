@@ -20,6 +20,8 @@ data class AnswerButtonsSettingsState(
     val hideHardAndEasyButtons: Boolean,
     val useThemeColors: Boolean,
     val buttonSize: Int,
+    val largeAnswerButtons: Boolean = false,
+    val answerButtonsPosition: String = if (showAnswerButtons) "bottom" else "none",
 )
 
 class AnswerButtonsSettingsViewModel(
@@ -37,6 +39,8 @@ class AnswerButtonsSettingsViewModel(
                 hideHardAndEasyButtons = prefs.hideHardAndEasyButtons,
                 useThemeColors = prefs.answerButtonsUseThemeColors,
                 buttonSize = prefs.newStudyScreenAnswerButtonSize,
+                largeAnswerButtons = prefs.showLargeAnswerButtons,
+                answerButtonsPosition = prefs.answerButtonsPosition,
             ),
         )
 
@@ -47,10 +51,11 @@ class AnswerButtonsSettingsViewModel(
         }
     }
 
-    fun setShowAnswerButtons(value: Boolean) {
-        prefs.showAnswerButtons = value
-        uiState.update { it.copy(showAnswerButtons = value) }
-    }
+    fun setShowAnswerButtons(value: Boolean) = setAnswerButtonsPosition(if (value) uiState.value.answerButtonsPosition.takeIf { it != "none" } ?: "bottom" else "none")
+
+    fun setAnswerButtonsPosition(v: String) { prefs.answerButtonsPosition = v; uiState.update { it.copy(answerButtonsPosition = v, showAnswerButtons = v != "none") } }
+
+    fun setLargeAnswerButtons(v: Boolean) { prefs.showLargeAnswerButtons = v; uiState.update { it.copy(largeAnswerButtons = v) } }
 
     fun setShowNextTimes(value: Boolean) {
         uiState.update { it.copy(showNextTimes = value) }

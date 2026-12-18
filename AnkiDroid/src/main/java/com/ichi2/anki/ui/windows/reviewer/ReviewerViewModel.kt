@@ -4,6 +4,7 @@ package com.ichi2.anki.ui.windows.reviewer
 
 import com.ichi2.anki.utils.CollectionPreferences
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import anki.collection.OpChanges
@@ -31,6 +32,7 @@ import com.ichi2.anki.libanki.Card
 import com.ichi2.anki.libanki.CardId
 import com.ichi2.anki.libanki.Collection
 import com.ichi2.anki.libanki.DeckId
+import com.ichi2.anki.libanki.Decks
 import com.ichi2.anki.libanki.NoteId
 import com.ichi2.anki.libanki.redoLabel
 import com.ichi2.anki.libanki.sched.CurrentQueueState
@@ -45,6 +47,7 @@ import com.ichi2.anki.previewer.typeAnsRe
 import com.ichi2.anki.reviewer.BindingProcessor
 import com.ichi2.anki.reviewer.CardSide
 import com.ichi2.anki.reviewer.ReviewerBinding
+import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.servicelayer.MARKED_TAG
 import com.ichi2.anki.servicelayer.NoteService
 import com.ichi2.anki.servicelayer.isBuryNoteAvailable
@@ -62,6 +65,9 @@ import com.ichi2.anki.utils.ext.getLongOrNull
 import com.ichi2.anki.utils.ext.setUserFlagForCards
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -99,6 +105,11 @@ class ReviewerViewModel(
     val undoLabelFlow = MutableStateFlow<String?>(null)
     val redoLabelFlow = MutableStateFlow<String?>(null)
     val countsFlow = savedStateHandle.getMutableStateFlow(KEY_COUNTS, StudyCounts())
+    val headerMetaFlow = MutableStateFlow<Pair<String?, Int?>>(null to null)
+    val answerButtonsEnabledFlow = MutableStateFlow(true)
+    var jsApiHandler: (suspend (String, ByteArray) -> ByteArray)? = null
+    private var answerShownAtMs = 0L
+    private var enableBtnJob: Job? = null
     val typeAnswerFlow = MutableStateFlow<TypeAnswer?>(null)
     val onTypedAnswerResultFlow = MutableSharedFlow<CompletableDeferred<String>>()
     val onCardUpdatedFlow = MutableSharedFlow<Unit>()
@@ -246,6 +257,10 @@ class ReviewerViewModel(
 
         updateNextTimes()
         showAnswer()
+        (Prefs.cardMinimalClickTime * 1000L).takeIf { it > 0 }?.let { ms ->
+            answerShownAtMs = SystemClock.elapsedRealtime(); answerButtonsEnabledFlow.emit(false); enableBtnJob?.cancel()
+            enableBtnJob = viewModelScope.launch { delay(ms); answerButtonsEnabledFlow.emit(true) }
+        }
         loadAndPlayMedia(CardSide.ANSWER)
         startAutoAdvanceIf(!willAutoplay())
 
@@ -463,6 +478,7 @@ class ReviewerViewModel(
         uri: PostRequestUri,
         bytes: ByteArray,
     ): ByteArray {
+        uri.jsApiMethodName?.let { m -> jsApiHandler?.let { return it(m, bytes) } }
         when (uri.ankidroidMethodName) {
             "focusin" -> {
                 isInputFocused = true
@@ -494,6 +510,7 @@ class ReviewerViewModel(
 
     override suspend fun showQuestion() {
         Timber.v("ReviewerViewModel::showQuestion")
+        enableBtnJob?.cancel(); answerShownAtMs = 0L; answerButtonsEnabledFlow.emit(true)
         // 'Show answer' may be pressed while the question loads: reset before, not after.
         // If it was pressed earlier, it is already waiting on the pending signal: keep it.
         if (mutationSignal.isCompleted) {
@@ -560,6 +577,7 @@ class ReviewerViewModel(
             }
             return
         }
+        if (answerShownAtMs > 0L && SystemClock.elapsedRealtime() - answerShownAtMs < Prefs.cardMinimalClickTime * 1000L) return
         mutationSignal.await()
         val state = queueState.await() ?: return
         val card = currentCard.await()
@@ -666,6 +684,15 @@ class ReviewerViewModel(
         canBuryNoteFlow.emit(isBuryNoteAvailable(card))
         canSuspendNoteFlow.emit(isSuspendNoteAvailable(card))
         countsFlow.emit(StudyCounts(state))
+        emitHeaderMeta(card, state)
+    }
+
+    fun refreshHeaderMeta() = launchCatchingIO { emitHeaderMeta(currentCard.takeIf { it.isCompleted }?.await(), queueState.await()) }
+
+    private suspend fun emitHeaderMeta(c: Card?, s: CurrentQueueState?) {
+        val d = if (Prefs.showDeckTitle) withCol { Decks.basename(c?.let { decks.name(it.did) } ?: decks.current().name) } else null
+        val e = if (Prefs.showEta) (s?.let { withCol { sched.eta(it.counts, false) } } ?: 1) else null
+        headerMetaFlow.emit(d to e)
     }
 
     override suspend fun typeAnsFilter(text: String): String {

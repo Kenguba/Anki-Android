@@ -5,6 +5,7 @@ package com.ichi2.anki.ui.windows.reviewer
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,55 +52,43 @@ fun AnswerArea(
     showHardAndEasyButtons: Boolean = true,
     buttonsHeightPercentage: Int = 100,
     useThemeColors: Boolean = false,
+    largeAnswerButtons: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.ankiColors
     val colorScheme = MaterialTheme.colorScheme
+    val gap = dimensionResource(R.dimen.answer_button_margin_horizontal) * 2
+    val effPct = if (largeAnswerButtons && !showHardAndEasyButtons) (buttonsHeightPercentage * 2).coerceAtMost(400) else buttonsHeightPercentage
 
     fun background(default: Color) = if (useThemeColors) colorScheme.primaryContainer else default
 
     fun content(default: Color) = if (useThemeColors) colorScheme.onPrimaryContainer else default
+
+    @Composable
+    fun RowScope.btn(e: Int, t: String?, fg: Color, bg: Color, r: Rating) = RatingButton(e, t, content(fg), background(bg), { onRatingClicked(r) }, enabled)
+
     Box(
-        modifier = modifier.fillMaxWidth().relativeHeight(buttonsHeightPercentage),
+        modifier = modifier.fillMaxWidth().relativeHeight(effPct),
         propagateMinConstraints = true,
     ) {
-        Row(
-            modifier =
-                Modifier
-                    .height(IntrinsicSize.Min)
-                    .invisibleIf(!isAnswerShown),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.answer_button_margin_horizontal) * 2),
-        ) {
-            RatingButton(
-                easeName = CommonR.string.ease_button_again,
-                nextTime = nextTimes?.again,
-                textColor = content(colors.onAgainButton),
-                backgroundColor = background(colors.againButton),
-                onClick = { onRatingClicked(Rating.AGAIN) },
-            )
-            if (showHardAndEasyButtons) {
-                RatingButton(
-                    easeName = CommonR.string.ease_button_hard,
-                    nextTime = nextTimes?.hard,
-                    textColor = content(colors.onHardButton),
-                    backgroundColor = background(colors.hardButton),
-                    onClick = { onRatingClicked(Rating.HARD) },
-                )
+        if (largeAnswerButtons && showHardAndEasyButtons) {
+            Column(Modifier.invisibleIf(!isAnswerShown)) {
+                val rowMod = Modifier.height(IntrinsicSize.Min)
+                Row(rowMod, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    btn(CommonR.string.ease_button_again, nextTimes?.again, colors.onAgainButton, colors.againButton, Rating.AGAIN)
+                    btn(CommonR.string.ease_button_hard, nextTimes?.hard, colors.onHardButton, colors.hardButton, Rating.HARD)
+                }
+                Row(rowMod, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    btn(CommonR.string.ease_button_good, nextTimes?.good, colors.onGoodButton, colors.goodButton, Rating.GOOD)
+                    btn(CommonR.string.ease_button_easy, nextTimes?.easy, colors.onEasyButton, colors.easyButton, Rating.EASY)
+                }
             }
-            RatingButton(
-                easeName = CommonR.string.ease_button_good,
-                nextTime = nextTimes?.good,
-                textColor = content(colors.onGoodButton),
-                backgroundColor = background(colors.goodButton),
-                onClick = { onRatingClicked(Rating.GOOD) },
-            )
-            if (showHardAndEasyButtons) {
-                RatingButton(
-                    easeName = CommonR.string.ease_button_easy,
-                    nextTime = nextTimes?.easy,
-                    textColor = content(colors.onEasyButton),
-                    backgroundColor = background(colors.easyButton),
-                    onClick = { onRatingClicked(Rating.EASY) },
-                )
+        } else {
+            Row(Modifier.height(IntrinsicSize.Min).invisibleIf(!isAnswerShown), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                btn(CommonR.string.ease_button_again, nextTimes?.again, colors.onAgainButton, colors.againButton, Rating.AGAIN)
+                if (showHardAndEasyButtons) btn(CommonR.string.ease_button_hard, nextTimes?.hard, colors.onHardButton, colors.hardButton, Rating.HARD)
+                btn(CommonR.string.ease_button_good, nextTimes?.good, colors.onGoodButton, colors.goodButton, Rating.GOOD)
+                if (showHardAndEasyButtons) btn(CommonR.string.ease_button_easy, nextTimes?.easy, colors.onEasyButton, colors.easyButton, Rating.EASY)
             }
         }
         AnswerButton(
@@ -119,6 +108,7 @@ private fun RowScope.RatingButton(
     textColor: Color,
     backgroundColor: Color,
     onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val name = stringResource(easeName)
     val text =
@@ -136,6 +126,7 @@ private fun RowScope.RatingButton(
         textColor = textColor,
         backgroundColor = backgroundColor,
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.weight(1f).fillMaxHeight(),
     )
 }
@@ -147,12 +138,14 @@ private fun AnswerButton(
     backgroundColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val elevation = MaterialTheme.ankiDimensions.studyScreenElevation
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         ElevatedButton(
             onClick = onClick,
             modifier = modifier.padding(vertical = 4.dp),
+            enabled = enabled,
             shape = RoundedCornerShape(dimensionResource(R.dimen.answer_button_corner_radius)),
             colors = ButtonDefaults.buttonColors(containerColor = backgroundColor, contentColor = textColor),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = elevation, pressedElevation = elevation),
@@ -165,7 +158,7 @@ private fun AnswerButton(
 }
 
 private fun Modifier.relativeHeight(percentage: Int): Modifier {
-    if (percentage <= 100) return this
+    if (percentage == 100) return this
     return layout { measurable, constraints ->
         val height =
             (measurable.minIntrinsicHeight(constraints.maxWidth) * percentage / 100)

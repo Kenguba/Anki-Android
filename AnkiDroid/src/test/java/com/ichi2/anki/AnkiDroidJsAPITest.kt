@@ -12,6 +12,7 @@ import com.ichi2.anki.common.time.TimeManager
 import com.ichi2.anki.libanki.CardType
 import com.ichi2.anki.libanki.testutils.ext.BASIC_NOTE_TYPE_NAME
 import com.ichi2.anki.libanki.testutils.ext.setFlag
+import anki.scheduler.CardAnswer.Rating
 import com.ichi2.anki.reviewer.FullScreenMode
 import com.ichi2.testutils.getString
 import net.ankiweb.rsdroid.withoutUnicodeIsolation
@@ -539,6 +540,33 @@ class AnkiDroidJsAPITest : RobolectricTest() {
                 assertEquals(expectedTags[i], actualTags.getString(i))
             }
         }
+
+    @Test
+    fun decoupledHostDispatchesModernActions() = runTest {
+        val card = addBasicNote("front", "back").firstCard()
+        val act = startActivityNormallyOpenCollectionWithIntent(Reviewer::class.java, android.content.Intent())
+        val actions = mutableListOf<String>()
+        val api = AnkiDroidJsAPI(object : AnkiDroidJsAPI.Host {
+            override val hostActivity = act
+            override val currentCard = card
+            override val isDisplayingAnswer = true
+            override val isFullscreen = false
+            override val prefShowTopbar = true
+            override val isInNightMode = true
+            override fun getCardDataForJsApi() = AnkiDroidJsAPI.CardDataForJsApi().apply { newCardCount = 7 }
+            override fun evalJs(s: String) {}
+            override fun setScrollBar(h: Boolean, on: Boolean) {}
+            override fun onHostAction(a: String, r: Rating?, m: FullScreenMode?): Boolean {
+                actions += if (r != null) "$a:$r" else a; return true
+            }
+        })
+        assertThat(getDataFromRequest("isDisplayingAnswer", api), equalTo(formatApiResult(true)))
+        assertThat(getDataFromRequest("isInNightMode", api), equalTo(formatApiResult(true)))
+        assertThat(getDataFromRequest("newCardCount", api), equalTo(formatApiResult(7)))
+        assertThat(getDataFromRequest("markCard", api), equalTo(formatApiResult(true)))
+        assertThat(getDataFromRequest("answerEase3", api), equalTo(formatApiResult(true)))
+        assertThat(actions, equalTo(listOf("MARK", "flip:GOOD")))
+    }
 
     companion object {
         fun jsApiContract(data: String = ""): ByteArray =

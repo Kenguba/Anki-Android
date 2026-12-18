@@ -41,6 +41,8 @@ class AnswerButtonsSettingsFragment : Fragment() {
                         onUseThemeColorsChange = viewModel::setUseThemeColors,
                         onButtonSizeChange = viewModel::setButtonSize,
                         onNavigateUp = { requireActivity().onBackPressedDispatcher.onBackPressed() },
+                        onLargeAnswerButtonsChange = viewModel::setLargeAnswerButtons,
+                        onAnswerButtonsPositionChange = viewModel::setAnswerButtonsPosition,
                     )
                 }
             }

@@ -37,13 +37,6 @@ class AccessibilitySettingsFragment : SettingsFragment() {
     }
 
     companion object {
-        val legacyStudyScreenSettings =
-            listOf(
-                R.string.image_zoom_preference,
-                R.string.show_large_answer_buttons_preference,
-                R.string.pref_card_minimal_click_time,
-                R.string.answer_button_size_preference,
-                R.string.double_tap_timeout_pref_key, // TODO implement it in the new study screen
-            )
+        val legacyStudyScreenSettings: List<Int> = emptyList()
     }
 }

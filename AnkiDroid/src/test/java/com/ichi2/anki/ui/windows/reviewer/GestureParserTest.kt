@@ -340,6 +340,17 @@ class GestureParserTest {
     }
     //endregion
 
+    @Test
+    fun `custom doubleTapTimeout overrides system default`() {
+        val scope = TestScope()
+        val parser = GestureParser(scope = scope, isDoubleTapEnabled = true, doubleTapTimeout = 500L)
+        val state = WebViewState(scale = 1F, scrollX = 0, scrollY = 0, measuredWidth = 900, measuredHeight = 1500)
+        var detected: Gesture? = null
+        parser.parseInternal(createTapOrSwipe(time = 1000), state) { detected = it }
+        parser.parseInternal(createTapOrSwipe(time = 1350), state) { detected = it }
+        assertEquals(Gesture.DOUBLE_TAP, detected)
+    }
+
     companion object {
         @BeforeClass
         @JvmStatic // required for @BeforeClass

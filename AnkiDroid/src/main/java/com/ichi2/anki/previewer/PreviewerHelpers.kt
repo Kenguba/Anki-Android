@@ -42,6 +42,7 @@ fun stdHtml(
     // Preserve the system font size while scaling text and em-based layout together.
     val fontScale = context.resources.configuration.fontScale
     val fontScaleCss = if (fontScale != 1f) "html { zoom: $fontScale }" else ""
+    val imgZoomCss = if (Prefs.imageZoom != 100) "img { zoom: ${Prefs.imageZoom}%; }" else ""
 
     val jsAssets: List<String> =
         listOf(
@@ -66,6 +67,7 @@ fun stdHtml(
                 .night-mode button { --canvas: #606060; --fg: #eee; }
                 $colors
                 $fontScaleCss
+                $imgZoomCss
             </style>
         </head>
         <body class="${bodyClass()}">
@@ -109,7 +111,7 @@ fun bodyClassForCardOrd(
     nightMode: Boolean = Themes.isNightTheme,
 ): String = "card card${cardOrd + 1} ${bodyClass(nightMode)} mathjax-rendered"
 
-private fun bodyClass(nightMode: Boolean = Themes.isNightTheme): String = if (nightMode) "nightMode night_mode" else ""
+private fun bodyClass(nightMode: Boolean = Themes.isNightTheme): String = listOfNotNull("nightMode night_mode".takeIf { nightMode }, "vertically_centered".takeIf { Prefs.centerVertically }).joinToString(" ")
 
 fun MaterialCardView.setFrameStyle() {
     if (Prefs.frameStyle == FrameStyle.BOX && Prefs.isNewStudyScreenEnabled) {

@@ -394,13 +394,23 @@ open class PrefsRepository protected constructor(
     val autoFocusTypeAnswer by booleanPref(R.string.type_in_answer_focus_key, true)
     val showAnswerFeedback by booleanPref(R.string.show_answer_feedback_key, defaultValue = true)
     var showAnswerButtons by booleanPref(R.string.show_answer_buttons_key, true)
+    var answerButtonsPosition: String
+        get() = getString(R.string.answer_buttons_position_preference, if (showAnswerButtons) "bottom" else "none") ?: "bottom"
+        set(v) { putString(R.string.answer_buttons_position_preference, v); showAnswerButtons = v != "none" }
+    var showLargeAnswerButtons by booleanPref(R.string.show_large_answer_buttons_preference, false)
+    var centerVertically by booleanPref(R.string.center_vertically_preference, false)
+    var showEta by booleanPref(R.string.show_eta_preference, false)
+    var showDeckTitle by booleanPref(R.string.show_deck_title_key, false)
+    var cardMinimalClickTime by intPref(R.string.pref_card_minimal_click_time, 0)
     val keepScreenOn by booleanPref(R.string.keep_screen_on_preference, defaultValue = false)
     var hideHardAndEasyButtons by booleanPref(R.string.hide_hard_and_easy_key, defaultValue = false)
     var answerButtonsUseThemeColors by booleanPref(R.string.answer_buttons_theme_colors_key, defaultValue = false)
 
     @set:VisibleForTesting
     var doubleTapInterval by intPref(R.string.double_tap_timeout_pref_key, defaultValue = 200)
-    var newStudyScreenAnswerButtonSize by intPref(R.string.answer_button_size_pref_key, defaultValue = 100)
+    var newStudyScreenAnswerButtonSize: Int
+        get() = getInt(R.string.answer_button_size_pref_key, answerButtonsSize)
+        set(v) { putInt(R.string.answer_button_size_pref_key, v); putInt(R.string.answer_button_size_preference, v) }
     var customTimeboxLimit by intPref(
         R.string.custom_timebox_limit_key,
         defaultValue = TimeboxTimeLimit.DEFAULT_TIMEBOX_MINUTES,
@@ -471,6 +481,7 @@ open class PrefsRepository protected constructor(
 
     val answerButtonsSize: Int by intPref(R.string.answer_button_size_preference, 100)
     val cardZoom: Int by intPref(R.string.card_zoom_preference, 100)
+    val imageZoom: Int by intPref(R.string.image_zoom_preference, 100)
     override val removeAppAnimations by booleanPref(R.string.safe_display_key, defaultValue = false)
 
     // **************************************** Advanced **************************************** //

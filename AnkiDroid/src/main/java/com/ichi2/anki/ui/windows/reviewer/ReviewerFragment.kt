@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.MarginLayoutParams
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
@@ -37,8 +38,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import anki.scheduler.CardAnswer.Rating
 import com.google.android.material.shape.ShapeAppearanceModel
 import com.ichi2.anki.AbstractFlashcardViewer.Companion.RESULT_NO_MORE_CARDS
+import com.ichi2.anki.AnkiActivity
+import com.ichi2.anki.AnkiDroidJsAPI
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.DispatchKeyEventListener
@@ -65,6 +69,7 @@ import com.ichi2.anki.previewer.TypeAnswer
 import com.ichi2.anki.previewer.setFrameStyle
 import com.ichi2.anki.previewer.stdHtml
 import com.ichi2.anki.reviewer.BindingMap
+import com.ichi2.anki.reviewer.FullScreenMode
 import com.ichi2.anki.reviewer.ReviewerBinding
 import com.ichi2.anki.scheduling.ForgetCardsDialog
 import com.ichi2.anki.scheduling.SetDueDateDialog
@@ -80,6 +85,7 @@ import com.ichi2.anki.study.StudyCompletionUi
 import com.ichi2.anki.ui.windows.reviewer.audiorecord.CheckPronunciationFragment
 import com.ichi2.anki.ui.windows.reviewer.whiteboard.WhiteboardFragment
 import com.ichi2.anki.utils.CollectionPreferences
+import com.ichi2.anki.utils.remainingTime
 import com.ichi2.anki.utils.ext.collectInViewLifecycle
 import com.ichi2.anki.utils.ext.sharedPrefs
 import com.ichi2.anki.utils.ext.showDialogFragment
@@ -140,7 +146,7 @@ class ReviewerFragment :
     override fun onLoadInitialHtml(): String =
         stdHtml(
             context = requireContext(),
-            extraJsAssets = listOf("scripts/ankidroid-reviewer.js", "scripts/type-answer.js"),
+            extraJsAssets = listOf("scripts/ankidroid-reviewer.js", "scripts/type-answer.js", "scripts/js-api.js"),
             nightMode = Themes.isNightTheme,
         )
 
@@ -182,6 +188,7 @@ class ReviewerFragment :
         setupTypeAnswer()
         setupAnswerButtons()
         setupCounts()
+        setupJsApi()
         setupMenu()
         setupToolbarPosition()
         setupMargins()
@@ -424,42 +431,41 @@ class ReviewerFragment :
         bindingMap.isBound(gesture) || BindingMap(sharedPrefs(), WhiteboardAction.entries).isBound(gesture)
 
     private fun setupAnswerButtons() {
-        if (!Prefs.showAnswerButtons) {
-            binding.answerArea.isVisible = false
-            return
+        val pos = Prefs.answerButtonsPosition
+        val visible = pos != "none" && Prefs.showAnswerButtons
+        binding.answerArea.isVisible = visible
+        val area = binding.answerArea
+        val lp = LinearLayout.LayoutParams(-1, -2)
+        if (pos == "top" && area.parent !== binding.mainLayout) {
+            (area.parent as? ViewGroup)?.removeView(area)
+            val m = resources.getDimensionPixelSize(R.dimen.reviewer_side_margin)
+            lp.setMargins(m, 0, m, 0)
+            binding.mainLayout.addView(area, binding.mainLayout.indexOfChild(binding.webViewContainer).coerceAtLeast(0), lp)
+        } else if (pos != "top" && area.parent === binding.mainLayout) {
+            binding.mainLayout.removeView(area); binding.bottomLayout.addView(area, lp)
         }
+        if (!visible) return
 
         val insetsController = WindowInsetsControllerCompat(window, binding.rootLayout)
         viewModel.showingAnswer
-            .onEach { isAnswerShown ->
-                if (isAnswerShown) {
-                    insetsController.hide(WindowInsetsCompat.Type.ime())
-                }
-            }.launchIn(viewLifecycleOwner.lifecycleScope)
+            .onEach { if (it) insetsController.hide(WindowInsetsCompat.Type.ime()) }
+            .launchIn(viewLifecycleOwner.lifecycleScope)
 
-        val showHardAndEasyButtons = !Prefs.hideHardAndEasyButtons
-        val buttonsHeightPercentage = Prefs.newStudyScreenAnswerButtonSize
-        val useThemeColors = Prefs.answerButtonsUseThemeColors
         binding.answerArea.setContent {
             AnkiDroidTheme {
-                val isAnswerShown by viewModel.showingAnswer.collectAsStateWithLifecycle()
-                val nextTimes by viewModel.answerButtonsNextTimeFlow.collectAsStateWithLifecycle()
-                AnswerArea(
-                    isAnswerShown = isAnswerShown,
-                    nextTimes = nextTimes,
-                    onRatingClicked = { viewModel.answerCard(it) },
-                    onShowAnswerClicked = { viewModel.onShowAnswer() },
-                    showHardAndEasyButtons = showHardAndEasyButtons,
-                    buttonsHeightPercentage = buttonsHeightPercentage,
-                    useThemeColors = useThemeColors,
-                )
+                val shown by viewModel.showingAnswer.collectAsStateWithLifecycle()
+                val times by viewModel.answerButtonsNextTimeFlow.collectAsStateWithLifecycle()
+                val en by viewModel.answerButtonsEnabledFlow.collectAsStateWithLifecycle()
+                AnswerArea(shown, times, viewModel::answerCard, viewModel::onShowAnswer, showHardAndEasyButtons = !Prefs.hideHardAndEasyButtons, buttonsHeightPercentage = Prefs.newStudyScreenAnswerButtonSize, useThemeColors = Prefs.answerButtonsUseThemeColors, largeAnswerButtons = Prefs.showLargeAnswerButtons, enabled = en)
             }
         }
     }
 
     private fun setupCounts() {
-        viewModel.countsFlow.collectInViewLifecycle { counts ->
-            binding.studyCounts.updateCounts(counts)
+        viewModel.countsFlow.collectInViewLifecycle { binding.studyCounts.updateCounts(it) }
+        viewModel.headerMetaFlow.collectInViewLifecycle { (d, e) ->
+            val t = listOfNotNull(d, e?.let { remainingTime(requireContext(), it * 60L) }).joinToString(" · ")
+            binding.deckTitleEta.isVisible = t.isNotEmpty(); binding.deckTitleEta.text = t
         }
 
         lifecycleScope.launch {
@@ -558,7 +564,7 @@ class ReviewerFragment :
                 binding.mainLayout.removeView(binding.toolsLayout)
                 binding.mainLayout.addView(binding.toolsLayout)
             }
-            if (!isBigScreen || !Prefs.showAnswerButtons || binding.answerArea.parent === binding.toolsLayout) return
+            if (!isBigScreen || Prefs.answerButtonsPosition != "bottom" || binding.answerArea.parent === binding.toolsLayout) return
             binding.bottomLayout.removeView(binding.answerArea)
             binding.toolsLayout.addView(binding.answerArea)
             binding.answerArea.updateLayoutParams<ConstraintLayout.LayoutParams> {
@@ -590,7 +596,10 @@ class ReviewerFragment :
     internal fun applyPreviewSettings(showProgress: Boolean) {
         if (!isPreviewMode || view == null) return
         setupImmersiveMode()
+        setupAnswerButtons()
         setupToolbarPosition()
+        viewModel.refreshHeaderMeta()
+        webViewLayout.evaluateJavascript("document.body.classList.${if (Prefs.centerVertically) "add" else "remove"}('vertically_centered');")
         setupMargins()
         if (Prefs.frameStyle == FrameStyle.BOX) {
             binding.webViewContainer.setFrameStyle()
@@ -609,6 +618,32 @@ class ReviewerFragment :
             }
         }
         binding.studyCounts.isVisible = showProgress
+    }
+
+    private fun setupJsApi() {
+        if (isPreviewMode) return
+        val api = AnkiDroidJsAPI(object : AnkiDroidJsAPI.Host {
+            override val hostActivity get() = requireActivity() as AnkiActivity
+            override val currentCard get() = viewModel.currentCard.takeIf { it.isCompleted }?.getCompleted()
+            override val isDisplayingAnswer get() = viewModel.showingAnswer.value
+            override val isFullscreen get() = Prefs.hideSystemBars != HideSystemBars.NONE
+            override val prefShowTopbar get() = Prefs.toolbarPosition != ToolbarPosition.NONE
+            override val isInNightMode get() = Themes.isNightTheme
+            override fun getCardDataForJsApi() = AnkiDroidJsAPI.CardDataForJsApi().apply {
+                viewModel.countsFlow.value.let { newCardCount = it.newCount; lrnCardCount = it.learnCount; revCardCount = it.reviewCount }
+                eta = viewModel.headerMetaFlow.value.second ?: -1
+                viewModel.answerButtonsNextTimeFlow.value?.let { nextTime1 = it.again; nextTime2 = it.hard; nextTime3 = it.good; nextTime4 = it.easy }
+            }
+            override fun evalJs(s: String) = webViewLayout.evaluateJavascript(s)
+            override fun setScrollBar(h: Boolean, on: Boolean) { (webViewLayout.getChildAt(0) as? WebView)?.apply { if (h) isHorizontalScrollBarEnabled = on else isVerticalScrollBarEnabled = on } }
+            override fun onHostAction(a: String, r: Rating?, m: FullScreenMode?) = when (a) {
+                "nav" -> { requireActivity().onBackPressedDispatcher.onBackPressed(); true }
+                "ans" -> { viewModel.onShowAnswer(); true }
+                "flip" -> { if (!isDisplayingAnswer) viewModel.onShowAnswer() else r?.let(viewModel::answerCard); true }
+                else -> ViewerAction.entries.firstOrNull { it.name == a }?.let { viewModel.executeAction(it); true } ?: false
+            }
+        })
+        viewModel.jsApiHandler = { m, b -> api.handleJsApiRequest(m, b, false) }
     }
 
     private fun setupAnswerTimer() {
@@ -761,10 +796,7 @@ class ReviewerFragment :
         private var isScrolling: Boolean = false
         private var isScrollingJob: Job? = null
         private val gestureParser by lazy {
-            GestureParser(
-                scope = lifecycleScope,
-                isDoubleTapEnabled = bindingMap.isBound(Gesture.DOUBLE_TAP),
-            )
+            GestureParser(lifecycleScope, bindingMap.isBound(Gesture.DOUBLE_TAP), doubleTapTimeout = Prefs.doubleTapInterval.toLong())
         }
         private var hasShownUnsupportedFeatureWarning = false
 
