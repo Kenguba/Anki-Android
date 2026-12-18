@@ -65,7 +65,6 @@ import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.CollectionPreferences
 import com.ichi2.themes.Themes
-import com.ichi2.utils.AnchoredPreferenceDropdown
 
 class ReviewerOptionsFragment :
     SettingsFragment(),
@@ -78,7 +77,7 @@ class ReviewerOptionsFragment :
     internal var modernTab: TextView? = null
     internal var studyNowButton: TextView? = null
     internal var dividerBarView: FrameLayout? = null
-    internal var segmentedBarView: AnchoredPreferenceDropdown.SegmentedDirectSelectView? = null
+    internal var segmentedBarView: LinearLayout? = null
     internal var segmentedHeaderView: LinearLayout? = null
     internal var classicPreviewHost: FrameLayout? = null
     private var previewContainer: FrameLayout? = null
@@ -92,7 +91,6 @@ class ReviewerOptionsFragment :
     private var showProgressState: Boolean = true
     private var showEstimatesState: Boolean = true
     private var lastNight: Boolean? = null
-    private var pendingBuild: Runnable? = null
     private var classicRootView: View? = null
     private var classicShowingAnswer: Boolean = false
 
@@ -245,19 +243,27 @@ class ReviewerOptionsFragment :
                 cornerRadii = floatArrayOf(topR, topR, topR, topR, 0f, 0f, 0f, 0f)
             }
         }
-        val segContainer =
-            AnchoredPreferenceDropdown.SegmentedDirectSelectView(ctx, multiSelect = false).apply {
-                configure(
-                    labels = listOf(getString(CommonString.study_screen_classic_title), getString(CommonString.study_screen_modern_title)),
-                    flags = listOf(!Prefs.isNewStudyScreenEnabled, Prefs.isNewStudyScreenEnabled),
-                    horizontalPadDp = S.SP_12,
-                    verticalPadDp = 0,
-                    textSizeSp = 14f,
-                    minSegHeightDp = 32,
-                ) { idx -> selectMode(idx == 1) }
+        val segContainer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(S.SP_4.dp(), S.SP_4.dp(), S.SP_4.dp(), S.SP_4.dp())
+            background = GradientDrawable().apply {
+                setColor(S.clCard2(ctx))
+                cornerRadius = S.RD_16.dp().toFloat()
+                setStroke(S.bd05Px(ctx), S.clLn(ctx))
             }
-        val classicButton = segContainer.segmentViews[0]
-        val modernButton = segContainer.segmentViews[1]
+        }
+        fun makeTab(titleRes: Int, useNew: Boolean) = TextView(ctx).apply {
+            setText(titleRes)
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = S.semiboldTypeface()
+            setPadding(S.SP_12.dp(), 0, S.SP_12.dp(), 0)
+            setOnClickListener { selectMode(useNew) }
+        }
+        val classicButton = makeTab(CommonString.study_screen_classic_title, false)
+        val modernButton = makeTab(CommonString.study_screen_modern_title, true)
+        segContainer.addView(classicButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+        segContainer.addView(modernButton, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
 
         val dividerBar = FrameLayout(ctx).apply {
             addView(
@@ -317,20 +323,32 @@ class ReviewerOptionsFragment :
             object : View.OnTouchListener {
                 var startY = 0f
                 var startH = 0
+                var pendingH = 0
 
                 override fun onTouch(v: View, ev: MotionEvent): Boolean {
                     val totalH = contentColumn.height
                     if (totalH <= 0) return false
                     return when (ev.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> { startY = ev.rawY; startH = previewBox.height; pillBg.setColor(activePill); true }
+                        MotionEvent.ACTION_DOWN -> {
+                            startY = ev.rawY
+                            startH = previewBox.height
+                            pendingH = startH
+                            pillBg.setColor(activePill)
+                            true
+                        }
                         MotionEvent.ACTION_MOVE -> {
                             val nextH = (startH + (ev.rawY - startY).toInt()).coerceIn((totalH * MIN_RATIO).toInt(), (totalH * MAX_RATIO).toInt())
+                            pendingH = nextH
                             previewRatio = nextH.toFloat() / totalH
-                            previewBox.updateLayoutParams { height = nextH }
+                            binding.listContainer.translationY = (nextH - startH).toFloat()
                             true
                         }
                         MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                             pillBg.setColor(idlePill)
+                            binding.listContainer.translationY = 0f
+                            if (pendingH != startH) {
+                                previewBox.updateLayoutParams { height = pendingH }
+                            }
                             defaultPrefs.edit { putFloat(PREF_PREVIEW_RATIO, previewRatio) }
                             true
                         }
@@ -366,7 +384,7 @@ class ReviewerOptionsFragment :
             insets
         }
 
-        updateModeToggleUi(animate = false)
+        updateModeToggleUi()
         restoreHostWindowBars()
         refreshPreview()
         loadRealSampleCard()
@@ -380,7 +398,10 @@ class ReviewerOptionsFragment :
 
     override fun onResume() {
         super.onResume()
-        updateModeToggleUi(animate = false); applyModeVisibility(); restoreHostWindowBars(); refreshPreview()
+        updateModeToggleUi()
+        applyModeVisibility()
+        restoreHostWindowBars()
+        refreshPreview()
     }
 
     override fun onStop() { restoreHostWindowBars(); super.onStop() }
@@ -388,8 +409,6 @@ class ReviewerOptionsFragment :
     override fun onDestroyView() {
         restoreHostWindowBars()
         StudyScreenPreviewCache.releaseToCache()
-        pendingBuild?.let { previewContainer?.removeCallbacks(it) }
-        pendingBuild = null
         classicRootView = null
         lastNight = null
         previewContainer = null; modernHost = null; classicPreviewHost = null
@@ -412,19 +431,28 @@ class ReviewerOptionsFragment :
     }
 
     internal fun selectMode(useNew: Boolean) {
-        if (Prefs.isNewStudyScreenEnabled != useNew) {
-            Prefs.isNewStudyScreenEnabled = useNew
-            NavigationDrawerActivity.enablePostShortcut(requireContext().applicationContext)
-        }
-        updateModeToggleUi(animate = true)
+        if (Prefs.isNewStudyScreenEnabled == useNew) return
+        Prefs.isNewStudyScreenEnabled = useNew
+        NavigationDrawerActivity.enablePostShortcut(requireContext().applicationContext)
+        updateModeToggleUi()
         applyModeVisibility()
-        refreshPreview(defer = true)
+        refreshPreview(modeSwitchOnly = true)
         loadAndApplyModeSettings(useNew)
     }
 
-    private fun updateModeToggleUi(animate: Boolean = false) {
+    private fun updateModeToggleUi() {
+        val ctx = context ?: return
+        val d = resources.displayMetrics.density
         val isNew = Prefs.isNewStudyScreenEnabled
-        segmentedBarView?.updateSelection(listOf(!isNew, isNew), animate = animate)
+        fun style(tab: TextView?, active: Boolean, titleRes: Int) {
+            tab ?: return
+            tab.isSelected = active
+            tab.setText(titleRes)
+            tab.setTextColor(if (active) S.clOnPriContainer(ctx) else S.clTx2(ctx))
+            tab.background = if (active) GradientDrawable().apply { setColor(S.clPriSoft(ctx)); cornerRadius = (S.RD_16 - S.SP_4) * d } else null
+        }
+        style(classicTab, !isNew, CommonString.study_screen_classic_title)
+        style(modernTab, isNew, CommonString.study_screen_modern_title)
     }
 
     private fun applyModeVisibility() {
@@ -480,39 +508,29 @@ class ReviewerOptionsFragment :
         if (active) host.bringToFront()
     }
 
-    private fun refreshPreview(defer: Boolean = false) {
+    private fun refreshPreview(modeSwitchOnly: Boolean = false) {
         val modernBox = modernHost ?: return
         val classicBox = classicPreviewHost ?: return
         if (!isAdded || childFragmentManager.isStateSaved) return
-        pendingBuild?.let { previewContainer?.removeCallbacks(it) }
-        pendingBuild = null
         val isNew = Prefs.isNewStudyScreenEnabled
         setHost(modernBox, isNew)
         setHost(classicBox, !isNew)
         StudyScreenPreviewCache.setPaused(isNew)
-        val first = if (isNew) childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) == null else classicRootView == null
-        val task =
-            Runnable {
-                if (!isAdded || childFragmentManager.isStateSaved || Prefs.isNewStudyScreenEnabled != isNew) return@Runnable
-                if (isNew) {
-                    val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
-                    if (cur == null || lastNight != Themes.isNightTheme) {
-                        lastNight = Themes.isNightTheme
-                        childFragmentManager.commitNow(allowStateLoss = true) {
-                            replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
-                        }
-                    } else {
-                        cur.applyPreviewSettings(showProgressState)
-                    }
-                } else {
-                    inflateRealClassicLayout(classicBox)
+        if (isNew) {
+            val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
+            if (cur == null || lastNight != Themes.isNightTheme) {
+                lastNight = Themes.isNightTheme
+                childFragmentManager.commitNow(allowStateLoss = true) {
+                    replace(previewHostId, ReviewerFragment.newPreviewInstance(), TAG_PREVIEW_REVIEWER)
                 }
+            } else if (!modeSwitchOnly) {
+                cur.applyPreviewSettings(showProgressState)
             }
-        if (first && defer && segmentedBarView?.isSlideAnimating() == true) {
-            pendingBuild = task
-            previewContainer?.postDelayed(task, AnchoredPreferenceDropdown.SLIDE_ANIM_MS)
         } else {
-            task.run()
+            if (!modeSwitchOnly || classicRootView?.parent !== classicBox || lastNight != Themes.isNightTheme) {
+                lastNight = Themes.isNightTheme
+                inflateRealClassicLayout(classicBox)
+            }
         }
     }
 

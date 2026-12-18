@@ -2,7 +2,9 @@
 
 package com.ichi2.anki.preferences
 
+import android.view.MotionEvent
 import android.view.View
+import android.widget.LinearLayout
 import android.webkit.WebView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
@@ -32,6 +34,7 @@ import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.greaterThanOrEqualTo
 import org.hamcrest.Matchers.instanceOf
+import org.hamcrest.Matchers.lessThan
 import org.hamcrest.Matchers.notNullValue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -272,6 +275,65 @@ class StudyScreenSelectorTest : RobolectricTest() {
                     StudyScreenPreviewCache.SamplePreviewData("DeckA", "Q", "A", Triple(1, 2, 3))
                 StudyScreenPreviewCache.syncColKey("/col/b.anki2")
                 assertThat(StudyScreenPreviewCache.cachedSampleData, org.hamcrest.Matchers.nullValue())
+            }
+        }
+    }
+
+    @Test
+    fun `r20 - segmented indicator does not stretch wrap_content, pre-R17 top switcher restored, divider drag zero requestLayout`() {
+        Prefs.isNewStudyScreenEnabled = false
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                // Bug 1: SegmentedDirectSelectView inside large AT_MOST container must not stretch to parent size
+                val segBar = AnchoredPreferenceDropdown.SegmentedDirectSelectView(activity, multiSelect = false).apply {
+                    configure(listOf("Off", "System", "Full"), listOf(true, false, false)) {}
+                }
+                segBar.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.AT_MOST),
+                    View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.AT_MOST),
+                )
+                assertThat(segBar.measuredWidth, lessThan(800))
+                assertThat(segBar.measuredHeight, lessThan(300))
+                segBar.layout(0, 0, segBar.measuredWidth, segBar.measuredHeight)
+                val ind = segBar.slidingIndicator!!
+                assertThat(ind.width, equalTo(segBar.width - segBar.paddingLeft - segBar.paddingRight))
+                assertThat(ind.height, equalTo(segBar.height - segBar.paddingTop - segBar.paddingBottom))
+
+                // Bug 2: Top Classic/Modern switcher uses pre-R17 LinearLayout style (not SegmentedDirectSelectView)
+                val fragment = ReviewerOptionsFragment()
+                activity.supportFragmentManager.commitNow {
+                    replace(R.id.settings_container, fragment)
+                }
+                assertThat(fragment.segmentedBarView, instanceOf(LinearLayout::class.java))
+                assertThat(fragment.segmentedBarView!!.childCount, equalTo(2))
+
+                // Bug 3: Divider drag ACTION_MOVE uses translationY (0 requestLayout) and commits once on ACTION_UP
+                val root = fragment.requireView()
+                root.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                )
+                root.layout(0, 0, 1080, 1920)
+                val divider = fragment.dividerBarView!!
+                val listContainer = root.findViewById<View>(android.R.id.list_container)
+                val previewBox = (listContainer.parent as android.view.ViewGroup).getChildAt(0)
+                val startH = previewBox.height
+                val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 540f, 800f, 0)
+                val move = MotionEvent.obtain(0L, 16L, MotionEvent.ACTION_MOVE, 540f, 920f, 0)
+                val up = MotionEvent.obtain(0L, 32L, MotionEvent.ACTION_UP, 540f, 920f, 0)
+                try {
+                    assertThat(divider.dispatchTouchEvent(down), equalTo(true))
+                    assertThat(divider.dispatchTouchEvent(move), equalTo(true))
+                    assertThat(previewBox.layoutParams.height, equalTo(startH))
+                    assertThat(listContainer.translationY, greaterThan(0f))
+                    assertThat(divider.dispatchTouchEvent(up), equalTo(true))
+                    assertThat(listContainer.translationY, equalTo(0f))
+                    assertThat(previewBox.layoutParams.height, greaterThan(startH))
+                } finally {
+                    down.recycle()
+                    move.recycle()
+                    up.recycle()
+                }
             }
         }
     }

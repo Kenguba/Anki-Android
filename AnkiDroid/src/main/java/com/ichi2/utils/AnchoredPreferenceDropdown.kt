@@ -668,7 +668,7 @@ object AnchoredPreferenceDropdown {
                     cornerRadius = S.SP_12 * d
                     setColor(S.clPriSoft(context))
                 }
-            slidingIndicator?.let { addView(it, LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
+            slidingIndicator?.let { addView(it, LayoutParams(0, 0)) }
             addView(labelsRow, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
             labelsRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 if (!multiSelect && slideAnimator?.isRunning != true) {
@@ -679,7 +679,21 @@ object AnchoredPreferenceDropdown {
 
         private fun dp(v: Int): Int = (v * d).roundToInt()
 
-        internal fun isSlideAnimating(): Boolean = slideAnimator?.isRunning == true
+        override fun onLayout(
+            changed: Boolean,
+            left: Int,
+            top: Int,
+            right: Int,
+            bottom: Int,
+        ) {
+            super.onLayout(changed, left, top, right, bottom)
+            slidingIndicator?.layout(
+                paddingLeft,
+                paddingTop,
+                (right - left - paddingRight).coerceAtLeast(paddingLeft),
+                (bottom - top - paddingBottom).coerceAtLeast(paddingTop),
+            )
+        }
 
         private fun canAnimateNow(): Boolean =
             (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()) &&

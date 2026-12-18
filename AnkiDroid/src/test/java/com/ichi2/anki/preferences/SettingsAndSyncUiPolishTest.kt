@@ -672,11 +672,10 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                 assertThat(framePref.value, equalTo(framePref.entryValues[1].toString()))
                 assertThat(frameSeg.segmentViews[1].isSelected, equalTo(true))
 
-                // R17: Classic/Modern switcher reuses SegmentedDirectSelectView with sliding indicator
+                // R20: Top Classic/Modern switcher restored to pre-R17 LinearLayout style (2 tabs)
                 val modeSeg = revFrag.segmentedBarView!!
-                assertThat(modeSeg.multiSelect, equalTo(false))
-                assertThat(modeSeg.slidingIndicator, notNullValue())
-                assertThat(modeSeg.segmentViews.size, equalTo(2))
+                assertThat(modeSeg, instanceOf(LinearLayout::class.java))
+                assertThat(modeSeg.childCount, equalTo(2))
 
                 // R17: fullscreenMode inline 3-segment single-select keeps values 0/1/2
                 revFrag.selectMode(false)
