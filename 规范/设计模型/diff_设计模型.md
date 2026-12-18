@@ -1,4 +1,4 @@
-# diff_采用设计模式 — Anki-Android
+# diff_设计模型 — Anki-Android
 
 - CF-PAT-01 部分实现:shareStyle 策略模式、抽屉/触控热区模式、设置20步自适应增量备忘录已落地
 - 插件化预返回待按需评估,随 CF-LOG-01
