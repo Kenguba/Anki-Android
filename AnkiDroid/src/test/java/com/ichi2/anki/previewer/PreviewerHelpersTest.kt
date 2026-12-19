@@ -63,6 +63,20 @@ class PreviewerHelpersTest {
             .associate { it.groupValues[1] to it.groupValues[2] }
 
     @Test
+    fun `base stylesheets are layered under anki-base in cascade order`() {
+        val lines = BASE_STYLESHEETS_CSS.lines().map { it.trim() }
+        assertEquals(
+            listOf(
+                "@layer anki-base;",
+                """@import url("file:///android_asset/backend/css/root-vars.css") layer(anki-base);""",
+                """@import url("file:///android_asset/backend/css/reviewer.css") layer(anki-base);""",
+                """@import url("file:///android_asset/ankidroid.css") layer(anki-base);""",
+            ),
+            lines,
+        )
+    }
+
+    @Test
     fun `injection params sanitize bounds and reject malformed css`() {
         assertEquals(50, sanitizeFontScale("0"))
         assertEquals(300, sanitizeFontScale("999"))

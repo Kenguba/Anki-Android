@@ -19,6 +19,11 @@ import org.intellij.lang.annotations.Language
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 
+internal const val BASE_STYLESHEETS_CSS = """@layer anki-base;
+@import url("file:///android_asset/backend/css/root-vars.css") layer(anki-base);
+@import url("file:///android_asset/backend/css/reviewer.css") layer(anki-base);
+@import url("file:///android_asset/ankidroid.css") layer(anki-base);"""
+
 /**
  * Not exactly equal to anki's stdHtml. Some differences:
  * * `ankidroid.css` and `ankidroid-cardviewer.js` are added
@@ -68,10 +73,8 @@ fun stdHtml(
         <html class="$docClass" dir="$languageDirectionality" data-bs-theme="$baseTheme">
         <head>
             <title>AnkiDroid</title>
-                <link rel="stylesheet" type="text/css" href="file:///android_asset/backend/css/root-vars.css">
-                <link rel="stylesheet" type="text/css" href="file:///android_asset/backend/css/reviewer.css">
-                <link rel="stylesheet" type="text/css" href="file:///android_asset/ankidroid.css">
             <style>
+                $BASE_STYLESHEETS_CSS
                 .night-mode button { --canvas: #606060; --fg: #eee; }
                 $colors
                 $fontScaleCss

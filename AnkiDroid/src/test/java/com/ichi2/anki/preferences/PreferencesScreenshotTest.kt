@@ -12,7 +12,6 @@ import com.ichi2.anki.R
 import com.ichi2.anki.ScreenshotTest
 import com.ichi2.anki.common.storage.CollectionHelper
 import com.ichi2.anki.common.utils.dp
-import com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.utils.CollectionPreferences
 import com.ichi2.testutils.HIDDEN_GESTURE_BAR
@@ -185,9 +184,6 @@ class PreferencesScreenshotTest : ScreenshotTest() {
         when {
             isSubclassOf(PreferenceFragmentCompat::class) -> { activity ->
                 (activity.settingsFragment as PreferenceFragmentCompat).listView
-            }
-            isSubclassOf(ReviewerMenuSettingsFragment::class) -> { activity ->
-                activity.settingsFragment!!.requireView().findViewById(R.id.recycler_view)
             }
             else -> null
         }

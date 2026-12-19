@@ -1,3 +1,17 @@
+# 删除归档：`AnkiDroid/src/main/assets/scripts`
+- 源目录现路径：`AnkiDroid/src/main/assets/scripts`
+- 归档依据：`规范/安全删除代码量/README.md`（先归档后删除，不参与运行、不计入生产代码量）
+
+## `card.js`
+
+- 日期：2026-12-20
+- 基线版本：`cd9ad9b`（`26.12.20-00001R`）
+- 状态：已归档
+- 原位置锚点：整文件归档（位于 `ankidroid-cardviewer.js` 与 `js-api.js` 同目录）
+- 删除原因：仅被零生产调用方的 `card_template.html` 引用，属经典复习器遗留脚本。
+- 原文字节数：7617 B
+
+```js
 var resizeDone = false;
 
 /*
@@ -231,3 +245,102 @@ function userAction(number) {
         alert(e);
     }
 }
+```
+
+## `ankidroid-reviewer.js（重复旧 jsApiList / AnkiDroidJS 占位桩）`
+
+- 日期：2026-12-20
+- 基线版本：`cd9ad9b`（`26.12.20-00001R`）
+- 状态：已归档
+- 原位置锚点：前邻 `function reloadPage() { ... }`，后邻文件末尾 `// endregion`
+- 删除原因：与 `ReviewerFragment.kt:152` 同批注入的 `scripts/js-api.js` 重复在顶层声明 `const jsApiList` 与 `class AnkiDroidJS`，导致 `js-api.js` 报 SyntaxError 中止执行。
+- 原文字节数：2962 B
+
+```txt
+const jsApiList = {
+    ankiGetNewCardCount: "newCardCount",
+    ankiGetLrnCardCount: "lrnCardCount",
+    ankiGetRevCardCount: "revCardCount",
+    ankiGetETA: "eta",
+    ankiGetCardMark: "cardMark",
+    ankiGetCardFlag: "cardFlag",
+    ankiGetNextTime1: "nextTime1",
+    ankiGetNextTime2: "nextTime2",
+    ankiGetNextTime3: "nextTime3",
+    ankiGetNextTime4: "nextTime4",
+    ankiGetCardReps: "cardReps",
+    ankiGetCardInterval: "cardInterval",
+    ankiGetCardFactor: "cardFactor",
+    ankiGetCardMod: "cardMod",
+    ankiGetCardId: "cardId",
+    ankiGetCardNid: "cardNid",
+    ankiGetCardType: "cardType",
+    ankiGetCardDid: "cardDid",
+    ankiGetCardLeft: "cardLeft",
+    ankiGetCardODid: "cardODid",
+    ankiGetCardODue: "cardODue",
+    ankiGetCardQueue: "cardQueue",
+    ankiGetCardLapses: "cardLapses",
+    ankiGetCardDue: "cardDue",
+    ankiIsInFullscreen: "isInFullscreen",
+    ankiIsTopbarShown: "isTopbarShown",
+    ankiIsInNightMode: "isInNightMode",
+    ankiIsDisplayingAnswer: "isDisplayingAnswer",
+    ankiGetDeckName: "deckName",
+    ankiIsActiveNetworkMetered: "isActiveNetworkMetered",
+    ankiTtsFieldModifierIsAvailable: "ttsFieldModifierIsAvailable",
+    ankiTtsIsSpeaking: "ttsIsSpeaking",
+    ankiTtsStop: "ttsStop",
+    ankiBuryCard: "buryCard",
+    ankiBuryNote: "buryNote",
+    ankiSuspendCard: "suspendCard",
+    ankiSuspendNote: "suspendNote",
+    ankiAddTagToCard: "addTagToCard",
+    ankiResetProgress: "resetProgress",
+    ankiMarkCard: "markCard",
+    ankiToggleFlag: "toggleFlag",
+    ankiSearchCard: "searchCard",
+    ankiSearchCardWithCallback: "searchCardWithCallback",
+    ankiTtsSpeak: "ttsSpeak",
+    ankiTtsSetLanguage: "ttsSetLanguage",
+    ankiTtsSetPitch: "ttsSetPitch",
+    ankiTtsSetSpeechRate: "ttsSetSpeechRate",
+    ankiEnableHorizontalScrollbar: "enableHorizontalScrollbar",
+    ankiEnableVerticalScrollbar: "enableVerticalScrollbar",
+    ankiSetCardDue: "setCardDue",
+    ankiShowNavigationDrawer: "showNavigationDrawer",
+    ankiShowOptionsMenu: "showOptionsMenu",
+    ankiShowToast: "showToast",
+    ankiShowAnswer: "showAnswer",
+    ankiAnswerEase1: "answerEase1",
+    ankiAnswerEase2: "answerEase2",
+    ankiAnswerEase3: "answerEase3",
+    ankiAnswerEase4: "answerEase4",
+    ankiSttSetLanguage: "sttSetLanguage",
+    ankiSttStart: "sttStart",
+    ankiSttStop: "sttStop",
+    ankiAddTagToNote: "addTagToNote",
+    ankiSetNoteTags: "setNoteTags",
+    ankiGetNoteTags: "getNoteTags",
+};
+
+class AnkiDroidJS {
+    constructor({ developer, version }) {
+        this.developer = developer;
+        this.version = version;
+    }
+
+    handleRequest = (endpoint, data) => {
+        // route all methods to `signal` so the warning is shown
+        window.location.href = "signal:jsapi";
+    };
+}
+
+Object.keys(jsApiList).forEach(method => {
+    AnkiDroidJS.prototype[method] = async function (data) {
+        const endpoint = jsApiList[method];
+        return this.handleRequest(endpoint, data);
+    };
+});
+// endregion
+```

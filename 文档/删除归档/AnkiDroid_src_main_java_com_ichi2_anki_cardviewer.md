@@ -1,3 +1,108 @@
+# 删除归档：`AnkiDroid/src/main/java/com/ichi2/anki/cardviewer`
+- 源目录现路径：`AnkiDroid/src/main/java/com/ichi2/anki/cardviewer`
+- 归档依据：`规范/安全删除代码量/README.md`（先归档后删除，不参与运行、不计入生产代码量）
+
+## `CardTemplate.kt`
+
+- 日期：2026-12-20
+- 基线版本：`cd9ad9b`（`26.12.20-00001R`）
+- 状态：已归档
+- 原位置锚点：整文件归档（位于 `com.ichi2.anki.cardviewer` 包内）
+- 删除原因：仅被零调用方的 `AndroidCardRenderContext.kt` 与 `CardTemplateTest.kt` 引用，属经典复习器渲染孤儿链。
+- 原文字节数：2721 B
+
+```kt
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.cardviewer
+
+import android.content.Context
+import androidx.annotation.CheckResult
+import com.ichi2.anki.cardviewer.CardTemplate.Companion.TEMPLATE_FILE
+import com.ichi2.anki.utils.ext.convertToString
+import java.io.IOException
+
+/**
+ * Full HTML to be displayed in a WebView
+ */
+@JvmInline
+value class RenderedCard(
+    val html: String,
+)
+
+/**
+ * The static, global AnkiDroid template for rendering a card: [TEMPLATE_FILE]
+ *
+ * Handles loading the file from disk and replacements of sections of dynamic content
+ */
+class CardTemplate(
+    template: String,
+) {
+    private var preStyle: String? = null
+    private var preScript: String? = null
+    private var preClass: String? = null
+    private var preContent: String? = null
+    private var postContent: String? = null
+
+    @CheckResult
+    fun render(
+        content: String,
+        style: String,
+        script: String,
+        cardClass: String,
+    ): RenderedCard {
+        val html = preStyle + style + preScript + script + preClass + cardClass + preContent + content + postContent
+        return RenderedCard(html)
+    }
+
+    init {
+        // Note: This refactoring means the template must be in the specific order of style, class, content.
+        // Since this is a const loaded from an asset file, I'm fine with this.
+        val classDelim = "::class::"
+        val styleDelim = "::style::"
+        val scriptDelim = "::script::"
+        val contentDelim = "::content::"
+        val styleIndex = template.indexOf(styleDelim)
+        val scriptIndex = template.indexOf(scriptDelim)
+        val classIndex = template.indexOf(classDelim)
+        val contentIndex = template.indexOf(contentDelim)
+        try {
+            preStyle = template.take(styleIndex)
+            preScript = template.substring(styleIndex + styleDelim.length, scriptIndex)
+            preClass = template.substring(scriptIndex + scriptDelim.length, classIndex)
+            preContent = template.substring(classIndex + classDelim.length, contentIndex)
+            postContent = template.substring(contentIndex + contentDelim.length)
+        } catch (ex: StringIndexOutOfBoundsException) {
+            throw IllegalStateException("The card template had replacement string order, or content changed", ex)
+        }
+    }
+
+    companion object {
+        private const val TEMPLATE_FILE = "card_template.html"
+
+        /**
+         * Load the template for the card
+         *
+         * @throws IOException failure to read [TEMPLATE_FILE]
+         */
+        fun load(context: Context) =
+            CardTemplate(
+                template = context.assets.open(TEMPLATE_FILE).convertToString(),
+            )
+    }
+}
+```
+
+## `AndroidCardRenderContext.kt`
+
+- 日期：2026-12-20
+- 基线版本：`cd9ad9b`（`26.12.20-00001R`）
+- 状态：已归档
+- 原位置锚点：整文件归档（位于 `com.ichi2.anki.cardviewer` 包内）
+- 删除原因：全仓零调用方（`git grep AndroidCardRenderContext` 仅命中其自身定义），属经典复习器渲染孤儿链。
+- 原文字节数：4583 B
+
+```kt
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package com.ichi2.anki.cardviewer
@@ -130,3 +235,4 @@ class AndroidCardRenderContext(
         }
     }
 }
+```

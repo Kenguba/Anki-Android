@@ -1,3 +1,17 @@
+# 删除归档：`AnkiDroid/src/main/assets`
+- 源目录现路径：`AnkiDroid/src/main/assets`
+- 归档依据：`规范/安全删除代码量/README.md`（先归档后删除，不参与运行、不计入生产代码量）
+
+## `flashcard.css`
+
+- 日期：2026-12-20
+- 基线版本：`cd9ad9b`（`26.12.20-00001R`）
+- 状态：已归档
+- 原位置锚点：整文件归档（位于 `ankidroid.css` 与 `card_template.html` 同目录）
+- 删除原因：生产 `stdHtml` 零引用，仅被零生产调用方的经典复习器渲染孤儿链 `card_template.html` 引用。
+- 原文字节数：2840 B
+
+```css
 body {
   margin: 0px;
   padding: 0px;
@@ -154,3 +168,40 @@ scale up, but not down.  */
 .night_mode .replay-button svg {
   fill: white;
 }
+```
+
+## `card_template.html`
+
+- 日期：2026-12-20
+- 基线版本：`cd9ad9b`（`26.12.20-00001R`）
+- 状态：已归档
+- 原位置锚点：整文件归档（位于 `ankidroid.css` 与 `flashcard.css` 同目录）
+- 删除原因：仅被零生产调用方的 `CardTemplate.kt` 引用，属经典复习器删除后的孤儿模板文件。
+- 原文字节数：1103 B
+
+```html
+<!doctype html>
+<html class="mobile android linux js">
+    <head>
+        <title>AnkiDroid Flashcard</title>
+        <meta charset="utf-8">
+        <link rel="stylesheet" type="text/css" href="file:///android_asset/flashcard.css">
+        <link rel="stylesheet" type="text/css" href="file:///android_asset/mathjax/mathjax.css">
+        <style>
+        ::style::
+        </style>
+        <link rel="stylesheet" type="text/css" href="file:///android_asset/backend/css/reviewer_extras.css">
+        ::script::
+        <script src="file:///android_asset/backend/js/jquery.min.js"> </script>
+        <script src="file:///android_asset/scripts/card.js" type="text/javascript"> </script>
+        <script src="file:///android_asset/scripts/type-answer.js" type="text/javascript"></script>
+        <script src="file:///android_asset/scripts/js-api.js" type="text/javascript"> </script>
+        <script src="file:///android_asset/backend/js/reviewer_extras_bundle.js"> </script>
+    </head>
+    <body class="::class::">
+        <div id="content" dir="auto">
+        ::content::
+        </div>
+    </body>
+</html>
+```

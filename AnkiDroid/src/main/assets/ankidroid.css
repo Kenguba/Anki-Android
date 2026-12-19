@@ -7,6 +7,17 @@ img {
     max-height: 100%;
 }
 
+button {
+    margin: 0;
+}
+
+html body:not(.isMac)::-webkit-scrollbar,
+html body:not(.isMac) *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
 /* Avoid reserving text descender space below the audio icon inside its span. */
 .replay-button svg {
     display: block;
