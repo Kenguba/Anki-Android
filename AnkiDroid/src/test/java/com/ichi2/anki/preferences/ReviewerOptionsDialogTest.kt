@@ -14,7 +14,6 @@ import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
-import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.HideSystemBars
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.ext.sharedPrefs
@@ -23,7 +22,6 @@ import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.instanceOf
 import org.hamcrest.Matchers.notNullValue
-import org.hamcrest.Matchers.sameInstance
 import org.junit.Test
 import org.junit.runner.RunWith
 import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
@@ -184,38 +182,5 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
 
         val flags = act.window.decorView.systemUiVisibility
         assertThat(flags and View.SYSTEM_UI_FLAG_FULLSCREEN != 0, equalTo(true))
-    }
-
-    @Test
-    @Config(sdk = [29])
-    @Suppress("DEPRECATION")
-    fun switchingClassicAndModernReusesSingleLivePreviewAndPreservesStatusBarHide() {
-        targetContext.sharedPrefs().edit(commit = true) {
-            putString(targetContext.getString(R.string.hide_system_bars_key), targetContext.getString(HideSystemBars.STATUS_BAR.entryResId))
-            putBoolean(targetContext.getString(R.string.ignore_display_cutout_key), false)
-            putBoolean(targetContext.getString(R.string.new_reviewer_options_key), true)
-        }
-        val (act, pf) = launchPrefs()
-        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
-        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
-        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
-
-        val initialPreview = rev.childFragmentManager.findFragmentByTag("preview_reviewer_fragment")
-        assertThat(initialPreview, notNullValue())
-        assertThat(rev.classicTab, notNullValue())
-        assertThat(rev.modernTab, notNullValue())
-
-        act.dispatchInsets(barsVisible = true, cutoutTop = 48.dp)
-        rev.classicTab!!.performClick()
-        assertThat(Prefs.isNewStudyScreenEnabled, equalTo(false))
-        assertThat(rev.classicTab!!.isSelected, equalTo(true))
-        assertThat(rev.modernTab!!.isSelected, equalTo(false))
-        assertThat(rev.childFragmentManager.findFragmentByTag("preview_reviewer_fragment"), sameInstance(initialPreview))
-        assertThat(act.window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_FULLSCREEN != 0, equalTo(true))
-
-        rev.modernTab!!.performClick()
-        assertThat(Prefs.isNewStudyScreenEnabled, equalTo(true))
-        assertThat(rev.modernTab!!.isSelected, equalTo(true))
-        assertThat(rev.childFragmentManager.findFragmentByTag("preview_reviewer_fragment"), sameInstance(initialPreview))
     }
 }

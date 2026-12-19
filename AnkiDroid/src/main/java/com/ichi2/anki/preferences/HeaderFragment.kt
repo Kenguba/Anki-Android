@@ -104,9 +104,8 @@ class HeaderFragment : SettingsFragment() {
     }
 
     private fun updateStudyScreenSummary() {
-        val res = if (Prefs.isNewStudyScreenEnabled) CommonString.study_screen_modern_title else CommonString.study_screen_classic_title
         requirePreference<HeaderPreference>(R.string.new_reviewer_options_key).summary =
-            getString(CommonString.study_screen_default_summary, getString(res))
+            getString(CommonString.study_screen_default_summary, getString(CommonString.study_screen_modern_title))
     }
 
     fun highlightPreference(
