@@ -7,7 +7,14 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.core.content.edit
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
+import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.SwitchPreferenceCompat
+import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.ToolbarPosition
+import org.robolectric.shadows.ShadowAlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
@@ -182,5 +189,64 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
 
         val flags = act.window.decorView.systemUiVisibility
         assertThat(flags and View.SYSTEM_UI_FLAG_FULLSCREEN != 0, equalTo(true))
+    }
+
+    @Test
+    fun syncPreviewTopColorPaintsParentColumnSoTopCornersStayVisibleAfterDrag() {
+        val (_, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+
+        rev.syncPreviewTopColor(android.graphics.Color.WHITE, true)
+        val col = rev.dividerBarView?.parent?.parent?.parent as? View
+        assertThat(col, notNullValue())
+        assertThat((col?.background as? ColorDrawable)?.color, equalTo(android.graphics.Color.WHITE))
+    }
+
+    @Test
+    fun injectionParamsDialogUsesUnifiedStyleAndSyncsBidirectionally() {
+        val (_, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+
+        val kvPref = rev.findPreference<Preference>(targetContext.getString(R.string.injection_params_key))!!
+        kvPref.performClick()
+        advanceRobolectricLooper()
+
+        val dlg = ShadowAlertDialog.getLatestDialog() as AlertDialog
+        assertThat(dlg.findViewById<View>(androidx.appcompat.R.id.buttonPanel)?.tag, equalTo("x-button-bar"))
+        val edit = dlg.findViewById<View>(androidx.appcompat.R.id.custom)?.let { v ->
+            (v as android.view.ViewGroup).getChildAt(0).let { (it as android.view.ViewGroup).getChildAt(0) as EditText }
+        }!!
+        edit.setText(
+            "nightClasses=night-mode nightMode night_mode\ncardZoom=130\nimageZoom=120\nfontScale=125\ncanvasColor=#F5F8F7\nhideSystemBars=ALL\nignoreDisplayCutout=true\nshowAnswerFeedback=false\nshowProgress=false\nshowAudioPlayButtons=false\ncenterVertically=true\nshowEta=true\nshowDeckTitle=true\ntoolbarPosition=BOTTOM",
+        )
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        advanceRobolectricLooper()
+
+        assertThat(Prefs.cardZoom, equalTo(130))
+        assertThat(Prefs.imageZoom, equalTo(120))
+        assertThat(Prefs.hideSystemBars, equalTo(HideSystemBars.ALL))
+        assertThat(Prefs.ignoreDisplayCutout, equalTo(true))
+        assertThat(Prefs.showAnswerFeedback, equalTo(false))
+        assertThat(Prefs.centerVertically, equalTo(true))
+        assertThat(Prefs.showEta, equalTo(true))
+        assertThat(Prefs.showDeckTitle, equalTo(true))
+        assertThat(Prefs.toolbarPosition, equalTo(ToolbarPosition.BOTTOM))
+        assertThat(rev.findPreference<SwitchPreferenceCompat>(targetContext.getString(R.string.center_vertically_preference))?.isChecked, equalTo(true))
+        assertThat(rev.findPreference<ListPreference>(targetContext.getString(R.string.hide_system_bars_key))?.value, equalTo(targetContext.getString(HideSystemBars.ALL.entryResId)))
+
+        // Re-open preserves custom HTML params instead of wiping them to defaults
+        kvPref.performClick()
+        advanceRobolectricLooper()
+        val dlg2 = ShadowAlertDialog.getLatestDialog() as AlertDialog
+        val edit2 = dlg2.findViewById<View>(androidx.appcompat.R.id.custom)?.let { v ->
+            (v as android.view.ViewGroup).getChildAt(0).let { (it as android.view.ViewGroup).getChildAt(0) as EditText }
+        }!!
+        assertThat(edit2.text.toString().contains("fontScale=125"), equalTo(true))
+        assertThat(edit2.text.toString().contains("canvasColor=#F5F8F7"), equalTo(true))
+        assertThat(edit2.text.toString().contains("hideSystemBars=ALL"), equalTo(true))
     }
 }

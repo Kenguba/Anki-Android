@@ -37,18 +37,20 @@ fun stdHtml(
     val languageDirectionality = if (LanguageUtils.appLanguageIsRTL()) "rtl" else "ltr"
     val baseTheme = if (nightMode) "dark" else "light"
     val kv = injectionParams(context)
-    val docClass = if (nightMode) kv["nightClasses"]?.takeIf { it.matches(Regex("^[A-Za-z0-9 _-]+$")) } ?: "night-mode nightMode night_mode" else ""
+    val docClass = if (nightMode) sanitizeNightClasses(kv["nightClasses"]) else ""
+    val kvFontScale = sanitizeFontScale(kv["fontScale"])
+    val kvCanvas = sanitizeCanvasColor(kv["canvasColor"])
     val kvCss = listOfNotNull(
-        kv["fontScale"]?.toIntOrNull()?.coerceIn(50, 300)?.takeIf { it != 100 }?.let { "html { font-size: $it%; }" },
-        kv["canvasColor"]?.takeIf { it.matches(Regex("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")) }
-            ?.let { ":root, :root[class*=night-mode] { --canvas: $it; }" },
+        kvFontScale.takeIf { it != 100 }?.let { "html { font-size: $it%; }" },
+        kvCanvas.takeIf { it.isNotEmpty() }?.let { ":root { --canvas: $it; }" },
     ).joinToString("\n")
 
     val colors = rootColorsCss(nightMode) { attr -> ThemeUtils.getThemeAttrColor(context, attr) }
     // Preserve the system font size while scaling text and em-based layout together.
     val fontScale = context.resources.configuration.fontScale
     val fontScaleCss = if (fontScale != 1f) "html { zoom: $fontScale }" else ""
-    val imgZoomCss = if (Prefs.imageZoom != 100) "img { zoom: ${Prefs.imageZoom}%; }" else ""
+    val imgZoom = Prefs.imageZoom.coerceIn(50, 300)
+    val imgZoomCss = if (imgZoom != 100) "img { zoom: $imgZoom%; }" else ""
 
     val jsAssets: List<String> =
         listOf(
@@ -132,10 +134,22 @@ fun MaterialCardView.setFrameStyle() {
     }
 }
 
-fun injectionParams(context: Context): Map<String, String> =
-    androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        .getString("injectionParams", null)
-        ?.lineSequence()
+internal const val DEFAULT_NIGHT_CLASSES = "night-mode nightMode night_mode"
+private val CSS_CLASS_RE = Regex("[A-Za-z0-9_-]+")
+private val HEX_COLOR_RE = Regex("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
+
+fun parseInjectionParams(raw: String?): Map<String, String> =
+    raw?.lineSequence()
         ?.mapNotNull { line -> line.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() } }
         ?.toMap()
         ?: emptyMap()
+
+fun sanitizeNightClasses(raw: String?): String =
+    raw?.let { CSS_CLASS_RE.findAll(it).joinToString(" ") { m -> m.value } }?.ifEmpty { DEFAULT_NIGHT_CLASSES } ?: DEFAULT_NIGHT_CLASSES
+
+fun sanitizeFontScale(raw: String?): Int = raw?.toIntOrNull()?.coerceIn(50, 300) ?: 100
+
+fun sanitizeCanvasColor(raw: String?): String = raw?.trim()?.takeIf { HEX_COLOR_RE.matches(it) } ?: ""
+
+fun injectionParams(context: Context): Map<String, String> =
+    parseInjectionParams(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString("injectionParams", null))

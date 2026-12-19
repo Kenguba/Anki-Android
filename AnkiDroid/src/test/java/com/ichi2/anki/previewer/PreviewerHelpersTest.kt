@@ -61,4 +61,19 @@ class PreviewerHelpersTest {
         Regex("""(--[\w-]+):\s*(#[0-9A-F]{6});""")
             .findAll(css)
             .associate { it.groupValues[1] to it.groupValues[2] }
+
+    @Test
+    fun `injection params sanitize bounds and reject malformed css`() {
+        assertEquals(50, sanitizeFontScale("0"))
+        assertEquals(300, sanitizeFontScale("999"))
+        assertEquals(100, sanitizeFontScale("not-a-number"))
+        assertEquals(125, sanitizeFontScale("125"))
+        assertEquals("#FFF", sanitizeCanvasColor("#FFF"))
+        assertEquals("#123456", sanitizeCanvasColor("#123456"))
+        assertEquals("", sanitizeCanvasColor("red; }</style><script>"))
+        assertEquals(DEFAULT_NIGHT_CLASSES, sanitizeNightClasses(""))
+        assertEquals(DEFAULT_NIGHT_CLASSES, sanitizeNightClasses("   "))
+        assertEquals("night-mode nightMode night_mode custom-1", sanitizeNightClasses("night-mode nightMode night_mode custom-1"))
+        assertEquals(mapOf("a" to "1", "b" to "2=3"), parseInjectionParams("a = 1\nb=2=3\nbadline"))
+    }
 }

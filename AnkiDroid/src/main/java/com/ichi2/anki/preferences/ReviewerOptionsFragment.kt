@@ -8,7 +8,9 @@ import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -16,6 +18,7 @@ import android.view.TouchDelegate
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.inputmethod.EditorInfo
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
@@ -38,6 +41,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
@@ -50,7 +54,13 @@ import com.ichi2.anki.R
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.previewer.DEFAULT_NIGHT_CLASSES
+import com.ichi2.anki.previewer.parseInjectionParams
+import com.ichi2.anki.previewer.sanitizeCanvasColor
+import com.ichi2.anki.previewer.sanitizeFontScale
+import com.ichi2.anki.previewer.sanitizeNightClasses
 import com.ichi2.anki.settings.enums.HideSystemBars
+import com.ichi2.anki.settings.enums.ToolbarPosition
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.study.StudyAvailability
 import com.ichi2.anki.study.StudyCompletionUi
@@ -74,6 +84,7 @@ class ReviewerOptionsFragment :
     private var modernHost: FragmentContainerView? = null
     private var previewHostId: Int = View.NO_ID
     private var showProgressState: Boolean = true
+    private var showAudioState: Boolean = true
     private var lastNight: Boolean? = null
     private var savedLightBars: Boolean? = null
     private var modernTopBg: Int? = null
@@ -82,6 +93,7 @@ class ReviewerOptionsFragment :
         requirePreference<SwitchPreferenceCompat>(R.string.show_audio_play_buttons_key).apply {
             title = CollectionManager.TR.preferencesShowPlayButtonsOnCardsWith()
             setOnPreferenceChangeListener { v ->
+                showAudioState = v
                 launchCatchingTask { CollectionPreferences.setHideAudioPlayButtons(!v) }
                 refreshPreview()
             }
@@ -101,6 +113,7 @@ class ReviewerOptionsFragment :
             val prog = CollectionPreferences.getShowRemainingDueCounts()
             val audio = !CollectionPreferences.getHidePlayAudioButtons()
             showProgressState = prog
+            showAudioState = audio
             if (isAdded) {
                 findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = prog
                 findPreference<SwitchPreferenceCompat>(getString(R.string.show_audio_play_buttons_key))?.isChecked = audio
@@ -109,76 +122,86 @@ class ReviewerOptionsFragment :
     }
 
     private fun showInjectionParams() {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        val saved = prefs.getString("injectionParams", null)?.lineSequence()
-            ?.mapNotNull { it.split("=", limit = 2).takeIf { p -> p.size == 2 }?.let { p -> p[0].trim() to p[1].trim() } }?.toMap().orEmpty()
-        fun current() = listOf(
-            "nightClasses=${saved["nightClasses"] ?: "night-mode nightMode night_mode"}",
-            "cardZoom=${Prefs.cardZoom}",
-            "imageZoom=${Prefs.imageZoom}",
-            "centerVertically=${Prefs.centerVertically}",
-            "showProgress=$showProgressState",
-            "hideSystemBars=${Prefs.hideSystemBars}",
-            "fontScale=${saved["fontScale"] ?: "100"}",
-            "canvasColor=${saved["canvasColor"].orEmpty()}",
+        val ctx = requireContext()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+        val saved = parseInjectionParams(prefs.getString("injectionParams", null))
+        val boolPrefs = listOf(
+            Triple(R.string.ignore_display_cutout_key, "ignoreDisplayCutout", false),
+            Triple(R.string.show_answer_feedback_key, "showAnswerFeedback", true),
+            Triple(R.string.center_vertically_preference, "centerVertically", false),
+            Triple(R.string.show_eta_preference, "showEta", false),
+            Triple(R.string.show_deck_title_key, "showDeckTitle", false),
+        )
+        val snapshot = (
+            listOf(
+                "nightClasses=${sanitizeNightClasses(saved["nightClasses"])}",
+                "cardZoom=${Prefs.cardZoom.coerceIn(50, 300)}",
+                "imageZoom=${Prefs.imageZoom.coerceIn(50, 300)}",
+                "fontScale=${sanitizeFontScale(saved["fontScale"])}",
+                "canvasColor=${sanitizeCanvasColor(saved["canvasColor"])}",
+                "hideSystemBars=${Prefs.hideSystemBars.name}",
+                "showProgress=$showProgressState",
+                "showAudioPlayButtons=$showAudioState",
+                "toolbarPosition=${Prefs.toolbarPosition.name}",
+            ) + boolPrefs.map { (r, k, def) -> "$k=${prefs.getBoolean(getString(r), def)}" }
         ).joinToString("\n")
-        val ctx = requireContext(); val d = resources.displayMetrics.density; fun Int.dp() = (this * d + 0.5f).toInt()
+        val d = resources.displayMetrics.density; fun Int.dp() = (this * d + 0.5f).toInt()
         val input = EditText(ctx).apply {
-            setText(current()); typeface = android.graphics.Typeface.MONOSPACE; minLines = 8; gravity = Gravity.TOP
-            setTextColor(S.clTx(ctx)); setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp())
-            background = GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(1, S.clLn(ctx)) }
+            setText(snapshot)
+            typeface = android.graphics.Typeface.MONOSPACE
+            textSize = S.FS_CAP
+            minLines = 8
+            gravity = Gravity.TOP
+            isVerticalScrollBarEnabled = false
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            setTextColor(S.clTx(ctx))
+            setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp())
+            background = GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(S.bd05Px(ctx), S.clLn(ctx)) }
         }
-        val wrap = FrameLayout(ctx).apply { setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), 0); addView(input) }
-        fun syncSwitches() {
-            findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = Prefs.centerVertically
-            findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = showProgressState
-        }
-        val dlg = androidx.appcompat.app.AlertDialog.Builder(ctx)
-            .setTitle(CommonString.injection_params_title).setView(wrap)
-            .setPositiveButton(android.R.string.ok, null)
-            .setNeutralButton(CommonString.restore_default) { _, _ ->
-                prefs.edit { remove("injectionParams") }
-                Prefs.cardZoom = 100; Prefs.imageZoom = 100; Prefs.centerVertically = false
-                Prefs.hideSystemBars = HideSystemBars.NONE; showProgressState = true; syncSwitches()
-                launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(true) }
-                refreshPreview(force = true)
+        val wrap = FrameLayout(ctx).apply { setPadding(S.PD_16.dp(), S.SP_8.dp(), S.PD_16.dp(), S.SP_8.dp()); addView(input) }
+        fun applyKv(kv: Map<String, String>, reset: Boolean = false) {
+            val night = if (reset) DEFAULT_NIGHT_CLASSES else sanitizeNightClasses(kv["nightClasses"])
+            val cardZoom = if (reset) 100 else (kv["cardZoom"]?.toIntOrNull()?.coerceIn(50, 300) ?: Prefs.cardZoom.coerceIn(50, 300))
+            val imgZoom = if (reset) 100 else (kv["imageZoom"]?.toIntOrNull()?.coerceIn(50, 300) ?: Prefs.imageZoom.coerceIn(50, 300))
+            val fontScale = if (reset) 100 else sanitizeFontScale(kv["fontScale"])
+            val canvasColor = if (reset) "" else sanitizeCanvasColor(kv["canvasColor"])
+            val hideBars = if (reset) HideSystemBars.NONE else kv["hideSystemBars"]?.let { v -> HideSystemBars.entries.firstOrNull { it.name.equals(v, true) || getString(it.entryResId) == v } } ?: Prefs.hideSystemBars
+            val toolbar = if (reset) ToolbarPosition.TOP else kv["toolbarPosition"]?.let { v -> ToolbarPosition.entries.firstOrNull { it.name.equals(v, true) || getString(it.entryResId) == v } } ?: Prefs.toolbarPosition
+            val progress = if (reset) true else kv["showProgress"]?.toBooleanStrictOrNull() ?: showProgressState
+            val audio = if (reset) true else kv["showAudioPlayButtons"]?.toBooleanStrictOrNull() ?: showAudioState
+            val hideVal = getString(hideBars.entryResId)
+            val tbVal = getString(toolbar.entryResId)
+            val resolvedBools = boolPrefs.map { (r, k, def) ->
+                val key = getString(r)
+                key to (if (reset) def else kv[k]?.toBooleanStrictOrNull() ?: prefs.getBoolean(key, def))
             }
-            .setNegativeButton(android.R.string.cancel, null).createUnified(ctx)
-        dlg.setOnShowListener {
-            dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val kv = mutableMapOf<String, String>(); var error: String? = null
-                for (line in input.text.toString().lines().filter { it.isNotBlank() }) {
-                    val parts = line.split("=", limit = 2)
-                    if (parts.size != 2) { error = line; break }
-                    val k = parts[0].trim(); val v = parts[1].trim()
-                    val ok = when (k) {
-                        "nightClasses" -> v.matches(Regex("^[A-Za-z0-9 _-]+$"))
-                        "cardZoom", "imageZoom", "fontScale" -> v.toIntOrNull() in 50..300
-                        "centerVertically", "showProgress" -> v.toBooleanStrictOrNull() != null
-                        "hideSystemBars" -> HideSystemBars.entries.any { it.name == v }
-                        "canvasColor" -> v.isEmpty() || v.matches(Regex("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"))
-                        else -> false
-                    }
-                    if (!ok || k in kv) { error = line; break }
-                    kv[k] = v
-                }
-                if (error != null) { input.error = error; return@setOnClickListener }
-                prefs.edit {
-                    putString("injectionParams", listOf("nightClasses", "fontScale", "canvasColor")
-                        .mapNotNull { k -> kv[k]?.let { "$k=$it" } }.joinToString("\n"))
-                }
-                kv["cardZoom"]?.toInt()?.let { Prefs.cardZoom = it }
-                kv["imageZoom"]?.toInt()?.let { Prefs.imageZoom = it }
-                kv["centerVertically"]?.toBooleanStrict()?.let { Prefs.centerVertically = it }
-                kv["hideSystemBars"]?.let { Prefs.hideSystemBars = HideSystemBars.valueOf(it) }
-                kv["showProgress"]?.toBooleanStrict()?.let {
-                    showProgressState = it
-                    launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(it) }
-                }
-                syncSwitches(); dlg.dismiss(); refreshPreview(force = true)
+            prefs.edit {
+                if (reset) remove("injectionParams") else putString("injectionParams", "nightClasses=$night\nfontScale=$fontScale\ncanvasColor=$canvasColor")
+                putInt(getString(R.string.card_zoom_preference), cardZoom)
+                putInt(getString(R.string.image_zoom_preference), imgZoom)
+                putString(getString(R.string.hide_system_bars_key), hideVal)
+                putString(getString(R.string.reviewer_toolbar_position_key), tbVal)
+                resolvedBools.forEach { (key, v) -> putBoolean(key, v) }
             }
+            showProgressState = progress; showAudioState = audio
+            launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(progress); CollectionPreferences.setHideAudioPlayButtons(!audio) }
+            findPreference<ListPreference>(getString(R.string.hide_system_bars_key))?.value = hideVal
+            findPreference<ListPreference>(getString(R.string.reviewer_toolbar_position_key))?.value = tbVal
+            findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = progress
+            findPreference<SwitchPreferenceCompat>(getString(R.string.show_audio_play_buttons_key))?.isChecked = audio
+            resolvedBools.forEach { (key, v) -> findPreference<SwitchPreferenceCompat>(key)?.isChecked = v }
+            refreshPreview(forceReload = true)
         }
-        dlg.show()
+        androidx.appcompat.app.AlertDialog.Builder(ctx)
+            .setTitle(CommonString.injection_params_title)
+            .setView(wrap)
+            .setPositiveButton(android.R.string.ok) { _, _ -> applyKv(parseInjectionParams(input.text.toString())) }
+            .setNeutralButton("恢复默认") { _, _ -> applyKv(emptyMap(), reset = true) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .createUnified(ctx)
+            .show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -416,6 +439,7 @@ class ReviewerOptionsFragment :
     internal fun syncPreviewTopColor(color: Int, fromModern: Boolean = false) {
         if (fromModern) modernTopBg = color
         previewContainer?.setBackgroundColor(color)
+        (previewContainer?.parent as? View)?.setBackgroundColor(color)
         val w = activity?.window ?: return
         WindowInsetsControllerCompat(w, w.decorView).let {
             if (savedLightBars == null) savedLightBars = it.isAppearanceLightStatusBars
@@ -423,10 +447,10 @@ class ReviewerOptionsFragment :
         }
     }
 
-    private fun refreshPreview(force: Boolean = false) {
+    private fun refreshPreview(forceReload: Boolean = false) {
         if (modernHost == null || !isAdded || childFragmentManager.isStateSaved) return
         val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
-        if (force || cur == null || lastNight != Themes.isNightTheme) {
+        if (cur == null || forceReload || lastNight != Themes.isNightTheme) {
             lastNight = Themes.isNightTheme
             modernTopBg = null
             childFragmentManager.commitNow(allowStateLoss = true) {
