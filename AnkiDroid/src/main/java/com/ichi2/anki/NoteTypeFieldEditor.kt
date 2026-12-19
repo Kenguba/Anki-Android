@@ -57,6 +57,7 @@ import com.ichi2.anki.utils.ext.requireString
 import com.ichi2.anki.utils.ext.setCompoundDrawablesRelativeWithIntrinsicBoundsKt
 import com.ichi2.anki.utils.ext.setFragmentResultListener
 import com.ichi2.anki.utils.ext.showDialogFragment
+import com.ichi2.utils.AndroidUiUtils.setFocusAndOpenKeyboard
 import com.ichi2.utils.getInputField
 import com.ichi2.utils.input
 import com.ichi2.utils.moveCursorToEnd
@@ -360,7 +361,7 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
                 }
                 negativeButton(CommonString.dialog_cancel)
             }
-        fieldNameInput = dialog.getInputField().apply { isSingleLine = true; focusWithKeyboard() }
+        fieldNameInput = dialog.getInputField().apply { isSingleLine = true; setFocusAndOpenKeyboard(this) }
     }
 
     /**
@@ -463,7 +464,7 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
                 }
                 negativeButton(CommonString.dialog_cancel)
             }
-        fieldNameInput = dialog.getInputField().apply { isSingleLine = true; setText(fieldsLabels[currentPos]); moveCursorToEnd(); focusWithKeyboard() }
+        fieldNameInput = dialog.getInputField().apply { isSingleLine = true; setText(fieldsLabels[currentPos]); moveCursorToEnd(); setFocusAndOpenKeyboard(this) }
     }
 
     /**
