@@ -101,16 +101,13 @@
     </style>
 
     <style name="TabLayoutStyle" parent="Widget.Material3.TabLayout">
-        <item name="materialThemeOverlay">@style/ThemeOverlay.App.TabLayout</item>
+        <item name="android:background">?android:attr/colorBackground</item>
         <item name="tabTextAppearance">@style/TextAppearance.Material3.LabelLarge</item>
         <item name="tabIndicator">@drawable/tab_layout_indicator_floating_pill</item>
         <item name="tabIndicatorHeight">14dp</item>
-        <item name="tabTextColor">?attr/actionBarTextColor</item>
-        <item name="tabIndicatorColor">?attr/actionBarTextColor</item>
-    </style>
-    <style name="ThemeOverlay.App.TabLayout" parent="">
-        <item name="colorSurface">?attr/appBarColor</item> <!-- Background -->
-        <item name="colorOnSurfaceVariant">@color/tab_unselected_text_color</item> <!-- Not selected text color -->
+        <item name="tabTextColor">?android:attr/textColorSecondary</item>
+        <item name="tabSelectedTextColor">?attr/colorPrimary</item>
+        <item name="tabIndicatorColor">?attr/colorPrimary</item>
     </style>
 
     <style name="BottomNavigationViewStyle" parent="@style/Widget.Material3.BottomNavigationView">

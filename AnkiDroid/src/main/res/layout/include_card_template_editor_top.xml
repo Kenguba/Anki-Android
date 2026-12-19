@@ -24,10 +24,6 @@
         android:id="@+id/sliding_tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/colorBackground"
-        app:tabTextColor="?android:attr/textColorSecondary"
-        app:tabSelectedTextColor="?attr/colorPrimary"
-        app:tabIndicatorColor="?attr/colorPrimary"
         app:tabGravity="start"
         app:tabMode="scrollable"
         app:layout_constraintTop_toBottomOf="@id/toolbar"/>

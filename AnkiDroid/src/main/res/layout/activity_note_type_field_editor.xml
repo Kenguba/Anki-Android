@@ -4,7 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -14,7 +15,6 @@
             android:id="@+id/toolbar_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/appBarColor"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -23,10 +23,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/appBarColor"
                 android:minHeight="?attr/actionBarSize"
-                android:theme="@style/ActionBarStyle"
-                app:popupTheme="@style/ActionBar.Popup"
                 app:navigationContentDescription="@string/abc_action_bar_up_description"
                 app:navigationIcon="?attr/homeAsUpIndicator"
                 tools:title="Manage fields"
@@ -56,7 +53,11 @@
             app:layout_constraintTop_toBottomOf="@id/notetype_name"
             app:layout_constraintBottom_toBottomOf="parent"
             android:clipToPadding="false"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="@dimen/share_style_sp6"
+            android:paddingHorizontal="@dimen/share_style_pd16"
             android:paddingBottom="104dp"
+            android:scrollbars="none"
             tools:listitem="@layout/item_notetype_field"/>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -65,7 +66,7 @@
             android:layout_height="wrap_content"
             app:fabSize="normal"
             app:srcCompat="@drawable/ic_add"
-            app:backgroundTint="?attr/fabNormalColor"
+            app:backgroundTint="?attr/colorPrimary"
             app:tint="?attr/colorOnPrimary"
             android:layout_marginEnd="32dp"
             android:layout_marginBottom="32dp"

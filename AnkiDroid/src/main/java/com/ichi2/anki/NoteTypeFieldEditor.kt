@@ -5,7 +5,6 @@
 package com.ichi2.anki
 
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -14,7 +13,6 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
@@ -52,14 +50,13 @@ import com.ichi2.anki.servicelayer.LanguageHintService.setLanguageHintForField
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.startup.ensureStorageIsReady
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.ext.dismissAllDialogFragments
 import com.ichi2.anki.utils.ext.getLongOrNull
 import com.ichi2.anki.utils.ext.requireString
 import com.ichi2.anki.utils.ext.setCompoundDrawablesRelativeWithIntrinsicBoundsKt
 import com.ichi2.anki.utils.ext.setFragmentResultListener
 import com.ichi2.anki.utils.ext.showDialogFragment
-import com.ichi2.ui.FixedEditText
-import com.ichi2.utils.customView
 import com.ichi2.utils.getInputField
 import com.ichi2.utils.input
 import com.ichi2.utils.moveCursorToEnd
@@ -123,7 +120,8 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
         }
         setContentView(R.layout.activity_note_type_field_editor)
         enableToolbar()
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        MyTopAppBarView.applyShareStyle(binding.toolbar, binding.toolbarContainer)
+        enableEdgeToEdge()
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout())
             val constraints = insets.getInsets(systemBars() or displayCutout() or ime())
@@ -339,24 +337,16 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
      * Creates a dialog to create a field
      */
     private fun addFieldDialog() {
-        fieldNameInput =
-            FixedEditText(this).apply {
-                focusWithKeyboard()
-            }
-        fieldNameInput?.let { fieldNameInput ->
-            fieldNameInput.isSingleLine = true
+        val dialog =
             AlertDialog.Builder(this).show {
-                customView(view = fieldNameInput, paddingStart = 64, paddingEnd = 64, paddingTop = 32)
+                setView(CommonR.layout.dialog_generic_text_input)
                 title(text = TR.sentenceCase.addField)
                 positiveButton(CommonString.menu_add) {
-                    // Name is valid, now field is added
-                    val fieldName = uniqueName(fieldNameInput)
+                    val fieldName = uniqueName((it as AlertDialog).getInputField())
                     try {
                         addField(fieldName, true)
                     } catch (e: ConfirmModSchemaException) {
                         e.log()
-
-                        // Create dialogue to for schema change
                         this@NoteTypeFieldEditor.showDialogFragment(
                             ConfirmationDialog.newFullSyncInstance(
                                 context = this@NoteTypeFieldEditor,
@@ -370,7 +360,7 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
                 }
                 negativeButton(CommonString.dialog_cancel)
             }
-        }
+        fieldNameInput = dialog.getInputField().apply { isSingleLine = true; focusWithKeyboard() }
     }
 
     /**
@@ -452,22 +442,16 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
      * Processing time is constant
      */
     private fun renameFieldDialog() {
-        fieldNameInput = FixedEditText(this).apply { focusWithKeyboard() }
-        fieldNameInput?.let { fieldNameInput ->
-            fieldNameInput.isSingleLine = true
-            fieldNameInput.setText(fieldsLabels[currentPos])
-            fieldNameInput.moveCursorToEnd()
+        val dialog =
             AlertDialog.Builder(this).show {
-                customView(view = fieldNameInput, paddingStart = 64, paddingEnd = 64, paddingTop = 32)
+                setView(CommonR.layout.dialog_generic_text_input)
                 title(CommonString.model_field_editor_rename)
                 positiveButton(CommonString.rename) {
-                    val fieldName = uniqueName(fieldNameInput) ?: return@positiveButton
-                    // Field is valid, now rename
+                    val fieldName = uniqueName((it as AlertDialog).getInputField()) ?: return@positiveButton
                     try {
                         renameField(fieldName)
                     } catch (e: ConfirmModSchemaException) {
                         e.log()
-                        // Handle mod schema confirmation
                         this@NoteTypeFieldEditor.showDialogFragment(
                             ConfirmationDialog.newFullSyncInstance(
                                 context = this@NoteTypeFieldEditor,
@@ -479,7 +463,7 @@ class NoteTypeFieldEditor : AnkiActivity(R.layout.activity_note_type_field_edito
                 }
                 negativeButton(CommonString.dialog_cancel)
             }
-        }
+        fieldNameInput = dialog.getInputField().apply { isSingleLine = true; setText(fieldsLabels[currentPos]); moveCursorToEnd(); focusWithKeyboard() }
     }
 
     /**

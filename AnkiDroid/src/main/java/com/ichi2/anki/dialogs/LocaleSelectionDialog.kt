@@ -26,6 +26,7 @@ import com.ichi2.anki.common.utils.android.getColorFromAttr
 import com.ichi2.anki.databinding.DialogLocaleSelectionBinding
 import com.ichi2.anki.dialogs.LocaleSelectionDialog.LocaleListAdapter.TextViewHolder
 import com.ichi2.anki.servicelayer.LanguageHintService
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.ui.AccessibleSearchView
 import com.ichi2.utils.DisplayUtils.setDialogKeyboardResize
 import com.ichi2.utils.TypedFilter
@@ -68,6 +69,8 @@ class LocaleSelectionDialog : AnalyticsDialogFragment() {
 
     private fun Toolbar.setupMenuWith(adapter: LocaleListAdapter) {
         inflateMenu(R.menu.locale_dialog_search_bar)
+        MyTopAppBarView.applyShareStyle(this)
+        MyTopAppBarView.tintMenuIcons(menu, context)
         setNavigationOnClickListener { sendSelectionResult() }
         (menu.findItem(R.id.locale_dialog_action_search).actionView as AccessibleSearchView).apply {
             imeOptions = EditorInfo.IME_ACTION_DONE

@@ -785,13 +785,14 @@ open class DeckPicker :
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
             setHintTextColor(mutedColor)
-            val iconSz = (s.IC_16 * d + 0.5f).toInt()
+            val ic = (s.IC_16 * d + 0.5f).toInt()
             val searchIcon =
-                androidx.core.content.ContextCompat.getDrawable(this@DeckPicker, com.ichi2.anki.common.android.R.drawable.ic_search_white)?.mutate()?.apply {
+                this@DeckPicker.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply {
                     setTint(mutedColor)
-                    setBounds(0, 0, iconSz, iconSz)
+                    setBounds(0, 0, ic, ic)
                 }
             setCompoundDrawablesRelative(searchIcon, null, null, null)
+            if (Build.VERSION.SDK_INT >= 29) textCursorDrawable = object : GradientDrawable() { init { setColor(s.clPri(this@DeckPicker)); setSize((2 * d).toInt(), ic) }; override fun setBounds(l: Int, t: Int, r: Int, b: Int) = super.setBounds(l, (t + b - ic) / 2, r, (t + b + ic) / 2) }
             val defaultHint = hint
             setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint }
             doAfterTextChanged {

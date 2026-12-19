@@ -5,22 +5,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
 
     <FrameLayout
         android:id="@+id/toolbar_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/appBarColor">
+        android:layout_height="wrap_content">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/appBarColor"
             android:minHeight="?attr/actionBarSize"
-            android:theme="@style/ActionBarStyle"
-            app:popupTheme="@style/ActionBar.Popup"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="?attr/homeAsUpIndicator"
             tools:title="Browser appearance"
@@ -30,7 +27,8 @@
     <ScrollView
         android:id="@+id/content_scroller"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -46,11 +44,16 @@
                 />
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:id="@+id/question_format_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/card_template_browser_appearance_question_format"
-                android:layout_margin="@dimen/content_vertical_padding">
+                android:layout_margin="@dimen/share_style_pd16"
+                app:boxCornerRadiusTopStart="@dimen/share_style_rd16"
+                app:boxCornerRadiusTopEnd="@dimen/share_style_rd16"
+                app:boxCornerRadiusBottomStart="@dimen/share_style_rd16"
+                app:boxCornerRadiusBottomEnd="@dimen/share_style_rd16">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/question_format"
@@ -64,11 +67,16 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:id="@+id/answer_format_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/card_template_browser_appearance_answer_format"
-                android:layout_margin="@dimen/content_vertical_padding">
+                android:layout_margin="@dimen/share_style_pd16"
+                app:boxCornerRadiusTopStart="@dimen/share_style_rd16"
+                app:boxCornerRadiusTopEnd="@dimen/share_style_rd16"
+                app:boxCornerRadiusBottomStart="@dimen/share_style_rd16"
+                app:boxCornerRadiusBottomEnd="@dimen/share_style_rd16">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/answer_format"

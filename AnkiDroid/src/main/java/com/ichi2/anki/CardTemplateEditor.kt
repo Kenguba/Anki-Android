@@ -1145,14 +1145,11 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
          * it displays a warning for the user when they attempt to delete a card type that
             would leave some notes without any cards (orphan notes) */
         private fun showOrphanNoteDialog() {
-            val builder =
-                AlertDialog
-                    .Builder(requireContext())
-                    .setTitle(CommonString.orphan_note_title)
-                    .setMessage(CommonString.orphan_note_message)
-                    .setPositiveButton(android.R.string.ok, null)
-
-            builder.show()
+            AlertDialog.Builder(requireContext()).show {
+                setTitle(CommonString.orphan_note_title)
+                setMessage(CommonString.orphan_note_message)
+                setPositiveButton(android.R.string.ok, null)
+            }
         }
 
         fun openBrowserAppearance(): Boolean {

@@ -4,13 +4,11 @@ package com.ichi2.anki
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.CheckResult
 import androidx.appcompat.app.AlertDialog
@@ -26,6 +24,7 @@ import com.ichi2.anki.databinding.ActivityCardBrowserAppearanceBinding
 import com.ichi2.anki.dialogs.DiscardChangesDialog
 import com.ichi2.anki.libanki.CardTemplate
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.utils.message
 import com.ichi2.utils.negativeButton
 import com.ichi2.utils.positiveButton
@@ -55,7 +54,7 @@ class CardTemplateBrowserAppearanceEditor : AnkiActivity(R.layout.activity_card_
             return
         }
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        enableEdgeToEdge()
         ViewCompat.setOnApplyWindowInsetsListener(binding.toolbarContainer) { view, insets ->
             val constraints = insets.getInsets(systemBars() or displayCutout())
             view.updatePadding(left = constraints.left, right = constraints.right, top = constraints.top)
@@ -93,6 +92,7 @@ class CardTemplateBrowserAppearanceEditor : AnkiActivity(R.layout.activity_card_
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.card_template_browser_appearance_editor, menu)
+        MyTopAppBarView.tintMenuIcons(menu, this)
         return true
     }
 
@@ -156,6 +156,7 @@ class CardTemplateBrowserAppearanceEditor : AnkiActivity(R.layout.activity_card_
         discardChangesCallback.isEnabled = hasChanges()
 
         enableToolbar()
+        MyTopAppBarView.applyShareStyle(binding.toolbar, binding.toolbarContainer)
         title = TR.sentenceCase.browserAppearance
     }
 
