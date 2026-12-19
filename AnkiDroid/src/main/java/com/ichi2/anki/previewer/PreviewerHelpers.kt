@@ -36,7 +36,12 @@ fun stdHtml(
 ): String {
     val languageDirectionality = if (LanguageUtils.appLanguageIsRTL()) "rtl" else "ltr"
     val baseTheme = if (nightMode) "dark" else "light"
-    val docClass = if (nightMode) "night-mode nightMode night_mode" else ""
+    val kv = injectionParams(context)
+    val docClass = if (nightMode) kv["nightClasses"] ?: "night-mode nightMode night_mode" else ""
+    val kvCss = listOfNotNull(
+        kv["fontScale"]?.toIntOrNull()?.takeIf { it != 100 }?.let { "html { font-size: $it%; }" },
+        kv["canvasColor"]?.takeIf { it.isNotEmpty() }?.let { ":root { --canvas: $it; }" },
+    ).joinToString("\n")
 
     val colors = rootColorsCss(nightMode) { attr -> ThemeUtils.getThemeAttrColor(context, attr) }
     // Preserve the system font size while scaling text and em-based layout together.
@@ -68,6 +73,7 @@ fun stdHtml(
                 $colors
                 $fontScaleCss
                 $imgZoomCss
+                $kvCss
             </style>
         </head>
         <body class="${bodyClass()}">
@@ -124,3 +130,11 @@ fun MaterialCardView.setFrameStyle() {
         strokeWidth = 0
     }
 }
+
+fun injectionParams(context: Context): Map<String, String> =
+    androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        .getString("injectionParams", null)
+        ?.lineSequence()
+        ?.mapNotNull { line -> line.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() } }
+        ?.toMap()
+        ?: emptyMap()

@@ -16,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Space
@@ -92,6 +93,7 @@ class ReviewerOptionsFragment :
         }
         requirePreference<PreferenceCategory>(R.string.pref_review_category_key).title = CollectionManager.TR.preferencesReview()
         findPreference<Preference>(getString(R.string.reviewer_frame_style_key))?.isVisible = false
+        findPreference<Preference>("injectionParams")?.setOnPreferenceClickListener { showInjectionParams(); true }
         launchCatchingTask {
             val prog = CollectionPreferences.getShowRemainingDueCounts()
             val audio = !CollectionPreferences.getHidePlayAudioButtons()
@@ -101,6 +103,49 @@ class ReviewerOptionsFragment :
                 findPreference<SwitchPreferenceCompat>(getString(R.string.show_audio_play_buttons_key))?.isChecked = audio
             }
         }
+    }
+
+    private fun showInjectionParams() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        fun defaults() = listOf(
+            "nightClasses=night-mode nightMode night_mode",
+            "cardZoom=${Prefs.cardZoom}",
+            "imageZoom=${Prefs.imageZoom}",
+            "centerVertically=${Prefs.centerVertically}",
+            "fontScale=100",
+            "canvasColor=",
+        ).joinToString("\n")
+        val input = EditText(requireContext()).apply {
+            setText(prefs.getString("injectionParams", null) ?: defaults())
+            typeface = android.graphics.Typeface.MONOSPACE
+            minLines = 8
+            gravity = Gravity.TOP
+        }
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(CommonString.injection_params_title)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val text = input.text.toString()
+                val kv = text.lineSequence().mapNotNull { line ->
+                    line.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() }
+                }.toMap()
+                prefs.edit {
+                    putString("injectionParams", text)
+                    kv["cardZoom"]?.toIntOrNull()?.let { putInt("cardZoom", it.coerceIn(50, 300)) }
+                    kv["imageZoom"]?.toIntOrNull()?.let { putInt("imageZoom", it.coerceIn(50, 300)) }
+                }
+                kv["centerVertically"]?.toBooleanStrictOrNull()?.let { Prefs.centerVertically = it }
+                findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = Prefs.centerVertically
+                refreshPreview()
+            }
+            .setNeutralButton("恢复默认") { _, _ ->
+                prefs.edit { remove("injectionParams"); putInt("cardZoom", 100); putInt("imageZoom", 100) }
+                Prefs.centerVertically = false
+                findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = false
+                refreshPreview()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
