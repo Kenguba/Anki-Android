@@ -145,7 +145,6 @@ class ReviewerOptionsFragment :
                 kv["centerVertically"]?.toBooleanStrictOrNull()?.let { Prefs.centerVertically = it }
                 findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = Prefs.centerVertically
                 kv["showProgress"]?.toBooleanStrictOrNull()?.let { showProgressState = it; findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = it; launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(it) } }
-                kv["hideSystemBars"]?.let { runCatching { Prefs.hideSystemBars = HideSystemBars.valueOf(it) } }
                 refreshPreview()
             }
             .setNeutralButton("恢复默认") { _, _ ->
