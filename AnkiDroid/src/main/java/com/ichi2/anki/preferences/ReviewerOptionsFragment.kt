@@ -211,10 +211,10 @@ class ReviewerOptionsFragment :
             setPadding(S.SP_12.dp(), 0, S.SP_12.dp(), 0)
             setOnClickListener { selectMode(useNew) }
         }
-        val cTab = makeTab(CommonString.study_screen_classic_title, false)
-        val mTab = makeTab(CommonString.study_screen_modern_title, true)
-        segContainer.addView(cTab, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
-        segContainer.addView(mTab, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+        val classic = makeTab(CommonString.study_screen_classic_title, false)
+        val modern = makeTab(CommonString.study_screen_modern_title, true)
+        segContainer.addView(classic, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+        segContainer.addView(modern, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
 
         val controlRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -288,7 +288,7 @@ class ReviewerOptionsFragment :
         }
 
         previewContainer = previewBox; modernHost = modernBox
-        classicTab = cTab; modernTab = mTab
+        classicTab = classic; modernTab = modern
         dividerBarView = dividerBar; segmentedHeaderView = controlRow; studyNowButton = studyBtn
 
         contentColumn.post {
