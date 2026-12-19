@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.databinding.ItemReviewerMenuBinding
 
 private val USER_ACTION_SUFFIX_RE = Regex("""\s*[1-9]$""")
@@ -54,6 +55,7 @@ class ReviewerMenuSettingsAdapter(
                 binding.icon.setImageDrawable(null)
                 binding.icon.visibility = View.GONE
             }
+            binding.root.setCardBackgroundColor(ShareStyleTokens.clCardWhite(itemView.context))
             binding.root.alpha = if (action == draggedAction) 0.25f else 1f
             binding.root.setOnLongClickListener {
                 onLongPress(binding.root, action)
