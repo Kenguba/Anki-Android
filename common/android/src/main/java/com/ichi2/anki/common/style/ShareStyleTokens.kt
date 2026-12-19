@@ -94,8 +94,6 @@ object ShareStyleTokens {
 
     @ColorInt fun clColBg(context: Context) = if (context.isNight()) 0xFF2E3332.toInt() else 0xFFE8ECEA.toInt()
 
-    @ColorInt fun clCardWhite(context: Context) = if (context.isNight()) clCard(context) else Color.WHITE
-
     @ColorInt fun clColTx(context: Context) = if (context.isNight()) 0xFFD6DDDA.toInt() else 0xFF33413B.toInt()
 
     @ColorInt fun clPri(context: Context) = context.color(AppCompatR.attr.colorPrimary, 0xFF0B6B53.toInt())
