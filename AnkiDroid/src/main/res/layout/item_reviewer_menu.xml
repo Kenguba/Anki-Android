@@ -19,7 +19,7 @@
         android:minHeight="38dp"
         android:orientation="horizontal"
         android:paddingHorizontal="5dp"
-        android:paddingVertical="@dimen/share_style_sp4">
+        android:paddingVertical="4dp">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/icon"
