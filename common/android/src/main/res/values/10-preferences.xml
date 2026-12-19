@@ -546,6 +546,7 @@ this formatter is used if the bind only applies to the answer">A: %s</string>
     <string name="toolbar_position" maxLength="28">Toolbar position</string>
     <string name="new_study_screen_summ" tools:ignore="UnusedResources"
         ><![CDATA[Improved study screen that will succeed the current one. Some features of the old screen have been changed or removed. Please report any <a href="%1$s">feedback</a> or <a href="%2$s">bugs</a>.]]></string>
+    <string name="study_screen_classic_title" maxLength="41">Classic study screen</string>
     <string name="study_screen_classic_summary" tools:ignore="UnusedResources">Traditional layout, legacy options</string>
     <string name="study_screen_modern_title" maxLength="41">Modern study screen</string>
     <string name="study_screen_modern_summary" tools:ignore="UnusedResources">Streamlined redesigned layout</string>

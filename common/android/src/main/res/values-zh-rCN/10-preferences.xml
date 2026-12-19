@@ -454,6 +454,7 @@
     <string name="toolbar_position" maxLength="28">工具栏位置</string>
     <string name="new_study_screen" maxLength="41">新学习屏</string>
     <string name="new_study_screen_summ"><![CDATA[完善了新学习屏，它会取代当前的学习屏；旧屏幕的一些功能已经更改或删除；请报告任何<a href="%1$s">反馈</a>或<a href="%2$s">故障</a>]]></string>
+    <string name="study_screen_classic_title" maxLength="41">经典学习界面</string>
     <string name="study_screen_classic_summary">传统布局，旧版选项</string>
     <string name="study_screen_modern_title" maxLength="41">现代学习界面</string>
     <string name="study_screen_modern_summary">重新设计的精简布局</string>

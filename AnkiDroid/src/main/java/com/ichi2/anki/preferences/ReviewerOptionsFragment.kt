@@ -40,6 +40,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.R as MaterialR
+import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
@@ -48,6 +49,7 @@ import com.ichi2.anki.common.style.ShareStyleTokens as S
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.HideSystemBars
+import com.ichi2.anki.settings.enums.ToolbarPosition
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.study.StudyAvailability
 import com.ichi2.anki.study.StudyCompletionUi
@@ -63,6 +65,8 @@ class ReviewerOptionsFragment :
     override val analyticsScreenNameConstant: String = "prefs.studyScreen"
 
     internal var previewRatio: Float = DEFAULT_PREVIEW_RATIO
+    internal var classicTab: TextView? = null
+    internal var modernTab: TextView? = null
     internal var studyNowButton: TextView? = null
     internal var dividerBarView: FrameLayout? = null
     internal var segmentedHeaderView: LinearLayout? = null
@@ -189,19 +193,35 @@ class ReviewerOptionsFragment :
             setOnClickListener { openStudyScreen() }
         }
 
-        val titleView = TextView(ctx).apply {
-            setText(CommonString.pref_cat_reviewer)
-            setTextColor(S.clTx(ctx))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, S.FS_16)
-            typeface = S.semiboldTypeface()
+        val segContainer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(S.SP_2.dp(), S.SP_2.dp(), S.SP_2.dp(), S.SP_2.dp())
+            background = GradientDrawable().apply {
+                setColor(S.clPriSoft(ctx))
+                cornerRadius = S.RD_16.dp().toFloat()
+            }
         }
+        fun makeTab(titleRes: Int, useNew: Boolean) = TextView(ctx).apply {
+            setText(titleRes)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = S.semiboldTypeface()
+            setPadding(S.SP_12.dp(), 0, S.SP_12.dp(), 0)
+            setOnClickListener { selectMode(useNew) }
+        }
+        val cTab = makeTab(CommonString.study_screen_classic_title, false)
+        val mTab = makeTab(CommonString.study_screen_modern_title, true)
+        segContainer.addView(cTab, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
+        segContainer.addView(mTab, LinearLayout.LayoutParams(WRAP_CONTENT, 32.dp()))
 
         val controlRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(S.clBg(ctx))
             setPadding(S.PD_16.dp(), S.SP_4.dp(), S.PD_16.dp(), SEG_HEADER_BOTTOM_DP.dp())
-            addView(titleView, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+            addView(segContainer, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
             addView(Space(ctx), LinearLayout.LayoutParams(0, 1, 1f))
             addView(studyBtn, LinearLayout.LayoutParams(WRAP_CONTENT, 36.dp()))
         }
@@ -268,6 +288,7 @@ class ReviewerOptionsFragment :
         }
 
         previewContainer = previewBox; modernHost = modernBox
+        classicTab = cTab; modernTab = mTab
         dividerBarView = dividerBar; segmentedHeaderView = controlRow; studyNowButton = studyBtn
 
         contentColumn.post {
@@ -284,6 +305,7 @@ class ReviewerOptionsFragment :
             insets
         }
 
+        updateModeToggleUi()
         refreshPreview()
     }
 
@@ -295,6 +317,7 @@ class ReviewerOptionsFragment :
 
     override fun onResume() {
         super.onResume()
+        updateModeToggleUi()
         refreshPreview()
     }
 
@@ -305,6 +328,7 @@ class ReviewerOptionsFragment :
         lastNight = null
         modernTopBg = null
         previewContainer = null; modernHost = null
+        classicTab = null; modernTab = null
         dividerBarView = null; segmentedHeaderView = null; studyNowButton = null
         super.onDestroyView()
     }
@@ -347,6 +371,27 @@ class ReviewerOptionsFragment :
         }
     }
 
+    internal fun selectMode(useNew: Boolean) {
+        if (Prefs.isNewStudyScreenEnabled == useNew) return
+        Prefs.isNewStudyScreenEnabled = useNew
+        updateModeToggleUi()
+        refreshPreview()
+    }
+
+    private fun updateModeToggleUi() {
+        val ctx = context ?: return
+        val d = resources.displayMetrics.density
+        val isNew = Prefs.isNewStudyScreenEnabled
+        fun style(tab: TextView?, active: Boolean) {
+            tab ?: return
+            tab.isSelected = active
+            tab.setTextColor(if (active) S.clPri(ctx) else S.clTx2(ctx))
+            tab.background = if (active) GradientDrawable().apply { setColor(S.clCard(ctx)); cornerRadius = (S.RD_16 - S.SP_2) * d } else null
+        }
+        style(classicTab, !isNew)
+        style(modernTab, isNew)
+    }
+
     private fun refreshPreview() {
         if (modernHost == null || !isAdded || childFragmentManager.isStateSaved) return
         val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
@@ -359,7 +404,13 @@ class ReviewerOptionsFragment :
         } else {
             cur.applyPreviewSettings(showProgressState)
         }
-        syncPreviewTopColor(modernTopBg ?: ThemeUtils.getThemeAttrColor(requireContext(), MaterialR.attr.colorSurfaceDim))
+        val topBg =
+            if (!Prefs.isNewStudyScreenEnabled && Prefs.toolbarPosition == ToolbarPosition.TOP) {
+                ThemeUtils.getThemeAttrColor(requireContext(), CommonR.attr.appBarColor)
+            } else {
+                modernTopBg ?: ThemeUtils.getThemeAttrColor(requireContext(), MaterialR.attr.colorSurfaceDim)
+            }
+        syncPreviewTopColor(topBg)
         syncHostWindowBars()
     }
 

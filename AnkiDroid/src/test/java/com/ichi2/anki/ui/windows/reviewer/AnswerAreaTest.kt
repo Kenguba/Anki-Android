@@ -173,4 +173,26 @@ class AnswerAreaTest : RobolectricTest() {
 
         assertEquals(defaultHeight * 2, node.fetchSemanticsNode().size.height)
     }
+
+    @Test
+    fun `classic style renders all four rating buttons and respects height percentage`() {
+        val clicked = mutableListOf<Rating>()
+        composeRule.setContent {
+            AnkiDroidTheme {
+                AnswerArea(
+                    isAnswerShown = true,
+                    nextTimes = null,
+                    onRatingClicked = { clicked += it },
+                    onShowAnswerClicked = {},
+                    buttonsHeightPercentage = 150,
+                    classicStyle = true,
+                )
+            }
+        }
+        composeRule.onNodeWithText(again).assertIsDisplayed().performClick()
+        composeRule.onNodeWithText(hard).assertIsDisplayed()
+        composeRule.onNodeWithText(good).assertIsDisplayed()
+        composeRule.onNodeWithText(easy).assertIsDisplayed()
+        assertEquals(listOf(Rating.AGAIN), clicked)
+    }
 }

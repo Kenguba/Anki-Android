@@ -4,6 +4,7 @@ package com.ichi2.anki.ui.windows.reviewer
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
@@ -20,6 +21,7 @@ import android.widget.LinearLayout
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.ActionMenuView
+import androidx.appcompat.widget.ThemeUtils
 import androidx.compose.runtime.getValue
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
@@ -51,6 +53,7 @@ import com.ichi2.anki.R
 import com.ichi2.anki.android.AnkiShakeDetector
 import com.ichi2.anki.cardviewer.Gesture
 import com.ichi2.anki.common.annotations.NeedsTest
+import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.common.destinations.DeckOptionsDestination
 import com.ichi2.anki.common.destinations.navigate
 import com.ichi2.anki.common.utils.android.isRobolectric
@@ -99,6 +102,7 @@ import com.squareup.seismic.ShakeDetector
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -129,6 +133,7 @@ class ReviewerFragment :
     private val isBigScreen: Boolean get() = resources.configuration.smallestScreenWidthDp >= 720
     private val isPreviewMode: Boolean get() = arguments?.getBoolean(ARG_PREVIEW_MODE, false) == true
     private var cardDef: Array<Any>? = null
+    private val isClassicShell = MutableStateFlow(false)
 
     override val baseSnackbarBuilder: SnackbarBuilder = {
         anchorView =
@@ -228,7 +233,7 @@ class ReviewerFragment :
                     if ("null" == result) {
                         viewModel.onStateMutationCallback()
                     }
-                    if (isPreviewMode) {
+                    if (isPreviewMode && (Prefs.isNewStudyScreenEnabled || Prefs.toolbarPosition != ToolbarPosition.TOP)) {
                         webViewLayout.evaluateJavascript(
                             "(function(){var q=document.getElementById('qa');for(var e of[q&&q.firstElementChild,document.querySelector('.card'),document.body,document.documentElement]){var c=e&&getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return ''})()",
                         ) { raw ->
@@ -281,11 +286,9 @@ class ReviewerFragment :
             navigate(destination)
         }
 
-        if (isPreviewMode) {
-            val c = binding.webViewContainer
-            cardDef = arrayOf((c.layoutParams as? MarginLayoutParams)?.leftMargin ?: 0, c.cardElevation, c.shapeAppearanceModel, c.strokeWidth)
-        }
-        binding.webViewContainer.setFrameStyle()
+        val c = binding.webViewContainer
+        cardDef = arrayOf((c.layoutParams as? MarginLayoutParams)?.leftMargin ?: 0, c.cardElevation, c.shapeAppearanceModel, c.strokeWidth)
+        applyShellStyle()
         viewModel.answerFeedbackFlow.collectInViewLifecycle { rating ->
             if (Prefs.showAnswerFeedback) binding.answerFeedback.show(rating)
         }
@@ -437,7 +440,7 @@ class ReviewerFragment :
         val lp = LinearLayout.LayoutParams(-1, -2)
         if (pos == "top" && area.parent !== binding.mainLayout) {
             (area.parent as? ViewGroup)?.removeView(area)
-            val m = resources.getDimensionPixelSize(R.dimen.reviewer_side_margin)
+            val m = if (!Prefs.isNewStudyScreenEnabled) 0 else resources.getDimensionPixelSize(R.dimen.reviewer_side_margin)
             lp.setMargins(m, 0, m, 0)
             binding.mainLayout.addView(area, binding.mainLayout.indexOfChild(binding.webViewContainer).coerceAtLeast(0), lp)
         } else if (pos != "top" && area.parent === binding.mainLayout) {
@@ -455,7 +458,8 @@ class ReviewerFragment :
                 val shown by viewModel.showingAnswer.collectAsStateWithLifecycle()
                 val times by viewModel.answerButtonsNextTimeFlow.collectAsStateWithLifecycle()
                 val en by viewModel.answerButtonsEnabledFlow.collectAsStateWithLifecycle()
-                AnswerArea(shown, times, viewModel::answerCard, viewModel::onShowAnswer, showHardAndEasyButtons = !Prefs.hideHardAndEasyButtons, buttonsHeightPercentage = Prefs.newStudyScreenAnswerButtonSize, useThemeColors = Prefs.answerButtonsUseThemeColors, largeAnswerButtons = Prefs.showLargeAnswerButtons, enabled = en)
+                val classic by isClassicShell.collectAsStateWithLifecycle()
+                AnswerArea(shown, times, viewModel::answerCard, viewModel::onShowAnswer, showHardAndEasyButtons = !Prefs.hideHardAndEasyButtons, buttonsHeightPercentage = Prefs.newStudyScreenAnswerButtonSize, useThemeColors = Prefs.answerButtonsUseThemeColors, largeAnswerButtons = Prefs.showLargeAnswerButtons, enabled = en, classicStyle = classic)
             }
         }
     }
@@ -582,11 +586,55 @@ class ReviewerFragment :
 
     private fun setupMargins() {
         binding.bottomLayout.showDividers =
-            if (Prefs.toolbarPosition == ToolbarPosition.BOTTOM && !isBigScreen) {
+            if (!Prefs.isNewStudyScreenEnabled) {
+                LinearLayout.SHOW_DIVIDER_NONE
+            } else if (Prefs.toolbarPosition == ToolbarPosition.BOTTOM && !isBigScreen) {
                 LinearLayout.SHOW_DIVIDER_MIDDLE or LinearLayout.SHOW_DIVIDER_BEGINNING
             } else {
                 LinearLayout.SHOW_DIVIDER_NONE
             }
+    }
+
+    /** Applies Classic vs Modern outer shell decoration on the shared ReviewerFragment engine. */
+    private fun applyShellStyle() {
+        val classic = !Prefs.isNewStudyScreenEnabled
+        isClassicShell.value = classic
+        val ctx = requireContext()
+        val sideMargin = if (classic) 0 else resources.getDimensionPixelSize(R.dimen.reviewer_side_margin)
+        val topMargin = if (classic) 0 else 4F.dp.toPx(ctx)
+        val appBarBg = ThemeUtils.getThemeAttrColor(ctx, CommonR.attr.appBarColor)
+        binding.toolsLayout.apply {
+            setBackgroundColor(if (classic) appBarBg else Color.TRANSPARENT)
+            elevation = if (classic) 2F.dp.toPx(ctx).toFloat() else 0F
+            updateLayoutParams<MarginLayoutParams> { leftMargin = topMargin; rightMargin = topMargin }
+        }
+        binding.backButton.updateLayoutParams<MarginLayoutParams> { marginStart = topMargin }
+        binding.bottomLayout.updateLayoutParams<MarginLayoutParams> { leftMargin = sideMargin; rightMargin = sideMargin }
+        if (binding.answerArea.parent === binding.mainLayout) {
+            binding.answerArea.updateLayoutParams<MarginLayoutParams> { leftMargin = sideMargin; rightMargin = sideMargin }
+        }
+        binding.webViewContainer.apply {
+            if (classic) {
+                updateLayoutParams<MarginLayoutParams> { leftMargin = 0; rightMargin = 0 }
+                cardElevation = 0F
+                shapeAppearanceModel = ShapeAppearanceModel.builder().build()
+                strokeWidth = 0
+            } else if (Prefs.frameStyle == FrameStyle.BOX) {
+                setFrameStyle()
+            } else {
+                cardDef?.let { d ->
+                    val m = d[0] as Int
+                    updateLayoutParams<MarginLayoutParams> { leftMargin = m; rightMargin = m }
+                    cardElevation = d[1] as Float
+                    shapeAppearanceModel = d[2] as ShapeAppearanceModel
+                    strokeWidth = d[3] as Int
+                }
+            }
+        }
+        setupMargins()
+        if (isPreviewMode && classic && Prefs.toolbarPosition == ToolbarPosition.TOP) {
+            (parentFragment as? com.ichi2.anki.preferences.ReviewerOptionsFragment)?.syncPreviewTopColor(appBarBg, false)
+        }
     }
 
     internal fun applyPreviewSettings(showProgress: Boolean) {
@@ -596,23 +644,7 @@ class ReviewerFragment :
         setupToolbarPosition()
         viewModel.refreshHeaderMeta()
         webViewLayout.evaluateJavascript("document.body.classList.${if (Prefs.centerVertically) "add" else "remove"}('vertically_centered');")
-        setupMargins()
-        if (Prefs.frameStyle == FrameStyle.BOX) {
-            binding.webViewContainer.setFrameStyle()
-        } else {
-            cardDef?.let { d ->
-                binding.webViewContainer.apply {
-                    val m = d[0] as Int
-                    updateLayoutParams<MarginLayoutParams> {
-                        leftMargin = m
-                        rightMargin = m
-                    }
-                    cardElevation = d[1] as Float
-                    shapeAppearanceModel = d[2] as ShapeAppearanceModel
-                    strokeWidth = d[3] as Int
-                }
-            }
-        }
+        applyShellStyle()
         binding.studyCounts.isVisible = showProgress
     }
 
