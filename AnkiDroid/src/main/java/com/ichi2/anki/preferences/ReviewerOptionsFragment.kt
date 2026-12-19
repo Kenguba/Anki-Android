@@ -117,15 +117,19 @@ class ReviewerOptionsFragment :
             "fontScale=100",
             "canvasColor=",
         ).joinToString("\n")
-        val input = EditText(requireContext()).apply {
+        val ctx = requireContext(); val d = resources.displayMetrics.density; fun Int.dp() = (this * d + 0.5f).toInt()
+        val input = EditText(ctx).apply {
             setText(prefs.getString("injectionParams", null) ?: defaults())
             typeface = android.graphics.Typeface.MONOSPACE
             minLines = 8
             gravity = Gravity.TOP
+            setTextColor(S.clTx(ctx)); setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp())
+            background = GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(1, S.clLn(ctx)) }
         }
+        val wrap = FrameLayout(ctx).apply { setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), 0); addView(input) }
         androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle(CommonString.injection_params_title)
-            .setView(input)
+            .setView(wrap)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val text = input.text.toString()
                 val kv = text.lineSequence().mapNotNull { line ->
