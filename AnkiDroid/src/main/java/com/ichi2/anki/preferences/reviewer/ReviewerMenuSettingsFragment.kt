@@ -53,11 +53,11 @@ class ReviewerMenuSettingsFragment :
         val colPad = (7 * d).toInt()
         val pad4 = (4 * d).toInt()
         val rPx = ShareStyleTokens.RD_16 * d
-        val baseC = ShareStyleTokens.clCard3(ctx)
+        val baseC = ShareStyleTokens.clColBg(ctx)
         val dragC = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(ShareStyleTokens.clPriSoft(ctx), 72), baseC)
         fun bg(c: Int) = GradientDrawable().apply { cornerRadius = rPx; setColor(c) }
         val semibold = ShareStyleTokens.semiboldTypeface()
-        val headerColor = ShareStyleTokens.clTx2(ctx)
+        val headerColor = ShareStyleTokens.clColTx(ctx)
         binding.rootLayout.isVerticalScrollBarEnabled = false
         binding.columnsContainer.isVerticalScrollBarEnabled = false
         val menuItems = repository.getActionsByMenuDisplayTypes()

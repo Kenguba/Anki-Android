@@ -4,6 +4,7 @@ package com.ichi2.anki.common.style
 
 import android.animation.TimeInterpolator
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
@@ -91,6 +92,10 @@ object ShareStyleTokens {
 
     @ColorInt fun clDialog(context: Context) = context.color(R.attr.dialogBackground, clCard(context))
 
+    @ColorInt fun clColBg(context: Context) = if (context.isNight()) 0xFF2E3332.toInt() else 0xFFE8ECEA.toInt()
+
+    @ColorInt fun clColTx(context: Context) = if (context.isNight()) 0xFFD6DDDA.toInt() else 0xFF33413B.toInt()
+
     @ColorInt fun clPri(context: Context) = context.color(AppCompatR.attr.colorPrimary, 0xFF0B6B53.toInt())
 
     @ColorInt fun clPriSoft(context: Context) = context.color(MaterialR.attr.colorPrimaryContainer, 0xFFE2F0EC.toInt())
@@ -109,6 +114,8 @@ object ShareStyleTokens {
         context.attr(R.attr.widgetStrokeWidth)?.let { TypedValue.complexToDimensionPixelSize(it.data, context.resources.displayMetrics) } ?: 0
 
     @ColorInt fun widgetStrokeColor(context: Context) = context.color(R.attr.widgetStrokeColor, Color.TRANSPARENT)
+
+    private fun Context.isNight() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     private fun Context.attr(@AttrRes attr: Int): TypedValue? = TypedValue().takeIf { theme.resolveAttribute(attr, it, true) }
 
