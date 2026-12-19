@@ -29,7 +29,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginHorizontal="@dimen/share_style_pd16"
                 android:layout_marginBottom="@dimen/share_style_sp12"
-                android:background="@drawable/bg_browser_card_item"
+                android:background="@drawable/bg_editor_card"
                 android:padding="@dimen/share_style_pd16"
                 android:layout_gravity="top"
                 android:gravity="top"

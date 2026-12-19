@@ -64,6 +64,8 @@ import com.ichi2.anki.preferences.reviewer.ViewerAction
 import com.ichi2.anki.preferences.reviewer.WhiteboardAction
 import com.ichi2.anki.previewer.CardViewerActivity
 import com.ichi2.anki.previewer.CardViewerFragment
+import com.ichi2.anki.previewer.TemplatePreviewerArguments
+import com.ichi2.anki.previewer.TemplatePreviewerFragment
 import com.ichi2.anki.previewer.TypeAnswer
 import com.ichi2.anki.previewer.setFrameStyle
 import com.ichi2.anki.previewer.stdHtml
@@ -127,7 +129,9 @@ class ReviewerFragment :
     private var shakeDetector: AnkiShakeDetector? = null
     private val whiteboardFragment get() = childFragmentManager.findFragmentByTag(WhiteboardFragment::class.jvmName) as? WhiteboardFragment
     private val isBigScreen: Boolean get() = resources.configuration.smallestScreenWidthDp >= 720
-    private val isPreviewMode: Boolean get() = arguments?.getBoolean(ARG_PREVIEW_MODE, false) == true
+    private val isTemplatePreview: Boolean get() = arguments?.containsKey(ARG_TEMPLATE_PREVIEW) == true
+    private val isSettingsPreview: Boolean get() = arguments?.getBoolean(ARG_PREVIEW_MODE, false) == true
+    private val isPreviewMode: Boolean get() = isSettingsPreview || isTemplatePreview
     private var cardDef: Array<Any>? = null
 
     override val baseSnackbarBuilder: SnackbarBuilder = {
@@ -173,9 +177,14 @@ class ReviewerFragment :
         view: View,
         savedInstanceState: Bundle?,
     ) {
+        if (isTemplatePreview && !TemplatePreviewerArguments.isUsable(requireArguments())) {
+            Timber.w("Notetype file missing on template preview open; finishing")
+            requireActivity().finish()
+            return
+        }
         super.onViewCreated(view, savedInstanceState)
 
-        if (isPreviewMode) {
+        if (isSettingsPreview) {
             binding.backButton.isVisible = false
         } else {
             binding.backButton.setOnClickListener {
@@ -202,7 +211,7 @@ class ReviewerFragment :
 
         val viewScope = viewLifecycleOwner.lifecycleScope
 
-        if (!isPreviewMode) {
+        if (!isSettingsPreview) {
             viewModel.finishResultFlow
                 .onEach { result ->
                     requireActivity().run {
@@ -228,7 +237,7 @@ class ReviewerFragment :
                     if ("null" == result) {
                         viewModel.onStateMutationCallback()
                     }
-                    if (isPreviewMode) {
+                    if (isSettingsPreview) {
                         webViewLayout.evaluateJavascript(
                             "(function(){var q=document.getElementById('qa');for(var e of[q&&q.firstElementChild,document.querySelector('.card'),document.body,document.documentElement]){var c=e&&getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return ''})()",
                         ) { raw ->
@@ -281,7 +290,7 @@ class ReviewerFragment :
             navigate(destination)
         }
 
-        if (isPreviewMode) {
+        if (isSettingsPreview) {
             val c = binding.webViewContainer
             cardDef = arrayOf((c.layoutParams as? MarginLayoutParams)?.leftMargin ?: 0, c.cardElevation, c.shapeAppearanceModel, c.strokeWidth)
         }
@@ -461,6 +470,11 @@ class ReviewerFragment :
     }
 
     private fun setupCounts() {
+        if (isTemplatePreview) {
+            binding.studyCounts.isVisible = false
+            binding.deckTitleEta.isVisible = false
+            return
+        }
         viewModel.countsFlow.collectInViewLifecycle { binding.studyCounts.updateCounts(it) }
         viewModel.headerMetaFlow.collectInViewLifecycle { (d, e) ->
             val t = listOfNotNull(d, e?.let { remainingTime(requireContext(), it * 60L) }).joinToString(" · ")
@@ -475,6 +489,10 @@ class ReviewerFragment :
     }
 
     private fun setupMenu() {
+        if (isTemplatePreview) {
+            binding.reviewerMenuView.isVisible = false
+            return
+        }
         binding.reviewerMenuView.apply {
             setup(lifecycle, viewModel)
             if (!isPreviewMode) setOnMenuItemClickListener(this@ReviewerFragment)
@@ -493,7 +511,7 @@ class ReviewerFragment :
         binding.root.statusBarBackground = null
         val ignoreDisplayCutout = Prefs.ignoreDisplayCutout
         val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
-        if (isPreviewMode) {
+        if (isSettingsPreview) {
             binding.root.background = null
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
                 val statusTop = if (hideStatus || ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
@@ -590,7 +608,7 @@ class ReviewerFragment :
     }
 
     internal fun applyPreviewSettings(showProgress: Boolean) {
-        if (!isPreviewMode || view == null) return
+        if (!isSettingsPreview || view == null) return
         setupImmersiveMode()
         setupAnswerButtons()
         setupToolbarPosition()
@@ -906,6 +924,17 @@ class ReviewerFragment :
         const val RESULT_DEFAULT = 50
         const val RESULT_NO_MORE_CARDS = 52
         const val ARG_PREVIEW_MODE = "preview_mode"
+        const val ARG_TEMPLATE_PREVIEW = TemplatePreviewerFragment.ARG_KEY
+
+        fun getTemplatePreviewIntent(
+            context: Context,
+            arguments: TemplatePreviewerArguments,
+        ): Intent =
+            CardViewerActivity.getIntent(
+                context,
+                ReviewerFragment::class,
+                Bundle().apply { putParcelable(ARG_TEMPLATE_PREVIEW, arguments) },
+            )
 
         fun newPreviewInstance(): ReviewerFragment =
             ReviewerFragment().apply {

@@ -152,7 +152,6 @@ import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.pages.ImageOcclusion
 import com.ichi2.anki.pages.viewmodel.ImageOcclusionArgs
 import com.ichi2.anki.previewer.TemplatePreviewerArguments
-import com.ichi2.anki.previewer.TemplatePreviewerPage
 import com.ichi2.anki.servicelayer.LanguageHintService.languageHint
 import com.ichi2.anki.servicelayer.NoteService
 import com.ichi2.anki.servicelayer.NoteService.convertToHtmlNewline
@@ -162,6 +161,7 @@ import com.ichi2.anki.snackbar.SnackbarBuilder
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.setupNoteTypeSpinner
+import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.HanUnificationDetector
 import com.ichi2.anki.utils.RunOnlyOnce
 import com.ichi2.anki.utils.bottomCornerSideClearance
@@ -1708,7 +1708,7 @@ class NoteEditorFragment :
                 ord = ord,
                 fillEmpty = false,
             )
-        val intent = TemplatePreviewerPage.getIntent(requireContext(), args)
+        val intent = ReviewerFragment.getTemplatePreviewIntent(requireContext(), args)
         startActivity(intent)
     }
 

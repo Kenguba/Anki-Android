@@ -103,7 +103,7 @@ import com.ichi2.anki.notetype.RepositionCardTemplateDialog
 import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.previewer.TemplatePreviewerFragment
-import com.ichi2.anki.previewer.TemplatePreviewerPage
+import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.settings.uiConfigPrefs
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.startup.ensureStorageIsReady
@@ -1416,7 +1416,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
                         tags = note.tags,
                         fillEmpty = true,
                     )
-                val intent = TemplatePreviewerPage.getIntent(requireContext(), args)
+                val intent = ReviewerFragment.getTemplatePreviewIntent(requireContext(), args)
                 startActivity(intent)
             }
         }

@@ -33,7 +33,9 @@ import com.ichi2.anki.libanki.CardId
 import com.ichi2.anki.libanki.Collection
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.libanki.Decks
+import com.ichi2.anki.libanki.Note
 import com.ichi2.anki.libanki.NoteId
+import com.ichi2.anki.libanki.clozeNumbersInNote
 import com.ichi2.anki.libanki.redoLabel
 import com.ichi2.anki.libanki.sched.CurrentQueueState
 import com.ichi2.anki.libanki.undoLabel
@@ -42,6 +44,7 @@ import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.pages.PostRequestUri
 import com.ichi2.anki.preferences.reviewer.ViewerAction
 import com.ichi2.anki.previewer.CardViewerViewModel
+import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.previewer.TypeAnswer
 import com.ichi2.anki.previewer.typeAnsRe
 import com.ichi2.anki.reviewer.BindingProcessor
@@ -84,16 +87,22 @@ class ReviewerViewModel(
     ChangeManager.Subscriber,
     BindingProcessor<ReviewerBinding, ViewerAction>,
     AutoAdvance.ActionListener {
+    private val templatePreviewArgs: TemplatePreviewerArguments? =
+        savedStateHandle[ReviewerFragment.ARG_TEMPLATE_PREVIEW]
+    private val isPreviewMode: Boolean =
+        savedStateHandle.get<Boolean>(ReviewerFragment.ARG_PREVIEW_MODE) == true || templatePreviewArgs != null
     private var queueState: Deferred<CurrentQueueState?> =
-        asyncIO {
-            withCol { sched.currentQueueState() }
+        if (templatePreviewArgs != null) {
+            CompletableDeferred(null)
+        } else {
+            asyncIO { withCol { sched.currentQueueState() } }
         }
-    override var currentCard =
-        asyncIO {
-            queueState.await()?.topCard
-                ?: Card(anki.cards.Card.getDefaultInstance())
-        }
-    private val isPreviewMode: Boolean = savedStateHandle.get<Boolean>(ReviewerFragment.ARG_PREVIEW_MODE) == true
+    override var currentCard: Deferred<Card> =
+        templatePreviewArgs?.let { buildTemplatePreviewCard(it) }
+            ?: asyncIO {
+                queueState.await()?.topCard
+                    ?: Card(anki.cards.Card.getDefaultInstance())
+            }
     private val repository = StudyScreenRepository()
     private var isInputFocused = false
     val finishResultFlow = MutableSharedFlow<Int>()
@@ -154,14 +163,16 @@ class ReviewerViewModel(
     private val shouldShowNextTimes = asyncIO { repository.getShouldShowNextTimes() }
 
     init {
-        ChangeManager.subscribe(this)
-        launchCatchingIO {
-            if (!isPreviewMode) withCol { startTimebox() }
-            updateUndoAndRedoLabels()
-            // The height of the answer buttons may increase if `Show button time` is enabled.
-            // To ensure consistent height, load the times to match the height of the `Show answer`
-            // button with the answer buttons.
-            updateNextTimes()
+        if (templatePreviewArgs == null) {
+            ChangeManager.subscribe(this)
+            launchCatchingIO {
+                if (!isPreviewMode) withCol { startTimebox() }
+                updateUndoAndRedoLabels()
+                // The height of the answer buttons may increase if `Show button time` is enabled.
+                // To ensure consistent height, load the times to match the height of the `Show answer`
+                // button with the answer buttons.
+                updateNextTimes()
+            }
         }
         cardMediaPlayer.setOnMediaGroupCompletedListener {
             if (!autoAdvance.shouldWaitForAudio()) return@setOnMediaGroupCompletedListener
@@ -226,6 +237,12 @@ class ReviewerViewModel(
     private suspend fun showAnswerInternal() {
         Timber.v("ReviewerViewModel::onShowAnswer")
         if (isPreviewMode) {
+            if (templatePreviewArgs != null) {
+                answerButtonsNextTimeFlow.emit(null)
+                showAnswer()
+                loadAndPlayMedia(CardSide.ANSWER)
+                return
+            }
             val showTimes = CollectionPreferences.getShowIntervalOnButtons()
             val nextTimes =
                 if (showTimes) {
@@ -521,6 +538,7 @@ class ReviewerViewModel(
             mutationSignal = CompletableDeferred()
         }
         super.showQuestion()
+        if (templatePreviewArgs != null) return
         runStateMutationHook()
         updateMarkIcon()
         updateFlagIcon()
@@ -573,6 +591,11 @@ class ReviewerViewModel(
     private suspend fun answerCardInternal(rating: Rating) {
         Timber.v("ReviewerViewModel::answerCard")
         if (isPreviewMode) {
+            if (templatePreviewArgs != null) {
+                showQuestion()
+                loadAndPlayMedia(CardSide.QUESTION)
+                return
+            }
             if (currentCard.isCompleted) {
                 showQuestion()
             } else {
@@ -639,6 +662,14 @@ class ReviewerViewModel(
 
     private suspend fun updateCurrentCard() {
         Timber.v("ReviewerViewModel::updateCurrentCard")
+        if (templatePreviewArgs != null) {
+            countsFlow.emit(StudyCounts())
+            headerMetaFlow.emit(null to null)
+            onCardUpdatedFlow.emit(Unit)
+            showQuestion()
+            loadAndPlayMedia(CardSide.QUESTION)
+            return
+        }
         queueState =
             asyncIO {
                 withCol {
@@ -701,6 +732,17 @@ class ReviewerViewModel(
 
     override suspend fun typeAnsFilter(text: String): String {
         Timber.v("ReviewerViewModel::typeAnsFilter")
+        if (templatePreviewArgs != null) {
+            return if (showingAnswer.value) {
+                TypeAnswer.getInstance(currentCard.await(), text)?.apply {
+                    if (expectedAnswer.isEmpty()) expectedAnswer = "sample"
+                }?.answerFilter(typedAnswer = "example") ?: text
+            } else {
+                text
+                    .replaceFirst(typeAnsRe, "<center><input id='typeans' type=text value='example' readonly='readonly'></center>")
+                    .replace(typeAnsRe, "<center><b>${TR.cardTemplatesTypeBoxesWarning()}</b></center>")
+            }
+        }
         val typeAnswer = TypeAnswer.getInstance(currentCard.await(), text)
         return if (showingAnswer.value) {
             typeAnswerFlow.emit(null)
@@ -809,6 +851,7 @@ class ReviewerViewModel(
         Timber.v("ReviewerViewModel::executeAction %s", action.name)
         launchCatchingIO {
             actionsMutex.withLock {
+                if (isPreviewMode && action !in PREVIEW_ALLOWED_ACTIONS) return@withLock
                 when (action) {
                     ViewerAction.ADD_NOTE -> emitAddNoteDestination()
                     ViewerAction.CARD_INFO -> emitCardInfoDestination()
@@ -907,6 +950,7 @@ class ReviewerViewModel(
         changes: OpChanges,
         handler: Any?,
     ) {
+        if (templatePreviewArgs != null) return
         launchCatchingIO {
             updateUndoAndRedoLabels()
 
@@ -931,7 +975,42 @@ class ReviewerViewModel(
         }
     }
 
+    private fun buildTemplatePreviewCard(args: TemplatePreviewerArguments): Deferred<Card> =
+        asyncIO {
+            val nt = args.notetype
+            withCol {
+                val note =
+                    (if (args.id != 0L) Note(this, args.id) else Note.fromNotetypeId(this, nt.id)).apply {
+                        fields = args.fields.toMutableList()
+                        tags = args.tags.toMutableList()
+                    }
+                val ord =
+                    if (nt.isCloze) {
+                        val ords = (clozeNumbersInNote(note).map { it - 1 } + note.cards(this).map { it.ord }).distinct().sorted()
+                        if (ords.isNotEmpty() && args.ord !in ords) ords.first() else args.ord
+                    } else {
+                        args.ord
+                    }
+                note.ephemeralCard(col = this, ord = ord, customNoteType = nt, fillEmpty = args.fillEmpty, deckId = args.deckId)
+            }
+        }
+
     companion object {
+        private val PREVIEW_ALLOWED_ACTIONS =
+            setOf(
+                ViewerAction.SHOW_ANSWER,
+                ViewerAction.ANSWER_AGAIN,
+                ViewerAction.ANSWER_HARD,
+                ViewerAction.ANSWER_GOOD,
+                ViewerAction.ANSWER_EASY,
+                ViewerAction.SHOW_HINT,
+                ViewerAction.SHOW_ALL_HINTS,
+                ViewerAction.PLAY_MEDIA,
+                ViewerAction.PAGE_UP,
+                ViewerAction.PAGE_DOWN,
+                ViewerAction.EXIT,
+            )
+
         private const val KEY_PREVIOUS_CARD_ID = "key_previous_card_id"
         private const val KEY_COUNTS = "counts"
     }
