@@ -50,7 +50,8 @@ class ReviewerMenuSettingsFragment :
         val sp6 = (ShareStyleTokens.SP_6 * d).toInt()
         val sp8 = (ShareStyleTokens.SP_8 * d).toInt()
         val gap = (2 * d).toInt()
-        val colPad = (3 * d).toInt()
+        val colPad = (7 * d).toInt()
+        val pad4 = (4 * d).toInt()
         val rPx = ShareStyleTokens.RD_16 * d
         val baseC = ShareStyleTokens.clCard3(ctx)
         val dragC = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(ShareStyleTokens.clPriSoft(ctx), 72), baseC)
@@ -69,7 +70,7 @@ class ReviewerMenuSettingsFragment :
             val col = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 background = baseBg
-                setPadding(colPad, 0, colPad, 0)
+                setPadding(colPad, pad4, colPad, pad4)
                 layoutParams = LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { setMargins(gap, 0, gap, 0) }
             }
             val header = TextView(ctx).apply {
