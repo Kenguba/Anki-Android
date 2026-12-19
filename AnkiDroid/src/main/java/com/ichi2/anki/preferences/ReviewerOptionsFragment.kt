@@ -5,6 +5,7 @@ package com.ichi2.anki.preferences
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -14,6 +15,7 @@ import android.view.MotionEvent
 import android.view.TouchDelegate
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
@@ -175,12 +177,11 @@ class ReviewerOptionsFragment :
             ),
         )
         listView.clipToPadding = false
-        listView.clipChildren = true
         listView.overScrollMode = View.OVER_SCROLL_NEVER
         listView.updatePadding(top = 0)
 
         val root = binding.root
-        val previewBox = FrameLayout(ctx).apply { clipChildren = true }
+        val previewBox = FrameLayout(ctx)
         val modernBox = FragmentContainerView(ctx).apply { id = previewHostId }
         previewBox.addView(modernBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
@@ -196,10 +197,9 @@ class ReviewerOptionsFragment :
         }
         val bottomWrapper = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            clipChildren = true
-            clipToPadding = false
             clipToOutline = true
             val topR = S.RD_16.dp().toFloat()
+            outlineProvider=object:ViewOutlineProvider(){override fun getOutline(v:View,o:Outline)=o.setRoundRect(0,0,v.width,v.height+topR.toInt(),topR)}
             background = GradientDrawable().apply {
                 setColor(S.clBg(ctx))
                 cornerRadii = floatArrayOf(topR, topR, topR, topR, 0f, 0f, 0f, 0f)
