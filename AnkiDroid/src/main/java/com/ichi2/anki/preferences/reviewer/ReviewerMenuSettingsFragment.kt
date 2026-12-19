@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.preferences.reviewer
 
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.TypedValue
@@ -12,6 +13,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.ActionMenuView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -47,16 +49,27 @@ class ReviewerMenuSettingsFragment :
         val d = resources.displayMetrics.density
         val sp6 = (ShareStyleTokens.SP_6 * d).toInt()
         val sp8 = (ShareStyleTokens.SP_8 * d).toInt()
-        val gap = (3 * d).toInt()
+        val gap = (2 * d).toInt()
+        val colPad = (3 * d).toInt()
+        val rPx = ShareStyleTokens.RD_16 * d
+        val baseC = ShareStyleTokens.clCard3(ctx)
+        val dragC = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(ShareStyleTokens.clPriSoft(ctx), 72), baseC)
+        fun bg(c: Int) = GradientDrawable().apply { cornerRadius = rPx; setColor(c) }
         val semibold = ShareStyleTokens.semiboldTypeface()
         val headerColor = ShareStyleTokens.clTx2(ctx)
+        binding.rootLayout.isVerticalScrollBarEnabled = false
+        binding.columnsContainer.isVerticalScrollBarEnabled = false
         val menuItems = repository.getActionsByMenuDisplayTypes()
         val lists = MenuDisplayType.entries.map { menuItems.getValue(it).toMutableList() }
 
         lateinit var dragController: ReviewerMenuDragController
         val columns = MenuDisplayType.entries.mapIndexed { idx, type ->
+            val baseBg = bg(baseC)
+            val dragBg = bg(dragC)
             val col = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
+                background = baseBg
+                setPadding(colPad, 0, colPad, 0)
                 layoutParams = LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { setMargins(gap, 0, gap, 0) }
             }
             val header = TextView(ctx).apply {
@@ -76,6 +89,9 @@ class ReviewerMenuSettingsFragment :
                 this.adapter = adapter
                 isVerticalScrollBarEnabled = false
                 isHorizontalScrollBarEnabled = false
+                scrollBarSize = 0
+                isVerticalFadingEdgeEnabled = false
+                setFadingEdgeLength(0)
                 overScrollMode = View.OVER_SCROLL_NEVER
                 clipToPadding = false
                 setPadding(0, 0, 0, sp8)
@@ -83,7 +99,7 @@ class ReviewerMenuSettingsFragment :
             col.addView(header)
             col.addView(rv)
             binding.columnsContainer.addView(col)
-            ToolbarColumn(col, rv, adapter)
+            ToolbarColumn(col, rv, adapter, baseBg, dragBg)
         }
 
         dragController = ReviewerMenuDragController(columns) {

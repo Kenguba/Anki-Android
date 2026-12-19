@@ -71,6 +71,7 @@ class ReviewerMenuView : LinearLayout {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (popup == null) NestedOverflowPopup.findActivity(context)?.let { popup = NestedOverflowPopup.attach(it, binding.overflowMenuView, onItemSelected = { _, i -> listener?.onMenuItemClick(i) == true }) }
+        popup?.rebindOverflow()
     }
 
     override fun onDetachedFromWindow() {
@@ -93,6 +94,7 @@ class ReviewerMenuView : LinearLayout {
                 action.drawableRes?.let { setIconRes(context, it) }
             }
         }
+        popup?.rebindOverflow()
     }
 
     suspend fun setFlagTitles() {

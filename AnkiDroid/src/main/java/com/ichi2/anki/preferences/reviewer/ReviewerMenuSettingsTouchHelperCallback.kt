@@ -3,11 +3,10 @@
 package com.ichi2.anki.preferences.reviewer
 
 import android.graphics.Canvas
-import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.view.DragEvent
 import android.view.HapticFeedbackConstants
 import android.view.View
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.ichi2.anki.common.style.ShareStyleTokens
@@ -33,6 +32,8 @@ internal data class ToolbarColumn(
     val container: View,
     val recyclerView: RecyclerView,
     val adapter: ReviewerMenuSettingsAdapter,
+    val baseBg: Drawable,
+    val dragBg: Drawable,
 )
 
 internal class ReviewerMenuDragController(
@@ -43,7 +44,6 @@ internal class ReviewerMenuDragController(
     private val density = ctx.resources.displayMetrics.density
     private val edgeZonePx = ShareStyleTokens.TP_48 * density
     private val scrollStep = (10f * density).toInt().coerceAtLeast(1)
-    private val highlightColor = ColorUtils.setAlphaComponent(ShareStyleTokens.clPriSoft(ctx), 48)
     private var activeAction: ViewerAction? = null
     private var curCol = -1
     private var curPos = -1
@@ -87,11 +87,11 @@ internal class ReviewerMenuDragController(
         when (e.action) {
             DragEvent.ACTION_DRAG_STARTED -> activeAction != null
             DragEvent.ACTION_DRAG_ENTERED -> {
-                col.container.setBackgroundColor(highlightColor)
+                col.container.background = col.dragBg
                 true
             }
             DragEvent.ACTION_DRAG_EXITED -> {
-                col.container.setBackgroundColor(Color.TRANSPARENT)
+                col.container.background = col.baseBg
                 true
             }
             DragEvent.ACTION_DRAG_LOCATION -> {
@@ -106,7 +106,7 @@ internal class ReviewerMenuDragController(
             }
             DragEvent.ACTION_DROP -> true
             DragEvent.ACTION_DRAG_ENDED -> {
-                col.container.setBackgroundColor(Color.TRANSPARENT)
+                col.container.background = col.baseBg
                 if (activeAction != null) finishDrag()
                 true
             }

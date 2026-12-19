@@ -65,6 +65,7 @@ class NestedOverflowPopup(
     private val uDesc = ctx.getString(AppCompatR.string.abc_action_bar_up_description)
     private val stack = ArrayDeque<Page>()
     private var onDetach: (() -> Unit)? = null
+    private var rebindCb: (() -> Unit)? = null
     private var activeCb: ((Menu, MenuItem) -> Boolean)? = null
     private var anim: ValueAnimator? = null
     private var tint = 0
@@ -192,11 +193,14 @@ class NestedOverflowPopup(
         if (oneShot) backCb.remove()
     }
 
+    internal fun rebindOverflow() { rebindCb?.invoke() }
+
     fun detach() {
         dismiss()
         backCb.remove()
         onDetach?.invoke()
         onDetach = null
+        rebindCb = null
     }
 
     private fun swap(under: Page, over: Page, fwd: Boolean, fid: Int) {
@@ -433,7 +437,9 @@ class NestedOverflowPopup(
                 if (isShowing) dismiss() else if (!show(btn, tb?.menu ?: mv.menu)) tb?.showOverflowMenu() ?: mv.showOverflowMenu()
             }
         }
+        rebindCb = ::rebind
         val ll = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> rebind() }
+        val hl = object : ViewGroup.OnHierarchyChangeListener { override fun onChildViewAdded(p: View?, c: View?) = rebind(); override fun onChildViewRemoved(p: View?, c: View?) = rebind() }
         val prev = drawer?.drawerListener
         val dl = object : SpringDrawerLayout.DrawerListener {
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) { prev?.onDrawerSlide(drawerView, slideOffset) }
@@ -449,11 +455,13 @@ class NestedOverflowPopup(
         }
         val lc = act.lifecycle
         hv.addOnLayoutChangeListener(ll)
+        (hv as? ViewGroup)?.setOnHierarchyChangeListener(hl)
         drawer?.drawerListener = dl
         lc.addObserver(lo)
         onDetach = {
             bound = null
             hv.removeOnLayoutChangeListener(ll)
+            (hv as? ViewGroup)?.setOnHierarchyChangeListener(null)
             if (drawer?.drawerListener === dl) drawer.drawerListener = prev
             lc.removeObserver(lo)
         }

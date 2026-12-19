@@ -27,6 +27,6 @@
         android:layout_weight="1"
         android:baselineAligned="false"
         android:orientation="horizontal"
-        android:paddingHorizontal="5dp"
+        android:paddingHorizontal="4dp"
         android:paddingTop="@dimen/share_style_sp6" />
 </LinearLayout>

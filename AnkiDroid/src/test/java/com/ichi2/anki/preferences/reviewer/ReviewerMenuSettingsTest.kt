@@ -50,4 +50,9 @@ class ReviewerMenuSettingsTest {
         assertTrue(columns[1].isEmpty())
         assertEquals(listOf(ViewerAction.BROWSE, ViewerAction.USER_ACTION_8, ViewerAction.USER_ACTION_9), columns[2])
     }
+
+    @Test
+    fun `previous card info title stays untouched without digit stripping`() {
+        assertEquals("上一个卡片信息", formatToolbarCardTitle(ViewerAction.PREVIOUS_CARD_INFO, "上一个卡片信息"))
+    }
 }

@@ -5,7 +5,8 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="3dp"
+    android:layout_marginVertical="2.5dp"
+    app:cardBackgroundColor="?attr/colorSurface"
     app:cardCornerRadius="@dimen/share_style_rd16"
     app:cardElevation="1dp"
     app:strokeColor="?attr/widgetStrokeColor"
@@ -15,16 +16,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:minHeight="46dp"
+        android:minHeight="38dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/share_style_sp8"
-        android:paddingVertical="@dimen/share_style_sp6">
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="@dimen/share_style_sp4">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/icon"
-            android:layout_width="17dp"
-            android:layout_height="17dp"
-            android:layout_marginEnd="@dimen/share_style_sp6"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_marginEnd="3dp"
             android:scaleType="fitCenter"
             tools:srcCompat="@drawable/ic_star" />
 
@@ -34,9 +35,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="12sp"
+            android:textSize="11sp"
             tools:text="Item name" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
