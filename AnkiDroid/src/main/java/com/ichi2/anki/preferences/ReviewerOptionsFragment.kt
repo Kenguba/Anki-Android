@@ -93,7 +93,7 @@ class ReviewerOptionsFragment :
         }
         requirePreference<PreferenceCategory>(R.string.pref_review_category_key).title = CollectionManager.TR.preferencesReview()
         findPreference<Preference>(getString(R.string.reviewer_frame_style_key))?.isVisible = false
-        findPreference<Preference>("injectionParams")?.setOnPreferenceClickListener { showInjectionParams(); true }
+        findPreference<Preference>(getString(R.string.injection_params_key))?.setOnPreferenceClickListener { showInjectionParams(); true }
         launchCatchingTask {
             val prog = CollectionPreferences.getShowRemainingDueCounts()
             val audio = !CollectionPreferences.getHidePlayAudioButtons()

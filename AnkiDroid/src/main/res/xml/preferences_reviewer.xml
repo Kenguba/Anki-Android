@@ -31,7 +31,7 @@
             />
 
         <Preference
-            android:key="injectionParams"
+            android:key="@string/injection_params_key"
             android:summary="@string/injection_params_summary"
             android:title="@string/injection_params_title" />
     </PreferenceCategory>

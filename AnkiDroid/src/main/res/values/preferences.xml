@@ -278,4 +278,5 @@
     </string-array>
 
     <string name="deck_picker_view_mode_key">deckPickerViewMode</string>
+    <string name="injection_params_key">injectionParams</string>
 </resources>
