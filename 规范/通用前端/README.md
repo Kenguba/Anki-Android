@@ -1,9 +1,9 @@
 # 仓库通用的前端规范（移动端总入口）
 
 > **边界声明**：本规范为**手机端（Mobile）**适配，涵盖 **iOS 与 Android**（含平台专属差异），**不适用于 Web 网页端**（Web 端留待后续渐进调整，当前不硬套）。
-> - `spec-version`: `v1.0.2`
+> - `spec-version`: `v1.0.3`
 > - `source-of-truth`: `useful-all`（`规范/通用前端/`）
-> - `updated`: `2026-12-12`
+> - `updated`: `2026-12-19`
 > - `origin`: `useful-all` / `jpdict-android` / `anki-android` / `jpcard-mix` 四仓现状审计定版
 
 本文件是移动端通用前端规范的**唯一入口**。各仓 `AGENTS.md`、根 `README.md` 与其他规范只指向本文件，**禁直接指向下级按需文件**；任务先读本入口与本仓同名 `diff_` 差异文件，再按分流表按需加载。
