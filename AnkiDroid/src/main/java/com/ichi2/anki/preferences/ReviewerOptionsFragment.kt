@@ -69,7 +69,6 @@ class ReviewerOptionsFragment :
     private var previewContainer: FrameLayout? = null
     private var modernHost: FragmentContainerView? = null
     private var previewHostId: Int = View.NO_ID
-    private var cutoutTopPx: Int = 0
     private var showProgressState: Boolean = true
     private var lastNight: Boolean? = null
     private var savedLightBars: Boolean? = null
@@ -280,11 +279,6 @@ class ReviewerOptionsFragment :
         val bottomSafePx = BOTTOM_SAFE_PADDING_DP.dp()
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
-            val cutoutTop = insets.getInsets(displayCutout()).top
-            if (cutoutTop != cutoutTopPx) {
-                cutoutTopPx = cutoutTop
-                syncHostWindowBars()
-            }
             view.updatePadding(left = bars.left, right = bars.right)
             listView.updatePadding(top = 0, bottom = bottomSafePx + bars.bottom)
             insets
@@ -321,13 +315,11 @@ class ReviewerOptionsFragment :
         refreshPreview()
     }
 
-    /** Sync host window system bars with active preview's hideSystemBars/cutout setting. */
+    /** Sync host window system bars with active preview's hideSystemBars setting. */
     internal fun syncHostWindowBars() {
         val w = activity?.window ?: return
-        val cutoutTop = ViewCompat.getRootWindowInsets(w.decorView)?.getInsets(displayCutout())?.top ?: cutoutTopPx
         val mode = Prefs.hideSystemBars
-        val wantStatus = mode == HideSystemBars.STATUS_BAR || mode == HideSystemBars.ALL
-        val hideStatus = wantStatus && (Prefs.ignoreDisplayCutout || cutoutTop == 0)
+        val hideStatus = mode == HideSystemBars.STATUS_BAR || mode == HideSystemBars.ALL
         val hideNav = mode == HideSystemBars.NAVIGATION_BAR || mode == HideSystemBars.ALL
         WindowInsetsControllerCompat(w, w.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

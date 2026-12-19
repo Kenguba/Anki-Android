@@ -29,7 +29,7 @@ open class PageWebViewClient : SafeWebViewClient() {
     val onPageFinishedCallbacks: MutableList<OnPageFinishedCallback> = mutableListOf()
 
     /** Whether [url] is one of our pages, served from [PostRequestBridge.BASE_URL] */
-    private fun isInternalUrl(url: Uri): Boolean = url.scheme == BASE_URI.scheme && url.encodedAuthority == BASE_URI.encodedAuthority
+    protected fun isInternalUrl(url: Uri): Boolean = url.scheme == BASE_URI.scheme && url.encodedAuthority == BASE_URI.encodedAuthority
 
     /**
      * Keeps bundled routes in this WebView and opens external HTTP(S) main-frame links outside it.

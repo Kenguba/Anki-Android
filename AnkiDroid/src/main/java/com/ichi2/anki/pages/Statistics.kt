@@ -12,6 +12,7 @@ import android.view.View
 import android.webkit.WebView
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat.getSystemService
+import androidx.core.net.toUri
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.CommonString
@@ -180,6 +181,7 @@ internal open class StatisticsWebViewClient(
     ) {
         super.onPageStarted(view, url, favicon)
         val webView = view ?: return
+        if (url == null || !isInternalUrl(url.toUri())) return
         val baseCss = loadThemeCss(webView) ?: return
         val css = if (themeCssVariables.isNotEmpty()) "$baseCss\n$themeCssVariables" else baseCss
         val script = buildInjectThemeCssScript(css, isNightTheme)

@@ -492,9 +492,9 @@ class ReviewerFragment :
         binding.root.fitsSystemWindows = false
         binding.root.statusBarBackground = null
         val ignoreDisplayCutout = Prefs.ignoreDisplayCutout
+        val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
         if (isPreviewMode) {
             binding.root.background = null
-            val hideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
             ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
                 val statusTop = if (hideStatus || ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
                 val cutoutTop = if (ignoreDisplayCutout) 0 else insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
@@ -510,12 +510,9 @@ class ReviewerFragment :
             ViewCompat.requestApplyInsets(binding.root)
             return
         }
-        val wantHideStatus = hideMode == HideSystemBars.STATUS_BAR || hideMode == HideSystemBars.ALL
         val hideNav = hideMode == HideSystemBars.NAVIGATION_BAR || hideMode == HideSystemBars.ALL
         var lastBarMask: Int? = null
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val cutoutTop = insets.getInsets(WindowInsetsCompat.Type.displayCutout()).top
-            val hideStatus = wantHideStatus && (ignoreDisplayCutout || cutoutTop == 0)
             val barMask = (if (hideStatus) 1 else 0) or (if (hideNav) 2 else 0)
             if (lastBarMask != barMask) {
                 lastBarMask = barMask

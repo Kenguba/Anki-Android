@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.pages
 
+import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.settings.enums.DayTheme
@@ -11,6 +12,13 @@ import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.containsString
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.argThat
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
 
 @RunWith(AndroidJUnit4::class)
 class StatisticsThemeInjectionTest : RobolectricTest() {
@@ -51,5 +59,25 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         val einkVars = StatisticsWebViewClient.buildThemeCssVariables(DayTheme.EINK.themedContext(targetContext))
         assertThat(einkVars, containsString("--anki-bg:#FFFFFF"))
         assertThat(einkVars, containsString("--anki-accent:#000000"))
+    }
+
+    @Test
+    fun `onPageStarted injects theme css only for internal pages`() {
+        val themedCtx = NightTheme.DARK.themedContext(targetContext)
+        val client = StatisticsWebViewClient(isNightTheme = false)
+        val internalWebView = mock<WebView> { on { context } doReturn themedCtx }
+        client.onPageStarted(internalWebView, "${PostRequestBridge.BASE_URL}deck-options/1", null)
+        verify(internalWebView, times(1)).evaluateJavascript(
+            argThat<String> { contains(StatisticsWebViewClient.STYLE_ELEMENT_ID) },
+            anyOrNull(),
+        )
+
+        val externalWebView = mock<WebView> { on { context } doReturn themedCtx }
+        client.onPageStarted(externalWebView, "https://docs.ankiweb.net/deck-options.html", null)
+        client.onPageStarted(externalWebView, null, null)
+        verify(externalWebView, never()).evaluateJavascript(
+            argThat<String> { contains(StatisticsWebViewClient.STYLE_ELEMENT_ID) },
+            anyOrNull(),
+        )
     }
 }

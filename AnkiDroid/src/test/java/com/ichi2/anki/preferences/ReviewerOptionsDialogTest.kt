@@ -6,13 +6,18 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import androidx.core.content.edit
 import androidx.preference.Preference
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.common.style.ShareStyleTokens
+import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.settings.enums.HideSystemBars
 import com.ichi2.anki.ui.topbar.MyTopAppBarView
+import com.ichi2.anki.utils.ext.sharedPrefs
+import com.ichi2.testutils.dispatchInsets
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.instanceOf
@@ -157,5 +162,25 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         assertThat(w.statusBarColor, equalTo(android.graphics.Color.TRANSPARENT))
         val light = androidx.core.view.WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars
         assertThat(light, equalTo(androidx.core.graphics.ColorUtils.calculateLuminance(expectedBg) > 0.5))
+    }
+
+    @Test
+    @Config(sdk = [29])
+    @Suppress("DEPRECATION") // API 29: how WindowInsetsControllerCompat toggles status bar visibility
+    fun syncHostWindowBarsHidesStatusBarOnCutoutDeviceWhenIgnoreCutoutOff() {
+        targetContext.sharedPrefs().edit(commit = true) {
+            putString(targetContext.getString(R.string.hide_system_bars_key), targetContext.getString(HideSystemBars.STATUS_BAR.entryResId))
+            putBoolean(targetContext.getString(R.string.ignore_display_cutout_key), false)
+        }
+        val (act, pf) = launchPrefs()
+        val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
+        openPref(pf, header, ReviewerOptionsFragment::class.java.name)
+        val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
+
+        act.dispatchInsets(barsVisible = true, cutoutTop = 48.dp)
+        rev.syncHostWindowBars()
+
+        val flags = act.window.decorView.systemUiVisibility
+        assertThat(flags and View.SYSTEM_UI_FLAG_FULLSCREEN != 0, equalTo(true))
     }
 }
