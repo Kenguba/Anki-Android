@@ -554,6 +554,7 @@ this formatter is used if the bind only applies to the answer">A: %s</string>
     <string name="study_screen_default_summary">Default: %1$s</string>
     <string name="show_answer_feedback" maxLength="41">Show answer feedback</string>
     <string name="screen" maxLength="41">Screen</string>
+    <string name="pref_display_category" maxLength="41">Display</string>
     <string name="also_assign_binding_to_show_answer" comment="Question shown after assigning binding to an 'Answer' command, asking whether it should also be assigned to the 'Show answer'; %1$s is 'Show answer'"
         >Also assign to ‘%1$s’?</string>
     <string name="dialog_skip" comment="Skip assigning binding to 'Show answer'"

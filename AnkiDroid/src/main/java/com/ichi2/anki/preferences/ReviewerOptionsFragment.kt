@@ -43,7 +43,6 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.R as MaterialR
@@ -106,7 +105,6 @@ class ReviewerOptionsFragment :
                 refreshPreview()
             }
         }
-        requirePreference<PreferenceCategory>(R.string.pref_review_category_key).title = CollectionManager.TR.preferencesReview()
         findPreference<Preference>(getString(R.string.reviewer_frame_style_key))?.isVisible = false
         findPreference<Preference>(getString(R.string.injection_params_key))?.setOnPreferenceClickListener { showInjectionParams(); true }
         launchCatchingTask {
@@ -312,11 +310,13 @@ class ReviewerOptionsFragment :
 
         val listIndex = root.indexOfChild(binding.listContainer)
         root.removeView(binding.listContainer)
-        val contentColumn = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        contentColumn.addView(previewBox, LinearLayout.LayoutParams(MATCH_PARENT, 220.dp()))
-        contentColumn.addView(binding.listContainer, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        val contentColumn = FrameLayout(ctx)
+        contentColumn.addView(previewBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        binding.listContainer.setBackgroundColor(Color.TRANSPARENT)
+        contentColumn.addView(
+            binding.listContainer,
+            FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply { topMargin = 220.dp() },
+        )
         root.addView(contentColumn, listIndex, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
         @SuppressLint("ClickableViewAccessibility")
@@ -332,7 +332,7 @@ class ReviewerOptionsFragment :
                     return when (ev.actionMasked) {
                         MotionEvent.ACTION_DOWN -> {
                             startY = ev.rawY
-                            startH = previewBox.height
+                            startH = (binding.listContainer.layoutParams as FrameLayout.LayoutParams).topMargin
                             pendingH = startH
                             pillBg.setColor(activePill)
                             true
@@ -348,7 +348,7 @@ class ReviewerOptionsFragment :
                             pillBg.setColor(idlePill)
                             binding.listContainer.translationY = 0f
                             if (pendingH != startH) {
-                                previewBox.updateLayoutParams { height = pendingH }
+                                binding.listContainer.updateLayoutParams<FrameLayout.LayoutParams> { topMargin = pendingH; height = totalH - pendingH }
                             }
                             defaultPrefs.edit { putFloat(PREF_PREVIEW_RATIO, previewRatio) }
                             true
@@ -371,7 +371,7 @@ class ReviewerOptionsFragment :
 
         contentColumn.post {
             if (contentColumn.height > 0) {
-                previewBox.updateLayoutParams { height = (contentColumn.height * previewRatio).toInt() }
+                binding.listContainer.updateLayoutParams<FrameLayout.LayoutParams> { topMargin = (contentColumn.height * previewRatio).toInt(); height = contentColumn.height - topMargin }
             }
         }
 
@@ -439,7 +439,6 @@ class ReviewerOptionsFragment :
     internal fun syncPreviewTopColor(color: Int, fromModern: Boolean = false) {
         if (fromModern) modernTopBg = color
         previewContainer?.setBackgroundColor(color)
-        (previewContainer?.parent as? View)?.setBackgroundColor(color)
         val w = activity?.window ?: return
         WindowInsetsControllerCompat(w, w.decorView).let {
             if (savedLightBars == null) savedLightBars = it.isAppearanceLightStatusBars

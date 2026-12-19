@@ -462,6 +462,7 @@
     <string name="study_screen_default_summary">默认：%1$s</string>
     <string name="show_answer_feedback" maxLength="41">显示回答反馈</string>
     <string name="screen" maxLength="41">屏幕</string>
+    <string name="pref_display_category" maxLength="41">显示</string>
     <string name="also_assign_binding_to_show_answer" comment="Question shown after assigning binding to an \'Answer\' command, asking whether it should also be assigned to the \'Show answer\'; %1$s is \'Show answer\'">也分配到 ‘%1$s’ ？</string>
     <string name="dialog_skip" comment="Skip assigning binding to \'Show answer\'">跳过</string>
     <string name="dialog_assign" comment="Assign binding to \'Answer\' command">分配</string>

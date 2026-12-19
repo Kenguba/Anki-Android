@@ -37,8 +37,24 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/toolbar">
+        <ListPreference
+            android:defaultValue="@string/reviewer_toolbar_value_top"
+            android:entries="@array/reviewer_toolbar_position_entries"
+            android:entryValues="@array/reviewer_toolbar_position_values"
+            android:key="@string/reviewer_toolbar_position_key"
+            android:title="@string/toolbar_position"
+            app:useSimpleSummaryProvider="true"/>
+        <Preference
+            android:title="@string/toolbar_actions"
+            android:key="@string/reviewer_menu_settings_key"
+            android:fragment="com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment"
+            app:allowDividerBelow="false"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="@string/pref_review_category_key"
-        tools:title="Review"
+        android:title="@string/pref_display_category"
         >
 
         <SwitchPreferenceCompat
@@ -84,21 +100,6 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory
-        android:title="@string/toolbar">
-        <ListPreference
-            android:defaultValue="@string/reviewer_toolbar_value_top"
-            android:entries="@array/reviewer_toolbar_position_entries"
-            android:entryValues="@array/reviewer_toolbar_position_values"
-            android:key="@string/reviewer_toolbar_position_key"
-            android:title="@string/toolbar_position"
-            app:useSimpleSummaryProvider="true"/>
-        <Preference
-            android:title="@string/toolbar_actions"
-            android:key="@string/reviewer_menu_settings_key"
-            android:fragment="com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment"
-            app:allowDividerBelow="false"/>
-    </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/related_settings_title">
         <Preference
