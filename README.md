@@ -118,22 +118,3 @@ License
 * [GPL-3.0 License](https://github.com/ankidroid/Anki-Android/blob/main/COPYING)
 * [AGPL-3.0 License](https://github.com/ankitects/anki/blob/main/LICENSE) for some part of the back-end
 * [LGPL-3.0 License](https://github.com/ankidroid/Anki-Android/blob/main/api/COPYING.LESSER) for the AnkiDroid API
-
-
-
-
-网盘同步冲突口径见 [文档/网盘同步.md](文档/网盘同步.md)，做网盘同步时按需加载
-
-## 路由表（头文件）
-
-仓根 README 是总路由，只写路由不塞正文。第二层、第三层各文件夹的 README 同样是该层路由，层层分流。
-
-统一加载规则：读到任何 `规范/<名>/README.md` 时**必同读同目录 `diff_<名>.md`**，再由 `diff_<名>.md` 按需路由下一层子文档；未命中的规范目录不读、不占 token。
-
-| 规范/文档入口 | 适用场景 / 关键词 | 同读 `diff_` | 适用范围 |
-|---|---|---|---|
-| `规范/统一风格style/README.md` | 风格变量、颜色、字号、圆角、间距、深浅色 | 无（代码令牌直读） | 全端 UI |
-| `规范/通用前端/README.md` | 页面布局、设置项、弹窗、交互设计、通用前端 | `规范/通用前端/diff_通用逻辑与设计模式.md` 等同目录 `diff_` | 移动端（Android / iOS） |
-| `规范/设计模型/README.md` | 策略模式、备忘录、预返回、防误触、统一组件、安全删除 | `规范/设计模型/diff_设计模型.md` | 七仓通用 |
-| `规范/性能优化/README.md` | 动画、重排、占位隐藏、缓存、拖拽/切换卡顿 | `规范/性能优化/diff_性能优化.md` | 七仓通用 |
-| `文档/网盘同步.md` | 网盘同步冲突口径 | 无 | 涉及网盘同步时按需 |
