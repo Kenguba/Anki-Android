@@ -47,6 +47,7 @@ import com.ichi2.anki.progress.observeProgress
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.startup.ensureStorageIsReady
 import com.ichi2.anki.sync.userAcceptsSchemaChange
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.Destination
 import com.ichi2.themes.setTransparentStatusBar
 import com.ichi2.ui.AccessibleSearchView
@@ -105,6 +106,7 @@ class ManageNotetypes : AnkiActivity(R.layout.activity_manage_note_types) {
         applyInsets()
         setTransparentStatusBar()
         enableToolbar()
+        MyTopAppBarView.applyShareStyle(binding.toolbar, binding.appBarLayout)
         binding.noteTypesList.adapter = notetypesAdapter
         observeProgress(viewModel) { it }
         viewModel.pendingAdd?.awaitCatchingTask()
@@ -238,6 +240,7 @@ class ManageNotetypes : AnkiActivity(R.layout.activity_manage_note_types) {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.search, menu)
+        MyTopAppBarView.tintMenuIcons(menu, this)
 
         val searchItem = menu.findItem(R.id.search_item)
         val searchManager = getSystemService(SEARCH_SERVICE) as SearchManager
@@ -253,10 +256,7 @@ class ManageNotetypes : AnkiActivity(R.layout.activity_manage_note_types) {
                     return true
                 }
 
-                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-                    binding.appBarLayout.isLiftOnScroll = true
-                    return true
-                }
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean = true
             },
         )
 

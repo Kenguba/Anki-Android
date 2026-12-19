@@ -7,11 +7,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/content_vertical_padding"
-    android:paddingStart="32dp"
-    android:paddingEnd="32dp"
-    android:paddingBottom="4dp"
-    app:errorEnabled="true"
-    android:paddingTop="16dp">
+    android:paddingStart="@dimen/share_style_pd16"
+    android:paddingEnd="@dimen/share_style_pd16"
+    android:paddingTop="@dimen/share_style_sp8"
+    android:paddingBottom="@dimen/share_style_sp8"
+    app:boxCornerRadiusTopStart="@dimen/share_style_rd16"
+    app:boxCornerRadiusTopEnd="@dimen/share_style_rd16"
+    app:boxCornerRadiusBottomStart="@dimen/share_style_rd16"
+    app:boxCornerRadiusBottomEnd="@dimen/share_style_rd16"
+    app:errorEnabled="true">
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/dialog_text_input"

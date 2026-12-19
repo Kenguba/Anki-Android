@@ -7,7 +7,6 @@ package com.ichi2.anki
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -22,7 +21,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -111,6 +109,7 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.startup.ensureStorageIsReady
 import com.ichi2.anki.ui.ResizablePaneManager
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.doOnApplyWindowInsets
 import com.ichi2.anki.utils.ext.dismissAllDialogFragments
 import com.ichi2.anki.utils.ext.doOnTabSelected
@@ -242,6 +241,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
         // Disable the home icon
         enableToolbar()
+        MyTopAppBarView.applyShareStyle(topBinding.toolbar, topBinding.toolbarContainer)
         startLoadingCollection()
 
         if (fragmented) {
@@ -282,7 +282,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     }
 
     private fun setupEdgeToEdge() {
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        enableEdgeToEdge()
         ViewCompat.setOnApplyWindowInsetsListener(binding.templateEditorTop.root) { _, insets ->
             val constraints = insets.getInsets(systemBars() or displayCutout())
             findViewById<LinearLayout>(
@@ -1103,6 +1103,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
                     ) {
                         menuInflater.inflate(R.menu.card_template_editor, menu)
                         setupCommonMenu(menu)
+                        MyTopAppBarView.tintMenuIcons(menu, requireContext())
                     }
 
                     override fun onMenuItemSelected(menuItem: MenuItem): Boolean = handleCommonMenuItemSelected(menuItem)

@@ -14,7 +14,6 @@ import com.ichi2.anki.CommonPlurals
 import com.ichi2.anki.R
 import com.ichi2.anki.databinding.ItemManageNoteTypeBinding
 import com.ichi2.anki.notetype.NoteTypesAdapter.NoteTypeViewHolder
-import com.ichi2.anki.utils.ext.usingStyledAttributes
 import com.ichi2.anki.common.android.R as CommonR
 
 private val notetypeNamesAndCountDiff =
@@ -87,10 +86,7 @@ internal class NoteTypesAdapter(
         onRename: (NoteTypeItemState) -> Unit,
         onDelete: (NoteTypeItemState) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
-        private val selectableItemBackground: Int =
-            context.usingStyledAttributes(null, intArrayOf(android.R.attr.selectableItemBackground)) {
-                getResourceId(0, 0)
-            }
+        private val selectableItemBackground: Int = R.drawable.bg_browser_card_item
         private val selectedNoteTypeBackground: Int = CommonR.drawable.item_background_selected
 
         private var noteTypeItemState: NoteTypeItemState? = null

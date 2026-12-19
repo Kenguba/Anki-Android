@@ -5,14 +5,17 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="?attr/listPreferredItemHeight"
-    android:foreground="?android:attr/selectableItemBackground"
-    android:padding="16dp">
+    android:layout_marginHorizontal="@dimen/share_style_pd16"
+    android:layout_marginVertical="@dimen/share_style_sp6"
+    android:background="@drawable/bg_browser_card_item"
+    android:padding="@dimen/share_style_pd16">
 
     <com.ichi2.ui.FixedTextView
         android:id="@+id/note_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceListItem"
+        android:textStyle="bold"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/actions_container"

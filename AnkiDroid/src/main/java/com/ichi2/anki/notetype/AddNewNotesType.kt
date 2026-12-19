@@ -19,6 +19,8 @@ import com.ichi2.anki.databinding.DialogNewNoteTypeBinding
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.libanki.Utils
 import com.ichi2.anki.ui.internationalization.sentenceCase
+import com.ichi2.anki.common.style.ShareStyleTokens as S
+import com.ichi2.utils.createUnified
 import com.ichi2.utils.customView
 import com.ichi2.utils.moveCursorToEnd
 import com.ichi2.utils.negativeButton
@@ -39,10 +41,10 @@ class AddNewNotesType(
                     setTitle(with(activity) { TR.sentenceCase.addNoteType })
                     customView(
                         binding.root,
-                        paddingStart = 24.dp.toPx(activity),
-                        paddingEnd = 24.dp.toPx(activity),
-                        paddingTop = 24.dp.toPx(activity),
-                        paddingBottom = 0,
+                        paddingStart = S.PD_16.dp.toPx(activity),
+                        paddingEnd = S.PD_16.dp.toPx(activity),
+                        paddingTop = S.SP_8.dp.toPx(activity),
+                        paddingBottom = S.SP_8.dp.toPx(activity),
                     )
                     positiveButton(CommonString.dialog_add) { _ ->
                         val newName =
@@ -63,7 +65,7 @@ class AddNewNotesType(
                         activity.launchCatchingTask { added.await() }
                     }
                     negativeButton(CommonString.dialog_cancel)
-                }.show()
+                }.createUnified(activity).apply { show() }
         dialog.initializeViewsWith(allOptions, currentNames)
     }
 

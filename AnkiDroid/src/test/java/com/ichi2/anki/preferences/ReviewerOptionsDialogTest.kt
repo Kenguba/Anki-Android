@@ -192,16 +192,22 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
     }
 
     @Test
-    fun syncPreviewTopColorPaintsParentColumnSoTopCornersStayVisibleAfterDrag() {
+    fun sheetUsesTransparentFullHeightLayerSoCornersAndDragStaySeamless() {
         val (_, pf) = launchPrefs()
         val header = pf.childFragmentManager.findFragmentById(R.id.settings_container) as HeaderFragment
         openPref(pf, header, ReviewerOptionsFragment::class.java.name)
         val rev = pf.childFragmentManager.findFragmentById(R.id.settings_container) as ReviewerOptionsFragment
 
         rev.syncPreviewTopColor(android.graphics.Color.WHITE, true)
-        val col = rev.dividerBarView?.parent?.parent?.parent as? View
+        val bottomWrapper = rev.dividerBarView?.parent as? View
+        val listContainer = bottomWrapper?.parent as? View
+        val col = listContainer?.parent as? android.widget.FrameLayout
+        val previewBox = col?.getChildAt(0)
         assertThat(col, notNullValue())
-        assertThat((col?.background as? ColorDrawable)?.color, equalTo(android.graphics.Color.WHITE))
+        assertThat((previewBox?.background as? ColorDrawable)?.color, equalTo(android.graphics.Color.WHITE))
+        assertThat((listContainer?.background as? ColorDrawable)?.color, equalTo(android.graphics.Color.TRANSPARENT))
+        assertThat(listContainer?.layoutParams?.height, equalTo(MATCH_PARENT))
+        assertThat(bottomWrapper?.clipToOutline, equalTo(true))
     }
 
     @Test

@@ -475,5 +475,5 @@
     <string name="pref_enter_custom_path" maxLength="41">输入自定义路径</string>
     <string name="pref_directory_not_writable">目录不可写</string>
     <string name="injection_params_title">注入参数</string>
-    <string name="injection_params_summary">卡片、按钮与复习显示</string>
+    <string name="injection_params_summary">卡片、按钮与显示</string>
 </resources>

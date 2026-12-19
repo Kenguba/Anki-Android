@@ -37,7 +37,6 @@ import androidx.core.view.WindowInsetsCompat.Type.ime
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
@@ -313,11 +312,13 @@ class ReviewerOptionsFragment :
         val contentColumn = FrameLayout(ctx)
         contentColumn.addView(previewBox, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         binding.listContainer.setBackgroundColor(Color.TRANSPARENT)
-        contentColumn.addView(
-            binding.listContainer,
-            FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply { topMargin = 220.dp() },
-        )
+        binding.listContainer.translationY = 220.dp().toFloat()
+        contentColumn.addView(binding.listContainer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(contentColumn, listIndex, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+
+        val bottomSafePx = BOTTOM_SAFE_PADDING_DP.dp()
+        var barsBottomPx = 0
+        fun syncBottomPad(topPx: Int) = listView.updatePadding(top = 0, bottom = bottomSafePx + barsBottomPx + topPx)
 
         @SuppressLint("ClickableViewAccessibility")
         dividerBar.setOnTouchListener(
@@ -332,7 +333,7 @@ class ReviewerOptionsFragment :
                     return when (ev.actionMasked) {
                         MotionEvent.ACTION_DOWN -> {
                             startY = ev.rawY
-                            startH = (binding.listContainer.layoutParams as FrameLayout.LayoutParams).topMargin
+                            startH = binding.listContainer.translationY.toInt()
                             pendingH = startH
                             pillBg.setColor(activePill)
                             true
@@ -341,15 +342,12 @@ class ReviewerOptionsFragment :
                             val nextH = (startH + (ev.rawY - startY).toInt()).coerceIn((totalH * MIN_RATIO).toInt(), (totalH * MAX_RATIO).toInt())
                             pendingH = nextH
                             previewRatio = nextH.toFloat() / totalH
-                            binding.listContainer.translationY = (nextH - startH).toFloat()
+                            binding.listContainer.translationY = nextH.toFloat()
                             true
                         }
                         MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                             pillBg.setColor(idlePill)
-                            binding.listContainer.translationY = 0f
-                            if (pendingH != startH) {
-                                binding.listContainer.updateLayoutParams<FrameLayout.LayoutParams> { topMargin = pendingH; height = totalH - pendingH }
-                            }
+                            if (pendingH != startH) syncBottomPad(pendingH)
                             defaultPrefs.edit { putFloat(PREF_PREVIEW_RATIO, previewRatio) }
                             true
                         }
@@ -371,15 +369,17 @@ class ReviewerOptionsFragment :
 
         contentColumn.post {
             if (contentColumn.height > 0) {
-                binding.listContainer.updateLayoutParams<FrameLayout.LayoutParams> { topMargin = (contentColumn.height * previewRatio).toInt(); height = contentColumn.height - topMargin }
+                val topPx = (contentColumn.height * previewRatio).toInt()
+                binding.listContainer.translationY = topPx.toFloat()
+                syncBottomPad(topPx)
             }
         }
 
-        val bottomSafePx = BOTTOM_SAFE_PADDING_DP.dp()
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             val bars = insets.getInsets(systemBars() or displayCutout() or ime())
+            barsBottomPx = bars.bottom
             view.updatePadding(left = bars.left, right = bars.right)
-            listView.updatePadding(top = 0, bottom = bottomSafePx + bars.bottom)
+            syncBottomPad(binding.listContainer.translationY.toInt())
             insets
         }
 
