@@ -262,17 +262,8 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(search.gravity and Gravity.VERTICAL_GRAVITY_MASK, equalTo(Gravity.CENTER_VERTICAL))
         assertThat(search.includeFontPadding, equalTo(false))
         if (android.os.Build.VERSION.SDK_INT >= 28) assertThat(search.isElegantTextHeight, equalTo(false))
-        assertThat(search.paddingTop, equalTo(0))
+        assertThat(search.paddingTop, equalTo((S.SP_8 * density).toInt()))
         assertThat(search.paddingBottom, equalTo(0))
-        val fm = android.graphics.Paint.FontMetricsInt().apply { ascent = -26; descent = 10 }
-        assertThat(
-            com.ichi2.anki.DeckPicker.opticalTextVerticalShiftPx(fm, android.graphics.Rect(0, -24, 24, 2)),
-            equalTo(3),
-        )
-        assertThat(
-            com.ichi2.anki.DeckPicker.opticalTextVerticalShiftPx(fm, android.graphics.Rect()),
-            equalTo(0),
-        )
         assertThat(searchRow.paddingTop, equalTo(searchRow.paddingBottom))
         assertThat(searchRow.paddingTop, equalTo((S.SP_8 * density).toInt()))
         assertThat(search.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))

@@ -785,16 +785,11 @@ open class DeckPicker :
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
             setHintTextColor(mutedColor)
-            val sample = hint?.toString().orEmpty().ifEmpty { "搜索" }
-            val bounds = android.graphics.Rect().also { paint.getTextBounds(sample, 0, sample.length, it) }
-            val maxShift = (4 * d + 0.5f).toInt()
-            val shift = opticalTextVerticalShiftPx(paint.fontMetricsInt, bounds).coerceIn(-maxShift, maxShift)
-            setPaddingRelative(paddingStart, if (shift > 0) shift * 2 else 0, paddingEnd, if (shift < 0) -shift * 2 else 0)
             val iconSz = (s.IC_16 * d + 0.5f).toInt()
             val searchIcon =
                 androidx.core.content.ContextCompat.getDrawable(this@DeckPicker, com.ichi2.anki.common.android.R.drawable.ic_search_white)?.mutate()?.apply {
                     setTint(mutedColor)
-                    setBounds(0, -shift, iconSz, iconSz - shift)
+                    setBounds(0, 0, iconSz, iconSz)
                 }
             setCompoundDrawablesRelative(searchIcon, null, null, null)
             val defaultHint = hint
@@ -2737,11 +2732,6 @@ open class DeckPicker :
         }
 
     companion object {
-        internal fun opticalTextVerticalShiftPx(
-            fm: android.graphics.Paint.FontMetricsInt,
-            bounds: android.graphics.Rect,
-        ): Int = if (bounds.height() <= 0) 0 else ((fm.ascent + fm.descent) - (bounds.top + bounds.bottom)) / 2
-
         /**
          * Material 3 BottomNavigationView content height in dp, *excluding* the system
          * navigation-bar inset (that inset is added separately here via `bars.bottom`).
