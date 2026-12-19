@@ -36,7 +36,7 @@ fun stdHtml(
 ): String {
     val languageDirectionality = if (LanguageUtils.appLanguageIsRTL()) "rtl" else "ltr"
     val baseTheme = if (nightMode) "dark" else "light"
-    val docClass = if (nightMode) "night-mode" else ""
+    val docClass = if (nightMode) "night-mode nightMode night_mode" else ""
 
     val colors = rootColorsCss(nightMode) { attr -> ThemeUtils.getThemeAttrColor(context, attr) }
     // Preserve the system font size while scaling text and em-based layout together.
