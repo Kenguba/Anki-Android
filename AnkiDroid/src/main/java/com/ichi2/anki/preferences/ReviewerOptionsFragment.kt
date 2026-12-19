@@ -127,7 +127,7 @@ class ReviewerOptionsFragment :
             background = GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(1, S.clLn(ctx)) }
         }
         val wrap = FrameLayout(ctx).apply { setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), 0); addView(input) }
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        val dlg = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle(CommonString.injection_params_title)
             .setView(wrap)
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -151,7 +151,15 @@ class ReviewerOptionsFragment :
                 refreshPreview()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+        dlg.window?.setBackgroundDrawable(GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat() })
+        dlg.setOnShowListener {
+            dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)?.apply {
+                setTextColor(android.graphics.Color.WHITE)
+                background = GradientDrawable().apply { setColor(S.clPri(ctx)); cornerRadius = S.RD_FULL.dp().toFloat() }
+            }
+        }
+        dlg.show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
