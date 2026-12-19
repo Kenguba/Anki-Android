@@ -37,10 +37,11 @@ fun stdHtml(
     val languageDirectionality = if (LanguageUtils.appLanguageIsRTL()) "rtl" else "ltr"
     val baseTheme = if (nightMode) "dark" else "light"
     val kv = injectionParams(context)
-    val docClass = if (nightMode) kv["nightClasses"] ?: "night-mode nightMode night_mode" else ""
+    val docClass = if (nightMode) kv["nightClasses"]?.takeIf { it.matches(Regex("^[A-Za-z0-9 _-]+$")) } ?: "night-mode nightMode night_mode" else ""
     val kvCss = listOfNotNull(
-        kv["fontScale"]?.toIntOrNull()?.takeIf { it != 100 }?.let { "html { font-size: $it%; }" },
-        kv["canvasColor"]?.takeIf { it.isNotEmpty() }?.let { ":root { --canvas: $it; }" },
+        kv["fontScale"]?.toIntOrNull()?.coerceIn(50, 300)?.takeIf { it != 100 }?.let { "html { font-size: $it%; }" },
+        kv["canvasColor"]?.takeIf { it.matches(Regex("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")) }
+            ?.let { ":root, :root[class*=night-mode] { --canvas: $it; }" },
     ).joinToString("\n")
 
     val colors = rootColorsCss(nightMode) { attr -> ThemeUtils.getThemeAttrColor(context, attr) }

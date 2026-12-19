@@ -58,6 +58,7 @@ import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.CollectionPreferences
 import com.ichi2.themes.Themes
+import com.ichi2.utils.createUnified
 
 class ReviewerOptionsFragment :
     SettingsFragment(),
@@ -109,57 +110,72 @@ class ReviewerOptionsFragment :
 
     private fun showInjectionParams() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        fun defaults() = listOf(
-            "nightClasses=night-mode nightMode night_mode",
+        val saved = prefs.getString("injectionParams", null)?.lineSequence()
+            ?.mapNotNull { it.split("=", limit = 2).takeIf { p -> p.size == 2 }?.let { p -> p[0].trim() to p[1].trim() } }?.toMap().orEmpty()
+        fun current() = listOf(
+            "nightClasses=${saved["nightClasses"] ?: "night-mode nightMode night_mode"}",
             "cardZoom=${Prefs.cardZoom}",
             "imageZoom=${Prefs.imageZoom}",
             "centerVertically=${Prefs.centerVertically}",
             "showProgress=$showProgressState",
             "hideSystemBars=${Prefs.hideSystemBars}",
-            "fontScale=100",
-            "canvasColor=",
+            "fontScale=${saved["fontScale"] ?: "100"}",
+            "canvasColor=${saved["canvasColor"].orEmpty()}",
         ).joinToString("\n")
         val ctx = requireContext(); val d = resources.displayMetrics.density; fun Int.dp() = (this * d + 0.5f).toInt()
         val input = EditText(ctx).apply {
-            setText(defaults())
-            typeface = android.graphics.Typeface.MONOSPACE
-            minLines = 8
-            gravity = Gravity.TOP
+            setText(current()); typeface = android.graphics.Typeface.MONOSPACE; minLines = 8; gravity = Gravity.TOP
             setTextColor(S.clTx(ctx)); setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp())
             background = GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat(); setStroke(1, S.clLn(ctx)) }
         }
         val wrap = FrameLayout(ctx).apply { setPadding(S.PD_16.dp(), S.PD_16.dp(), S.PD_16.dp(), 0); addView(input) }
-        val dlg = androidx.appcompat.app.AlertDialog.Builder(requireContext())
-            .setTitle(CommonString.injection_params_title)
-            .setView(wrap)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val text = input.text.toString()
-                val kv = text.lineSequence().mapNotNull { line ->
-                    line.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0].trim() to it[1].trim() }
-                }.toMap()
-                prefs.edit {
-                    putString("injectionParams", text)
-                    kv["cardZoom"]?.toIntOrNull()?.let { putInt("cardZoom", it.coerceIn(50, 300)) }
-                    kv["imageZoom"]?.toIntOrNull()?.let { putInt("imageZoom", it.coerceIn(50, 300)) }
-                }
-                kv["centerVertically"]?.toBooleanStrictOrNull()?.let { Prefs.centerVertically = it }
-                findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = Prefs.centerVertically
-                kv["showProgress"]?.toBooleanStrictOrNull()?.let { showProgressState = it; findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = it; launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(it) } }
-                refreshPreview()
+        fun syncSwitches() {
+            findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = Prefs.centerVertically
+            findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = showProgressState
+        }
+        val dlg = androidx.appcompat.app.AlertDialog.Builder(ctx)
+            .setTitle(CommonString.injection_params_title).setView(wrap)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(CommonString.restore_default) { _, _ ->
+                prefs.edit { remove("injectionParams") }
+                Prefs.cardZoom = 100; Prefs.imageZoom = 100; Prefs.centerVertically = false
+                Prefs.hideSystemBars = HideSystemBars.NONE; showProgressState = true; syncSwitches()
+                launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(true) }
+                refreshPreview(force = true)
             }
-            .setNeutralButton("恢复默认") { _, _ ->
-                prefs.edit { remove("injectionParams"); putInt("cardZoom", 100); putInt("imageZoom", 100) }
-                Prefs.centerVertically = false
-                findPreference<SwitchPreferenceCompat>(getString(R.string.center_vertically_preference))?.isChecked = false
-                refreshPreview()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-        dlg.window?.setBackgroundDrawable(GradientDrawable().apply { setColor(S.clBg(ctx)); cornerRadius = S.RD_16.dp().toFloat() })
+            .setNegativeButton(android.R.string.cancel, null).createUnified(ctx)
         dlg.setOnShowListener {
-            dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)?.apply {
-                setTextColor(android.graphics.Color.WHITE)
-                background = GradientDrawable().apply { setColor(S.clPri(ctx)); cornerRadius = S.RD_FULL.dp().toFloat() }
+            dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val kv = mutableMapOf<String, String>(); var error: String? = null
+                for (line in input.text.toString().lines().filter { it.isNotBlank() }) {
+                    val parts = line.split("=", limit = 2)
+                    if (parts.size != 2) { error = line; break }
+                    val k = parts[0].trim(); val v = parts[1].trim()
+                    val ok = when (k) {
+                        "nightClasses" -> v.matches(Regex("^[A-Za-z0-9 _-]+$"))
+                        "cardZoom", "imageZoom", "fontScale" -> v.toIntOrNull() in 50..300
+                        "centerVertically", "showProgress" -> v.toBooleanStrictOrNull() != null
+                        "hideSystemBars" -> HideSystemBars.entries.any { it.name == v }
+                        "canvasColor" -> v.isEmpty() || v.matches(Regex("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"))
+                        else -> false
+                    }
+                    if (!ok || k in kv) { error = line; break }
+                    kv[k] = v
+                }
+                if (error != null) { input.error = error; return@setOnClickListener }
+                prefs.edit {
+                    putString("injectionParams", listOf("nightClasses", "fontScale", "canvasColor")
+                        .mapNotNull { k -> kv[k]?.let { "$k=$it" } }.joinToString("\n"))
+                }
+                kv["cardZoom"]?.toInt()?.let { Prefs.cardZoom = it }
+                kv["imageZoom"]?.toInt()?.let { Prefs.imageZoom = it }
+                kv["centerVertically"]?.toBooleanStrict()?.let { Prefs.centerVertically = it }
+                kv["hideSystemBars"]?.let { Prefs.hideSystemBars = HideSystemBars.valueOf(it) }
+                kv["showProgress"]?.toBooleanStrict()?.let {
+                    showProgressState = it
+                    launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(it) }
+                }
+                syncSwitches(); dlg.dismiss(); refreshPreview(force = true)
             }
         }
         dlg.show()
@@ -407,10 +423,10 @@ class ReviewerOptionsFragment :
         }
     }
 
-    private fun refreshPreview() {
+    private fun refreshPreview(force: Boolean = false) {
         if (modernHost == null || !isAdded || childFragmentManager.isStateSaved) return
         val cur = childFragmentManager.findFragmentByTag(TAG_PREVIEW_REVIEWER) as? ReviewerFragment
-        if (cur == null || lastNight != Themes.isNightTheme) {
+        if (force || cur == null || lastNight != Themes.isNightTheme) {
             lastNight = Themes.isNightTheme
             modernTopBg = null
             childFragmentManager.commitNow(allowStateLoss = true) {

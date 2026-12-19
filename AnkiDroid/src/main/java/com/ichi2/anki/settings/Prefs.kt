@@ -421,7 +421,7 @@ open class PrefsRepository protected constructor(
         get() = swipeSensitivityPercent / 100F
 
     var frameStyle: FrameStyle by enumPref(R.string.reviewer_frame_style_key, FrameStyle.BOX)
-    val hideSystemBars: HideSystemBars by enumPref(R.string.hide_system_bars_key, HideSystemBars.NONE)
+    var hideSystemBars: HideSystemBars by enumPref(R.string.hide_system_bars_key, HideSystemBars.NONE)
     var toolbarPosition: ToolbarPosition by enumPref(R.string.reviewer_toolbar_position_key, ToolbarPosition.TOP)
 
     //region Appearance
@@ -480,8 +480,8 @@ open class PrefsRepository protected constructor(
     // ************************************** Accessibility ************************************* //
 
     val answerButtonsSize: Int by intPref(R.string.answer_button_size_preference, 100)
-    val cardZoom: Int by intPref(R.string.card_zoom_preference, 100)
-    val imageZoom: Int by intPref(R.string.image_zoom_preference, 100)
+    var cardZoom: Int by intPref(R.string.card_zoom_preference, 100)
+    var imageZoom: Int by intPref(R.string.image_zoom_preference, 100)
     override val removeAppAnimations by booleanPref(R.string.safe_display_key, defaultValue = false)
 
     // **************************************** Advanced **************************************** //
