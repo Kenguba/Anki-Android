@@ -142,8 +142,6 @@
     <string name="remove_animations_summary">Also enabled if animations are removed on the system settings</string>
     <string name="show_progress" tools:ignore="UnusedResources" maxLength="41">Show remaining</string>
     <string name="show_progress_summ" tools:ignore="UnusedResources">Show remaining card count</string>
-    <string name="show_eta" maxLength="41">Show ETA</string>
-    <string name="show_eta_summ">Show remaining time</string>
     <string name="use_current" maxLength="41">Deck for new cards</string>
     <string name="learn_cutoff" maxLength="41">Learn ahead limit</string>
     <string name="time_limit" maxLength="41">Timebox time limit</string>
