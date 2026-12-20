@@ -17,7 +17,7 @@
             android:id="@+id/add_edit_reminder_toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="?attr/actionBarSize"
+            android:minHeight="44dp"
             android:theme="@style/ActionBarStyle"
             android:background="?attr/appBarColor"
             tools:title="Add / edit review reminder" />

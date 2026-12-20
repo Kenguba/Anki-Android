@@ -786,10 +786,9 @@ open class DeckPicker :
             setTextColor(textColor)
             setHintTextColor(mutedColor)
             val defaultHint = hint
-            val fm = paint.fontMetricsInt; val r = android.graphics.Rect(); val sample = defaultHint?.toString()?.ifEmpty { "牌" } ?: "牌"
-            paint.getTextBounds(sample, 0, sample.length, r)
-            val dy = fm.ascent + fm.descent - r.top - r.bottom; setPaddingRelative(paddingStart, maxOf(dy, 0), paddingEnd, maxOf(-dy, 0))
-            val ic = (s.IC_16 * d + 0.5f).toInt(); val iy = Math.round(ic / 24f - dy / 2f)
+            val dy = MyTopAppBarView.alignOpticalCenter(this, defaultHint)
+            listOf(b.modeShelfBtn, b.modeListBtn).forEach { MyTopAppBarView.alignOpticalCenter(it) }
+            val ic = (s.IC_16 * d + 0.5f).toInt(); val iy = Math.round(ic * 0.255f / 24f - dy / 2f)
             val searchIcon = this@DeckPicker.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(mutedColor); setBounds(0, iy, ic, ic + iy) }
             setCompoundDrawablesRelative(searchIcon, null, null, null)
             if (Build.VERSION.SDK_INT >= 29) {

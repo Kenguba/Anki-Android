@@ -37,3 +37,27 @@
 
 </LinearLayout>
 ```
+## `fragment_my_account.xml`
+
+- 日期：2026-12-21
+- 基线版本：`94b045f`（`26.12.21-00003R`）
+- 状态：已归档
+- 原位置锚点：位于 `MyAccountLayout` 起始标签之后、`login_logo` `ImageView` 之前
+- 删除原因：历史注释掉的占位 `sign_in` 文本与 TODO 死代码，运行零加载、全仓零引用。
+- 原文字节数：739 B
+
+```xml
+                <!-- TODO JS choose a standardized padding to use here -->
+
+                <!--<com.ichi2.ui.FixedTextView-->
+                <!--android:id="@+id/sign_in"-->
+                <!--android:layout_width="fill_parent"-->
+                <!--android:layout_height="wrap_content"-->
+                <!--android:text="Sign in"-->
+                <!--android:gravity="center"-->
+                <!--android:textSize="@dimen/md_title_textsize"-->
+                <!--android:textColor="?android:textColorPrimary"-->
+                <!--android:layout_gravity="center"-->
+                <!--android:layout_margin="@dimen/content_vertical_padding"/>-->
+                <!--&lt;!&ndash; TODO JS - move into strings.xml &ndash;&gt;-->
+```

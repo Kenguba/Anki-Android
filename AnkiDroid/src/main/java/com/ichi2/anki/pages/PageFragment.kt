@@ -107,8 +107,9 @@ abstract class PageFragment(
             Timber.w("${this::class.simpleName} requires modern WebView version, aborting load")
             return
         }
-        view.findViewById<MaterialToolbar>(R.id.toolbar)?.setNavigationOnClickListener {
-            requireActivity().onBackPressedDispatcher.onBackPressed()
+        view.findViewById<MaterialToolbar>(R.id.toolbar)?.apply {
+            com.ichi2.anki.ui.topbar.MyTopAppBarView.applyShareStyle(this, keepBg = true)
+            setNavigationOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
         }
         setupWebView(savedInstanceState)
     }

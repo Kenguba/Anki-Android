@@ -171,7 +171,8 @@ class DrawerSettingsFragment : Fragment() {
         experience.setTextColor(onAccent(context))
         experience.gravity = Gravity.CENTER
         experience.background =
-            RippleDrawable(ColorStateList.valueOf(0x26000000), GradientPanel(context, true, true), null)
+            RippleDrawable(ColorStateList.valueOf(0x26000000), GradientPanel(context, true, true), DrawerPalette.shape(context, -1, CTA_RADIUS_DP.toFloat()))
+        experience.clipToOutline = true
         experience.setCompoundDrawablesWithIntrinsicBounds(ActionGlyph(context), null, null, null)
         experience.compoundDrawablePadding = dp(12)
         experience.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
@@ -291,7 +292,8 @@ class DrawerSettingsFragment : Fragment() {
             val i = option.ordinal
             val checked = option == selected
             cards[i]?.background =
-                RippleDrawable(ColorStateList.valueOf(0x18006bff), GradientPanel(context, checked, false), null)
+                RippleDrawable(ColorStateList.valueOf(0x18006bff), GradientPanel(context, checked, false), DrawerPalette.shape(context, -1, CARD_RADIUS_DP.toFloat()))
+            cards[i]?.clipToOutline = true
             cards[i]?.isSelected = checked
             checks[i]?.visibility = if (checked) View.VISIBLE else View.INVISIBLE
             val row = tagRows[i]

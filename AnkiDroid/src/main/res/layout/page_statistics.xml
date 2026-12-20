@@ -39,11 +39,11 @@
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLines="1"
-                android:minHeight="40dp"
+                android:minHeight="36dp"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 tools:text="Deck name here" />
         </com.google.android.material.appbar.MaterialToolbar>
     </com.google.android.material.appbar.AppBarLayout>

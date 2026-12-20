@@ -6,7 +6,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import com.google.android.material.color.MaterialColors
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -112,13 +115,14 @@ class SettingsGroupedCardDecoration(
                 outRect.set(sideMarginPx, topMargin, sideMarginPx, 0)
                 val topR = if (isCardRow(adapter, pos - 1)) 0f else cardRadiusPx
                 val botR = if (isCardRow(adapter, pos + 1)) 0f else cardRadiusPx
-                view.background =
-                    GradientDrawable().apply {
-                        shape = GradientDrawable.RECTANGLE
-                        cornerRadii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
-                        setColor(ShareStyleTokens.clCard(context))
-                        if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
-                    }
+                val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
+                fun rect(c: Int) = GradientDrawable().apply { cornerRadii = radii; setColor(c) }
+                val card = rect(ShareStyleTokens.clCard(context)).apply {
+                    if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
+                }
+                val rc = MaterialColors.getColor(context, android.R.attr.colorControlHighlight, 0x1F000000)
+                view.background = RippleDrawable(ColorStateList.valueOf(rc), card, rect(-1))
+                view.clipToOutline = topR > 0f || botR > 0f
             }
         }
     }

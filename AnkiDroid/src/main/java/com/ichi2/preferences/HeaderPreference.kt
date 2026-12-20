@@ -3,6 +3,8 @@
 package com.ichi2.preferences
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.util.AttributeSet
 import androidx.appcompat.widget.ThemeUtils
 import androidx.core.content.withStyledAttributes
@@ -43,7 +45,8 @@ class HeaderPreference : Preference {
         super.onBindViewHolder(holder)
         if (isHighlighted) {
             val color = ThemeUtils.getThemeAttrColor(context, CommonR.attr.selectedRowBackgroundColor)
-            holder.itemView.setBackgroundColor(color)
+            ((holder.itemView.background as? LayerDrawable)?.getDrawable(0) as? GradientDrawable)
+                ?.setColor(color) ?: holder.itemView.setBackgroundColor(color)
         }
     }
 

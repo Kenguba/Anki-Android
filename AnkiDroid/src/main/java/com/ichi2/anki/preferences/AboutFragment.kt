@@ -175,6 +175,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
             )
         }
 
+        (binding.actionsCardBody.parent as? View)?.clipToOutline = true
         binding.actionsCardBody.addActionRow(getString(CommonString.info_rate)) {
             IntentUtil.tryOpenIntent(requireActivity(), AnkiDroidApp.getMarketIntent(c))
         }

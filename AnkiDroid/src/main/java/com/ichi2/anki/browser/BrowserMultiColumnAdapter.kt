@@ -290,6 +290,7 @@ class BrowserMultiColumnAdapter(
                     addState(intArrayOf(), rippleDrawable)
                 }
             itemView.background = background
+            itemView.clipToOutline = true
         }
 
         @NeedsTest("17731 - maybe check all activities load in dark mode, at least check this code")

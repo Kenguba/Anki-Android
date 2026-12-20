@@ -17,7 +17,7 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="44dp"
             android:theme="@style/ActionBarStyle"
             app:navigationIcon="?attr/homeAsUpIndicator"
             app:navigationContentDescription="@string/abc_action_bar_up_description"

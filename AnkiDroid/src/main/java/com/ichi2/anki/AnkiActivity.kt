@@ -611,6 +611,7 @@ open class AnkiActivity(
             findViewById<Toolbar>(R.id.toolbar)
                 ?: // likely missing "<include layout="@layout/toolbar" />"
                 throw IllegalStateException("Unable to find toolbar")
+        com.ichi2.anki.ui.topbar.MyTopAppBarView.applyShareStyle(toolbar, keepBg = true)
         setSupportActionBar(toolbar)
         return supportActionBar!!
     }

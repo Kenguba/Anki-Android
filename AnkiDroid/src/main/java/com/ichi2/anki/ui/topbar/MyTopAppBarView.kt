@@ -242,14 +242,13 @@ class MyTopAppBarView @JvmOverloads constructor(
         fun applyShareStyle(
             toolbar: Toolbar,
             container: View? = null,
+            keepBg: Boolean = false,
         ) = with(toolbar) {
             val t = ShareStyleTokens
-            val bg = t.clBg(context)
-            val ink = t.clTx(context)
             val h = t.HT_44.dp.toPx(context)
             val pad = t.SP_4.dp.toPx(context)
             listOfNotNull(container, this).forEach { v ->
-                v.setBackgroundColor(bg)
+                if (!keepBg) v.setBackgroundColor(t.clBg(context))
                 v.elevation = 0f
                 if (v is ViewGroup) {
                     v.clipChildren = false
@@ -266,10 +265,42 @@ class MyTopAppBarView @JvmOverloads constructor(
             contentInsetStartWithNavigation = 0
             setTitleTextAppearance(context, R.style.MyTopAppBar_TitleText)
             setSubtitleTextAppearance(context, AppCompatR.style.TextAppearance_AppCompat_Caption)
-            setTitleTextColor(ink)
-            setSubtitleTextColor(t.clTx2(context))
-            navigationIcon?.mutate()?.setTint(ink)
-            overflowIcon?.mutate()?.setTint(ink)
+            if (!keepBg) {
+                val ink = t.clTx(context)
+                setTitleTextColor(ink)
+                setSubtitleTextColor(t.clTx2(context))
+                navigationIcon?.mutate()?.setTint(ink)
+                overflowIcon?.mutate()?.setTint(ink)
+            }
+        }
+
+        fun alignOpticalCenter(tv: TextView, sample: CharSequence? = tv.text): Int {
+            val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"
+            val r = android.graphics.Rect()
+            tv.paint.getTextBounds(s, 0, s.length, r)
+            val dy = tv.paint.fontMetricsInt.let { it.ascent + it.descent } - r.top - r.bottom
+            tv.setPaddingRelative(tv.paddingStart, maxOf(dy, 0), tv.paddingEnd, maxOf(-dy, 0))
+            return dy
+        }
+
+        fun styleSearchView(sv: View) {
+            for (id in intArrayOf(AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) {
+                sv.findViewById<View>(id)?.apply {
+                    layoutParams?.height = -1
+                    background = null
+                    setPadding(0, 0, 0, 0)
+                    (this as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
+                }
+            }
+            sv.findViewById<TextView>(AppCompatR.id.search_src_text)?.apply {
+                layoutParams?.height = -1
+                gravity = Gravity.CENTER_VERTICAL
+                includeFontPadding = false
+                textSize = 14f
+                alignOpticalCenter(this, hint)
+            }
+            sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.translationY =
+                18 * sv.resources.displayMetrics.density * 0.255f / 24f
         }
 
         fun tintMenuIcons(

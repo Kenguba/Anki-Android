@@ -286,6 +286,7 @@ abstract class NavigationDrawerActivity(
             }
         val toolbar: Toolbar? = mainView.findViewById(R.id.toolbar)
         if (toolbar != null) {
+            com.ichi2.anki.ui.topbar.MyTopAppBarView.applyShareStyle(toolbar, keepBg = true)
             setSupportActionBar(toolbar)
             // enable ActionBar app icon to behave as action to toggle nav drawer
             supportActionBar!!.setDisplayHomeAsUpEnabled(true)

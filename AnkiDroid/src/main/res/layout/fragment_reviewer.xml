@@ -23,7 +23,7 @@
             android:id="@+id/tools_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="?actionBarSize"
+            android:minHeight="44dp"
             android:gravity="center_vertical"
             android:layout_marginHorizontal="4dp"
             >
@@ -32,7 +32,7 @@
                 android:id="@+id/back_button"
                 style="?actionButtonStyle"
                 android:layout_width="?minTouchTargetSize"
-                android:layout_height="?actionBarSize"
+                android:layout_height="44dp"
                 android:layout_marginStart="4dp"
                 android:contentDescription="@string/abc_action_bar_up_description"
                 android:src="?attr/homeAsUpIndicator"
