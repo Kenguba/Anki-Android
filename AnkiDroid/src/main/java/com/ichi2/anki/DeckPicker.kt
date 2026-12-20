@@ -786,28 +786,16 @@ open class DeckPicker :
             setTextColor(textColor)
             setHintTextColor(mutedColor)
             val ic = (s.IC_16 * d + 0.5f).toInt()
+            val iy = -(d / 2).toInt()
             val searchIcon =
                 this@DeckPicker.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply {
                     setTint(mutedColor)
-                    setBounds(0, 0, ic, ic)
+                    setBounds(0, iy, ic, ic + iy)
                 }
             setCompoundDrawablesRelative(searchIcon, null, null, null)
-            if (Build.VERSION.SDK_INT >= 29) {
-                val cw = (2 * d).toInt()
-                val ch = (textSize * 1.15f + 0.5f).toInt()
-                textCursorDrawable =
-                    object : GradientDrawable() {
-                        override fun setBounds(l: Int, t: Int, r: Int, b: Int) {
-                            val cy = (t + b) / 2
-                            super.setBounds(l, cy - ch / 2, r, cy + (ch + 1) / 2)
-                        }
-                    }.apply {
-                        setColor(s.clPri(this@DeckPicker))
-                        setSize(cw, ch)
-                    }
-            }
+            if (Build.VERSION.SDK_INT >= 29) textCursorDrawable = GradientDrawable().apply { setColor(s.clPri(this@DeckPicker)); setSize((2 * d).toInt(), -1) }
             val defaultHint = hint
-            setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint }
+            setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint; if (!hasFocus) WindowInsetsControllerCompat(window, this).hide(ime()) }
             doAfterTextChanged {
                 val query = it?.toString().orEmpty()
                 if (hasFocus() || query.isNotEmpty()) viewModel.updateDeckFilter(query)
@@ -1860,6 +1848,7 @@ open class DeckPicker :
     override fun onPause() {
         activityPaused = true
         if (::shelfAdapter.isInitialized) shelfAdapter.cancelPendingTap()
+        currentFocus?.clearFocus()
         // The deck count will be computed on resume. No need to compute it now
         viewModel.loadDeckCounts?.cancel()
         super.onPause()
@@ -1911,6 +1900,7 @@ open class DeckPicker :
     private var lastTouchY = 0f
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) (currentFocus as? android.widget.EditText)?.let { v -> val r = android.graphics.Rect(); if (v.getGlobalVisibleRect(r) && !r.contains(event.rawX.toInt(), event.rawY.toInt())) v.clearFocus() }
         // Content which fits once the bottom bar hides can no longer scroll, so scrolling alone
         // could never bring the bar back: a downward drag always restores it.
         if (bottomNavigationEnabled) {

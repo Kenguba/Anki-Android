@@ -265,14 +265,15 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
             assertThat(search.isElegantTextHeight, equalTo(false))
             assertThat(search.isFallbackLineSpacing, equalTo(false))
         }
-        assertThat(search.paddingTop, equalTo(0))
+        assertThat(search.paddingTop, equalTo((1.3f * density + 0.5f).toInt()))
         assertThat(search.paddingBottom, equalTo(0))
+        assertThat(deckPicker.findViewById<View>(R.id.deckpicker_view).isFocusableInTouchMode, equalTo(true))
+        assertThat(search.hasFocus(), equalTo(false))
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val cursor = requireNotNull(search.textCursorDrawable)
-            cursor.setBounds(0, 0, 5, 100)
-            val expectedH = (search.textSize * 1.15f + 0.5f).toInt()
-            assertThat(cursor.bounds.height(), equalTo(expectedH))
-            assertThat((cursor.bounds.top + cursor.bounds.bottom) / 2, equalTo(50))
+            assertThat(cursor.javaClass, equalTo(GradientDrawable::class.java))
+            assertThat(cursor.intrinsicWidth, equalTo((2 * density).toInt()))
+            assertThat(cursor.intrinsicHeight, equalTo(-1))
         }
         assertThat(searchRow.paddingTop, equalTo(searchRow.paddingBottom))
         assertThat(searchRow.paddingTop, equalTo((S.SP_8 * density).toInt()))
