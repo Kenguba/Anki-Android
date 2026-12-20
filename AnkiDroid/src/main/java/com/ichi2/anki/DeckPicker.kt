@@ -785,16 +785,17 @@ open class DeckPicker :
             background = pillBg(pillColor, 10f)
             setTextColor(textColor)
             setHintTextColor(mutedColor)
-            val ic = (s.IC_16 * d + 0.5f).toInt()
-            val iy = -(d / 2).toInt()
-            val searchIcon =
-                this@DeckPicker.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply {
-                    setTint(mutedColor)
-                    setBounds(0, iy, ic, ic + iy)
-                }
-            setCompoundDrawablesRelative(searchIcon, null, null, null)
-            if (Build.VERSION.SDK_INT >= 29) textCursorDrawable = GradientDrawable().apply { setColor(s.clPri(this@DeckPicker)); setSize((2 * d).toInt(), -1) }
             val defaultHint = hint
+            val fm = paint.fontMetricsInt; val r = android.graphics.Rect(); val sample = defaultHint?.toString()?.ifEmpty { "牌" } ?: "牌"
+            paint.getTextBounds(sample, 0, sample.length, r)
+            val dy = fm.ascent + fm.descent - r.top - r.bottom; setPaddingRelative(paddingStart, maxOf(dy, 0), paddingEnd, maxOf(-dy, 0))
+            val ic = (s.IC_16 * d + 0.5f).toInt(); val iy = Math.round(ic / 24f - dy / 2f)
+            val searchIcon = this@DeckPicker.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(mutedColor); setBounds(0, iy, ic, ic + iy) }
+            setCompoundDrawablesRelative(searchIcon, null, null, null)
+            if (Build.VERSION.SDK_INT >= 29) {
+                val ch = (textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt()
+                textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; super.setBounds(l, c - ch / 2, l + cw, c - ch / 2 + ch) } }.apply { setColor(s.clPri(this@DeckPicker)); setSize(cw, ch) }
+            }
             setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint; if (!hasFocus) WindowInsetsControllerCompat(window, this).hide(ime()) }
             doAfterTextChanged {
                 val query = it?.toString().orEmpty()

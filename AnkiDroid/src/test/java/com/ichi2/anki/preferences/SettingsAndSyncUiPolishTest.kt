@@ -265,22 +265,31 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
             assertThat(search.isElegantTextHeight, equalTo(false))
             assertThat(search.isFallbackLineSpacing, equalTo(false))
         }
-        assertThat(search.paddingTop, equalTo((1.3f * density + 0.5f).toInt()))
-        assertThat(search.paddingBottom, equalTo(0))
+        val fm = search.paint.fontMetricsInt
+        val r = android.graphics.Rect()
+        val sample = search.hint?.toString()?.ifEmpty { "牌" } ?: "牌"
+        search.paint.getTextBounds(sample, 0, sample.length, r)
+        val dy = fm.ascent + fm.descent - r.top - r.bottom
+        assertThat(search.paddingTop, equalTo(maxOf(dy, 0)))
+        assertThat(search.paddingBottom, equalTo(maxOf(-dy, 0)))
         assertThat(deckPicker.findViewById<View>(R.id.deckpicker_view).isFocusableInTouchMode, equalTo(true))
         assertThat(search.hasFocus(), equalTo(false))
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val cursor = requireNotNull(search.textCursorDrawable)
-            assertThat(cursor.javaClass, equalTo(GradientDrawable::class.java))
+            val expectedH = (search.textSize * 1.15f + 0.5f).toInt()
             assertThat(cursor.intrinsicWidth, equalTo((2 * density).toInt()))
-            assertThat(cursor.intrinsicHeight, equalTo(-1))
+            assertThat(cursor.intrinsicHeight, equalTo(expectedH))
+            cursor.setBounds(0, 0, 5, 100)
+            assertThat(cursor.bounds.height(), equalTo(expectedH))
+            assertThat((cursor.bounds.top + cursor.bounds.bottom) / 2, equalTo((100 - dy) / 2))
         }
         assertThat(searchRow.paddingTop, equalTo(searchRow.paddingBottom))
         assertThat(searchRow.paddingTop, equalTo((S.SP_8 * density).toInt()))
         assertThat(search.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
         assertThat(modeSwitch.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
         assertThat(search.compoundDrawablePadding, equalTo((S.SP_8 * density).toInt()))
-        assertThat(search.compoundDrawablesRelative[0], notNullValue())
+        val icon = requireNotNull(search.compoundDrawablesRelative[0])
+        assertThat(icon.bounds.top, equalTo(Math.round((S.IC_16 * density + 0.5f).toInt() / 24f - dy / 2f)))
         val initialHint = search.hint?.toString()
         assertThat(initialHint, equalTo(deckPicker.getString(CommonString.search_decks)))
         search.onFocusChangeListener?.onFocusChange(search, true)
