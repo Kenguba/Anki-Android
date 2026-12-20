@@ -35,7 +35,7 @@ class SettingsPortUi(private val host: Fragment) {
         val b = SharedPreferencesStoreAdapter(Prefs.sharedPrefs); val k = SettingsCodec.KEY_DECK_TIMER
         SettingsPortStrategy(object : SettingsStoreAdapter by b {
             override fun readAll() = b.readAll().let { m -> tv?.let { m + (k to it) } ?: m }
-            override fun applyAtomic(u: Map<String, Any?>, r: Set<String>) = b.applyAtomic(u - k, r)
+            override fun applyAtomic(updates: Map<String, Any?>, removals: Set<String>) = b.applyAtomic(updates - k, removals)
         }, SettingsPortRegistry.sharedMemento)
     }
     private val createDoc = host.registerForActivityResult(Arc.CreateDocument("application/json")) { u -> if (u != null) io { exp(st.exportLocal(saf(u)), T.sio_io_err) } }
