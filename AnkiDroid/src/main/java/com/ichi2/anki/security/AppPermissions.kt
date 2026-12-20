@@ -60,7 +60,7 @@ class AppPermissions(
         val allowed =
             context
                 .sharedPrefs()
-                .getBoolean(context.getString(R.string.pref_allow_card_external_launch_key), false)
+                .getBoolean(context.getString(R.string.pref_allow_card_external_launch_key), true)
         if (!allowed) notifyLaunchDenied()
         return allowed
     }
@@ -79,7 +79,7 @@ class AppPermissions(
      */
     fun requirePermission(permission: DangerousJsApiPermission) {
         val key = context.getString(R.string.pref_allow_dangerous_js_api)
-        if (!context.sharedPrefs().getBoolean(key, false)) {
+        if (!context.sharedPrefs().getBoolean(key, true)) {
             Timber.w("requirePermission denied: %s", permission.name)
             notifyJsApiDenied()
             // The exception is exposed to the JS as an error, as with any security failure from a

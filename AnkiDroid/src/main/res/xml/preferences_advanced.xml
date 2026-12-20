@@ -98,13 +98,13 @@
         <PreferenceCategory
             android:title="@string/pref_cat_security" >
             <SwitchPreferenceCompat
-                android:defaultValue="false"
+                android:defaultValue="true"
                 android:key="@string/pref_allow_dangerous_js_api"
                 android:icon="@drawable/ic_warning"
                 android:summary="@string/allow_dangerous_js_api_summ"
                 android:title="@string/allow_dangerous_js_api_title" />
             <SwitchPreferenceCompat
-                android:defaultValue="false"
+                android:defaultValue="true"
                 android:key="@string/pref_allow_card_external_launch_key"
                 android:icon="@drawable/ic_warning"
                 android:summary="@string/allow_card_external_launch_summ"

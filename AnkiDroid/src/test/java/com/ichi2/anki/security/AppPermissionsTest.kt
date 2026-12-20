@@ -35,12 +35,9 @@ class AppPermissionsTest : RobolectricTest() {
     }
 
     @Test
-    fun jsPermission_defaultsToDenied() {
-        val ex =
-            assertFailsWith<DangerousJsPermissionDeniedException> {
-                permissions.requirePermission(QUERY_COLLECTION)
-            }
-        assertThat(ex.permission, equalTo(QUERY_COLLECTION.name))
+    fun jsPermission_defaultsToAllowed() {
+        assertDoesNotThrow { permissions.requirePermission(QUERY_COLLECTION) }
+        assertThat(snackbars.size, equalTo(0))
     }
 
     @Test
@@ -60,6 +57,7 @@ class AppPermissionsTest : RobolectricTest() {
 
     @Test
     fun jsPermission_snackbarShownForFirstTwoDenialsThenSuppressed() {
+        allowDangerousJsApis = false
         repeat(5) {
             assertFailsWith<DangerousJsPermissionDeniedException> {
                 permissions.requirePermission(QUERY_COLLECTION)
@@ -70,6 +68,7 @@ class AppPermissionsTest : RobolectricTest() {
 
     @Test
     fun jsPermission_suppressionIsProcessWideAcrossInstances() {
+        allowDangerousJsApis = false
         repeat(2) {
             assertFailsWith<DangerousJsPermissionDeniedException> {
                 AppPermissions(targetContext) { snackbars += it }.requirePermission(QUERY_COLLECTION)
@@ -122,8 +121,9 @@ class AppPermissionsTest : RobolectricTest() {
     }
 
     @Test
-    fun launchExternalApps_defaultsToDenied() {
-        assertThat(permissions.checkCanLaunchExternalApps(), equalTo(false))
+    fun launchExternalApps_defaultsToAllowed() {
+        assertThat(permissions.checkCanLaunchExternalApps(), equalTo(true))
+        assertThat(snackbars.size, equalTo(0))
     }
 
     @Test
@@ -135,12 +135,14 @@ class AppPermissionsTest : RobolectricTest() {
 
     @Test
     fun launchExternalApps_snackbarShownForFirstTwoDenialsThenSuppressed() {
+        allowCardExternalLaunch = false
         repeat(5) { assertThat(permissions.checkCanLaunchExternalApps(), equalTo(false)) }
         assertThat(snackbars.size, equalTo(2))
     }
 
     @Test
     fun launchExternalApps_suppressionIsProcessWideAcrossInstances() {
+        allowCardExternalLaunch = false
         repeat(2) {
             AppPermissions(targetContext) { snackbars += it }.checkCanLaunchExternalApps()
         }
@@ -150,7 +152,7 @@ class AppPermissionsTest : RobolectricTest() {
 }
 
 var AppPermissionsTest.allowDangerousJsApis: Boolean
-    get() = getPreferences().getBoolean(getString(R.string.pref_allow_dangerous_js_api), false)
+    get() = getPreferences().getBoolean(getString(R.string.pref_allow_dangerous_js_api), true)
     set(value) =
         editPreferences {
             putBoolean(getString(R.string.pref_allow_dangerous_js_api), value)
@@ -160,7 +162,7 @@ var AppPermissionsTest.allowCardExternalLaunch: Boolean
     get() =
         targetContext.sharedPrefs().getBoolean(
             targetContext.getString(R.string.pref_allow_card_external_launch_key),
-            false,
+            true,
         )
     set(value) =
         targetContext

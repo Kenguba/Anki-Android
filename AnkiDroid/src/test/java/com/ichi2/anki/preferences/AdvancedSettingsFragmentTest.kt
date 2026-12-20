@@ -102,6 +102,18 @@ class AdvancedSettingsFragmentTest : RobolectricTest() {
             assertThat("switch is unchecked", allowTemplatesToRecordAudioSwitch.isChecked, equalTo(false))
         }
     }
+
+    @Test
+    fun `api, dangerous js api, and external launch switches default to on and preserve saved false`() {
+        val keys = listOf(R.string.enable_api_key, R.string.pref_allow_dangerous_js_api, R.string.pref_allow_card_external_launch_key)
+        withAdvancedSettings {
+            keys.forEach { assertThat(requirePreference<SwitchPreferenceCompat>(it).isChecked, equalTo(true)) }
+        }
+        editPreferences { keys.forEach { putBoolean(targetContext.getString(it), false) } }
+        withAdvancedSettings {
+            keys.forEach { assertThat(requirePreference<SwitchPreferenceCompat>(it).isChecked, equalTo(false)) }
+        }
+    }
 }
 
 private val AdvancedSettingsFragment.allowTemplatesToRecordAudioSwitch

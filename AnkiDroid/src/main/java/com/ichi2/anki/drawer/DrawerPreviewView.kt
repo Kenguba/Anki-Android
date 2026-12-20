@@ -377,6 +377,10 @@ class DrawerPreviewView(
             canvas.drawColor(DrawerPalette.color(context, DrawerPalette.STAGE))
             if (mode == DrawerMode.PUSH) drawMenu(canvas)
             drawPage(canvas)
+            if (geometry.shade > 0) {
+                paint.color = ((255 * geometry.shade).toInt() shl 24) or SpringDrawerLayout.SCRIM_RGB
+                canvas.drawRect(geometry.pageX, 0f, phone.width(), phone.height(), paint)
+            }
             if (mode != DrawerMode.PUSH) drawMenu(canvas)
         }
         drawAura(canvas, true)

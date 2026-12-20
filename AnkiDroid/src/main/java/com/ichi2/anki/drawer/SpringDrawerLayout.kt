@@ -53,6 +53,7 @@ class SpringDrawerLayout : FrameLayout {
     private val geometry = DrawerMotionController.Geometry()
     private val exclusionZone = Rect()
     private val exclusionList = listOf(exclusionZone)
+    private val dismissBg = GradientDrawable()
     private val dismissView =
         View(context).apply {
             isVisible = false
@@ -60,6 +61,7 @@ class SpringDrawerLayout : FrameLayout {
             isLongClickable = false
             isFocusable = false
             contentDescription = context.getString(CommonString.drawer_close)
+            background = dismissBg
             setOnClickListener { closeDrawer() }
         }
     private val contentPageBg = GradientDrawable().apply { setColor(Color.WHITE) }
@@ -322,6 +324,9 @@ class SpringDrawerLayout : FrameLayout {
         dismissView.pivotY = height / 2f - dismissView.top
         dismissView.scaleX = content.scaleX
         dismissView.scaleY = content.scaleY
+        val a = if (isEink) 0 else (geometry.shade * 255f + 0.5f).toInt().coerceIn(0, 255)
+        dismissBg.setColor(if (a == 0) Color.TRANSPARENT else (a shl 24) or SCRIM_RGB)
+        if (dismissBg.cornerRadius != radius) dismissBg.cornerRadius = radius
 
         if (!notify) return
         isUpdatingVisuals = true
@@ -574,6 +579,7 @@ class SpringDrawerLayout : FrameLayout {
 
     companion object {
         const val PULL_ZONE_DP = 36f
+        const val SCRIM_RGB = 0x000000
         private const val GLOW_RGB = 0x00BEFF
     }
 }

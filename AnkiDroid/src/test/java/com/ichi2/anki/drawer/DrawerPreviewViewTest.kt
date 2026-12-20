@@ -22,6 +22,18 @@ class DrawerPreviewViewTest : RobolectricTest() {
     private class RecordingCanvas : Canvas() {
         val roundRectRadii = mutableListOf<Float>()
         val translationsX = mutableListOf<Float>()
+        val rectColors = mutableListOf<Int>()
+
+        override fun drawRect(
+            left: Float,
+            top: Float,
+            right: Float,
+            bottom: Float,
+            paint: android.graphics.Paint,
+        ) {
+            rectColors += paint.color
+            super.drawRect(left, top, right, bottom, paint)
+        }
 
         override fun drawRoundRect(
             left: Float,
@@ -77,6 +89,7 @@ class DrawerPreviewViewTest : RobolectricTest() {
         assertThat(g.pageX.toDouble(), closeTo(0.0, 0.001))
         assertThat(canvas.roundRectRadii.any { abs(it - 18f * density * scale) < 0.05f }, equalTo(true))
         assertThat(canvas.roundRectRadii.any { abs(it - 8f * density * scale) < 0.05f }, equalTo(true))
+        assertThat(canvas.rectColors.contains(0x3F000000), equalTo(true))
     }
 
     @Test
