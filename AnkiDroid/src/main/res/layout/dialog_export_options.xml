@@ -120,6 +120,7 @@
         android:id="@+id/export_extras_cards"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/decks_selected_barrier">
@@ -129,6 +130,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true" />
+        <TextView
+            android:id="@+id/cards_tpl_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/export_cards_tpl_hint"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <Spinner

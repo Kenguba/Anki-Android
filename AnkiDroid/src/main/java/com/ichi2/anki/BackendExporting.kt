@@ -8,7 +8,6 @@ import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.dialogs.viewmodel.ExportReadyViewModel.ExportReadyParams
 import com.ichi2.anki.libanki.Collection
 import com.ichi2.anki.libanki.exportAnkiPackage
-import com.ichi2.anki.libanki.exportCardsCsv
 import com.ichi2.anki.libanki.exportNotesCsv
 import net.ankiweb.rsdroid.exceptions.BackendInvalidInputException
 
@@ -96,7 +95,7 @@ fun AnkiActivity.exportSelectedCards(
         }
         withProgress(extractProgress = onProgress) {
             withCol {
-                exportCardsCsv(exportPath, withHtml, limit)
+                exportCardsTplTxt(exportPath, withHtml, limit)
             }
         }
         exportReadyViewModel.registerExportReadyRequest(ExportReadyParams(exportPath, asText = true))

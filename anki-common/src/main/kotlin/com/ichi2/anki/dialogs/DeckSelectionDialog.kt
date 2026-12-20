@@ -15,6 +15,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.edit
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -34,6 +35,7 @@ import com.ichi2.anki.ankicommon.databinding.DialogDeckPickerBinding
 import com.ichi2.anki.ankicommon.databinding.ItemDeckPickerDialogBinding
 import com.ichi2.anki.common.ALL_DECKS_ID
 import com.ichi2.anki.common.annotations.NeedsTest
+import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.utils.ext.requireAutoMirroredDrawable
 import com.ichi2.anki.deckpicker.DeckFilters
 import com.ichi2.anki.dialogs.DeckSelectionDialog.Companion.REQUEST_SELECT_DECK
@@ -86,6 +88,7 @@ class DeckSelectionDialog : AnalyticsDialogFragment() {
         get() = requireArguments().getString(ARG_TEMPLATE_EDITOR_MESSAGE, null)
     private val allowMultipleSelection: Boolean
         get() = requireArguments().getBoolean(ARG_ALLOW_MULTIPLE_SELECTION, false)
+    private val dk get() = "d_${arguments?.getString(ARG_REQUEST_KEY).orEmpty()}"
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         isCancelable = true
@@ -93,6 +96,7 @@ class DeckSelectionDialog : AnalyticsDialogFragment() {
         binding.templateEditorMessage.isVisible = templateEditorMessage != null
         binding.templateEditorMessage.text = templateEditorMessage
         binding.decks.requestFocus()
+        TreeDlgMem.prep(binding.decks)
         val dividerItemDecoration =
             DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL)
         binding.decks.addItemDecoration(dividerItemDecoration)
@@ -273,6 +277,7 @@ class DeckSelectionDialog : AnalyticsDialogFragment() {
                     }
                 decksRoot.find(deckId)?.apply {
                     collapsed = !collapsed
+                    TreeDlgMem.save(this@DeckSelectionDialog, dk, "$deckId", !collapsed)
                     Timber.d("The deck with ID $id is currently expanded: ${!collapsed}.")
                     updateCurrentlyDisplayedDecks()
                 }
@@ -395,27 +400,20 @@ class DeckSelectionDialog : AnalyticsDialogFragment() {
 
         init {
             launchCatchingTask {
-                decksRoot = withCol { Pair(sched.deckDueTree(), isEmpty) }.first
-                val allDecksSet =
-                    deckIds
-                        .filter { it != ALL_DECKS_ID }
-                        .mapNotNull { decksRoot.find(it) }
-                        .toSet()
-                if (ALL_DECKS_ID in deckIds) {
-                    val newDeckNode =
-                        deckTreeNode {
-                            deckId = ALL_DECKS_ID
-                            name = "all"
-                        }
-                    allDecksList.add(DeckNode(newDeckNode, TR.sentenceCase.allDecks, null))
+                val (root, nodes) = withContext(Dispatchers.Default) {
+                    val r = withCol { sched.deckDueTree() }
+                    val map = HashMap<Long, DeckNode>()
+                    fun idx(n: DeckNode) { map[n.did] = n; n.children.forEach(::idx) }
+                    idx(r)
+                    TreeDlgMem.read(this@DeckSelectionDialog, dk).forEach { (k, e) -> k.toLongOrNull()?.let { map[it]?.collapsed = !e } }
+                    val out = ArrayList<DeckNode>(deckIds.size)
+                    if (ALL_DECKS_ID in deckIds) out.add(DeckNode(deckTreeNode { deckId = ALL_DECKS_ID; name = "all" }, TR.sentenceCase.allDecks, null))
+                    deckIds.asSequence().filter { it != ALL_DECKS_ID }.distinct().mapNotNullTo(out) { map[it] }
+                    r to out
                 }
-
-                allDecksList.addAll(allDecksSet)
-                if (currentFilters.isActive()) {
-                    showSearchResults()
-                } else {
-                    updateCurrentlyDisplayedDecks()
-                }
+                decksRoot = root
+                allDecksList.addAll(nodes)
+                if (currentFilters.isActive()) showSearchResults() else updateCurrentlyDisplayedDecks()
             }
         }
     }
@@ -616,5 +614,24 @@ fun FragmentActivity.startDeckSelection(
             awaitStarted()
             dialog.show(supportFragmentManager)
         }
+    }
+}
+
+object TreeDlgMem {
+    private fun key(f: Fragment, s: String) = "te_${(f.parentFragment ?: f.activity)?.javaClass?.simpleName}_$s"
+
+    fun read(f: Fragment, s: String): Map<String, Boolean> =
+        f.requireContext().sharedPrefs().getStringSet(key(f, s), null).orEmpty()
+            .filter { it.length > 1 }.associate { it.drop(1) to (it[0] == '+') }
+
+    fun save(f: Fragment, s: String, id: String, exp: Boolean) {
+        val sp = f.requireContext().sharedPrefs(); val k = key(f, s)
+        val v = HashSet(sp.getStringSet(k, null).orEmpty()).apply { remove("+$id"); remove("-$id"); add((if (exp) "+" else "-") + id) }
+        sp.edit { putStringSet(k, v) }
+    }
+
+    fun prep(rv: RecyclerView) {
+        rv.layoutParams?.height = (rv.resources.displayMetrics.heightPixels * 55 / 100).coerceAtLeast(1)
+        rv.setHasFixedSize(true); rv.itemAnimator = null
     }
 }

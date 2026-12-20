@@ -85,8 +85,7 @@
             android:key="@string/show_answer_timer_key"
             android:persistent="false"
             android:defaultValue="false"
-            android:summary="@string/show_eta_summ"
-            android:title="@string/show_eta" />
+            android:title="@string/show_ans_timer" />
 
         <SwitchPreferenceCompat
             android:key="@string/show_deck_title_key"

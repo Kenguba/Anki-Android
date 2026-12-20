@@ -11,6 +11,7 @@ import java.util.TreeSet
 /** Tag hierarchy, visible rows and selection policy used by the tag dialog. */
 internal class TagTree(
     private val tags: TagsList,
+    expMem: Map<String, Boolean> = emptyMap(),
 ) {
     enum class State { INDETERMINATE, UNCHECKED, CHECKED }
 
@@ -82,7 +83,7 @@ internal class TagTree(
     init {
         tags.sort()
         filteredList = ArrayList(tags.toList())
-        tags.forEach { tagToIsExpanded[it] = tags.isChecked(it) || tags.isIndeterminate(it) }
+        tags.forEach { tagToIsExpanded[it] = expMem[it] ?: (tags.isChecked(it) || tags.isIndeterminate(it)) }
         rebuildTagTree()
     }
 

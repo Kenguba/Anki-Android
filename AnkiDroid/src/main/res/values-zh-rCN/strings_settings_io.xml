@@ -26,4 +26,6 @@
     <string name="sio_no_hist">暂无可回退历史</string>
     <string name="sio_cloud_na">云端载体暂不可用</string>
     <string name="sio_io_err">文件读写失败</string>
+    <string name="export_cards_tpl_hint">模板去重格式（官方 Anki 无法识别导入）</string>
+    <string name="show_ans_timer">显示答题计时器</string>
 </resources>

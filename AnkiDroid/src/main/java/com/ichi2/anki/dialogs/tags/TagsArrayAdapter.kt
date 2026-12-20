@@ -31,6 +31,8 @@ import com.ichi2.anki.common.android.R as CommonR
 class TagsArrayAdapter(
     private val tags: TagsList,
     private val onSelectionUpdate: () -> Unit,
+    expMem: Map<String, Boolean> = emptyMap(),
+    private val onToggleExp: ((String, Boolean) -> Unit)? = null,
 ) : RecyclerView.Adapter<TagsArrayAdapter.ViewHolder>(),
     Filterable {
     class ViewHolder(
@@ -68,7 +70,7 @@ class TagsArrayAdapter(
             get() = binding.checkBoxView.state
     }
 
-    private val tree = TagTree(tags)
+    private val tree = TagTree(tags, expMem)
     private val boundHolders = IdentityHashMap<TagTree.Node, ViewHolder>()
 
     /**
@@ -103,6 +105,7 @@ class TagsArrayAdapter(
         vh.itemView.setOnClickListener {
             if (vh.node.isNotLeaf()) {
                 tree.toggleExpanded(vh.node)
+                onToggleExp?.invoke(vh.node.tag, vh.node.isExpanded)
                 updateExpanderBackgroundImage(binding.expandButton, vh.node)
                 // content of RecyclerView may change due to the expansion / collapse
                 val deltaSize = vh.node.subtreeSize - 1

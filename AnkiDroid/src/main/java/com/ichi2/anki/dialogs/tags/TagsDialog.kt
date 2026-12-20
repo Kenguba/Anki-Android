@@ -36,6 +36,7 @@ import com.ichi2.anki.browser.IdsFile
 import com.ichi2.anki.common.utils.android.getColorFromAttr
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.databinding.DialogTagsBinding
+import com.ichi2.anki.dialogs.TreeDlgMem
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.libanki.NoteId
 import com.ichi2.anki.libanki.withCollapsedWhitespace
@@ -197,6 +198,7 @@ class TagsDialog : AnalyticsDialogFragment {
         binding.tagsList.apply {
             requestFocus()
             layoutManager = tagsListLayout
+            TreeDlgMem.prep(this)
         }
         binding.optionsGroup.apply {
             isVisible = type != DialogType.EDIT_TAGS && type != DialogType.CUSTOM_STUDY
@@ -245,7 +247,10 @@ class TagsDialog : AnalyticsDialogFragment {
 
             val tags = viewModel.tags.await()
 
-            tagsArrayAdapter = TagsArrayAdapter(tags) { binding.root.showMaxTagSelectedNotice(tags) }
+            val sc = "t_${type.name}"
+            tagsArrayAdapter = withContext(Dispatchers.Default) {
+                TagsArrayAdapter(tags, { binding.root.showMaxTagSelectedNotice(tags) }, TreeDlgMem.read(this@TagsDialog, sc)) { t, e -> TreeDlgMem.save(this@TagsDialog, sc, t, e) }
+            }
             binding.tagsList.adapter = tagsArrayAdapter
             if (tags.isEmpty) {
                 binding.noTagsTextView.visibility = View.VISIBLE

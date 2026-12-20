@@ -73,7 +73,7 @@ fun Activity.openImport(result: ImportResult.Success) {
                 is ImportResolution.DeckPackage -> ImportUtils.CollectionImportAdd(result.path)
                 is ImportResolution.CollectionPackage -> ImportUtils.CollectionImportReplace(result.path)
                 is ImportResolution.Text -> {
-                    openCsvImporter(result.path)
+                    if (this is AnkiActivity && isCardTplTxt(result.path)) importCardTplTxt(result.path) else openCsvImporter(result.path)
                     return@runOnUiThread
                 }
             }

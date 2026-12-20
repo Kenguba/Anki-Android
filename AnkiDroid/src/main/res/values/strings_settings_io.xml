@@ -27,4 +27,6 @@
     <string name="sio_no_hist">No history available</string>
     <string name="sio_cloud_na">Cloud carrier not available</string>
     <string name="sio_io_err">File operation failed</string>
+    <string name="export_cards_tpl_hint">Template-dedup format (official Anki cannot import it)</string>
+    <string name="show_ans_timer">Show answer timer</string>
 </resources>
