@@ -88,7 +88,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(drawer.isInvisible, equalTo(false))
         assertThat(host.getChildAt(1).isVisible, equalTo(true))
         assertThat(host.getChildAt(2).isVisible, equalTo(false))
-        assertThat(host.childCount, equalTo(4))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS))
         assertThat(opened, equalTo(1))
@@ -204,8 +204,8 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `dragging drawer open from closed attaches no blue-white edge glow view`() {
-        val (host, _, drawer) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
+    fun `pull glow lights only while dragging open from closed, not when closing`() {
+        val (host, _, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
         host.configureTheme(0xFFF4F5F9.toInt(), Color.WHITE, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
         val t0 = SystemClock.uptimeMillis()
         val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 20f, 300f, 0)
@@ -213,8 +213,58 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down)
             assertThat(host.onInterceptTouchEvent(move), equalTo(true))
-            assertThat(host.childCount, equalTo(4))
-            assertThat(host.getChildAt(3), equalTo(drawer))
+            assertThat(host.getChildAt(3).isVisible, equalTo(true))
+            assertThat(host.getChildAt(3).alpha.toDouble(), greaterThan(0.0))
+        } finally {
+            down.recycle()
+            move.recycle()
+        }
+
+        // Open snap then drag toward close: glow must stay off.
+        host.openDrawer(false)
+        val down2 = MotionEvent.obtain(t0 + 100, t0 + 100, MotionEvent.ACTION_DOWN, 300f, 300f, 0)
+        val move2 = MotionEvent.obtain(t0 + 100, t0 + 116, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        try {
+            host.onInterceptTouchEvent(down2)
+            host.onInterceptTouchEvent(move2)
+            assertThat(host.getChildAt(3).isVisible, equalTo(false))
+        } finally {
+            down2.recycle()
+            move2.recycle()
+        }
+    }
+
+    @Test
+    fun `pull glow renders feathered blue 0x00BEFF and syncs content transform`() {
+        val (host, content, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
+        val surface = 0xFFEEF3F1.toInt()
+        host.configureTheme(0xFFF4F5F9.toInt(), surface, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
+        val t0 = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, 20f, 300f, 0)
+        val move = MotionEvent.obtain(t0, t0 + 16, MotionEvent.ACTION_MOVE, 160f, 300f, 0)
+        try {
+            host.onInterceptTouchEvent(down)
+            assertThat(host.onInterceptTouchEvent(move), equalTo(true))
+            val glow = host.getChildAt(3)
+            assertThat(glow.isVisible, equalTo(true))
+            host.measure(
+                View.MeasureSpec.makeMeasureSpec(host.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(host.height, View.MeasureSpec.EXACTLY),
+            )
+            host.layout(0, 0, host.width, host.height)
+            assertThat(glow.height, equalTo(host.height))
+            assertThat(glow.translationX, equalTo(content.translationX))
+            assertThat(glow.scaleX, equalTo(content.scaleX))
+            assertThat(glow.scaleY, equalTo(content.scaleY))
+            val bmp = androidx.core.graphics.createBitmap(host.width, host.height)
+            glow.draw(android.graphics.Canvas(bmp))
+            val gradField = glow.javaClass.getDeclaredField("grad").apply { isAccessible = true }
+            val grad = gradField.get(glow) as android.graphics.LinearGradient
+            val cField = glow.javaClass.getDeclaredField("gradC16").apply { isAccessible = true }
+            val peakColor = cField.getInt(glow)
+            assertThat(grad.javaClass.simpleName, equalTo("LinearGradient"))
+            assertThat(peakColor and 0xFFFFFF, equalTo(0x00BEFF))
+            assertThat((peakColor ushr 24) and 0xFF, equalTo(41))
         } finally {
             down.recycle()
             move.recycle()
@@ -267,7 +317,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(host.getChildAt(2).isVisible, equalTo(true))
         assertThat(host.getChildAt(2).alpha, equalTo(1f))
         assertThat(host.getChildAt(2).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
-        assertThat(host.childCount, equalTo(4))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
         assertThat(host.getChildAt(1).background, nullValue())
     }
 
@@ -282,5 +332,25 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         val out = Bundle()
         controller.saveInstanceState(out)
         assertThat(out.getBoolean("drawerOpen"), equalTo(true))
+    }
+
+    @Test
+    fun `flash fix clamps overshoot aligns drawer pixels and toggles hardware layer safely`() {
+        val (host, _, drawer) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 90)
+        host.applyProgress(0.3333f, notify = false)
+        assertThat(drawer.translationX, equalTo(kotlin.math.floor(drawer.translationX.toDouble()).toFloat()))
+        assertThat(drawer.layerType, equalTo(View.LAYER_TYPE_NONE))
+
+        host.applyProgress(1.08f, notify = false)
+        assertThat(drawer.translationX.toDouble(), closeTo(0.0, 0.01))
+        assertThat(drawer.isInvisible, equalTo(false))
+
+        host.openDrawer(animate = true)
+        host.applyProgress(0.5f, notify = false)
+        assertThat(drawer.layerType, equalTo(View.LAYER_TYPE_HARDWARE))
+
+        host.closeDrawer(animate = false)
+        assertThat(drawer.layerType, equalTo(View.LAYER_TYPE_NONE))
+        assertThat(drawer.isInvisible, equalTo(true))
     }
 }

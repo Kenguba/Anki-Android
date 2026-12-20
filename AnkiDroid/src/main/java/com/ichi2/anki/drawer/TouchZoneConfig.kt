@@ -33,13 +33,14 @@ interface TouchZoneStorage {
 
 object TouchZoneConfig {
     const val DEFAULT_ZONE_PERCENT = 30
-    const val DEFAULT_SENSITIVITY = 50
-    const val DEFAULT_DAMPING = 0.88f
-    const val DEFAULT_STIFFNESS = 7.1f
+    const val DEFAULT_SENSITIVITY = 100
+    const val DEFAULT_DAMPING = 0.75f
+    const val DEFAULT_STIFFNESS = 14.0f
     const val ACCENT_BLUE = 0xFF006BFF.toInt()
     const val PREDICTIVE_BACK_GUARD_PX = 16f
-    const val RELEASE_VELOCITY_FACTOR = 0.2f
-    const val MAX_RELEASE_VELOCITY_PX = 1000f
+    const val OPEN_INITIAL_VELOCITY = 2.6f
+    const val RELEASE_VELOCITY_FACTOR = 0.45f
+    const val MAX_RELEASE_VELOCITY_PX = 2400f
     const val PREF_GLOBAL_PERCENT = "swipe_zone_global"
     const val PREF_SENSITIVITY = "swipe_sensitivity"
     const val PREF_DAMPING = "swipe_spring_damping"
@@ -90,19 +91,19 @@ class PrefsTouchZoneStorage(
     private val cfg = TouchZoneConfig
 
     override var globalPercent: Int
-        get() = cfg.clampPercent(prefs.getInt(cfg.PREF_GLOBAL_PERCENT, 30))
+        get() = cfg.clampPercent(prefs.getInt(cfg.PREF_GLOBAL_PERCENT, cfg.DEFAULT_ZONE_PERCENT))
         set(v) = prefs.edit { putInt(cfg.PREF_GLOBAL_PERCENT, cfg.clampPercent(v)) }
 
     override var sensitivity: Int
-        get() = cfg.clampSensitivity(prefs.getInt(cfg.PREF_SENSITIVITY, 50))
+        get() = cfg.clampSensitivity(prefs.getInt(cfg.PREF_SENSITIVITY, cfg.DEFAULT_SENSITIVITY))
         set(v) = prefs.edit { putInt(cfg.PREF_SENSITIVITY, cfg.clampSensitivity(v)) }
 
     override var damping: Float
-        get() = cfg.clampDamping(prefs.getFloat(cfg.PREF_DAMPING, 0.88f))
+        get() = cfg.clampDamping(prefs.getFloat(cfg.PREF_DAMPING, cfg.DEFAULT_DAMPING))
         set(v) = prefs.edit { putFloat(cfg.PREF_DAMPING, cfg.clampDamping(v)) }
 
     override var stiffness: Float
-        get() = cfg.clampStiffness(prefs.getFloat(cfg.PREF_STIFFNESS, 7.1f))
+        get() = cfg.clampStiffness(prefs.getFloat(cfg.PREF_STIFFNESS, cfg.DEFAULT_STIFFNESS))
         set(v) = prefs.edit { putFloat(cfg.PREF_STIFFNESS, cfg.clampStiffness(v)) }
 
     override fun pageOverride(page: TouchZonePage): Int? =

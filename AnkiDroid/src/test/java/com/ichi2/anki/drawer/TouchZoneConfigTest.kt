@@ -60,13 +60,14 @@ class TouchZoneConfigTest {
     @Test
     fun `locked CF-PAGE-02 defaults and constants match specification`() {
         assertEquals(30, TouchZoneConfig.DEFAULT_ZONE_PERCENT)
-        assertEquals(50, TouchZoneConfig.DEFAULT_SENSITIVITY)
-        assertEquals(0.88f, TouchZoneConfig.DEFAULT_DAMPING, 0.0001f)
-        assertEquals(7.1f, TouchZoneConfig.DEFAULT_STIFFNESS, 0.0001f)
+        assertEquals(100, TouchZoneConfig.DEFAULT_SENSITIVITY)
+        assertEquals(0.75f, TouchZoneConfig.DEFAULT_DAMPING, 0.0001f)
+        assertEquals(14.0f, TouchZoneConfig.DEFAULT_STIFFNESS, 0.0001f)
         assertEquals(0xFF006BFF.toInt(), TouchZoneConfig.ACCENT_BLUE)
         assertEquals(16f, TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX, 0.0001f)
-        assertEquals(0.2f, TouchZoneConfig.RELEASE_VELOCITY_FACTOR, 0.0001f)
-        assertEquals(1000f, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX, 0.0001f)
+        assertEquals(2.6f, TouchZoneConfig.OPEN_INITIAL_VELOCITY, 0.0001f)
+        assertEquals(0.45f, TouchZoneConfig.RELEASE_VELOCITY_FACTOR, 0.0001f)
+        assertEquals(2400f, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX, 0.0001f)
         assertEquals(
             listOf("deck_picker", "reviewer", "card_browser"),
             TouchZonePage.entries.map { it.key },
@@ -104,11 +105,11 @@ class TouchZoneConfigTest {
         assertEquals(100, TouchZoneConfig.clampSensitivity(999))
         assertEquals(0.2f, TouchZoneConfig.clampDamping(-5f), 0.0001f)
         assertEquals(1.2f, TouchZoneConfig.clampDamping(9f), 0.0001f)
-        assertEquals(0.88f, TouchZoneConfig.clampDamping(Float.NaN), 0.0001f)
-        assertEquals(0.88f, TouchZoneConfig.clampDamping(Float.POSITIVE_INFINITY), 0.0001f)
+        assertEquals(0.75f, TouchZoneConfig.clampDamping(Float.NaN), 0.0001f)
+        assertEquals(0.75f, TouchZoneConfig.clampDamping(Float.POSITIVE_INFINITY), 0.0001f)
         assertEquals(3.0f, TouchZoneConfig.clampStiffness(0.1f), 0.0001f)
         assertEquals(14.0f, TouchZoneConfig.clampStiffness(99f), 0.0001f)
-        assertEquals(7.1f, TouchZoneConfig.clampStiffness(Float.NaN), 0.0001f)
+        assertEquals(14.0f, TouchZoneConfig.clampStiffness(Float.NaN), 0.0001f)
     }
 
     @Test

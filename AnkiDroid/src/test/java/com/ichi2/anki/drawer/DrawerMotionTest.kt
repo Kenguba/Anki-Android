@@ -128,6 +128,7 @@ class DrawerMotionTest {
             near(over.fraction, 1f, 0f, "Overshoot fraction clamps to 1")
             near(over.shade, .25f, .0001f, "Overshoot shade stays at the cap")
             near(over.pageScale, if (mode == DrawerMode.OVERLAY) 1 - .14f else 1f, .0001f, "Overshoot scale stays at the full-open value")
+            near(over.menuX, 0f, .0001f, "Overshoot menuX clamps to 0 without pulling right off left edge")
             val under = Geometry()
             under.update(mode, -.2f, 1f, 320f, 1f)
             near(under.fraction, 0f, 0f, "Undershoot fraction clamps to 0")
