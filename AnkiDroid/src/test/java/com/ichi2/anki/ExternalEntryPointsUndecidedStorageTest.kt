@@ -76,7 +76,7 @@ class ExternalEntryPointsUndecidedStorageTest : RobolectricTest() {
             "com.ichi2.anki.IntentHandler2", "com.ichi2.anki.instantnoteeditor.InstantNoteEditorActivity" ->
                 Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "dog")
             // 'Anki Card' text selection menu entry
-            "com.ichi2.anki.AnkiCardContextMenuAction" ->
+            "asia.jpedu.anki.AnkiCardContextMenuAction" ->
                 Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT, "dog")
             "com.ichi2.anki.CardBrowserDeepLink" -> Intent(Intent.ACTION_VIEW, "anki://x-callback-url/browser?search=dog".toUri())
             // launched by the system's 'Manage space' settings button, with no action or extras

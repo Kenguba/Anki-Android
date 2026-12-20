@@ -234,7 +234,7 @@
 
             <!-- Tasker DO_SYNC intent -->
             <intent-filter>
-                <action android:name="com.ichi2.anki.DO_SYNC" />
+                <action android:name="asia.jpedu.anki.DO_SYNC" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -255,7 +255,7 @@
         <!-- Context menu item name is the label, context is the system language -->
         <!-- Note: This appears to require that the target label is variable -->
         <activity-alias
-            android:name="com.ichi2.anki.CardBrowserContextMenuAction"
+            android:name="asia.jpedu.anki.CardBrowserContextMenuAction"
             android:label="@string/card_browser_context_menu"
             android:enabled="false"
             android:targetActivity="com.ichi2.anki.CardBrowser"
@@ -342,7 +342,7 @@
             />
 
         <activity-alias
-            android:name="com.ichi2.anki.AnkiCardContextMenuAction"
+            android:name="asia.jpedu.anki.AnkiCardContextMenuAction"
             android:label="@string/context_menu_anki_card_label"
             android:enabled="true"
             android:targetActivity=".IntentHandler2"
@@ -545,7 +545,7 @@
             android:exported="true"
             tools:ignore="ExportedContentProvider"
             >
-            <meta-data android:name="com.ichi2.anki.provider.spec" android:value="2" />
+            <meta-data android:name="asia.jpedu.anki.provider.spec" android:value="2" />
         </provider>
         <provider
             android:name="androidx.core.content.FileProvider"

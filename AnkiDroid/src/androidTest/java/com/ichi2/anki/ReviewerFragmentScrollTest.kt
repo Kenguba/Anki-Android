@@ -47,24 +47,15 @@ class ReviewerFragmentScrollTest : InstrumentedTest() {
     val composeRule = createEmptyComposeRule()
 
     private var testDeckId: DeckId = 0
-    private val newReviewerOptionsKey get() = testContext.getString(R.string.new_reviewer_options_key)
-    private var originalNewReviewerOptions: Boolean? = null
 
     @Before
     fun setUp() {
-        val preferences = testContext.sharedPrefs()
-        originalNewReviewerOptions = preferences.all[newReviewerOptionsKey] as Boolean?
-        preferences.edit { putBoolean(newReviewerOptionsKey, true) }
         testDeckId = col.decks.addNormalDeckWithName("ReviewerFragmentScrollTest-${UUID.randomUUID()}").id
         col.decks.select(testDeckId)
     }
 
     @After
     fun tearDown() {
-        testContext.sharedPrefs().edit {
-            val original = originalNewReviewerOptions
-            if (original == null) remove(newReviewerOptionsKey) else putBoolean(newReviewerOptionsKey, original)
-        }
         col.decks.remove(listOf(testDeckId))
     }
 

@@ -8,7 +8,7 @@ class CardBrowserContextMenu(
     context: Context,
 ) : SystemContextMenu(context) {
     override val activityName: String
-        get() = "com.ichi2.anki.CardBrowserContextMenuAction"
+        get() = "asia.jpedu.anki.CardBrowserContextMenuAction"
 
     companion object {
         fun ensureConsistentStateWithPreferenceStatus(

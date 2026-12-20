@@ -107,7 +107,7 @@ class SnoozeService : AnkiBroadcastReceiver() {
             val snoozeIntervalInMinutes = snoozeInterval.inWholeMinutes.toInt()
             // Includes the snooze interval in the action string so that the pending intents for different snooze interval
             // buttons on review reminder notifications are different.
-            action = "com.ichi2.anki.ACTION_START_REMINDER_SNOOZING_$snoozeIntervalInMinutes"
+            action = "asia.jpedu.anki.ACTION_START_REMINDER_SNOOZING_$snoozeIntervalInMinutes"
             putExtra(EXTRA_REVIEW_REMINDER_ID, reviewReminderId)
             putExtra(EXTRA_REVIEW_REMINDER_SCOPE, reviewReminderScope)
             putExtra(EXTRA_SNOOZE_INTERVAL, snoozeIntervalInMinutes)

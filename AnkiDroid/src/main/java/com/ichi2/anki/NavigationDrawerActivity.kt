@@ -661,12 +661,12 @@ abstract class NavigationDrawerActivity(
         private const val STATE_SELECTED_NAV = "selectedNavId"
 
         /** Intent extra: open the drawer as soon as the activity is ready (drawer-settings "try it" flow). */
-        const val EXTRA_EXPERIENCE_DRAWER = "com.ichi2.anki.EXPERIENCE_DRAWER"
+        const val EXTRA_EXPERIENCE_DRAWER = "asia.jpedu.anki.EXPERIENCE_DRAWER"
 
         // Intent request codes
         const val REQUEST_PREFERENCES_UPDATE = 100
 
-        const val EXTRA_STARTED_WITH_SHORTCUT = "com.ichi2.anki.StartedWithShortcut"
+        const val EXTRA_STARTED_WITH_SHORTCUT = "asia.jpedu.anki.StartedWithShortcut"
 
         // The main reason to use dynamic shortcut is that it ensures that they are only available when permission is granted to access the collection.
         // Even if we were going to ensure that all shortcut can deal nicely with missing permission, we probably would still need to use dynamic shortcuts because:

@@ -39,7 +39,7 @@ class SdCardReceiver : AnkiBroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_MEDIA_EJECT = "com.ichi2.anki.action.MEDIA_EJECT"
-        const val ACTION_MEDIA_MOUNT = "com.ichi2.anki.action.MEDIA_MOUNT"
+        const val ACTION_MEDIA_EJECT = "asia.jpedu.anki.action.MEDIA_EJECT"
+        const val ACTION_MEDIA_MOUNT = "asia.jpedu.anki.action.MEDIA_MOUNT"
     }
 }

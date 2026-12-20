@@ -61,7 +61,7 @@ data class DeckConfig(
     @set:VisibleForTesting(VisibleForTesting.NONE)
     var replayq by jsonBoolean("replayq")
 
-    val timer: Boolean
+    var timer: Boolean
         get() =
             // Note: Card.py used != 0, DeckOptions used == 1
             try {
@@ -76,6 +76,7 @@ data class DeckConfig(
                     true
                 }
             }
+        set(value) { jsonObject.put("timer", if (value) 1 else 0) }
 
     val new: New
         get() = New(jsonObject.getJSONObject("new"))

@@ -846,7 +846,7 @@ public class AddContentApi(
         public const val READ_WRITE_PERMISSION: String = FlashCardsContract.READ_WRITE_PERMISSION
         public const val DEFAULT_DECK_ID: Long = 1L
         private const val TEST_TAG = "PREVIEW_NOTE"
-        private const val PROVIDER_SPEC_META_DATA_KEY = "com.ichi2.anki.provider.spec"
+        private const val PROVIDER_SPEC_META_DATA_KEY = "asia.jpedu.anki.provider.spec"
         private const val DEFAULT_PROVIDER_SPEC_VALUE = 1 // for when meta-data key does not exist
         private const val ANKIDROID_NOT_INSTALLED = -1
         private val PROJECTION =

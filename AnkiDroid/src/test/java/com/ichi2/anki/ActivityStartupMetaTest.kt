@@ -37,7 +37,7 @@ class ActivityStartupMetaTest : AndroidTest {
                 .map { it.name }
                 .filter { it != "com.ichi2.anki.TestCardTemplatePreviewer" }
                 // activity aliases
-                .filter { it != "com.ichi2.anki.AnkiCardContextMenuAction" }
+                .filter { it != "asia.jpedu.anki.AnkiCardContextMenuAction" }
                 .filter { it != "com.ichi2.anki.CardBrowserDeepLink" }
                 // ACRA-specific
                 .filter { it != "com.ichi2.anki.analytics.AnkiDroidCrashReportDialog" }

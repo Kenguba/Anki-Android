@@ -82,7 +82,8 @@
             android:title="@string/vertical_centering" />
 
         <SwitchPreferenceCompat
-            android:key="@string/show_eta_preference"
+            android:key="@string/show_answer_timer_key"
+            android:persistent="false"
             android:defaultValue="false"
             android:summary="@string/show_eta_summ"
             android:title="@string/show_eta" />

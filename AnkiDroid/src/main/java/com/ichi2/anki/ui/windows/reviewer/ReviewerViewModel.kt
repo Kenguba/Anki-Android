@@ -114,7 +114,7 @@ class ReviewerViewModel(
     val undoLabelFlow = MutableStateFlow<String?>(null)
     val redoLabelFlow = MutableStateFlow<String?>(null)
     val countsFlow = savedStateHandle.getMutableStateFlow(KEY_COUNTS, StudyCounts())
-    val headerMetaFlow = MutableStateFlow<Pair<String?, Int?>>(null to null)
+    val headerMetaFlow = MutableStateFlow<String?>(null)
     val answerButtonsEnabledFlow = MutableStateFlow(true)
     var jsApiHandler: (suspend (String, ByteArray) -> ByteArray)? = null
     private var answerShownAtMs = 0L
@@ -664,7 +664,7 @@ class ReviewerViewModel(
         Timber.v("ReviewerViewModel::updateCurrentCard")
         if (templatePreviewArgs != null) {
             countsFlow.emit(StudyCounts())
-            headerMetaFlow.emit(null to null)
+            headerMetaFlow.emit(null)
             onCardUpdatedFlow.emit(Unit)
             showQuestion()
             loadAndPlayMedia(CardSide.QUESTION)
@@ -719,15 +719,13 @@ class ReviewerViewModel(
         canBuryNoteFlow.emit(isBuryNoteAvailable(card))
         canSuspendNoteFlow.emit(isSuspendNoteAvailable(card))
         countsFlow.emit(StudyCounts(state))
-        emitHeaderMeta(card, state)
+        emitHeaderMeta(card)
     }
 
-    fun refreshHeaderMeta() = launchCatchingIO { emitHeaderMeta(currentCard.takeIf { it.isCompleted }?.await(), queueState.await()) }
+    fun refreshHeaderMeta() = launchCatchingIO { emitHeaderMeta(currentCard.takeIf { it.isCompleted }?.await()) }
 
-    private suspend fun emitHeaderMeta(c: Card?, s: CurrentQueueState?) {
-        val d = if (Prefs.showDeckTitle) withCol { Decks.basename(c?.let { decks.name(it.did) } ?: decks.current().name) } else null
-        val e = if (Prefs.showEta) (s?.let { withCol { sched.eta(it.counts, false) } } ?: 1) else null
-        headerMetaFlow.emit(d to e)
+    private suspend fun emitHeaderMeta(c: Card?) {
+        headerMetaFlow.emit(if (Prefs.showDeckTitle) withCol { Decks.basename(c?.let { decks.name(it.did) } ?: decks.current().name) } else null)
     }
 
     override suspend fun typeAnsFilter(text: String): String {

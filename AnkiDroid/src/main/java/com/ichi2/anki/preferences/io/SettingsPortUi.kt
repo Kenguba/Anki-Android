@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.snackbar.showSnackbar
+import com.ichi2.anki.utils.CollectionPreferences as CP
 import com.ichi2.utils.openInputStreamSafe
 import com.ichi2.utils.show
 import kotlinx.coroutines.launch
@@ -29,15 +30,16 @@ import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 class SettingsPortUi(private val host: Fragment) {
     private val ctx get() = host.requireContext()
-    private val st by lazy { SettingsPortStrategy(SharedPreferencesStoreAdapter(Prefs.sharedPrefs), SettingsPortRegistry.sharedMemento) }
-    private val createDoc =
-        host.registerForActivityResult(Arc.CreateDocument("application/json")) { u ->
-            if (u != null) exp(st.exportLocal(saf(u)), T.sio_io_err)
-        }
-    private val openDoc =
-        host.registerForActivityResult(Arc.OpenDocument()) { u ->
-            if (u != null) st.previewLocalImport(saf(u)).fold(::showPreview) { msg(T.sio_io_err) }
-        }
+    private var tv: Boolean? = null
+    private val st by lazy {
+        val b = SharedPreferencesStoreAdapter(Prefs.sharedPrefs); val k = SettingsCodec.KEY_DECK_TIMER
+        SettingsPortStrategy(object : SettingsStoreAdapter by b {
+            override fun readAll() = b.readAll().let { m -> tv?.let { m + (k to it) } ?: m }
+            override fun applyAtomic(u: Map<String, Any?>, r: Set<String>) = b.applyAtomic(u - k, r)
+        }, SettingsPortRegistry.sharedMemento)
+    }
+    private val createDoc = host.registerForActivityResult(Arc.CreateDocument("application/json")) { u -> if (u != null) io { exp(st.exportLocal(saf(u)), T.sio_io_err) } }
+    private val openDoc = host.registerForActivityResult(Arc.OpenDocument()) { u -> if (u != null) io { st.previewLocalImport(saf(u)).fold(::showPreview) { msg(T.sio_io_err) } } }
 
     fun openMenu() {
         val c = ctx
@@ -146,8 +148,11 @@ class SettingsPortUi(private val host: Fragment) {
             setTitle(T.sio_preview_title)
             setMessage(s(T.sio_preview_msg, p.addedOrChangedCount, p.skippedUnknownKeys.size, p.strippedForbiddenKeys.size))
             setPositiveButton(CommonString.dialog_ok) { _, _ ->
-                val r = st.commitImport(p)
-                if (r.applied) msg(T.sio_import_ok, r.appliedCount) else msg(T.sio_invalid, r.errors.firstOrNull().orEmpty())
+                io {
+                    val r = st.commitImport(p)
+                    if (r.applied) { (p.validKeys[SettingsCodec.KEY_DECK_TIMER] as? Boolean)?.let { runCatching { CP.timer(it) } }; msg(T.sio_import_ok, r.appliedCount) }
+                    else msg(T.sio_invalid, r.errors.firstOrNull().orEmpty())
+                }
             }
             setNegativeButton(CommonString.dialog_cancel, null)
         }
@@ -155,7 +160,7 @@ class SettingsPortUi(private val host: Fragment) {
 
     private fun exp(r: Result<ExportResult>, err: Int) = r.fold({ msg(T.sio_export_ok, it.exportedCount, it.strippedCount) }, { msg(err) })
 
-    private fun io(fn: suspend () -> Unit) = host.viewLifecycleOwner.lifecycleScope.launch { fn() }
+    private fun io(fn: suspend () -> Unit) = host.viewLifecycleOwner.lifecycleScope.launch { tv = runCatching { CP.timer() }.getOrNull(); fn() }
 
     private fun s(id: Int, vararg a: Any) = host.getString(id, *a)
 

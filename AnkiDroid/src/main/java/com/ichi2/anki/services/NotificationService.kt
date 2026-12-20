@@ -71,7 +71,7 @@ class NotificationService : AnkiBroadcastReceiver() {
          * same integer ID as a review reminder notification (see [com.ichi2.anki.notifications.NotificationId]),
          * the two can coexist simultaneously without one interfering with the other.
          */
-        const val REVIEW_REMINDER_NOTIFICATION_TAG = "com.ichi2.anki.review_reminder_notification_tag"
+        const val REVIEW_REMINDER_NOTIFICATION_TAG = "asia.jpedu.anki.review_reminder_notification_tag"
 
         /**
          * Extra key for sending a [ReviewReminderId] as an extra to this broadcast receiver.
@@ -483,13 +483,13 @@ class NotificationService : AnkiBroadcastReceiver() {
          * Action sent to [NotificationService] when firing recurring notifications for a review reminder.
          */
         object ScheduleRecurringNotifications :
-            NotificationServiceAction(actionString = "com.ichi2.anki.ACTION_SCHEDULE_REMINDER_NOTIFICATIONS")
+            NotificationServiceAction(actionString = "asia.jpedu.anki.ACTION_SCHEDULE_REMINDER_NOTIFICATIONS")
 
         /**
          * Action sent to [NotificationService] when firing a one-time notification for a snoozed review reminder.
          */
         object SnoozeNotification :
-            NotificationServiceAction(actionString = "com.ichi2.anki.ACTION_SNOOZE_REMINDER_NOTIFICATION")
+            NotificationServiceAction(actionString = "asia.jpedu.anki.ACTION_SNOOZE_REMINDER_NOTIFICATION")
     }
 
     /**

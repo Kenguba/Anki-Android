@@ -227,7 +227,7 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
             (v as android.view.ViewGroup).getChildAt(0).let { (it as android.view.ViewGroup).getChildAt(0) as EditText }
         }!!
         edit.setText(
-            "nightClasses=night-mode nightMode night_mode\ncardZoom=130\nimageZoom=120\nfontScale=125\ncanvasColor=#F5F8F7\nhideSystemBars=ALL\nignoreDisplayCutout=true\nshowAnswerFeedback=false\nshowProgress=false\nshowAudioPlayButtons=false\ncenterVertically=true\nshowEta=true\nshowDeckTitle=true\ntoolbarPosition=BOTTOM",
+            "nightClasses=night-mode nightMode night_mode\ncardZoom=130\nimageZoom=120\nfontScale=125\ncanvasColor=#F5F8F7\nhideSystemBars=ALL\nignoreDisplayCutout=true\nshowAnswerFeedback=false\nshowProgress=false\nshowAudioPlayButtons=false\ncenterVertically=true\nshowTimer=true\nshowDeckTitle=true\ntoolbarPosition=BOTTOM",
         )
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         advanceRobolectricLooper()
@@ -238,7 +238,8 @@ class ReviewerOptionsDialogTest : RobolectricTest() {
         assertThat(Prefs.ignoreDisplayCutout, equalTo(true))
         assertThat(Prefs.showAnswerFeedback, equalTo(false))
         assertThat(Prefs.centerVertically, equalTo(true))
-        assertThat(Prefs.showEta, equalTo(true))
+        assertThat(col.decks.configDictForDeckId(col.decks.selected()).timer, equalTo(true))
+        assertThat(rev.findPreference<SwitchPreferenceCompat>(targetContext.getString(R.string.show_answer_timer_key))?.isChecked, equalTo(true))
         assertThat(Prefs.showDeckTitle, equalTo(true))
         assertThat(Prefs.toolbarPosition, equalTo(ToolbarPosition.BOTTOM))
         assertThat(rev.findPreference<SwitchPreferenceCompat>(targetContext.getString(R.string.center_vertically_preference))?.isChecked, equalTo(true))

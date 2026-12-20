@@ -399,7 +399,6 @@ open class PrefsRepository protected constructor(
         set(v) { putString(R.string.answer_buttons_position_preference, v); showAnswerButtons = v != "none" }
     var showLargeAnswerButtons by booleanPref(R.string.show_large_answer_buttons_preference, false)
     var centerVertically by booleanPref(R.string.center_vertically_preference, false)
-    var showEta by booleanPref(R.string.show_eta_preference, false)
     var showDeckTitle by booleanPref(R.string.show_deck_title_key, false)
     var cardMinimalClickTime by intPref(R.string.pref_card_minimal_click_time, 0)
     val keepScreenOn by booleanPref(R.string.keep_screen_on_preference, defaultValue = false)

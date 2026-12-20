@@ -44,7 +44,7 @@ object HttpFetcher {
                         chain
                             .request()
                             .newBuilder()
-                            .header("Referer", "com.ichi2.anki")
+                            .header("Referer", "asia.jpedu.anki")
                             .header("User-Agent", "Mozilla/5.0 ( compatible ) ")
                             .header("Accept", "*/*")
                             .build(),

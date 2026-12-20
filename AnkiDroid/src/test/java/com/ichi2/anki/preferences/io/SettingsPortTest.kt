@@ -299,4 +299,44 @@ class SettingsPortTest {
             assertTrue(srcStrategy.backupToCloud(NoOpCloudSettingsCarrier).isFailure)
             assertTrue(dstStrategy.importFromCloud(NoOpCloudSettingsCarrier).isFailure)
         }
+
+    @Test
+    fun `deprecated keys are omitted on export and silently ignored on import while legacy appId migrates`() {
+        val initial = LinkedHashMap<String, Any?>()
+        initial["drawerMode"] = "push"
+        initial[SettingsCodec.KEY_DECK_TIMER] = true
+        ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { initial[it] = true }
+
+        val src = InMemoryStore(initial)
+        val exported = SettingsPortStrategy(src).exportToJson()
+        val root = JSONObject(exported.json)
+        assertEquals("asia.jpedu.anki", root.getString("appId"))
+        val exportedSettings = root.getJSONObject("settings")
+        assertEquals(2, exported.exportedCount)
+        assertTrue(exportedSettings.getBoolean(SettingsCodec.KEY_DECK_TIMER))
+        ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { assertFalse(exportedSettings.has(it), "Leaked deprecated key: $it") }
+
+        val legacySettings = JSONObject().put("drawerMode", "push").put(SettingsCodec.KEY_DECK_TIMER, true)
+        ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { legacySettings.put(it, true) }
+        val legacyJson =
+            JSONObject()
+                .put("schemaVersion", 1)
+                .put("appId", SettingsCodec.LEGACY_APP_ID)
+                .put("exportedAt", "2026-12-20T08:00:00Z")
+                .put("settings", legacySettings)
+                .toString()
+
+        val dst = InMemoryStore(mapOf("drawerMode" to "overlay"))
+        val strategy = SettingsPortStrategy(dst)
+        val preview = strategy.previewImport(legacyJson)
+        assertTrue(preview.isValid)
+        assertEquals(ForbiddenKeyFilter.DEPRECATED_KEYS.size, preview.skippedUnknownKeys.size)
+        assertEquals(setOf("drawerMode", SettingsCodec.KEY_DECK_TIMER), preview.validKeys.keys)
+
+        val commit = strategy.commitImport(preview)
+        assertTrue(commit.applied)
+        assertEquals("push", dst.data["drawerMode"])
+        assertEquals(true, dst.data[SettingsCodec.KEY_DECK_TIMER])
+        ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { assertFalse(dst.data.containsKey(it), "Revived deprecated key: $it") }
+    }
 }

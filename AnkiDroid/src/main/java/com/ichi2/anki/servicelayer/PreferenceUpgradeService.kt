@@ -946,7 +946,7 @@ object PreferenceUpgradeService {
                     remove("modern_study_show_progress")
                     remove("modern_study_show_audio_play_buttons")
                     remove("modern_study_show_estimates")
-                    putBoolean("newReviewerOptions", true)
+                    remove("showTopbar"); remove("showETA"); remove("newReviewerOptions")
                 }
             }
         }

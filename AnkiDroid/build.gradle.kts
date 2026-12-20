@@ -115,7 +115,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ichi2.anki"
+        applicationId = "asia.jpedu.anki"
         buildConfigField("String", "ACRA_URL", "\"https://ankidroid.org/acra/report\"")
         buildConfigField("String", "BACKEND_VERSION", "\"${libs.versions.ankiBackend.get()}\"")
         buildConfigField("Boolean", "ENABLE_LEAK_CANARY", "false")
@@ -149,7 +149,7 @@ android {
         versionCode = 22600116
         // If you change this to a new version, you probably also want to update .gradle/workflows/milestone.yml for the new version...
         versionName = "2.26.0alpha16"
-        testApplicationId = "com.ichi2.anki.tests"
+        testApplicationId = "asia.jpedu.anki.tests"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "com.ichi2.testutils.NewCollectionPathTestRunner"
 

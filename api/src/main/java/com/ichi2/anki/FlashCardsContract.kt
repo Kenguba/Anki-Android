@@ -312,12 +312,12 @@ public object FlashCardsContract {
         /**
          * MIME type used for a note.
          */
-        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.com.ichi2.anki.note"
+        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.asia.jpedu.anki.note"
 
         /**
          * MIME type used for notes.
          */
-        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.com.ichi2.anki.note"
+        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.asia.jpedu.anki.note"
 
         /**
          * Used only by bulkInsert() to specify which deck the notes should be placed in
@@ -456,12 +456,12 @@ public object FlashCardsContract {
         /**
          * MIME type used for a note type.
          */
-        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.com.ichi2.anki.model"
+        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.asia.jpedu.anki.model"
 
         /**
          * MIME type used for note type.
          */
-        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.com.ichi2.anki.model"
+        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.asia.jpedu.anki.model"
     }
 
     /**
@@ -475,8 +475,8 @@ public object FlashCardsContract {
         /**
          * MIME type used for data.
          */
-        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.com.ichi2.anki.model.template"
-        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.com.ichi2.anki.model.template"
+        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.asia.jpedu.anki.model.template"
+        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.asia.jpedu.anki.model.template"
 
         /**
          * Row ID. This is a virtual ID which actually does not exist in AnkiDroid's data base.
@@ -1001,12 +1001,12 @@ public object FlashCardsContract {
         /**
          * MIME type used for a card.
          */
-        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.com.ichi2.anki.card"
+        public const val CONTENT_ITEM_TYPE: String = "vnd.android.cursor.item/vnd.asia.jpedu.anki.card"
 
         /**
          * MIME type used for cards.
          */
-        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.com.ichi2.anki.card"
+        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.asia.jpedu.anki.card"
     }
 
     /**
@@ -1193,7 +1193,7 @@ public object FlashCardsContract {
         /**
          * MIME type used for ReviewInfo.
          */
-        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.com.ichi2.anki.review_info"
+        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.asia.jpedu.anki.review_info"
     }
 
     /**
@@ -1356,7 +1356,7 @@ public object FlashCardsContract {
         /**
          * MIME type used for Deck.
          */
-        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.com.ichi2.anki.deck"
+        public const val CONTENT_TYPE: String = "vnd.android.cursor.dir/vnd.asia.jpedu.anki.deck"
     }
 
     /**

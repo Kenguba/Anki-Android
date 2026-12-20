@@ -16,6 +16,8 @@ object ForbiddenKeyFilter {
         "deckpath", "devicecornerradius", "analyticsoptin",
     )
     private val PREFIXES = listOf("cache.", "tmp.", "internal.", "sync_")
+    val DEPRECATED_KEYS = setOf("showETA", "showTopbar", "newReviewerOptions", "useFixedPort", "reviewerPort") +
+        listOf("classic", "modern").flatMap { p -> listOf("progress", "audio_play_buttons", "estimates").map { "${p}_study_show_$it" } }
 
     data class FilterResult(val allowed: Map<String, Any?>, val strippedKeys: List<String>)
 
@@ -85,7 +87,7 @@ class SettingsCodec(private val appId: String = APP_ID, private val clock: () ->
     fun encode(entries: Map<String, Any?>): ExportResult {
         val f = ForbiddenKeyFilter.filterAllowed(entries)
         val obj = JSONObject()
-        for ((k, v) in f.allowed) when (v) {
+        for ((k, v) in f.allowed) if (k !in ForbiddenKeyFilter.DEPRECATED_KEYS) when (v) {
             is Boolean, is Int, is Long, is String -> obj.put(k, v)
             is Float -> if (v.isFinite()) obj.put(k, v.toDouble())
             is Double -> if (v.isFinite()) obj.put(k, v)
@@ -97,7 +99,9 @@ class SettingsCodec(private val appId: String = APP_ID, private val clock: () ->
 
     companion object {
         const val CURRENT_SCHEMA_VERSION = 1
-        const val APP_ID = "com.ichi2.anki"
+        const val APP_ID = "asia.jpedu.anki"
+        const val LEGACY_APP_ID = "com.ichi2.anki"
+        const val KEY_DECK_TIMER = "deck_timer"
     }
 }
 
@@ -112,7 +116,7 @@ class SettingsValidator(private val expectedAppId: String = SettingsCodec.APP_ID
         val errs = listOf("schemaVersion", "appId", "exportedAt", "settings").filterNot(root::has).map { "Missing $it" }.toMutableList()
         if (errs.isEmpty()) {
             if (root.opt("schemaVersion") != SettingsCodec.CURRENT_SCHEMA_VERSION) errs += "Bad schemaVersion"
-            if (root.opt("appId") != expectedAppId) errs += "Bad appId"
+            val a = root.opt("appId"); if (a != expectedAppId && (expectedAppId != SettingsCodec.APP_ID || a != SettingsCodec.LEGACY_APP_ID)) errs += "Bad appId"
             if ((root.opt("exportedAt") as? String).isNullOrBlank()) errs += "Bad exportedAt"
         }
         val setObj = root.opt("settings") as? JSONObject
@@ -125,7 +129,7 @@ class SettingsValidator(private val expectedAppId: String = SettingsCodec.APP_ID
         var changed = 0
         setObj.keys().forEach { k ->
             if (ForbiddenKeyFilter.isForbidden(k)) { stripped += k; return@forEach }
-            if (knownKeys.isNotEmpty() && k !in knownKeys) { unknown += k; return@forEach }
+            if (k in ForbiddenKeyFilter.DEPRECATED_KEYS || (knownKeys.isNotEmpty() && k !in knownKeys)) { unknown += k; return@forEach }
             val v = decode(setObj.opt(k), current[k], rules[k]) ?: run { errs += "Bad value: $k"; return@forEach }
             val r = rules[k]
             if (r != null && v is Number && ((r.min != null && v.toDouble() < r.min) || (r.max != null && v.toDouble() > r.max))) {

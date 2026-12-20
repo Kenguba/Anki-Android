@@ -18,6 +18,7 @@ import kotlin.time.toDuration
  */
 object CollectionPreferences {
     // region Reviewing
+    suspend fun timer(v: Boolean? = null) = withCol { decks.configDictForDeckId(decks.selected()).let { c -> if (v != null) { c.timer = v; decks.save(c) }; c.timer } }
     suspend fun getShowRemainingDueCounts(): Boolean = withCol { getPreferences() }.reviewing.showRemainingDueCounts
 
     suspend fun setShowRemainingDueCounts(value: Boolean) {

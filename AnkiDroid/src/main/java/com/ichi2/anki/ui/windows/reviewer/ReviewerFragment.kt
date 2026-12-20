@@ -86,7 +86,6 @@ import com.ichi2.anki.study.StudyCompletionUi
 import com.ichi2.anki.ui.windows.reviewer.audiorecord.CheckPronunciationFragment
 import com.ichi2.anki.ui.windows.reviewer.whiteboard.WhiteboardFragment
 import com.ichi2.anki.utils.CollectionPreferences
-import com.ichi2.anki.utils.remainingTime
 import com.ichi2.anki.utils.ext.collectInViewLifecycle
 import com.ichi2.anki.utils.ext.sharedPrefs
 import com.ichi2.anki.utils.ext.showDialogFragment
@@ -476,8 +475,8 @@ class ReviewerFragment :
             return
         }
         viewModel.countsFlow.collectInViewLifecycle { binding.studyCounts.updateCounts(it) }
-        viewModel.headerMetaFlow.collectInViewLifecycle { (d, e) ->
-            val t = listOfNotNull(d, e?.let { remainingTime(requireContext(), it * 60L) }).joinToString(" · ")
+        viewModel.headerMetaFlow.collectInViewLifecycle { d ->
+            val t = d.orEmpty()
             binding.deckTitleEta.isVisible = t.isNotEmpty(); binding.deckTitleEta.text = t
         }
 
@@ -645,7 +644,7 @@ class ReviewerFragment :
             override val isInNightMode get() = Themes.isNightTheme
             override fun getCardDataForJsApi() = AnkiDroidJsAPI.CardDataForJsApi().apply {
                 viewModel.countsFlow.value.let { newCardCount = it.newCount; lrnCardCount = it.learnCount; revCardCount = it.reviewCount }
-                eta = viewModel.headerMetaFlow.value.second ?: -1
+                eta = -1
                 viewModel.answerButtonsNextTimeFlow.value?.let { nextTime1 = it.again; nextTime2 = it.hard; nextTime3 = it.good; nextTime4 = it.easy }
             }
             override fun evalJs(s: String) = webViewLayout.evaluateJavascript(s)

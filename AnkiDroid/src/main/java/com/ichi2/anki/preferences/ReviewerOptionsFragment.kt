@@ -64,7 +64,7 @@ import com.ichi2.anki.study.StudyAvailability
 import com.ichi2.anki.study.StudyCompletionUi
 import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
-import com.ichi2.anki.utils.CollectionPreferences
+import com.ichi2.anki.utils.CollectionPreferences as CP
 import com.ichi2.themes.Themes
 import com.ichi2.utils.createUnified
 
@@ -81,39 +81,35 @@ class ReviewerOptionsFragment :
     private var previewContainer: FrameLayout? = null
     private var modernHost: FragmentContainerView? = null
     private var previewHostId: Int = View.NO_ID
-    private var showProgressState: Boolean = true
-    private var showAudioState: Boolean = true
+    private var showProgressState = true
+    private var showAudioState = true
+    private var showTimerState = false
     private var lastNight: Boolean? = null
     private var savedLightBars: Boolean? = null
     private var modernTopBg: Int? = null
 
+    private fun sw(id: Int) = findPreference<SwitchPreferenceCompat>(getString(id))
+
     override fun initSubscreen() {
         requirePreference<SwitchPreferenceCompat>(R.string.show_audio_play_buttons_key).apply {
             title = CollectionManager.TR.preferencesShowPlayButtonsOnCardsWith()
-            setOnPreferenceChangeListener { v ->
-                showAudioState = v
-                launchCatchingTask { CollectionPreferences.setHideAudioPlayButtons(!v) }
-                refreshPreview()
-            }
+            setOnPreferenceChangeListener { v -> showAudioState = v; launchCatchingTask { CP.setHideAudioPlayButtons(!v) }; refreshPreview() }
         }
         requirePreference<SwitchPreferenceCompat>(R.string.show_progress_preference).apply {
             title = CollectionManager.TR.preferencesShowRemainingCardCount()
-            setOnPreferenceChangeListener { v ->
-                showProgressState = v
-                launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(v) }
-                refreshPreview()
-            }
+            setOnPreferenceChangeListener { v -> showProgressState = v; launchCatchingTask { CP.setShowRemainingDueCounts(v) }; refreshPreview() }
+        }
+        requirePreference<SwitchPreferenceCompat>(R.string.show_answer_timer_key).setOnPreferenceChangeListener { v ->
+            showTimerState = v; launchCatchingTask { CP.timer(v) }; refreshPreview()
         }
         findPreference<Preference>(getString(R.string.reviewer_frame_style_key))?.isVisible = false
         findPreference<Preference>(getString(R.string.injection_params_key))?.setOnPreferenceClickListener { showInjectionParams(); true }
         launchCatchingTask {
-            val prog = CollectionPreferences.getShowRemainingDueCounts()
-            val audio = !CollectionPreferences.getHidePlayAudioButtons()
-            showProgressState = prog
-            showAudioState = audio
+            showProgressState = CP.getShowRemainingDueCounts(); showAudioState = !CP.getHidePlayAudioButtons(); showTimerState = CP.timer()
             if (isAdded) {
-                findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = prog
-                findPreference<SwitchPreferenceCompat>(getString(R.string.show_audio_play_buttons_key))?.isChecked = audio
+                sw(R.string.show_progress_preference)?.isChecked = showProgressState
+                sw(R.string.show_audio_play_buttons_key)?.isChecked = showAudioState
+                sw(R.string.show_answer_timer_key)?.isChecked = showTimerState
             }
         }
     }
@@ -126,7 +122,6 @@ class ReviewerOptionsFragment :
             Triple(R.string.ignore_display_cutout_key, "ignoreDisplayCutout", false),
             Triple(R.string.show_answer_feedback_key, "showAnswerFeedback", true),
             Triple(R.string.center_vertically_preference, "centerVertically", false),
-            Triple(R.string.show_eta_preference, "showEta", false),
             Triple(R.string.show_deck_title_key, "showDeckTitle", false),
         )
         val snapshot = (
@@ -139,6 +134,7 @@ class ReviewerOptionsFragment :
                 "hideSystemBars=${Prefs.hideSystemBars.name}",
                 "showProgress=$showProgressState",
                 "showAudioPlayButtons=$showAudioState",
+                "showTimer=$showTimerState",
                 "toolbarPosition=${Prefs.toolbarPosition.name}",
             ) + boolPrefs.map { (r, k, def) -> "$k=${prefs.getBoolean(getString(r), def)}" }
         ).joinToString("\n")
@@ -168,6 +164,7 @@ class ReviewerOptionsFragment :
             val toolbar = if (reset) ToolbarPosition.TOP else kv["toolbarPosition"]?.let { v -> ToolbarPosition.entries.firstOrNull { it.name.equals(v, true) || getString(it.entryResId) == v } } ?: Prefs.toolbarPosition
             val progress = if (reset) true else kv["showProgress"]?.toBooleanStrictOrNull() ?: showProgressState
             val audio = if (reset) true else kv["showAudioPlayButtons"]?.toBooleanStrictOrNull() ?: showAudioState
+            val timer = if (reset) false else (kv["showTimer"] ?: kv["showEta"])?.toBooleanStrictOrNull() ?: showTimerState
             val hideVal = getString(hideBars.entryResId)
             val tbVal = getString(toolbar.entryResId)
             val resolvedBools = boolPrefs.map { (r, k, def) ->
@@ -182,12 +179,13 @@ class ReviewerOptionsFragment :
                 putString(getString(R.string.reviewer_toolbar_position_key), tbVal)
                 resolvedBools.forEach { (key, v) -> putBoolean(key, v) }
             }
-            showProgressState = progress; showAudioState = audio
-            launchCatchingTask { CollectionPreferences.setShowRemainingDueCounts(progress); CollectionPreferences.setHideAudioPlayButtons(!audio) }
+            showProgressState = progress; showAudioState = audio; showTimerState = timer
+            launchCatchingTask { CP.setShowRemainingDueCounts(progress); CP.setHideAudioPlayButtons(!audio); CP.timer(timer) }
             findPreference<ListPreference>(getString(R.string.hide_system_bars_key))?.value = hideVal
             findPreference<ListPreference>(getString(R.string.reviewer_toolbar_position_key))?.value = tbVal
-            findPreference<SwitchPreferenceCompat>(getString(R.string.show_progress_preference))?.isChecked = progress
-            findPreference<SwitchPreferenceCompat>(getString(R.string.show_audio_play_buttons_key))?.isChecked = audio
+            sw(R.string.show_progress_preference)?.isChecked = progress
+            sw(R.string.show_audio_play_buttons_key)?.isChecked = audio
+            sw(R.string.show_answer_timer_key)?.isChecked = timer
             resolvedBools.forEach { (key, v) -> findPreference<SwitchPreferenceCompat>(key)?.isChecked = v }
             refreshPreview(forceReload = true)
         }

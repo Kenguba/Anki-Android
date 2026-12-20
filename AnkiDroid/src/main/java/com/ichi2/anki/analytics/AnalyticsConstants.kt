@@ -47,9 +47,7 @@ object AnalyticsConstants {
             R.string.center_vertically_preference, // Center align
             R.string.show_estimates_preference, // Show button time
             R.string.answer_buttons_position_preference, // Answer buttons position
-            R.string.show_topbar_preference, // Show top bar
             R.string.show_progress_preference, // Show remaining
-            R.string.show_eta_preference, // Show ETA
             R.string.show_audio_play_buttons_key, // Show play buttons on cards with audio (reversed in collection: HIDE_AUDIO_PLAY_BUTTONS)
             R.string.pref_display_filenames_in_browser_key, // Display filenames in card browser
             R.string.show_deck_title_key, // Show deck title
@@ -163,7 +161,6 @@ object AnalyticsConstants {
             R.string.custom_button_user_action_8_key,
             R.string.custom_button_user_action_9_key,
             // *********************************** Study Screen ************************************
-            R.string.new_reviewer_options_key,
             R.string.show_answer_feedback_key,
         )
 }

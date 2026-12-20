@@ -46,7 +46,7 @@ object ReviewRemindersDatabase {
     /**
      * SharedPreferences file name key for review reminders. We store the review reminders separately from the default SharedPreferences.
      */
-    private const val SHARED_PREFS_FILE_KEY = "com.ichi2.anki.REVIEW_REMINDERS_SHARED_PREFS_$PROFILE_ID"
+    private const val SHARED_PREFS_FILE_KEY = "asia.jpedu.anki.REVIEW_REMINDERS_SHARED_PREFS_$PROFILE_ID"
 
     /**
      * SharedPreferences file for review reminders. We store the review reminders separately from the default SharedPreferences.
