@@ -792,7 +792,20 @@ open class DeckPicker :
                     setBounds(0, 0, ic, ic)
                 }
             setCompoundDrawablesRelative(searchIcon, null, null, null)
-            if (Build.VERSION.SDK_INT >= 29) textCursorDrawable = GradientDrawable().apply { setColor(s.clPri(this@DeckPicker)); setSize((2 * d).toInt(), -1) }
+            if (Build.VERSION.SDK_INT >= 29) {
+                val cw = (2 * d).toInt()
+                val ch = (textSize * 1.15f + 0.5f).toInt()
+                textCursorDrawable =
+                    object : GradientDrawable() {
+                        override fun setBounds(l: Int, t: Int, r: Int, b: Int) {
+                            val cy = (t + b) / 2
+                            super.setBounds(l, cy - ch / 2, r, cy + (ch + 1) / 2)
+                        }
+                    }.apply {
+                        setColor(s.clPri(this@DeckPicker))
+                        setSize(cw, ch)
+                    }
+            }
             val defaultHint = hint
             setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint }
             doAfterTextChanged {

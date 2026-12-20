@@ -88,7 +88,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(drawer.isInvisible, equalTo(false))
         assertThat(host.getChildAt(1).isVisible, equalTo(true))
         assertThat(host.getChildAt(2).isVisible, equalTo(false))
-        assertThat(host.getChildAt(3).isVisible, equalTo(false))
+        assertThat(host.getChildAt(4).isVisible, equalTo(false))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS))
         assertThat(opened, equalTo(1))
@@ -213,8 +213,8 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down)
             assertThat(host.onInterceptTouchEvent(move), equalTo(true))
-            assertThat(host.getChildAt(3).isVisible, equalTo(true))
-            assertThat(host.getChildAt(3).alpha.toDouble(), greaterThan(0.0))
+            assertThat(host.getChildAt(4).isVisible, equalTo(true))
+            assertThat(host.getChildAt(4).alpha.toDouble(), greaterThan(0.0))
         } finally {
             down.recycle()
             move.recycle()
@@ -227,7 +227,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down2)
             host.onInterceptTouchEvent(move2)
-            assertThat(host.getChildAt(3).isVisible, equalTo(false))
+            assertThat(host.getChildAt(4).isVisible, equalTo(false))
         } finally {
             down2.recycle()
             move2.recycle()
@@ -245,7 +245,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down)
             assertThat(host.onInterceptTouchEvent(move), equalTo(true))
-            val glow = host.getChildAt(3)
+            val glow = host.getChildAt(4)
             assertThat(glow.isVisible, equalTo(true))
             host.measure(
                 View.MeasureSpec.makeMeasureSpec(host.width, View.MeasureSpec.EXACTLY),
@@ -253,16 +253,19 @@ class SpringDrawerLayoutTest : RobolectricTest() {
             )
             host.layout(0, 0, host.width, host.height)
             assertThat(glow.height, equalTo(host.height))
-            assertThat(glow.translationX, equalTo(content.translationX))
-            assertThat(glow.scaleX, equalTo(content.scaleX))
-            assertThat(glow.scaleY, equalTo(content.scaleY))
+            assertThat(glow.translationX, equalTo(0f))
             val bmp = androidx.core.graphics.createBitmap(host.width, host.height)
             glow.draw(android.graphics.Canvas(bmp))
             val gradField = glow.javaClass.getDeclaredField("grad").apply { isAccessible = true }
             val grad = gradField.get(glow) as android.graphics.LinearGradient
+            val startField = glow.javaClass.getDeclaredField("gradStart").apply { isAccessible = true }
+            val edgeField = glow.javaClass.getDeclaredField("gradEdge").apply { isAccessible = true }
             val cField = glow.javaClass.getDeclaredField("gradC16").apply { isAccessible = true }
+            val seamX = kotlin.math.abs(content.translationX)
             val peakColor = cField.getInt(glow)
             assertThat(grad.javaClass.simpleName, equalTo("LinearGradient"))
+            assertThat(startField.getFloat(glow).toDouble(), lessThan(seamX.toDouble()))
+            assertThat(edgeField.getFloat(glow).toDouble(), greaterThan(seamX.toDouble()))
             assertThat(peakColor and 0xFFFFFF, equalTo(0x00BEFF))
             assertThat((peakColor ushr 24) and 0xFF, equalTo(41))
         } finally {
@@ -317,7 +320,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(host.getChildAt(2).isVisible, equalTo(true))
         assertThat(host.getChildAt(2).alpha, equalTo(1f))
         assertThat(host.getChildAt(2).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
-        assertThat(host.getChildAt(3).isVisible, equalTo(false))
+        assertThat(host.getChildAt(4).isVisible, equalTo(false))
         assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(Color.TRANSPARENT))
     }
 

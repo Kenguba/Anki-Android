@@ -38,9 +38,9 @@ object TouchZoneConfig {
     const val DEFAULT_STIFFNESS = 14.0f
     const val ACCENT_BLUE = 0xFF006BFF.toInt()
     const val PREDICTIVE_BACK_GUARD_PX = 16f
-    const val OPEN_INITIAL_VELOCITY = 2.6f
+    const val OPEN_INITIAL_VELOCITY = 10f
     const val RELEASE_VELOCITY_FACTOR = 0.45f
-    const val MAX_RELEASE_VELOCITY_PX = 2400f
+    const val MAX_RELEASE_VELOCITY_PX = 2000f
     const val PREF_GLOBAL_PERCENT = "swipe_zone_global"
     const val PREF_SENSITIVITY = "swipe_sensitivity"
     const val PREF_DAMPING = "swipe_spring_damping"

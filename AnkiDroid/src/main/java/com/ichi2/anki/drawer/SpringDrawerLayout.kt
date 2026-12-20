@@ -163,7 +163,7 @@ class SpringDrawerLayout : FrameLayout {
         if (seamView.parent == null) {
             addView(seamView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams((2f * resources.displayMetrics.density + 0.5f).toInt(), MATCH_PARENT, GravityCompat.START))
         }
-        if (glowView.parent == null) addView(glowView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        if (glowView.parent == null) addView(glowView, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         drawer.isInvisible = motion.progress() <= 0f
     }
 
@@ -311,12 +311,8 @@ class SpringDrawerLayout : FrameLayout {
             seamView.alpha = 1f
         }
 
-        glowView.translationX = content.translationX
-        glowView.pivotX = content.pivotX
-        glowView.pivotY = height / 2f - glowView.top
-        glowView.scaleX = content.scaleX
-        glowView.scaleY = content.scaleY
-        glowView.setActive(draggingFromClosed && motion.isDragging() && visible && !isEink, drawerW * progress.coerceIn(0f, 1f))
+        val seamX = if (overlay) drawerW * progress.coerceIn(0f, 1f) else kotlin.math.abs(content.translationX)
+        glowView.setActive(draggingFromClosed && motion.isDragging() && visible && !isEink, seamX)
 
         dismissView.isVisible = visible
         dismissView.translationX = content.translationX
@@ -491,6 +487,7 @@ class SpringDrawerLayout : FrameLayout {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val path = Path()
         private var grad: LinearGradient? = null
+        private var gradStart = -1f
         private var gradEdge = -1f
         private var gradC16 = 0
         private var active = false
@@ -551,21 +548,26 @@ class SpringDrawerLayout : FrameLayout {
             val stripW = width * touchZonePercent / 100f
             val cap = 56f * resources.displayMetrics.density
             val bulge = if (pullPx > 0f) cap * (1f - 1f / (0.55f * pullPx / cap + 1f)) * fade else 0f
-            val edge = stripW + bulge
-            if (edge <= 0f) return
+            val seam = pullPx.coerceIn(0f, width.toFloat())
+            val start = (seam - stripW).coerceAtLeast(0f)
+            val rightBase = seam + stripW
+            val edge = rightBase + bulge
+            if (edge <= start) return
             val h = height.toFloat()
             val c16 = ((0.16f * fade * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or GLOW_RGB
-            if (grad == null || gradEdge != edge || gradC16 != c16) {
-                grad = LinearGradient(0f, 0f, edge, 0f, intArrayOf(GLOW_RGB, c16, GLOW_RGB), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+            if (grad == null || gradStart != start || gradEdge != edge || gradC16 != c16) {
+                val peak = if (seam > start) ((seam - start) / (edge - start)).coerceIn(0.15f, 0.55f) else 0.45f
+                grad = LinearGradient(start, 0f, edge, 0f, intArrayOf(GLOW_RGB, c16, GLOW_RGB), floatArrayOf(0f, peak, 1f), Shader.TileMode.CLAMP)
+                gradStart = start
                 gradEdge = edge
                 gradC16 = c16
             }
             paint.shader = grad
             path.reset()
-            path.moveTo(0f, 0f)
-            path.lineTo(stripW, 0f)
-            if (bulge > 0f) path.cubicTo(edge, h * 0.3f, edge, h * 0.7f, stripW, h) else path.lineTo(stripW, h)
-            path.lineTo(0f, h)
+            path.moveTo(start, 0f)
+            path.lineTo(rightBase, 0f)
+            if (bulge > 0f) path.cubicTo(edge, h * 0.3f, edge, h * 0.7f, rightBase, h) else path.lineTo(rightBase, h)
+            path.lineTo(start, h)
             path.close()
             val rtl = this@SpringDrawerLayout.layoutDirection == LAYOUT_DIRECTION_RTL
             if (rtl) {

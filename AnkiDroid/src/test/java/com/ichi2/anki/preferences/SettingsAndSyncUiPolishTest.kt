@@ -261,10 +261,19 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(search, notNullValue())
         assertThat(search.gravity and Gravity.VERTICAL_GRAVITY_MASK, equalTo(Gravity.CENTER_VERTICAL))
         assertThat(search.includeFontPadding, equalTo(false))
-        if (android.os.Build.VERSION.SDK_INT >= 28) assertThat(search.isElegantTextHeight, equalTo(false))
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            assertThat(search.isElegantTextHeight, equalTo(false))
+            assertThat(search.isFallbackLineSpacing, equalTo(false))
+        }
         assertThat(search.paddingTop, equalTo(0))
         assertThat(search.paddingBottom, equalTo(0))
-        if (android.os.Build.VERSION.SDK_INT >= 29) assertThat(search.textCursorDrawable, notNullValue())
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val cursor = requireNotNull(search.textCursorDrawable)
+            cursor.setBounds(0, 0, 5, 100)
+            val expectedH = (search.textSize * 1.15f + 0.5f).toInt()
+            assertThat(cursor.bounds.height(), equalTo(expectedH))
+            assertThat((cursor.bounds.top + cursor.bounds.bottom) / 2, equalTo(50))
+        }
         assertThat(searchRow.paddingTop, equalTo(searchRow.paddingBottom))
         assertThat(searchRow.paddingTop, equalTo((S.SP_8 * density).toInt()))
         assertThat(search.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
