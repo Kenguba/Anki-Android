@@ -247,7 +247,7 @@ class TagsDialog : AnalyticsDialogFragment {
 
             val tags = viewModel.tags.await()
 
-            val sc = "t_${type.name}"
+            val sc = "t_${type?.name}"
             tagsArrayAdapter = withContext(Dispatchers.Default) {
                 TagsArrayAdapter(tags, { binding.root.showMaxTagSelectedNotice(tags) }, TreeDlgMem.read(this@TagsDialog, sc)) { t, e -> TreeDlgMem.save(this@TagsDialog, sc, t, e) }
             }

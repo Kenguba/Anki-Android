@@ -58,10 +58,10 @@ internal fun Collection.exportCardsTplTxt(path: String, withHtml: Boolean, limit
                 val dn = deckCache.getOrPut(c.did) { decks.name(c.did) }
                 w.write("$ti\t${escTpl(dn)}\t${escTpl(n.stringTags(this))}")
                 for (f in n.fields) {
-                    w.write('\t')
+                    w.write("\t")
                     w.write(escTpl(if (withHtml) f else STRIP_HTML.replace(f, "")))
                 }
-                w.write('\n')
+                w.write("\n")
             }
         }
         File(path).bufferedWriter().use { out ->
@@ -115,6 +115,6 @@ internal fun Collection.importCardsTplTxt(path: String): Int {
 internal fun AnkiActivity.importCardTplTxt(path: String) {
     launchCatchingTask {
         val n = withProgress { withCol { importCardsTplTxt(path) } }
-        showThemedToast(this, TR.importingCardsAdded(n), true)
+        showThemedToast(this@importCardTplTxt, TR.importingCardsAdded(n), true)
     }
 }
