@@ -37,7 +37,6 @@
     <string name="sign_up_description">没有 AnkiWeb 账户？免费注册</string>
     <string name="ankiweb_info_title">AnkiWeb是什么？</string>
     <string name="ankiweb_info_message">AnkiWeb是官方免费同步服务，&#x2060;账号和牌组数据存在它的服务器上面，&#x2060;不属于AnkiDroid，&#x2060;只是登录它来同步</string>
-    <string name="sign_up_not_affiliated">注 ：AnkiWeb 不属于 AnkiDroid</string>
     <string name="sign_up">注册</string>
     <string name="logged_as">登录为</string>
     <string name="reset_password">重置密码</string>

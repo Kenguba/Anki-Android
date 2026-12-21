@@ -26,7 +26,6 @@
     <string name="sign_up_description">Don’t have an AnkiWeb account? It’s free!</string>
     <string name="ankiweb_info_title">What is AnkiWeb?</string>
     <string name="ankiweb_info_message">AnkiWeb is an official free sync service. Your account and deck data are stored on its servers, not affiliated with AnkiDroid; you only log in to sync</string>
-    <string name="sign_up_not_affiliated">Note: AnkiWeb is not affiliated with AnkiDroid</string>
     <string name="sign_up">Sign up</string>
     <string name="logged_as">Logged in as</string>
     <string name="reset_password">Reset password</string>
