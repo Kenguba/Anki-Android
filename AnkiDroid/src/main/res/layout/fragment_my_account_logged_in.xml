@@ -60,6 +60,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginBottom="16dp"
+                        android:gravity="center"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         tools:text="user@example.com" />
@@ -79,13 +80,6 @@
                         android:text="@string/remove_account"
                         android:textColor="?attr/colorError" />
                 </LinearLayout>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/privacy_policy_button"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/help_title_privacy" />
             </LinearLayout>
         </ScrollView>
     </RelativeLayout>

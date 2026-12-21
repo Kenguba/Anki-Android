@@ -20,7 +20,6 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.viewModels
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.R
-import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.pages.RemoveAccountFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.internationalization.sentenceCase
@@ -28,7 +27,6 @@ import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.utils.bottomCornerClearance
 import com.ichi2.anki.utils.ext.isCompactWidth
 import com.ichi2.anki.utils.ext.removeFragmentFromContainer
-import com.ichi2.anki.utils.ext.showDialogFragment
 import timber.log.Timber
 
 class LoggedInFragment : Fragment(R.layout.fragment_my_account_logged_in) {
@@ -62,7 +60,6 @@ class LoggedInFragment : Fragment(R.layout.fragment_my_account_logged_in) {
 
         view.findViewById<TextView>(R.id.username_logged_in).text = Prefs.username
 
-        view.findViewById<Button>(R.id.privacy_policy_button).setOnClickListener { openAnkiDroidPrivacyPolicy() }
         view.findViewById<Button>(R.id.logout_button).apply {
             text = TR.sentenceCase.logOut
             setOnClickListener { logout() }
@@ -89,11 +86,6 @@ class LoggedInFragment : Fragment(R.layout.fragment_my_account_logged_in) {
             )
             insets
         }
-    }
-
-    private fun openAnkiDroidPrivacyPolicy() {
-        Timber.i("Opening 'Privacy policy'")
-        showDialogFragment(HelpDialog.newPrivacyPolicyInstance())
     }
 
     private fun logout() {
