@@ -22,6 +22,7 @@
             android:id="@+id/toolbar_title"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:gravity="center_vertical"
             android:textColor="?attr/colorOnSurface"
             android:textSize="17sp"
             android:textStyle="bold"
@@ -30,10 +31,10 @@
         <LinearLayout
             android:id="@+id/toolbar_content"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:background="?attr/selectableItemBackground"
-            android:orientation="vertical"
-            android:paddingVertical="4dp">
+            android:gravity="center_vertical"
+            android:orientation="vertical">
 
             <com.ichi2.ui.FixedTextView
                 android:id="@+id/deck_name"
@@ -42,17 +43,22 @@
                 android:drawableEnd="@drawable/id_arrow_drop_down"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnSurface"
+                android:textSize="15sp"
+                android:textStyle="bold"
                 tools:text="Deck name here" />
 
             <TextView
                 android:id="@+id/subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="11sp"
                 tools:text="2 cards shown" />
         </LinearLayout>
     </androidx.appcompat.widget.Toolbar>

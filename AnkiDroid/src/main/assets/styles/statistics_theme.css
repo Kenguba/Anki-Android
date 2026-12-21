@@ -23,6 +23,9 @@
   --bs-card-bg: var(--anki-surface);
   --bs-body-color: var(--anki-fg);
   --bs-primary: var(--anki-accent);
+  --bs-border-color: var(--anki-border);
+  --bs-secondary-bg: var(--anki-surface-sub);
+  --bs-tertiary-bg: var(--anki-surface);
 }
 
 :root.night-mode,
@@ -110,7 +113,7 @@ div[role="radiogroup"] input:checked + label {
   font-weight: 600 !important;
 }
 
-input[type="text"], input[type="search"], input[type="number"], .form-select, textarea, #statisticsSearchText {
+input[type="text"], input[type="search"], input[type="number"], .form-control, .form-select, textarea, #statisticsSearchText {
   background-color: var(--anki-surface) !important;
   color: var(--anki-fg) !important;
   border: 0.5px solid var(--anki-border) !important;
@@ -120,7 +123,7 @@ input[type="text"], input[type="search"], input[type="number"], .form-select, te
   box-shadow: none !important;
 }
 
-input[type="text"]:focus, input[type="search"]:focus, #statisticsSearchText:focus {
+input[type="text"]:focus, input[type="search"]:focus, .form-control:focus, .form-select:focus, .form-check-input:focus, #statisticsSearchText:focus {
   border-color: var(--anki-accent) !important;
   outline: none !important;
   box-shadow: none !important;
@@ -146,3 +149,10 @@ table th, table td {
 .nav-tabs{border-bottom:.5px solid var(--anki-divider)!important}
 .nav-tabs .nav-link.active{color:var(--anki-accent)!important;border-bottom:2px solid var(--anki-accent)!important;background:0!important}
 .alert{background:var(--anki-surface-sub)!important;color:var(--anki-fg)!important;border:.5px solid var(--anki-border)!important;border-radius:16px!important}
+
+.sticky-top { background: var(--anki-bg) !important; border-bottom: 0.5px solid var(--anki-divider) !important; }
+.accordion-item, .modal-content, .dropdown-menu { background: var(--anki-surface) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 20px !important; overflow: hidden; }
+.accordion-item { margin-bottom: 12px !important; }
+.accordion-button { background: var(--anki-surface) !important; color: var(--anki-fg) !important; font-weight: 600 !important; box-shadow: none !important; }
+.accordion-button:not(.collapsed) { color: var(--anki-accent) !important; border-bottom: 0.5px solid var(--anki-divider) !important; }
+.btn-secondary, .btn-outline-secondary, .btn-outline-primary { background: var(--anki-surface-sub) !important; color: var(--anki-fg) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 999px !important; }

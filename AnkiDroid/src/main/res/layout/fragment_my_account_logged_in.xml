@@ -42,50 +42,45 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="16dp"
                     app:srcCompat="@drawable/logged_in_logo" />
-                <com.google.android.material.card.MaterialCardView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="0.5dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    android:background="@drawable/bg_editor_card"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <com.ichi2.ui.FixedTextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-                        <com.ichi2.ui.FixedTextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/logged_as"
-                            android:textSize="14sp" />
-                        <com.ichi2.ui.FixedTextView
-                            android:id="@+id/username_logged_in"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:layout_marginBottom="16dp"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="user@example.com" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/logout_button"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            app:cornerRadius="16dp"
-                            tools:text="Log out" />
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/remove_account_button"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/remove_account"
-                            app:backgroundTint="@color/material_red_500"
-                            app:cornerRadius="16dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                        android:text="@string/logged_as"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="14sp" />
+                    <com.ichi2.ui.FixedTextView
+                        android:id="@+id/username_logged_in"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="16dp"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        tools:text="user@example.com" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/logout_button"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        app:cornerRadius="16dp"
+                        tools:text="Log out" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/remove_account_button"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/remove_account"
+                        android:textColor="?attr/colorError"
+                        app:cornerRadius="16dp"
+                        app:strokeColor="?attr/colorError" />
+                </LinearLayout>
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/privacy_policy_button"
                     style="@style/Widget.Material3.Button.TextButton"

@@ -143,6 +143,7 @@ import com.ichi2.anki.scheduling.ForgetCardsDialog
 import com.ichi2.anki.scheduling.SetDueDateDialog
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.snackbar.showSnackbar
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 import com.ichi2.anki.ui.RecyclerFastScroller
 import com.ichi2.anki.ui.StableScrollbarLayoutManager
 import com.ichi2.anki.ui.attachFastScroller
@@ -1214,6 +1215,7 @@ class CardBrowserFragment :
                 val columnView = layoutInflater.inflate(R.layout.view_browser_column_heading, browserColumnHeadings, false) as TextView
 
                 columnView.text = column.label
+                MyTopAppBarView.alignOpticalCenter(columnView)
 
                 // Attach click listener to open the selection dialog
                 columnView.setOnClickListener {

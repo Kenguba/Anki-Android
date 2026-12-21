@@ -18,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.MenuItemCompat
@@ -284,23 +285,40 @@ class MyTopAppBarView @JvmOverloads constructor(
         }
 
         fun styleSearchView(sv: View) {
-            for (id in intArrayOf(AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) {
+            for (id in intArrayOf(AppCompatR.id.search_bar, AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) {
                 sv.findViewById<View>(id)?.apply {
                     layoutParams?.height = -1
+                    (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(0, 0, 0, 0)
                     background = null
                     setPadding(0, 0, 0, 0)
                     (this as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
                 }
             }
+            sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.isVisible = false
             sv.findViewById<TextView>(AppCompatR.id.search_src_text)?.apply {
+                val raw = (sv as? SearchView)?.queryHint ?: hint?.toString()?.trimStart()
+                val t = ShareStyleTokens
+                val d = resources.displayMetrics.density
                 layoutParams?.height = -1
+                minHeight = 0
                 gravity = Gravity.CENTER_VERTICAL
                 includeFontPadding = false
                 textSize = 14f
-                alignOpticalCenter(this, hint)
+                hint = raw
+                val dy = alignOpticalCenter(this, raw)
+                val ic = (t.IC_16 * d + 0.5f).toInt()
+                val iy = Math.round(ic * 0.255f / 24f - dy / 2f)
+                compoundDrawablePadding = (t.SP_6 * d + 0.5f).toInt()
+                val icon = context.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply {
+                    setTint(t.clTx2(context))
+                    setBounds(0, iy, ic, ic + iy)
+                }
+                setCompoundDrawablesRelative(icon, null, null, null)
             }
-            sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.translationY =
-                18 * sv.resources.displayMetrics.density * 0.255f / 24f
+            sv.findViewById<View>(AppCompatR.id.search_close_btn)?.apply {
+                layoutParams?.height = -1
+                setPadding(paddingLeft, 0, paddingRight, 0)
+            }
         }
 
         fun tintMenuIcons(
