@@ -6,6 +6,15 @@ package com.ichi2.anki.account
 import android.app.Activity.RESULT_OK
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.text.LineBreaker
+import android.os.Build
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.widget.TextView
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -114,6 +123,7 @@ class LoginFragment : Fragment(R.layout.fragment_my_account) {
         initUsernameListeners()
         initPasswordListeners()
         initButtonListeners()
+        setupAnkiWebInfoLink()
     }
 
     private fun initUsernameListeners() {
@@ -165,6 +175,40 @@ class LoginFragment : Fragment(R.layout.fragment_my_account) {
         binding.privacyPolicyButton.setOnClickListener {
             Timber.i("Opening 'Privacy policy'")
             showDialogFragment(HelpDialog.newPrivacyPolicyInstance())
+        }
+    }
+
+    private fun setupAnkiWebInfoLink() {
+        val desc = binding.noAccountText.text
+        val start = desc.indexOf("AnkiWeb").takeIf { it >= 0 } ?: return
+        val linkColor = binding.signUpButton.currentTextColor
+        val span =
+            object : ClickableSpan() {
+                override fun onClick(v: View) = showAnkiWebInfoDialog()
+                override fun updateDrawState(ds: TextPaint) {
+                    ds.color = linkColor
+                    ds.isUnderlineText = true
+                }
+            }
+        binding.noAccountText.text =
+            SpannableString(desc).apply {
+                setSpan(span, start, start + 7, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        binding.noAccountText.movementMethod = LinkMovementMethod.getInstance()
+        binding.noAccountText.highlightColor = Color.TRANSPARENT
+    }
+
+    private fun showAnkiWebInfoDialog() {
+        val msg =
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(CommonString.ankiweb_info_title)
+                .setMessage(CommonString.ankiweb_info_message)
+                .show()
+                .findViewById<TextView>(android.R.id.message) ?: return
+        if (Build.VERSION.SDK_INT >= 35) {
+            msg.justificationMode = LineBreaker.JUSTIFICATION_MODE_INTER_CHARACTER
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            msg.justificationMode = LineBreaker.JUSTIFICATION_MODE_INTER_WORD
         }
     }
 

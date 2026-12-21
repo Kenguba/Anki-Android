@@ -7,39 +7,26 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground">
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-        <FrameLayout
-            android:id="@+id/toolbar_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <com.ichi2.anki.ui.topbar.MyTopAppBarView
-                android:id="@+id/my_top_app_bar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:myTopBarNavMode="back" />
-        </FrameLayout>
+        android:layout_height="match_parent">
         <ScrollView
             android:id="@+id/account_content"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
             android:fillViewport="true"
             android:scrollbars="none">
             <LinearLayout
                 android:id="@+id/MyAccountLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
+                android:gravity="center"
                 android:orientation="vertical"
                 android:padding="16dp">
                 <ImageView
                     android:id="@+id/login_logo"
                     android:layout_width="240dp"
                     android:layout_height="110dp"
-                    android:layout_marginTop="12dp"
                     android:layout_marginBottom="16dp"
                     app:srcCompat="@drawable/login_logo" />
                 <LinearLayout
@@ -111,27 +98,14 @@
                         android:layout_gravity="center"
                         android:text="@string/reset_password" />
                 </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <com.ichi2.ui.FixedTextView
+                    android:id="@+id/no_account_text"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:gravity="center">
-                    <com.ichi2.ui.FixedTextView
-                        android:id="@+id/no_account_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sign_up_description"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="11sp" />
-                    <com.ichi2.ui.FixedTextView
-                        android:id="@+id/no_account_not_affiliated"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="@string/sign_up_not_affiliated"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="11sp" />
-                </LinearLayout>
+                    android:text="@string/sign_up_description"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -167,5 +141,15 @@
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
-    </LinearLayout>
+        <FrameLayout
+            android:id="@+id/toolbar_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <com.ichi2.anki.ui.topbar.MyTopAppBarView
+                android:id="@+id/my_top_app_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:myTopBarNavMode="back" />
+        </FrameLayout>
+    </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

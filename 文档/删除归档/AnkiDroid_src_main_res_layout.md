@@ -61,3 +61,36 @@
                 <!--android:layout_margin="@dimen/content_vertical_padding"/>-->
                 <!--&lt;!&ndash; TODO JS - move into strings.xml &ndash;&gt;-->
 ```
+
+### `no_account_not_affiliated` 及冗余水平包装容器（id506）
+
+- 日期：2026-12-22
+- 基线版本：`a15e6b8`
+- 状态：已归档
+- 原位置锚点：位于登录卡片外层 `LinearLayout` 结束标签之后、底部按钮行（含 `sign_up_button`）之前
+- 删除原因：AnkiWeb 非关联说明移入点击 `AnkiWeb` 弹出的说明弹窗，原 `no_account_not_affiliated` 视图及单用途水平 `LinearLayout` 包装容器多余；全仓 `git grep` 核验 `R.id.no_account_not_affiliated` 零引用。
+- 原文字节数：1176 B
+
+```xml
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center">
+                    <com.ichi2.ui.FixedTextView
+                        android:id="@+id/no_account_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sign_up_description"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="11sp" />
+                    <com.ichi2.ui.FixedTextView
+                        android:id="@+id/no_account_not_affiliated"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/sign_up_not_affiliated"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="11sp" />
+                </LinearLayout>
+```

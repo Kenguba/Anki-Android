@@ -34,12 +34,14 @@
     <!-- MyAccount.kt -->
     <string name="username">电子邮件地址</string>
     <string name="password">密码</string>
-    <string name="sign_up_description">还没有AnkiWeb账户吗？它是免费的！</string>
+    <string name="sign_up_description">没有 AnkiWeb 账户？免费注册</string>
+    <string name="ankiweb_info_title">AnkiWeb是什么？</string>
+    <string name="ankiweb_info_message">AnkiWeb是官方免费同步服务，&#x2060;账号和牌组数据存在它的服务器上面，&#x2060;不属于AnkiDroid，&#x2060;只是登录它来同步</string>
     <string name="sign_up_not_affiliated">注 ：AnkiWeb 不属于 AnkiDroid</string>
     <string name="sign_up">注册</string>
     <string name="logged_as">登录为</string>
     <string name="reset_password">重置密码</string>
-    <string name="lost_mail_instructions">忘了电子邮件地址吗？</string>
+    <string name="lost_mail_instructions">忘记电子邮件</string>
     <string name="sign_in">正在登录</string>
     <!-- AndroidManifest.xml -->
     <string name="sync_title">同步</string>

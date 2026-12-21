@@ -11,21 +11,10 @@
         android:id="@+id/logged_in_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-        <FrameLayout
-            android:id="@+id/toolbar_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <com.ichi2.anki.ui.topbar.MyTopAppBarView
-                android:id="@+id/my_top_app_bar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:myTopBarNavMode="back" />
-        </FrameLayout>
         <ScrollView
             android:id="@+id/account_content"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_below="@id/toolbar_container"
             android:fillViewport="true"
             android:scrollbars="none">
             <LinearLayout
@@ -82,6 +71,16 @@
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
+        <FrameLayout
+            android:id="@+id/toolbar_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <com.ichi2.anki.ui.topbar.MyTopAppBarView
+                android:id="@+id/my_top_app_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:myTopBarNavMode="back" />
+        </FrameLayout>
     </RelativeLayout>
     <FrameLayout
         android:id="@+id/remove_account_frame"
