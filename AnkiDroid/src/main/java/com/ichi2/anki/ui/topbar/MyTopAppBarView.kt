@@ -5,6 +5,7 @@ package com.ichi2.anki.ui.topbar
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.text.TextUtils
 import android.util.AttributeSet
@@ -281,34 +282,25 @@ class MyTopAppBarView @JvmOverloads constructor(
             val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"
             val r = android.graphics.Rect()
             tv.paint.getTextBounds(s, 0, s.length, r)
-            val lay = tv.layout
-            val lineSpan = if (lay != null && lay.lineCount > 0) {
-                lay.height - 2 * lay.getLineBaseline(0)
-            } else {
-                tv.paint.fontMetricsInt.let { it.ascent + it.descent }
-            }
-            val dy = lineSpan - r.top - r.bottom
+            val dy = tv.paint.fontMetricsInt.let { it.ascent + it.descent } - r.top - r.bottom
             tv.setPaddingRelative(tv.paddingStart, maxOf(dy, 0), tv.paddingEnd, maxOf(-dy, 0))
             return dy
         }
 
-        fun applySearchIconAligned(
-            tv: TextView,
-            sample: CharSequence?,
-            tint: Int,
-            padDp: Int = ShareStyleTokens.SP_6,
-            onDy: ((Int) -> Unit)? = null,
-        ) {
+        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8) {
             val d = tv.resources.displayMetrics.density
             val ic = (ShareStyleTokens.IC_16 * d + 0.5f).toInt()
-            tv.includeFontPadding = false
-            tv.setElegantTextHeight(false)
+            tv.includeFontPadding = false; tv.setElegantTextHeight(false)
             if (Build.VERSION.SDK_INT >= 28) tv.isFallbackLineSpacing = false
             tv.compoundDrawablePadding = (padDp * d + 0.5f).toInt()
             val icon = tv.context.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(tint) } ?: return
+            var dy = 0
+            if (Build.VERSION.SDK_INT >= 29) {
+                val ch = (tv.textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt(); val gap = (3 * d + 0.5f).toInt()
+                tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; val x = if (tv.text.isNullOrEmpty() && !tv.hint.isNullOrEmpty()) if (tv.layoutDirection == View.LAYOUT_DIRECTION_RTL) l + gap else l - cw - gap else l; super.setBounds(x, c - ch / 2, x + cw, c - ch / 2 + ch) } }.apply { setColor(ShareStyleTokens.clPri(tv.context)); setSize(cw, ch) }
+            }
             tv.doOnLayout {
-                val dy = alignOpticalCenter(tv, sample)
-                onDy?.invoke(dy)
+                dy = alignOpticalCenter(tv, sample)
                 val iy = Math.round(ic * 1.413f / 24f - dy / 2f)
                 icon.setBounds(0, iy, ic, ic + iy)
                 tv.setCompoundDrawablesRelative(icon, null, null, null)
@@ -335,7 +327,7 @@ class MyTopAppBarView @JvmOverloads constructor(
                 gravity = Gravity.CENTER_VERTICAL
                 textSize = 14f
                 hint = raw
-                applySearchIconAligned(this, raw, ShareStyleTokens.clTx2(context))
+                applySearchBar(this, raw, ShareStyleTokens.clTx2(context))
             }
             sv.findViewById<View>(AppCompatR.id.search_close_btn)?.apply {
                 layoutParams?.height = -1

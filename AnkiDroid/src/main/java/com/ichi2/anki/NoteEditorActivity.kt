@@ -173,6 +173,7 @@ class NoteEditorActivity :
         }
 
         enableToolbar()
+        com.ichi2.ui.NestedOverflowPopup.attach(this, mainToolbar) { onPrepareOptionsMenu(mainToolbar.menu) }
 
         // R.id.home is handled in setNavigationOnClickListener
         // Set a listener for back button clicks in the toolbar

@@ -26,3 +26,18 @@
                     }
             }
 ```
+
+### 2026-12-22 · 基线 d762a3d（id521）· 状态：已归档
+
+- 原位置锚点：位于 `setupBookshelf()` 内 `b.bookshelfSearchInput.apply { ... }` 块中，`val defaultHint = hint` 之后、`setOnFocusChangeListener` 之前（`modeShelfBtn`/`modeListBtn` 对齐行保留）。
+- 删除原因：将主页与卡牌浏览页重复的搜索图标对齐与 API 29+ 字体绑定光标逻辑收敛为公共方法 `MyTopAppBarView.applySearchBar(this, defaultHint, mutedColor)`，保持主页视觉样式 100% 不变并消除重复实现；全仓零其他引用。
+- 原文字节数：542 B
+
+```kotlin
+            var dy = 0
+            MyTopAppBarView.applySearchIconAligned(this, defaultHint, mutedColor, s.SP_8) { dy = it }
+            if (Build.VERSION.SDK_INT >= 29) {
+                val ch = (textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt()
+                textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; super.setBounds(l, c - ch / 2, l + cw, c - ch / 2 + ch) } }.apply { setColor(s.clPri(this@DeckPicker)); setSize(cw, ch) }
+            }
+```

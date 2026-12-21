@@ -786,13 +786,8 @@ open class DeckPicker :
             setTextColor(textColor)
             setHintTextColor(mutedColor)
             val defaultHint = hint
-            var dy = 0
-            MyTopAppBarView.applySearchIconAligned(this, defaultHint, mutedColor, s.SP_8) { dy = it }
+            MyTopAppBarView.applySearchBar(this, defaultHint, mutedColor)
             listOf(b.modeShelfBtn, b.modeListBtn).forEach { MyTopAppBarView.alignOpticalCenter(it) }
-            if (Build.VERSION.SDK_INT >= 29) {
-                val ch = (textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt()
-                textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; super.setBounds(l, c - ch / 2, l + cw, c - ch / 2 + ch) } }.apply { setColor(s.clPri(this@DeckPicker)); setSize(cw, ch) }
-            }
             setOnFocusChangeListener { _, hasFocus -> hint = if (hasFocus) "" else defaultHint; if (!hasFocus) WindowInsetsControllerCompat(window, this).hide(ime()) }
             doAfterTextChanged {
                 val query = it?.toString().orEmpty()
