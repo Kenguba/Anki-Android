@@ -37,9 +37,9 @@
                 android:padding="16dp">
                 <ImageView
                     android:id="@+id/login_logo"
-                    android:layout_width="128dp"
-                    android:layout_height="92dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_width="240dp"
+                    android:layout_height="110dp"
+                    android:layout_marginTop="12dp"
                     android:layout_marginBottom="16dp"
                     app:srcCompat="@drawable/login_logo" />
                 <LinearLayout
@@ -50,6 +50,7 @@
                     android:padding="16dp">
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/username_layout"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/username"
@@ -59,7 +60,6 @@
                         app:boxCornerRadiusTopEnd="16dp"
                         app:boxCornerRadiusTopStart="16dp"
                         app:endIconMode="clear_text"
-                        app:errorEnabled="true"
                         app:startIconDrawable="@drawable/ic_baseline_email_24">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/username"
@@ -68,12 +68,15 @@
                             android:autofillHints="emailAddress"
                             android:imeOptions="actionNext"
                             android:inputType="textNoSuggestions|textEmailAddress"
-                            android:nextFocusForward="@id/password_layout" />
+                            android:nextFocusForward="@id/password_layout"
+                            android:textSize="14sp" />
                     </com.google.android.material.textfield.TextInputLayout>
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/password_layout"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
                         android:hint="@string/password"
                         app:boxBackgroundColor="?attr/colorSurfaceContainer"
                         app:boxCornerRadiusBottomEnd="16dp"
@@ -81,7 +84,6 @@
                         app:boxCornerRadiusTopEnd="16dp"
                         app:boxCornerRadiusTopStart="16dp"
                         app:endIconMode="password_toggle"
-                        app:errorEnabled="true"
                         app:startIconDrawable="@drawable/ic_baseline_lock_24">
                         <com.ichi2.ui.TextInputEditField
                             android:id="@+id/password"
@@ -89,13 +91,14 @@
                             android:layout_height="wrap_content"
                             android:autofillHints="password"
                             android:imeOptions="actionDone"
-                            android:inputType="textPassword" />
+                            android:inputType="textPassword"
+                            android:textSize="14sp" />
                     </com.google.android.material.textfield.TextInputLayout>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/login_button"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="14dp"
                         android:enabled="false"
                         app:cornerRadius="16dp"
                         tools:text="Log in" />
@@ -107,43 +110,37 @@
                         android:layout_gravity="center"
                         android:text="@string/reset_password" />
                 </LinearLayout>
+                <com.ichi2.ui.FixedTextView
+                    android:id="@+id/no_account_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:text="@string/sign_up_description"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
+                <com.ichi2.ui.FixedTextView
+                    android:id="@+id/no_account_not_affiliated"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:text="@string/sign_up_not_affiliated"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_editor_card"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-                    <com.ichi2.ui.FixedTextView
-                        android:id="@+id/no_account_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sign_up_description"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                    <com.ichi2.ui.FixedTextView
-                        android:id="@+id/no_account_not_affiliated"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/sign_up_not_affiliated"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                    android:layout_marginTop="6dp"
+                    android:gravity="center">
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/sign_up_button"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="8dp"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:text="@string/sign_up"
-                        app:cornerRadius="16dp" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center">
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/privacy_policy_button"
                         style="@style/Widget.Material3.Button.TextButton"

@@ -32,15 +32,14 @@
                 android:id="@+id/logged_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
+                android:gravity="center"
                 android:orientation="vertical"
                 android:padding="16dp">
                 <ImageView
                     android:id="@+id/login_logo"
-                    android:layout_width="128dp"
-                    android:layout_height="88dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="16dp"
+                    android:layout_width="256dp"
+                    android:layout_height="84dp"
+                    android:layout_marginBottom="20dp"
                     app:srcCompat="@drawable/logged_in_logo" />
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -72,14 +71,13 @@
                         tools:text="Log out" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/remove_account_button"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:minHeight="48dp"
                         android:text="@string/remove_account"
-                        android:textColor="?attr/colorError"
-                        app:cornerRadius="16dp"
-                        app:strokeColor="?attr/colorError" />
+                        android:textColor="?attr/colorError" />
                 </LinearLayout>
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/privacy_policy_button"

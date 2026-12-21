@@ -5,6 +5,7 @@ package com.ichi2.anki.ui.topbar
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.os.Build
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -25,6 +26,7 @@ import androidx.core.view.MenuItemCompat
 import androidx.core.view.forEach
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.ichi2.anki.R
@@ -279,12 +281,42 @@ class MyTopAppBarView @JvmOverloads constructor(
             val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"
             val r = android.graphics.Rect()
             tv.paint.getTextBounds(s, 0, s.length, r)
-            val dy = tv.paint.fontMetricsInt.let { it.ascent + it.descent } - r.top - r.bottom
+            val lay = tv.layout
+            val lineSpan = if (lay != null && lay.lineCount > 0) {
+                lay.height - 2 * lay.getLineBaseline(0)
+            } else {
+                tv.paint.fontMetricsInt.let { it.ascent + it.descent }
+            }
+            val dy = lineSpan - r.top - r.bottom
             tv.setPaddingRelative(tv.paddingStart, maxOf(dy, 0), tv.paddingEnd, maxOf(-dy, 0))
             return dy
         }
 
+        fun applySearchIconAligned(
+            tv: TextView,
+            sample: CharSequence?,
+            tint: Int,
+            padDp: Int = ShareStyleTokens.SP_6,
+            onDy: ((Int) -> Unit)? = null,
+        ) {
+            val d = tv.resources.displayMetrics.density
+            val ic = (ShareStyleTokens.IC_16 * d + 0.5f).toInt()
+            tv.includeFontPadding = false
+            tv.setElegantTextHeight(false)
+            if (Build.VERSION.SDK_INT >= 28) tv.isFallbackLineSpacing = false
+            tv.compoundDrawablePadding = (padDp * d + 0.5f).toInt()
+            val icon = tv.context.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(tint) } ?: return
+            tv.doOnLayout {
+                val dy = alignOpticalCenter(tv, sample)
+                onDy?.invoke(dy)
+                val iy = Math.round(ic * 1.413f / 24f - dy / 2f)
+                icon.setBounds(0, iy, ic, ic + iy)
+                tv.setCompoundDrawablesRelative(icon, null, null, null)
+            }
+        }
+
         fun styleSearchView(sv: View) {
+            sv.layoutParams?.height = -1
             for (id in intArrayOf(AppCompatR.id.search_bar, AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) {
                 sv.findViewById<View>(id)?.apply {
                     layoutParams?.height = -1
@@ -297,23 +329,13 @@ class MyTopAppBarView @JvmOverloads constructor(
             sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.isVisible = false
             sv.findViewById<TextView>(AppCompatR.id.search_src_text)?.apply {
                 val raw = (sv as? SearchView)?.queryHint ?: hint?.toString()?.trimStart()
-                val t = ShareStyleTokens
-                val d = resources.displayMetrics.density
                 layoutParams?.height = -1
                 minHeight = 0
+                background = null
                 gravity = Gravity.CENTER_VERTICAL
-                includeFontPadding = false
                 textSize = 14f
                 hint = raw
-                val dy = alignOpticalCenter(this, raw)
-                val ic = (t.IC_16 * d + 0.5f).toInt()
-                val iy = Math.round(ic * 0.255f / 24f - dy / 2f)
-                compoundDrawablePadding = (t.SP_6 * d + 0.5f).toInt()
-                val icon = context.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply {
-                    setTint(t.clTx2(context))
-                    setBounds(0, iy, ic, ic + iy)
-                }
-                setCompoundDrawablesRelative(icon, null, null, null)
+                applySearchIconAligned(this, raw, ShareStyleTokens.clTx2(context))
             }
             sv.findViewById<View>(AppCompatR.id.search_close_btn)?.apply {
                 layoutParams?.height = -1
