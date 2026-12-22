@@ -20,6 +20,7 @@ import com.bytehamster.lib.preferencesearch.SearchPreference
 import com.ichi2.anki.common.android.R as CommonR
 import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.dp
+import com.ichi2.anki.ui.topbar.MyTopAppBarView
 
 /**
  * Renders grouped rounded-card surfaces (24dp corner radius) with 0.5dp inset hairline dividers
@@ -91,6 +92,7 @@ class SettingsGroupedCardDecoration(
             is SearchPreference -> {
                 outRect.set(sideMarginPx, spBarPx, sideMarginPx, sp4Px)
                 view.background = null
+                MyTopAppBarView.alignSearchField(view, com.bytehamster.lib.preferencesearch.R.id.search)
             }
             is PreferenceCategory -> {
                 if (firstCategoryTopDp != null || categoryGapDp != null || categoryBottomDp != null) {

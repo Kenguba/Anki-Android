@@ -282,12 +282,14 @@ class MyTopAppBarView @JvmOverloads constructor(
             val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"
             val r = android.graphics.Rect()
             tv.paint.getTextBounds(s, 0, s.length, r)
-            val dy = tv.paint.fontMetricsInt.let { it.ascent + it.descent } - r.top - r.bottom
+            val dy = (if (tv.baseline > 0) tv.paddingTop - tv.paddingBottom + tv.height - 2 * tv.baseline else tv.paint.fontMetricsInt.let { it.ascent + it.descent }) - r.top - r.bottom
             tv.setPaddingRelative(tv.paddingStart, maxOf(dy, 0), tv.paddingEnd, maxOf(-dy, 0))
             return dy
         }
 
-        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8, cursorGapDp: Int = 0, iconOffsetRatio: Float = 0.255f) {
+        fun alignSearchField(v: View, id: Int) { v.findViewById<TextView>(id)?.apply { if (includeFontPadding) { includeFontPadding = false; doOnLayout { alignOpticalCenter(this, hint) } } } }
+
+        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8, iconOffsetRatio: Float = 0.255f) {
             val d = tv.resources.displayMetrics.density
             val ic = (ShareStyleTokens.IC_16 * d + 0.5f).toInt()
             tv.includeFontPadding = false; tv.setElegantTextHeight(false)
@@ -296,14 +298,14 @@ class MyTopAppBarView @JvmOverloads constructor(
             val icon = tv.context.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(tint) } ?: return
             var dy = 0
             if (Build.VERSION.SDK_INT >= 29) {
-                val ch = (tv.textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt(); val gap = (cursorGapDp * d + 0.5f).toInt()
-                tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; val x = (if (cursorGapDp > 0 && tv.text.isNullOrEmpty() && !tv.hint.isNullOrEmpty()) if (tv.layoutDirection == View.LAYOUT_DIRECTION_RTL) l + gap else l - cw - gap else l).coerceAtLeast(0); super.setBounds(x, c - ch / 2, x + cw, c - ch / 2 + ch) } }.apply { setColor(ShareStyleTokens.clPri(tv.context)); setSize(cw, ch) }
+                val ch = (tv.textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt()
+                tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; val x = l.coerceAtLeast(0); super.setBounds(x, c - ch / 2, x + cw, c - ch / 2 + ch) } }.apply { setColor(ShareStyleTokens.clPri(tv.context)); setSize(cw, ch) }
             }
+            icon.setBounds(0, 0, ic, ic); tv.setCompoundDrawablesRelative(icon, null, null, null)
             tv.doOnLayout {
                 dy = alignOpticalCenter(tv, sample)
                 val iy = Math.round(ic * iconOffsetRatio / 24f - dy / 2f)
-                icon.setBounds(0, iy, ic, ic + iy)
-                tv.setCompoundDrawablesRelative(icon, null, null, null)
+                icon.setBounds(0, iy, ic, ic + iy); tv.invalidate()
             }
         }
 

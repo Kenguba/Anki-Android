@@ -318,6 +318,7 @@ class PreferencesActivity :
                     savedInstanceState: Bundle?,
                 ) {
                     if (f !is SearchPreferenceFragment) return
+                    MyTopAppBarView.alignSearchField(v, com.bytehamster.lib.preferencesearch.R.id.search)
                     val recyclerView = v.findViewById<RecyclerView>(com.bytehamster.lib.preferencesearch.R.id.list)
                     ViewCompat.setOnApplyWindowInsetsListener(recyclerView) { view, insets ->
                         val bars =
