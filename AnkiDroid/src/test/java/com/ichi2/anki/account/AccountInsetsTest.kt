@@ -68,7 +68,7 @@ class AccountInsetsTest : RobolectricTest() {
         withLoginScreen { activity ->
             activity.dispatchInsets(navBarBottom = 48.dp, imeBottom = 300.dp)
 
-            assertThat(activity.content.paddingBottom, equalTo(300.dp.toPx(targetContext)))
+            assertThat(activity.content.paddingBottom, equalTo(48.dp.toPx(targetContext)))
         }
 
     @Test

@@ -88,17 +88,11 @@ class LoginFragment : Fragment(R.layout.fragment_my_account) {
                 insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
                 )
-            val withKeyboard =
-                insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() or
-                        WindowInsetsCompat.Type.displayCutout() or
-                        WindowInsetsCompat.Type.ime(),
-                )
             binding.toolbarContainer.updatePadding(left = bars.left, right = bars.right)
             binding.accountContent.updatePadding(
                 left = bars.left,
                 right = bars.right,
-                bottom = maxOf(withKeyboard.bottom, insets.bottomCornerClearance(binding.accountContent)),
+                bottom = maxOf(bars.bottom, insets.bottomCornerClearance(binding.accountContent)),
             )
             insets
         }
