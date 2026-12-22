@@ -6,14 +6,23 @@ import android.animation.TimeInterpolator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.RoundedCorner
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.animation.PathInterpolator
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
+import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import com.ichi2.anki.common.android.R
 import androidx.appcompat.R as AppCompatR
@@ -114,6 +123,56 @@ object ShareStyleTokens {
         context.attr(R.attr.widgetStrokeWidth)?.let { TypedValue.complexToDimensionPixelSize(it.data, context.resources.displayMetrics) } ?: 0
 
     @ColorInt fun widgetStrokeColor(context: Context) = context.color(R.attr.widgetStrokeColor, Color.TRANSPARENT)
+
+    private fun searchMetrics(tv: TextView, sample: CharSequence?): Pair<Int, Int> {
+        val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"; val r = Rect(); tv.paint.getTextBounds(s, 0, s.length, r)
+        val fm = tv.paint.fontMetricsInt; return (fm.ascent + fm.descent - r.top - r.bottom) to (fm.descent - fm.ascent)
+    }
+
+    private fun alignSearchMetrics(tv: TextView, sample: CharSequence?, offY: Int = 0): Triple<Int, Int, Boolean> {
+        val (bias, fh) = searchMetrics(tv, sample); val maxP = (tv.height - fh).coerceAtLeast(0)
+        val dy = (bias + offY * 2).let { if (tv.height > 0) it.coerceIn(-maxP, maxP) else it }
+        val pt = maxOf(dy, 0); val pb = maxOf(-dy, 0); val chg = tv.paddingTop != pt || tv.paddingBottom != pb
+        if (chg) tv.setPaddingRelative(tv.paddingStart, pt, tv.paddingEnd, pb); return Triple(dy, bias, chg)
+    }
+
+    fun alignOpticalCenter(tv: TextView, sample: CharSequence? = tv.text, offY: Int = 0): Int = alignSearchMetrics(tv, sample, offY).first
+
+    fun applySearchCursor(tv: TextView, hRatio: Float = 1.16f, wDp: Int = 2, offY: Int = 0, color: Int = clPri(tv.context), bias: () -> Int = { 0 }) {
+        if (tv !is EditText || Build.VERSION.SDK_INT < 29) return
+        val d = tv.resources.displayMetrics.density; val ch = (tv.textSize * hRatio + 0.5f).toInt(); val cw = (wDp * d + 0.5f).toInt().coerceAtLeast(1)
+        tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - bias()) / 2 + offY; val x = l.coerceAtLeast(0); super.setBounds(x, c - ch / 2, x + cw, c - ch / 2 + ch) } }.apply { setColor(color); setSize(cw, ch) }
+    }
+
+    fun applySearchBar(tv: TextView, sample: CharSequence? = tv.hint ?: tv.text, tint: Int = clTx2(tv.context), padDp: Int = SP_8, iconRatio: Float = 1.26f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(tv.context), showIcon: Boolean = true) {
+        if (tv.getTag(R.id.share_style_search_bound) == true) return; tv.setTag(R.id.share_style_search_bound, true)
+        val d = tv.resources.displayMetrics.density; val ic = if (iconRatio > 0f) (tv.textSize * iconRatio + 0.5f).toInt() else (IC_16 * d + 0.5f).toInt()
+        tv.includeFontPadding = false; tv.setElegantTextHeight(false); if (Build.VERSION.SDK_INT >= 28) tv.isFallbackLineSpacing = false
+        var bias = searchMetrics(tv, sample).first; applySearchCursor(tv, cursorRatio, cursorWDp, cursorOffY, cursorColor) { bias }
+        val icon = if (showIcon) { tv.compoundDrawablePadding = (padDp * d + 0.5f).toInt(); tv.context.getDrawable(R.drawable.ic_search_white)?.mutate()?.apply { setTint(tint); setBounds(0, 0, ic, ic) }?.also { tv.setCompoundDrawablesRelative(it, null, null, null) } } else null
+        fun sync(retry: Boolean) {
+            val (dy, b, chg) = alignSearchMetrics(tv, sample, textOffY); bias = b
+            icon?.let { val iy = Math.round(ic * iconOffRatio / 24f - dy / 2f) + iconOffY; it.setBounds(0, iy, ic, ic + iy) }
+            tv.invalidate(); if (retry && chg) tv.post { tv.requestLayout(); sync(false) }
+        }
+        if (tv.isLaidOut && tv.height > 0) sync(true) else tv.addOnLayoutChangeListener(object : View.OnLayoutChangeListener { override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) { v.removeOnLayoutChangeListener(this); sync(true) } })
+    }
+
+    fun alignSearchField(v: View, id: Int, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0) { v.findViewById<TextView>(id)?.let { applySearchBar(it, it.hint ?: it.text, textOffY = textOffY, cursorRatio = cursorRatio, cursorWDp = cursorWDp, cursorOffY = cursorOffY, showIcon = false) } }
+
+    fun styleSearchView(sv: View, textSizeSp: Float = 14f, padDp: Int = SP_6, tint: Int = clTx2(sv.context), iconRatio: Float = 1.26f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(sv.context)) {
+        if (sv.getTag(R.id.share_style_search_bound) == true) return; sv.setTag(R.id.share_style_search_bound, true)
+        sv.layoutParams?.height = -1
+        for (id in intArrayOf(AppCompatR.id.search_bar, AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) sv.findViewById<View>(id)?.apply { layoutParams?.height = -1; (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(0, 0, 0, 0); background = null; setPadding(0, 0, 0, 0); (this as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL }
+        sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.visibility = View.GONE
+        sv.findViewById<TextView>(AppCompatR.id.search_src_text)?.apply {
+            val raw = (sv as? SearchView)?.queryHint ?: hint?.toString()?.trimStart()
+            layoutParams?.height = -1; minHeight = 0; background = null; gravity = Gravity.CENTER_VERTICAL
+            setPaddingRelative(paddingStart, 0, paddingEnd, 0); textSize = textSizeSp; hint = raw
+            applySearchBar(this, raw, tint, padDp, iconRatio, iconOffRatio, iconOffY, textOffY, cursorRatio, cursorWDp, cursorOffY, cursorColor)
+        }
+        sv.findViewById<View>(AppCompatR.id.search_close_btn)?.apply { layoutParams?.height = -1; setPadding(paddingLeft, 0, paddingRight, 0) }
+    }
 
     private fun Context.isNight() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 

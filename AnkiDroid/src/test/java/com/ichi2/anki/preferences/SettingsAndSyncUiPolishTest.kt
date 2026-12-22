@@ -276,8 +276,8 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(search.hasFocus(), equalTo(false))
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val cursor = requireNotNull(search.textCursorDrawable)
-            val expectedH = (search.textSize * 1.15f + 0.5f).toInt()
-            assertThat(cursor.intrinsicWidth, equalTo((2 * density).toInt()))
+            val expectedH = (search.textSize * 1.16f + 0.5f).toInt()
+            assertThat(cursor.intrinsicWidth, equalTo((2 * density + 0.5f).toInt().coerceAtLeast(1)))
             assertThat(cursor.intrinsicHeight, equalTo(expectedH))
             cursor.setBounds(0, 0, 5, 100)
             assertThat(cursor.bounds.height(), equalTo(expectedH))
@@ -289,7 +289,8 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(modeSwitch.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
         assertThat(search.compoundDrawablePadding, equalTo((S.SP_8 * density).toInt()))
         val icon = requireNotNull(search.compoundDrawablesRelative[0])
-        assertThat(icon.bounds.top, equalTo(Math.round((S.IC_16 * density + 0.5f).toInt() / 24f - dy / 2f)))
+        val ic = (search.textSize * 1.26f + 0.5f).toInt()
+        assertThat(icon.bounds.top, equalTo(Math.round(ic * 0.26f / 24f - dy / 2f)))
         val initialHint = search.hint?.toString()
         assertThat(initialHint, equalTo(deckPicker.getString(CommonString.search_decks)))
         search.onFocusChangeListener?.onFocusChange(search, true)
@@ -747,5 +748,98 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         val toolbarTitle = zhCtx.getString(CommonString.toolbar_position)
         assertThat(toolbarTitle.endsWith(":"), equalTo(false))
         assertThat(toolbarTitle.endsWith("："), equalTo(false))
+    }
+
+    @Test
+    fun `id550 - unified search styling binds cursor, separates bias, skips readonly, and respects contrast`() {
+        val ctx = androidx.appcompat.view.ContextThemeWrapper(targetContext, com.ichi2.anki.common.android.R.style.Theme_AnkiDroid)
+        val d = ctx.resources.displayMetrics.density
+
+        // 1. AccessibleSearchView expands -> unified style + idempotency + clears initial src padding
+        val sv = com.ichi2.ui.AccessibleSearchView(ctx).apply {
+            layoutParams = ViewGroup.LayoutParams(600, (S.HT_44 * d).toInt())
+            queryHint = "搜索"
+            findViewById<TextView>(androidx.appcompat.R.id.search_src_text)?.setPadding(8, 12, 8, 20)
+        }
+        sv.onActionViewExpanded()
+        val src = sv.findViewById<EditText>(androidx.appcompat.R.id.search_src_text)!!
+        assertThat(src.paddingTop == 12 && src.paddingBottom == 20, equalTo(false))
+        assertThat(src.getTag(com.ichi2.anki.common.android.R.id.share_style_search_bound), equalTo(true))
+        val firstCursor = if (android.os.Build.VERSION.SDK_INT >= 29) src.textCursorDrawable else null
+        sv.onActionViewExpanded()
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            assertThat(src.textCursorDrawable === firstCursor, equalTo(true))
+            val c = requireNotNull(firstCursor)
+            val expectedH = (src.textSize * 1.16f + 0.5f).toInt()
+            assertThat(c.intrinsicHeight, equalTo(expectedH))
+            assertThat(c.intrinsicWidth, equalTo((2 * d + 0.5f).toInt().coerceAtLeast(1)))
+        }
+
+        // 2. CardBrowserSearchView reuses parent expansion and separates glyphBias from textOffY
+        val bsv = com.ichi2.ui.CardBrowserSearchView(ctx).apply {
+            layoutParams = ViewGroup.LayoutParams(600, (S.HT_44 * d).toInt())
+            queryHint = "搜索"
+        }
+        bsv.onActionViewExpanded()
+        assertThat(bsv.getTag(com.ichi2.anki.common.android.R.id.share_style_search_bound), equalTo(true))
+
+        val biasField = EditText(ctx).apply {
+            hint = "搜索"
+            textSize = 14f
+            layout(0, 0, 400, (S.HT_44 * d).toInt())
+        }
+        val fm = biasField.paint.fontMetricsInt
+        val r = android.graphics.Rect()
+        biasField.paint.getTextBounds("搜索", 0, 2, r)
+        val glyphBias = fm.ascent + fm.descent - r.top - r.bottom
+        S.applySearchBar(biasField, "搜索", textOffY = 6, showIcon = false)
+        assertThat(biasField.compoundDrawablesRelative[0], nullValue())
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val c = requireNotNull(biasField.textCursorDrawable)
+            c.setBounds(0, 0, 5, 100)
+            assertThat((c.bounds.top + c.bounds.bottom) / 2, equalTo((100 - glyphBias) / 2))
+        }
+
+        // 3. Read-only TextView (drawer capsule) never binds textCursorDrawable
+        val ro = TextView(ctx).apply {
+            text = "搜索设置"
+            textSize = 14f
+            layout(0, 0, 400, (S.HT_44 * d).toInt())
+        }
+        S.applySearchBar(ro, ro.text, S.clTx2(ctx))
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            assertThat(ro.textCursorDrawable, nullValue())
+        }
+        assertThat(ro.compoundDrawablesRelative[0], notNullValue())
+
+        // 4. Custom dark-bar contrast tint/cursorColor (DeckSelectionDialog & TagsDialog)
+        val fg = android.graphics.Color.WHITE
+        val darkSv = com.ichi2.ui.AccessibleSearchView(ctx).apply {
+            layoutParams = ViewGroup.LayoutParams(600, (S.HT_44 * d).toInt())
+            queryHint = "筛选"
+            searchTint = fg
+            searchCursorColor = fg
+        }
+        darkSv.onActionViewExpanded()
+        val darkSrc = darkSv.findViewById<EditText>(androidx.appcompat.R.id.search_src_text)!!
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val gd = darkSrc.textCursorDrawable as? GradientDrawable
+            assertThat(gd?.color?.defaultColor, equalTo(fg))
+        }
+
+        // 5. alignSearchField binds cursor without adding duplicate compound icon
+        val wrapper = LinearLayout(ctx)
+        val prefInput = EditText(ctx).apply {
+            id = com.bytehamster.lib.preferencesearch.R.id.search
+            hint = "Search"
+            textSize = 18f
+        }
+        wrapper.addView(prefInput)
+        MyTopAppBarView.alignSearchField(wrapper, com.bytehamster.lib.preferencesearch.R.id.search)
+        assertThat(prefInput.compoundDrawablesRelative[0], nullValue())
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val c = requireNotNull(prefInput.textCursorDrawable)
+            assertThat(c.intrinsicHeight, equalTo((prefInput.textSize * 1.16f + 0.5f).toInt()))
+        }
     }
 }

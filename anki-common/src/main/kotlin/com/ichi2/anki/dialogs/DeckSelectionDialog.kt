@@ -36,6 +36,7 @@ import com.ichi2.anki.ankicommon.databinding.ItemDeckPickerDialogBinding
 import com.ichi2.anki.common.ALL_DECKS_ID
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.preferences.sharedPrefs
+import com.ichi2.anki.common.utils.android.getColorFromAttr
 import com.ichi2.anki.common.utils.ext.requireAutoMirroredDrawable
 import com.ichi2.anki.deckpicker.DeckFilters
 import com.ichi2.anki.dialogs.DeckSelectionDialog.Companion.REQUEST_SELECT_DECK
@@ -131,6 +132,7 @@ class DeckSelectionDialog : AnalyticsDialogFragment() {
         toolbar.inflateMenu(R.menu.deck_picker_dialog_menu)
         val searchItem = toolbar.menu.findItem(R.id.action_filter)
         val searchView = searchItem.actionView as AccessibleSearchView
+        val fg = getColorFromAttr(toolbar.context, CommonR.attr.actionBarTextColor); searchView.searchTint = fg; searchView.searchCursorColor = fg
         searchView.queryHint = getString(CommonString.deck_picker_dialog_filter_decks)
         searchView.setOnQueryTextListener(
             object : SearchView.OnQueryTextListener {

@@ -5,8 +5,6 @@ package com.ichi2.anki.ui.topbar
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -20,14 +18,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.MenuItemCompat
 import androidx.core.view.forEach
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.ichi2.anki.R
@@ -278,64 +274,13 @@ class MyTopAppBarView @JvmOverloads constructor(
             }
         }
 
-        fun alignOpticalCenter(tv: TextView, sample: CharSequence? = tv.text): Int {
-            val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"
-            val r = android.graphics.Rect()
-            tv.paint.getTextBounds(s, 0, s.length, r)
-            val dy = (if (tv.baseline > 0) tv.paddingTop - tv.paddingBottom + tv.height - 2 * tv.baseline else tv.paint.fontMetricsInt.let { it.ascent + it.descent }) - r.top - r.bottom
-            tv.setPaddingRelative(tv.paddingStart, maxOf(dy, 0), tv.paddingEnd, maxOf(-dy, 0))
-            return dy
-        }
+        fun alignOpticalCenter(tv: TextView, sample: CharSequence? = tv.text): Int = ShareStyleTokens.alignOpticalCenter(tv, sample)
 
-        fun alignSearchField(v: View, id: Int) { v.findViewById<TextView>(id)?.apply { if (includeFontPadding) { includeFontPadding = false; doOnLayout { alignOpticalCenter(this, hint) } } } }
+        fun alignSearchField(v: View, id: Int) = ShareStyleTokens.alignSearchField(v, id)
 
-        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8, iconOffsetRatio: Float = 0.255f) {
-            val d = tv.resources.displayMetrics.density
-            val ic = (ShareStyleTokens.IC_16 * d + 0.5f).toInt()
-            tv.includeFontPadding = false; tv.setElegantTextHeight(false)
-            if (Build.VERSION.SDK_INT >= 28) tv.isFallbackLineSpacing = false
-            tv.compoundDrawablePadding = (padDp * d + 0.5f).toInt()
-            val icon = tv.context.getDrawable(CommonR.drawable.ic_search_white)?.mutate()?.apply { setTint(tint) } ?: return
-            var dy = 0
-            if (Build.VERSION.SDK_INT >= 29) {
-                val ch = (tv.textSize * 1.15f + 0.5f).toInt(); val cw = (2 * d).toInt()
-                tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; val x = l.coerceAtLeast(0); super.setBounds(x, c - ch / 2, x + cw, c - ch / 2 + ch) } }.apply { setColor(ShareStyleTokens.clPri(tv.context)); setSize(cw, ch) }
-            }
-            icon.setBounds(0, 0, ic, ic); tv.setCompoundDrawablesRelative(icon, null, null, null)
-            tv.doOnLayout {
-                dy = alignOpticalCenter(tv, sample)
-                val iy = Math.round(ic * iconOffsetRatio / 24f - dy / 2f)
-                icon.setBounds(0, iy, ic, ic + iy); tv.invalidate()
-            }
-        }
+        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8, iconOffsetRatio: Float = 0.26f) = ShareStyleTokens.applySearchBar(tv, sample, tint, padDp, iconOffRatio = iconOffsetRatio)
 
-        fun styleSearchView(sv: View) {
-            sv.layoutParams?.height = -1
-            for (id in intArrayOf(AppCompatR.id.search_bar, AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) {
-                sv.findViewById<View>(id)?.apply {
-                    layoutParams?.height = -1
-                    (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(0, 0, 0, 0)
-                    background = null
-                    setPadding(0, 0, 0, 0)
-                    (this as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
-                }
-            }
-            sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.isVisible = false
-            sv.findViewById<TextView>(AppCompatR.id.search_src_text)?.apply {
-                val raw = (sv as? SearchView)?.queryHint ?: hint?.toString()?.trimStart()
-                layoutParams?.height = -1
-                minHeight = 0
-                background = null
-                gravity = Gravity.CENTER_VERTICAL
-                textSize = 14f
-                hint = raw
-                applySearchBar(this, raw, ShareStyleTokens.clTx2(context), padDp = ShareStyleTokens.SP_6)
-            }
-            sv.findViewById<View>(AppCompatR.id.search_close_btn)?.apply {
-                layoutParams?.height = -1
-                setPadding(paddingLeft, 0, paddingRight, 0)
-            }
-        }
+        fun styleSearchView(sv: View) = ShareStyleTokens.styleSearchView(sv)
 
         fun tintMenuIcons(
             menu: Menu,

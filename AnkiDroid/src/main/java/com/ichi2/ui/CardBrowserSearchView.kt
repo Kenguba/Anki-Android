@@ -27,7 +27,6 @@ class CardBrowserSearchView : AccessibleSearchView {
         try {
             ignoreValueChange = true
             super.onActionViewExpanded()
-            com.ichi2.anki.ui.topbar.MyTopAppBarView.styleSearchView(this)
         } finally {
             ignoreValueChange = false
         }

@@ -7,6 +7,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.widget.ImageView
 import com.ichi2.anki.CommonString
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.compat.setTooltipTextCompat
 
 /**
@@ -19,10 +20,18 @@ open class AccessibleSearchView : androidx.appcompat.widget.SearchView {
     constructor(context: Context, attrs: AttributeSet) : super(context, attrs)
     constructor(context: Context, attrs: AttributeSet, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
 
+    var searchTint: Int? = null
+    var searchCursorColor: Int? = null
+
     init {
         // close_btn is the cross that deletes the search field content. It does not close the search view.
         findViewById<ImageView>(androidx.appcompat.R.id.search_close_btn)
             ?.setTooltipTextCompat(context.getString(CommonString.discard))
+    }
+
+    override fun onActionViewExpanded() {
+        super.onActionViewExpanded()
+        val s = ShareStyleTokens; s.styleSearchView(this, tint = searchTint ?: s.clTx2(context), cursorColor = searchCursorColor ?: s.clPri(context))
     }
     // SearchView contains four buttons. The three others seems never to appear in ankidroid.
     // there is also an arrow to the trailing side, that should get a tooltip. Alas, I fail to see the id of this button, so I can't add it.

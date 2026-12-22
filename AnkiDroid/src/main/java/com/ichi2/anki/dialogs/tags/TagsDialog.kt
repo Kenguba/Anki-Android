@@ -334,7 +334,8 @@ class TagsDialog : AnalyticsDialogFragment {
         toolbar.setTitle(titleRes)
 
         val toolbarAddItem = toolbar.menu.findItem(R.id.tags_dialog_action_add)
-        toolbarAddItem.icon?.mutate()?.setTint(getColorFromAttr(toolbar.context, CommonR.attr.actionBarTextColor))
+        val fg = getColorFromAttr(toolbar.context, CommonR.attr.actionBarTextColor)
+        toolbarAddItem.icon?.mutate()?.setTint(fg)
 
         toolbarAddItem.setOnMenuItemClickListener {
             val query = toolbarSearchView!!.query.toString()
@@ -348,7 +349,7 @@ class TagsDialog : AnalyticsDialogFragment {
         }
         toolbarSearchItem = toolbar.menu.findItem(R.id.tags_dialog_action_filter)
         val toolbarSearchItem: MenuItem? = toolbarSearchItem
-        toolbarSearchView = toolbarSearchItem?.actionView as AccessibleSearchView
+        toolbarSearchView = (toolbarSearchItem?.actionView as AccessibleSearchView).apply { searchTint = fg; searchCursorColor = fg }
         val queryET = toolbarSearchView!!.findViewById<EditText>(androidx.appcompat.R.id.search_src_text)
         val queryFilter = if (type == DialogType.EDIT_TAGS) addTagNameInputFilter else tagNameInputFilter
         queryET.filters = arrayOf(queryFilter)
