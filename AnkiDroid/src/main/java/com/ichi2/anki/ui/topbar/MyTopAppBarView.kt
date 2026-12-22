@@ -282,18 +282,12 @@ class MyTopAppBarView @JvmOverloads constructor(
             val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"
             val r = android.graphics.Rect()
             tv.paint.getTextBounds(s, 0, s.length, r)
-            val lay = tv.layout
-            val lineSpan = if (lay != null && lay.lineCount > 0) {
-                lay.height - 2 * lay.getLineBaseline(0)
-            } else {
-                tv.paint.fontMetricsInt.let { it.ascent + it.descent }
-            }
-            val dy = lineSpan - r.top - r.bottom
+            val dy = tv.paint.fontMetricsInt.let { it.ascent + it.descent } - r.top - r.bottom
             tv.setPaddingRelative(tv.paddingStart, maxOf(dy, 0), tv.paddingEnd, maxOf(-dy, 0))
             return dy
         }
 
-        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8, cursorGapDp: Int = 0, iconOffsetRatio: Float = 1.413f) {
+        fun applySearchBar(tv: TextView, sample: CharSequence?, tint: Int, padDp: Int = ShareStyleTokens.SP_8, cursorGapDp: Int = 0, iconOffsetRatio: Float = 0.255f) {
             val d = tv.resources.displayMetrics.density
             val ic = (ShareStyleTokens.IC_16 * d + 0.5f).toInt()
             tv.includeFontPadding = false; tv.setElegantTextHeight(false)
