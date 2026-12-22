@@ -150,7 +150,7 @@ object ShareStyleTokens {
     fun applySearchCursor(tv: TextView, hRatio: Float = 1.16f, wDp: Int = 2, offY: Int = 0, color: Int = clPri(tv.context)) {
         if (tv !is EditText || Build.VERSION.SDK_INT < 29) return
         val ch = (tv.textSize * hRatio + 0.5f).toInt(); val cw = tv.px(wDp).coerceAtLeast(1)
-        tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val y = (t + b - tv.paddingTop + tv.paddingBottom) / 2 + offY - ch / 2; val x = (l - if (tv.text.isNullOrEmpty()) tv.px(2) else 0).coerceAtLeast(0); super.setBounds(x, y, x + cw, y + ch) } }.apply { setColor(color); setSize(cw, ch) }
+        tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val y = (t + b - tv.paddingTop + tv.paddingBottom) / 2 + offY - ch / 2; val x = l.coerceAtLeast(0); super.setBounds(x, y, x + cw, y + ch) } }.apply { setColor(color); setSize(cw, ch) }
     }
 
     fun applySearchBar(tv: TextView, sample: CharSequence? = tv.hint ?: tv.text, tint: Int = clTx2(tv.context), padDp: Int = SP_8, iconRatio: Float = 1.38f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(tv.context), showIcon: Boolean = true): Unit = with(tv) {
