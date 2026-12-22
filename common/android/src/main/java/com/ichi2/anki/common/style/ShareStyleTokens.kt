@@ -5,11 +5,14 @@ package com.ichi2.anki.common.style
 import android.animation.TimeInterpolator
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.RoundedCorner
@@ -18,14 +21,18 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.animation.PathInterpolator
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnNextLayout
+import androidx.core.widget.doAfterTextChanged
 import com.ichi2.anki.common.android.R
 import androidx.appcompat.R as AppCompatR
+import androidx.appcompat.R.id as Aid
 import com.google.android.material.R as MaterialR
 
 /** Single source of truth for `shareStyle` numeric style variables and theme-resolved colors. */
@@ -124,54 +131,80 @@ object ShareStyleTokens {
 
     @ColorInt fun widgetStrokeColor(context: Context) = context.color(R.attr.widgetStrokeColor, Color.TRANSPARENT)
 
-    private fun searchMetrics(tv: TextView, sample: CharSequence?): Pair<Int, Int> {
+    private fun View.px(dp: Int) = (dp * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun View.once() = (getTag(R.id.share_style_search_bound) == true).also { if (!it) setTag(R.id.share_style_search_bound, true) }
+
+    private fun metrics(tv: TextView, sample: CharSequence?): IntArray {
         val s = sample?.toString()?.ifEmpty { "搜" } ?: "搜"; val r = Rect(); tv.paint.getTextBounds(s, 0, s.length, r)
-        val fm = tv.paint.fontMetricsInt; return (fm.ascent + fm.descent - r.top - r.bottom) to (fm.descent - fm.ascent)
+        val fm = tv.paint.fontMetricsInt; return intArrayOf(fm.ascent + fm.descent - r.top - r.bottom, fm.descent - fm.ascent, if (r.height() > 0) r.height() else (tv.textSize * 0.9f).toInt())
     }
 
-    private fun alignSearchMetrics(tv: TextView, sample: CharSequence?, offY: Int = 0): Triple<Int, Int, Boolean> {
-        val (bias, fh) = searchMetrics(tv, sample); val maxP = (tv.height - fh).coerceAtLeast(0)
-        val dy = (bias + offY * 2).let { if (tv.height > 0) it.coerceIn(-maxP, maxP) else it }
-        val pt = maxOf(dy, 0); val pb = maxOf(-dy, 0); val chg = tv.paddingTop != pt || tv.paddingBottom != pb
-        if (chg) tv.setPaddingRelative(tv.paddingStart, pt, tv.paddingEnd, pb); return Triple(dy, bias, chg)
+    private fun padY(tv: TextView, dy: Int, maxP: Int): Int {
+        val d = if (tv.height > 0) dy.coerceIn(-maxP, maxP) else dy; val pt = maxOf(d, 0); val pb = maxOf(-d, 0)
+        if (tv.paddingTop != pt || tv.paddingBottom != pb) tv.setPaddingRelative(tv.paddingStart, pt, tv.paddingEnd, pb); return d
     }
 
-    fun alignOpticalCenter(tv: TextView, sample: CharSequence? = tv.text, offY: Int = 0): Int = alignSearchMetrics(tv, sample, offY).first
+    fun alignOpticalCenter(tv: TextView, sample: CharSequence? = tv.text, offY: Int = 0): Int = metrics(tv, sample).let { padY(tv, it[0] + offY * 2, (tv.height - it[1]).coerceAtLeast(0)) }
 
-    fun applySearchCursor(tv: TextView, hRatio: Float = 1.16f, wDp: Int = 2, offY: Int = 0, color: Int = clPri(tv.context), bias: () -> Int = { 0 }) {
+    fun applySearchCursor(tv: TextView, hRatio: Float = 1.16f, wDp: Int = 2, offY: Int = 0, color: Int = clPri(tv.context)) {
         if (tv !is EditText || Build.VERSION.SDK_INT < 29) return
-        val d = tv.resources.displayMetrics.density; val ch = (tv.textSize * hRatio + 0.5f).toInt(); val cw = (wDp * d + 0.5f).toInt().coerceAtLeast(1)
-        tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - bias()) / 2 + offY; val x = l.coerceAtLeast(0); super.setBounds(x, c - ch / 2, x + cw, c - ch / 2 + ch) } }.apply { setColor(color); setSize(cw, ch) }
+        val ch = (tv.textSize * hRatio + 0.5f).toInt(); val cw = tv.px(wDp).coerceAtLeast(1)
+        tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val y = (t + b - tv.paddingTop + tv.paddingBottom) / 2 + offY - ch / 2; val x = l.coerceAtLeast(0); super.setBounds(x, y, x + cw, y + ch) } }.apply { setColor(color); setSize(cw, ch) }
     }
 
-    fun applySearchBar(tv: TextView, sample: CharSequence? = tv.hint ?: tv.text, tint: Int = clTx2(tv.context), padDp: Int = SP_8, iconRatio: Float = 1.26f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(tv.context), showIcon: Boolean = true) {
-        if (tv.getTag(R.id.share_style_search_bound) == true) return; tv.setTag(R.id.share_style_search_bound, true)
-        val d = tv.resources.displayMetrics.density; val ic = if (iconRatio > 0f) (tv.textSize * iconRatio + 0.5f).toInt() else (IC_16 * d + 0.5f).toInt()
-        tv.includeFontPadding = false; tv.setElegantTextHeight(false); if (Build.VERSION.SDK_INT >= 28) tv.isFallbackLineSpacing = false
-        var bias = searchMetrics(tv, sample).first; applySearchCursor(tv, cursorRatio, cursorWDp, cursorOffY, cursorColor) { bias }
-        val icon = if (showIcon) { tv.compoundDrawablePadding = (padDp * d + 0.5f).toInt(); tv.context.getDrawable(R.drawable.ic_search_white)?.mutate()?.apply { setTint(tint); setBounds(0, 0, ic, ic) }?.also { tv.setCompoundDrawablesRelative(it, null, null, null) } } else null
-        fun sync(retry: Boolean) {
-            val (dy, b, chg) = alignSearchMetrics(tv, sample, textOffY); bias = b
-            icon?.let { val iy = Math.round(ic * iconOffRatio / 24f - dy / 2f) + iconOffY; it.setBounds(0, iy, ic, ic + iy) }
-            tv.invalidate(); if (retry && chg) tv.post { tv.requestLayout(); sync(false) }
+    fun applySearchBar(tv: TextView, sample: CharSequence? = tv.hint ?: tv.text, tint: Int = clTx2(tv.context), padDp: Int = SP_8, iconRatio: Float = 1.38f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(tv.context), showIcon: Boolean = true): Unit = with(tv) {
+        if (once()) return
+        gravity = gravity and Gravity.VERTICAL_GRAVITY_MASK.inv() or Gravity.CENTER_VERTICAL
+        includeFontPadding = false; setElegantTextHeight(false); if (Build.VERSION.SDK_INT >= 28) isFallbackLineSpacing = false
+        applySearchCursor(this, cursorRatio, cursorWDp, cursorOffY, cursorColor)
+        var cal = false
+        val icon = if (showIcon) { compoundDrawablePadding = px(padDp); context.getDrawable(R.drawable.ic_search_white)?.mutate()?.apply { setTint(tint); setCompoundDrawablesRelative(this, null, null, null) } } else null
+        fun inkY(): IntArray? {
+            val w = width; val h = height; if (w <= 0 || h <= 0) return null
+            val bg = background; val ba = bg?.alpha ?: 0; val et = this as? EditText; val cv = et?.isCursorVisible ?: false; val bm = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
+            return try {
+                bg?.mutate()?.alpha = 0; icon?.alpha = 0; et?.isCursorVisible = false; draw(Canvas(bm))
+                val p = IntArray(w * h); bm.getPixels(p, 0, w, 0, 0, w, h); val f = p.indexOfFirst { it ushr 24 > 47 }; if (f < 0) return null
+                val t = f / w; val b = p.indexOfLast { it ushr 24 > 47 } / w; if (b - t + 1 >= textSize * 0.5f) intArrayOf(t + b, b - t + 1) else null
+            } finally { bg?.alpha = ba; icon?.alpha = 255; et?.isCursorVisible = cv; bm.recycle() }
         }
-        if (tv.isLaidOut && tv.height > 0) sync(true) else tv.addOnLayoutChangeListener(object : View.OnLayoutChangeListener { override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) { v.removeOnLayoutChangeListener(this); sync(true) } })
+        fun sync(retry: Boolean) {
+            val ink = inkY(); if (ink != null) cal = true; val m = metrics(this, text?.ifEmpty { hint } ?: sample); val cur = paddingTop - paddingBottom
+            val maxP = (if (this is EditText) (height - maxOf(m[1], (textSize * cursorRatio + 0.5f).toInt())) / 2 else height - (ink?.get(1) ?: m[1])).coerceAtLeast(0)
+            val dy = padY(this, if (ink != null) (height - 1 + textOffY * 2 - ink[0]).let { if (it !in -1..1) cur + it else cur } else m[0] + textOffY * 2, maxP)
+            icon?.let {
+                val ic = if (iconRatio > 0f) ((ink?.get(1) ?: m[2]) * iconRatio + 0.5f).toInt().coerceAtLeast(1) else px(IC_16)
+                val chg = ic != it.bounds.width(); val iy = Math.round(ic * iconOffRatio / 24f - (dy - ((height - dy - ic) and 1)) / 2f) + iconOffY; it.setBounds(0, iy, ic, ic + iy)
+                if (chg) setCompoundDrawablesRelative(it, null, null, null)
+            }
+            invalidate()
+            if (retry && dy != cur) post { requestLayout(); doOnNextLayout { sync(false) } }
+            else if (!cal) { cal = true; var tw: TextWatcher? = null; tw = doAfterTextChanged { if (!it.isNullOrBlank()) { removeTextChangedListener(tw); post { sync(true) } } } }
+        }
+        fun bind() { if (width > 0 && height > 0) sync(true) else doOnNextLayout { bind() } }; bind()
     }
 
-    fun alignSearchField(v: View, id: Int, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0) { v.findViewById<TextView>(id)?.let { applySearchBar(it, it.hint ?: it.text, textOffY = textOffY, cursorRatio = cursorRatio, cursorWDp = cursorWDp, cursorOffY = cursorOffY, showIcon = false) } }
+    fun alignSearchField(v: View, id: Int, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0) {
+        v.findViewById<TextView>(id)?.apply {
+            val lead = (parent as? ViewGroup)?.getChildAt(0)?.takeIf { it is ImageView && it.id < 0 }
+            if (lead != null) { lead.visibility = View.GONE; if (paddingStart == 0) setPaddingRelative(px(PD_16), 0, paddingEnd, 0) }
+            layoutParams?.height = -1; applySearchBar(this, padDp = SP_12, textOffY = textOffY, cursorRatio = cursorRatio, cursorWDp = cursorWDp, cursorOffY = cursorOffY, showIcon = lead != null)
+        }
+    }
 
-    fun styleSearchView(sv: View, textSizeSp: Float = 14f, padDp: Int = SP_6, tint: Int = clTx2(sv.context), iconRatio: Float = 1.26f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(sv.context)) {
-        if (sv.getTag(R.id.share_style_search_bound) == true) return; sv.setTag(R.id.share_style_search_bound, true)
-        sv.layoutParams?.height = -1
-        for (id in intArrayOf(AppCompatR.id.search_bar, AppCompatR.id.search_edit_frame, AppCompatR.id.search_plate)) sv.findViewById<View>(id)?.apply { layoutParams?.height = -1; (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(0, 0, 0, 0); background = null; setPadding(0, 0, 0, 0); (this as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL }
-        sv.findViewById<View>(AppCompatR.id.search_mag_icon)?.visibility = View.GONE
-        sv.findViewById<TextView>(AppCompatR.id.search_src_text)?.apply {
-            val raw = (sv as? SearchView)?.queryHint ?: hint?.toString()?.trimStart()
-            layoutParams?.height = -1; minHeight = 0; background = null; gravity = Gravity.CENTER_VERTICAL
-            setPaddingRelative(paddingStart, 0, paddingEnd, 0); textSize = textSizeSp; hint = raw
+    fun styleSearchView(sv: View, textSizeSp: Float = 14f, padDp: Int = SP_6, tint: Int = clTx2(sv.context), iconRatio: Float = 1.38f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(sv.context)) {
+        fun f(id: Int) = sv.findViewById<View>(id)
+        val src = f(Aid.search_src_text) as? TextView; val raw = (sv as? SearchView)?.queryHint ?: src?.hint?.toString()?.trimStart()
+        if (sv.once()) { src?.hint = raw; return }
+        sv.layoutParams?.height = -1; f(Aid.search_mag_icon)?.visibility = View.GONE
+        for (id in intArrayOf(Aid.search_bar, Aid.search_edit_frame, Aid.search_plate)) f(id)?.apply { layoutParams?.height = -1; (layoutParams as? ViewGroup.MarginLayoutParams)?.setMargins(0, 0, 0, 0); background = null; setPadding(0, 0, 0, 0); (this as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL }
+        src?.apply {
+            layoutParams?.height = -1; minHeight = 0; background = null; setPaddingRelative(paddingStart, 0, paddingEnd, 0); textSize = textSizeSp; hint = raw
+            if (tint != clTx2(context)) { setTextColor(tint); setHintTextColor((tint and 0xFFFFFF) or 0xB3000000.toInt()) }
             applySearchBar(this, raw, tint, padDp, iconRatio, iconOffRatio, iconOffY, textOffY, cursorRatio, cursorWDp, cursorOffY, cursorColor)
         }
-        sv.findViewById<View>(AppCompatR.id.search_close_btn)?.apply { layoutParams?.height = -1; setPadding(paddingLeft, 0, paddingRight, 0) }
+        f(Aid.search_close_btn)?.apply { layoutParams?.height = -1; setPadding(paddingLeft, 0, paddingRight, 0) }
     }
 
     private fun Context.isNight() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES

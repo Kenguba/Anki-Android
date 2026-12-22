@@ -277,11 +277,12 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val cursor = requireNotNull(search.textCursorDrawable)
             val expectedH = (search.textSize * 1.16f + 0.5f).toInt()
+            val padDy = search.paddingTop - search.paddingBottom
             assertThat(cursor.intrinsicWidth, equalTo((2 * density + 0.5f).toInt().coerceAtLeast(1)))
             assertThat(cursor.intrinsicHeight, equalTo(expectedH))
             cursor.setBounds(0, 0, 5, 100)
             assertThat(cursor.bounds.height(), equalTo(expectedH))
-            assertThat((cursor.bounds.top + cursor.bounds.bottom) / 2, equalTo((100 - dy) / 2))
+            assertThat((cursor.bounds.top + cursor.bounds.bottom) / 2, equalTo((100 - padDy) / 2))
         }
         assertThat(searchRow.paddingTop, equalTo(searchRow.paddingBottom))
         assertThat(searchRow.paddingTop, equalTo((S.SP_8 * density).toInt()))
@@ -289,8 +290,9 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(modeSwitch.layoutParams.height, equalTo(ViewGroup.LayoutParams.MATCH_PARENT))
         assertThat(search.compoundDrawablePadding, equalTo((S.SP_8 * density).toInt()))
         val icon = requireNotNull(search.compoundDrawablesRelative[0])
-        val ic = (search.textSize * 1.26f + 0.5f).toInt()
-        assertThat(icon.bounds.top, equalTo(Math.round(ic * 0.26f / 24f - dy / 2f)))
+        val padDy = search.paddingTop - search.paddingBottom
+        assertThat(icon.bounds.width() > 0 && icon.bounds.height() == icon.bounds.width(), equalTo(true))
+        assertThat(icon.bounds.top, equalTo(Math.round(icon.bounds.width() * 0.26f / 24f - (padDy - ((search.height - padDy - icon.bounds.width()) and 1)) / 2f)))
         val initialHint = search.hint?.toString()
         assertThat(initialHint, equalTo(deckPicker.getString(CommonString.search_decks)))
         search.onFocusChangeListener?.onFocusChange(search, true)
@@ -767,6 +769,7 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(src.getTag(com.ichi2.anki.common.android.R.id.share_style_search_bound), equalTo(true))
         val firstCursor = if (android.os.Build.VERSION.SDK_INT >= 29) src.textCursorDrawable else null
         sv.onActionViewExpanded()
+        assertThat(src.hint?.toString(), equalTo("搜索"))
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             assertThat(src.textCursorDrawable === firstCursor, equalTo(true))
             val c = requireNotNull(firstCursor)
@@ -797,7 +800,7 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val c = requireNotNull(biasField.textCursorDrawable)
             c.setBounds(0, 0, 5, 100)
-            assertThat((c.bounds.top + c.bounds.bottom) / 2, equalTo((100 - glyphBias) / 2))
+            assertThat((c.bounds.top + c.bounds.bottom) / 2, equalTo((100 - (biasField.paddingTop - biasField.paddingBottom)) / 2))
         }
 
         // 3. Read-only TextView (drawer capsule) never binds textCursorDrawable
@@ -822,6 +825,8 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         }
         darkSv.onActionViewExpanded()
         val darkSrc = darkSv.findViewById<EditText>(androidx.appcompat.R.id.search_src_text)!!
+        assertThat(darkSrc.currentTextColor, equalTo(fg))
+        assertThat(darkSrc.currentHintTextColor, equalTo((fg and 0xFFFFFF) or 0xB3000000.toInt()))
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             val gd = darkSrc.textCursorDrawable as? GradientDrawable
             assertThat(gd?.color?.defaultColor, equalTo(fg))
@@ -841,5 +846,20 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
             val c = requireNotNull(prefInput.textCursorDrawable)
             assertThat(c.intrinsicHeight, equalTo((prefInput.textSize * 1.16f + 0.5f).toInt()))
         }
+
+        // 6. alignSearchField hides anonymous leading ImageView and routes through unified icon
+        val wrapper2 = LinearLayout(ctx)
+        val leadIcon = android.widget.ImageView(ctx)
+        val prefInput2 = EditText(ctx).apply {
+            id = com.bytehamster.lib.preferencesearch.R.id.search
+            hint = "Search"
+            textSize = 18f
+        }
+        wrapper2.addView(leadIcon)
+        wrapper2.addView(prefInput2)
+        MyTopAppBarView.alignSearchField(wrapper2, com.bytehamster.lib.preferencesearch.R.id.search)
+        assertThat(leadIcon.visibility, equalTo(View.GONE))
+        assertThat(prefInput2.compoundDrawablesRelative[0], notNullValue())
+        assertThat(prefInput2.paddingStart > 0, equalTo(true))
     }
 }

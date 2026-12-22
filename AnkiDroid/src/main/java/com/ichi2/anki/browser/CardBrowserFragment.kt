@@ -465,7 +465,7 @@ class CardBrowserFragment :
             }
         searchBar =
             view.findViewById<SearchBar>(R.id.search_bar)?.apply {
-                com.ichi2.anki.common.style.ShareStyleTokens.applySearchBar(textView, showIcon = false)
+                textView.layoutParams?.height = -1; ShareStyleTokens.applySearchBar(textView, showIcon = false)
                 setNavigationOnClickListener {
                     requireNavigationDrawerActivity().onNavigationPressed()
                 }
@@ -474,7 +474,7 @@ class CardBrowserFragment :
 
         searchView =
             view.findViewById<SearchView>(R.id.search_view)?.apply {
-                com.ichi2.anki.common.style.ShareStyleTokens.applySearchBar(editText, showIcon = false)
+                ShareStyleTokens.applySearchBar(editText, showIcon = false)
                 getOrCreateSearchFragment(StandardSearchFragment.TAG, ::StandardSearchFragment)
                 editText.doAfterTextChanged { searchViewModel.onSearchTextChanged(it.toString()) }
                 addTransitionListener { _, _, state ->
