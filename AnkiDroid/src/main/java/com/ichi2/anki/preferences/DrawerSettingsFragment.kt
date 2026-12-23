@@ -33,7 +33,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.ichi2.anki.drawer.TouchZoneConfig as Tz
@@ -325,24 +324,38 @@ class DrawerSettingsFragment : Fragment() {
     }
 
     private fun showCfg(m: DrawerMode) {
-        val c = requireContext(); var cfg = Prefs.drawerConfig(m); var rt = cfg.ratio
-        val col = column().apply { setPadding(dp(20), dp(12), dp(20), 0) }
-        fun bar(lb: String, mx: Int, v: Int, fn: (Int) -> Unit) = SeekBar(c).apply {
-            val tv = text("$lb $v%", 13, DrawerPalette.INK, false); col.addView(tv); col.addView(this)
-            max = mx; progress = v.coerceIn(0, mx)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { tv.text = "$lb $p%"; if (u) fn(p) }
-                override fun onStartTrackingTouch(s: SeekBar) {}; override fun onStopTrackingTouch(s: SeekBar) {}
-            })
+        val c = requireContext(); val P = DrawerPalette; val ac = accent(c); var cfg = Prefs.drawerConfig(m); var rt = cfg.ratio
+        val col = column().apply { setPadding(dp(20), dp(12), dp(20), dp(16)) }
+        class Cap(val mn: Int, val mx: Int, v0: Int, val fn: (Int) -> Unit) : View(c) {
+            var v = v0.coerceIn(mn, mx); val pt = Paint(1); val tx = Paint(1).apply { textAlign = Paint.Align.CENTER; textSize = dp(10).toFloat(); typeface = Typeface.DEFAULT_BOLD }
+            fun set(n: Int) { v = n.coerceIn(mn, mx); invalidate() }
+            override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(getDefaultSize(dp(200), w), dp(36))
+            override fun onDraw(cv: Canvas) {
+                val r = dp(15).toFloat(); val cy = height / 2f; val h2 = dp(5).toFloat(); val ri = (width - r).coerceAtLeast(r)
+                val cx = r + (ri - r) * (v - mn) / (mx - mn).coerceAtLeast(1)
+                pt.color = P.color(c, P.LINE); cv.drawRoundRect(r, cy - h2, ri, cy + h2, h2, h2, pt)
+                pt.color = ac; cv.drawRoundRect(r, cy - h2, cx, cy + h2, h2, h2, pt); cv.drawCircle(cx, cy, r, pt)
+                tx.color = P.ink(c, P.ACCENT_INK); val fm = tx.fontMetrics; cv.drawText("$v%", cx, cy - (fm.ascent + fm.descent) / 2, tx)
+            }
+            override fun onTouchEvent(e: MotionEvent): Boolean {
+                if (e.action == 0) parent?.requestDisallowInterceptTouchEvent(true)
+                if (e.action in 0..2) {
+                    val r = dp(15).toFloat(); val n = (mn + ((e.x - r) / (width - 2 * r).coerceAtLeast(1f)).coerceIn(0f, 1f) * (mx - mn)).roundToInt()
+                    if (n != v) { v = n; invalidate(); fn(n) }; return true
+                }; return super.onTouchEvent(e)
+            }
         }
-        lateinit var sb: SeekBar; lateinit var mb: SeekBar; lateinit var rb: SeekBar
-        fun ap(p: Tz.OverlayCfg, r: Int = p.ratio) { cfg = p; rt = r; Prefs.saveDrawerConfig(m, p.scale, p.mask, p.preset); Prefs.setDrawerRatio(m, r); sb.progress = (p.scale * 100).roundToInt(); mb.progress = (p.mask * 100).roundToInt(); rb.progress = r; select(m, false) }
-        if (m == DrawerMode.OVERLAY) col.addView(LinearLayout(c).apply { listOf(Tz.SHALLOW to "浅层下沉", Tz.DEEP to "深层下沉").forEach { (pr, lb) -> addView(text(lb, 13, accent(c), true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(8)); setOnClickListener { ap(pr) } }, LinearLayout.LayoutParams(0, -2, 1f)) } })
-        sb = bar("下沉幅度", 25, (cfg.scale * 100).roundToInt()) { Prefs.saveDrawerConfig(m, it / 100f, cfg.mask); cfg = Prefs.drawerConfig(m) }
-        mb = bar("遮罩浓度", 70, (cfg.mask * 100).roundToInt()) { Prefs.saveDrawerConfig(m, cfg.scale, it / 100f); cfg = Prefs.drawerConfig(m) }
-        rb = bar("宽度比例", 100, rt) { rt = it.coerceAtLeast(1); Prefs.setDrawerRatio(m, rt); select(m, false) }
-        AlertDialog.Builder(c).setTitle(getString(titleRes(m)) + "参数设置").setView(col).setPositiveButton(android.R.string.ok, null)
-            .setNeutralButton("恢复默认") { _, _ -> val d = if (m == DrawerMode.OVERLAY) Tz.preset(cfg.preset) else Tz.PLAIN; ap(d, if (m == DrawerMode.OVERLAY) d.ratio else DrawerMode.defaultRatio(m)) }.show()
+        fun bar(lb: String, mn: Int, mx: Int, v: Int, fn: (Int) -> Unit) = Cap(mn, mx, v, fn).also { col.addView(text(lb, 13, P.INK, false).apply { setPadding(0, dp(8), 0, dp(2)) }); col.addView(it, LinearLayout.LayoutParams(-1, dp(36))) }
+        val segs = mutableListOf<Pair<Tz.OverlayCfg, TextView>>()
+        fun sync() = segs.forEach { (pr, tv) -> val on = cfg.preset == pr.preset; tv.background = P.shape(c, if (on) P.PALE else P.STAGE, 10f, -1); tv.setTextColor(if (on) ac else P.color(c, P.INK)); tv.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
+        lateinit var sb: Cap; lateinit var mb: Cap; lateinit var rb: Cap
+        fun ap(p: Tz.OverlayCfg, r: Int = p.ratio) { cfg = p; rt = r; Prefs.saveDrawerConfig(m, p.scale, p.mask, p.preset); Prefs.setDrawerRatio(m, r); sb.set((p.scale * 100).roundToInt()); mb.set((p.mask * 100).roundToInt()); rb.set(r); sync(); select(m, false) }
+        if (m == DrawerMode.OVERLAY) col.addView(LinearLayout(c).apply { listOf(Tz.SHALLOW to "浅层下沉", Tz.DEEP to "深层下沉").forEachIndexed { i, (pr, lb) -> val tv = text(lb, 13, P.INK, false).apply { gravity = Gravity.CENTER; setPadding(0, dp(9), 0, dp(9)); setOnClickListener { ap(pr) } }; segs.add(pr to tv); addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = dp(8) }) } })
+        sb = bar("下沉幅度", 0, 25, (cfg.scale * 100).roundToInt()) { Prefs.saveDrawerConfig(m, it / 100f, cfg.mask); cfg = Prefs.drawerConfig(m); sync() }
+        mb = bar("遮罩浓度", 0, 70, (cfg.mask * 100).roundToInt()) { Prefs.saveDrawerConfig(m, cfg.scale, it / 100f); cfg = Prefs.drawerConfig(m); sync() }
+        rb = bar("宽度比例", 1, 100, rt) { rt = it; Prefs.setDrawerRatio(m, rt); select(m, false) }; sync()
+        col.addView(text("恢复默认", 14, ac, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(11), 0, dp(11)); background = P.shape(c, P.PALE, 999f, -1); setOnClickListener { val d = if (m == DrawerMode.OVERLAY) Tz.preset(cfg.preset) else Tz.PLAIN; ap(d, if (m == DrawerMode.OVERLAY) d.ratio else DrawerMode.defaultRatio(m)) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        AlertDialog.Builder(c).setTitle(if (m == DrawerMode.OVERLAY) "左层覆盖参数设置" else getString(titleRes(m)) + "参数设置").setView(col).setCancelable(true).show()
     }
 
     override fun onPause() {
