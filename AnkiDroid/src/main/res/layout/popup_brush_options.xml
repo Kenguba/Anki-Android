@@ -32,6 +32,7 @@
             app:labelBehavior="gone"
             app:thumbHeight="24dp"
             app:tickVisible="false"
+            app:trackStopIndicatorSize="0dp"
             app:layout_constraintTop_toTopOf="@id/color_picker_button"
             app:layout_constraintBottom_toBottomOf="parent"
             />

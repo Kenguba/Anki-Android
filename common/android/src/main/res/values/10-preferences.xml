@@ -221,7 +221,7 @@
     <string name="drawer_live_preview_hint">Swipe sideways to preview · Long-press the slider to save the width</string>
     <string name="drawer_page_title" maxLength="41">Drawer opening style</string>
     <string name="drawer_choose_style_title" maxLength="41">Choose opening style</string>
-    <string name="drawer_tap_card_hint">Tap a card to switch instantly</string>
+    <string name="drawer_tap_card_hint">Tap to switch · Long-press to tune</string>
     <string name="drawer_experience_title" maxLength="41">Try the current style now</string>
     <string name="drawer_autosave_note">Opening style and drawer width are saved automatically and kept after restart</string>
     <string name="drawer_preview_description">Interactive drawer preview, drag sideways, tap to open or close</string>

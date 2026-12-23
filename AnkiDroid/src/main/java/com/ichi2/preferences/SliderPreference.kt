@@ -132,7 +132,7 @@ class SliderPreference(
         slider.stepSize = stepSize
         slider.clearOnChangeListeners()
         slider.value = value.toFloat()
-        slider.trackHeight = (16f * density).toInt()
+        slider.trackHeight = (S.pack.slTrack * density).toInt()
         slider.trackActiveTintList =
             ColorStateList(
                 arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
@@ -142,6 +142,7 @@ class SliderPreference(
         slider.thumbTrackGapSize = 0
         slider.tickActiveRadius = 0
         slider.tickInactiveRadius = 0
+        slider.trackStopIndicatorSize = 0
         slider.labelBehavior = LabelFormatter.LABEL_GONE
 
         val thumb =
@@ -215,15 +216,15 @@ class SliderPreference(
             primaryColor = color
         }
 
-        override fun getIntrinsicWidth(): Int = (24f * density).toInt()
+        override fun getIntrinsicWidth(): Int = (S.pack.slThumb * density).toInt()
 
-        override fun getIntrinsicHeight(): Int = (24f * density).toInt()
+        override fun getIntrinsicHeight(): Int = (S.pack.slThumb * density).toInt()
 
         override fun draw(canvas: Canvas) {
             val b = bounds
             val cx = b.exactCenterX()
             val cy = b.exactCenterY()
-            val r = 12f * density
+            val r = (S.pack.slThumb / 2f) * density
             val a = paint.alpha
             paint.style = Paint.Style.FILL
             paint.color = Color.WHITE
@@ -231,7 +232,7 @@ class SliderPreference(
             canvas.drawCircle(cx, cy, r, paint)
             paint.color = primaryColor
             paint.alpha = a
-            canvas.drawCircle(cx, cy, r - 2f * density, paint)
+            canvas.drawCircle(cx, cy, r - S.pack.bd2 * density, paint)
             paint.color = Color.WHITE
             paint.alpha = a
             paint.textSize = (if (label.length <= 2) 11f else if (label.length == 3) 10f else 8.5f) * density

@@ -630,7 +630,8 @@ class TouchZoneSettingsFragment : Fragment() {
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat()
             val cy = height / 2f
-            val trH = 16f * d
+            val pk = S.pack
+            val trH = pk.slTrack * d
             val frac = ((draft - min) / (max - min)).coerceIn(0f, 1f)
             val cx = 15f * d + (w - 30f * d).coerceAtLeast(1f) * frac
             p.style = Paint.Style.STROKE
@@ -642,13 +643,11 @@ class TouchZoneSettingsFragment : Fragment() {
                 canvas.drawLine(trH / 2f, cy, cx, cy, p)
             }
             p.style = Paint.Style.FILL
-            p.color = ACCENT_BLUE
-            canvas.drawCircle(w - 6f * d, cy, 2f * d, p)
-            val r = 12f * d * jelly.value
+            val r = (pk.slThumb / 2f) * d * jelly.value
             p.color = Color.WHITE
             canvas.drawCircle(cx, cy, r, p)
             p.color = ACCENT_BLUE
-            canvas.drawCircle(cx, cy, r - 2f * d, p)
+            canvas.drawCircle(cx, cy, r - pk.bd2 * d, p)
             val t = fmt(draft)
             p.color = Color.WHITE
             p.textSize = (if (t.length <= 2) 11f else if (t.length == 3) 10f else 8.5f) * d

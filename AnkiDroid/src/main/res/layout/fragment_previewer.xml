@@ -63,6 +63,7 @@
             tools:value="421"
             tools:valueTo="732"
             style="@style/SliderStyle"
+            app:trackStopIndicatorSize="0dp"
             />
 
         <com.google.android.material.button.MaterialButton

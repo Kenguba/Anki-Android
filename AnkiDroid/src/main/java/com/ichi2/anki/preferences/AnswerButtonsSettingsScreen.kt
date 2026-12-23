@@ -66,6 +66,7 @@ private const val MAX_BUTTON_SIZE = 200
 private const val BUTTON_SIZE_STEP = 10
 
 /** Displays the study screen's answer button settings alongside an interactive preview. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun AnswerButtonsSettingsScreen(
     state: AnswerButtonsSettingsState,
@@ -158,6 +159,7 @@ fun AnswerButtonsSettingsScreen(
                                     valueRange = MIN_BUTTON_SIZE.toFloat()..MAX_BUTTON_SIZE.toFloat(),
                                     steps = (MAX_BUTTON_SIZE - MIN_BUTTON_SIZE) / BUTTON_SIZE_STEP - 1,
                                     enabled = state.showAnswerButtons,
+                                    track = { androidx.compose.material3.SliderDefaults.Track(it, enabled = state.showAnswerButtons, drawStopIndicator = null) },
                                 )
                             }
                         }

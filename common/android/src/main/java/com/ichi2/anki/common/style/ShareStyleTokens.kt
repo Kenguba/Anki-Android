@@ -65,6 +65,9 @@ object ShareStyleTokens {
     const val IC_24 = 24
     const val TP_48 = 48
 
+    data class AnkiStylePack(val slTrack: Int = 12, val slThumb: Int = 28, val bd2: Int = 2, val tp48: Int = TP_48)
+    @Volatile var pack = AnkiStylePack()
+
     const val FS_16 = 16f
     const val FS_17 = 17f
     const val FS_CAP = 12f
