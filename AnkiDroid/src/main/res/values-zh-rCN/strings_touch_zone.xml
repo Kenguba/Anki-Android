@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tz_entry">触控热区</string>
-    <string name="tz_title">滑动分界线</string>
+    <string name="tz_entry">边缘触控</string>
+    <string name="tz_title">边缘触控</string>
     <string name="tz_global">全局默认</string>
     <string name="tz_global_desc">线左起手右滑开抽屉；长按长条调热区</string>
     <string name="tz_spring">弹簧</string>

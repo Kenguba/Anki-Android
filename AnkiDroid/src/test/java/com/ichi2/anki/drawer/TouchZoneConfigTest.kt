@@ -61,11 +61,11 @@ class TouchZoneConfigTest {
     fun `locked CF-PAGE-02 defaults and constants match specification`() {
         assertEquals(30, TouchZoneConfig.DEFAULT_ZONE_PERCENT)
         assertEquals(100, TouchZoneConfig.DEFAULT_SENSITIVITY)
-        assertEquals(0.75f, TouchZoneConfig.DEFAULT_DAMPING, 0.0001f)
+        assertEquals(0.88f, TouchZoneConfig.DEFAULT_DAMPING, 0.0001f)
         assertEquals(14.0f, TouchZoneConfig.DEFAULT_STIFFNESS, 0.0001f)
         assertEquals(0xFF006BFF.toInt(), TouchZoneConfig.ACCENT_BLUE)
         assertEquals(16f, TouchZoneConfig.PREDICTIVE_BACK_GUARD_PX, 0.0001f)
-        assertEquals(200f, TouchZoneConfig.OPEN_INITIAL_VELOCITY, 0.0001f)
+        assertEquals(100f, TouchZoneConfig.OPEN_INITIAL_VELOCITY, 0.0001f)
         assertEquals(0.45f, TouchZoneConfig.RELEASE_VELOCITY_FACTOR, 0.0001f)
         assertEquals(2000f, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX, 0.0001f)
         assertEquals(

@@ -34,18 +34,18 @@ interface TouchZoneStorage {
 object TouchZoneConfig {
     const val DEFAULT_ZONE_PERCENT = 30
     const val DEFAULT_SENSITIVITY = 100
-    const val DEFAULT_DAMPING = 0.75f
+    const val DEFAULT_DAMPING = 0.88f
     const val DEFAULT_STIFFNESS = 14.0f
     const val ACCENT_BLUE = 0xFF006BFF.toInt()
     const val PREDICTIVE_BACK_GUARD_PX = 16f
-    const val OPEN_INITIAL_VELOCITY = 200f
+    const val OPEN_INITIAL_VELOCITY = 100f
     const val RELEASE_VELOCITY_FACTOR = 0.45f
     const val MAX_RELEASE_VELOCITY_PX = 2000f
-    const val PREF_GLOBAL_PERCENT = "swipe_zone_global"
-    const val PREF_SENSITIVITY = "swipe_sensitivity"
-    const val PREF_DAMPING = "swipe_spring_damping"
-    const val PREF_STIFFNESS = "swipe_spring_stiffness"
-    const val PREF_PAGE_OVERRIDES = "swipe_zone_pages"
+    const val PREF_GLOBAL_PERCENT = "edgeTouchRatioPercent"
+    const val PREF_SENSITIVITY = "edgeTouchSensitivity"
+    const val PREF_DAMPING = "edgeTouchDampingRatio"
+    const val PREF_STIFFNESS = "edgeTouchStiffness"
+    const val PREF_PAGE_OVERRIDES = "edgeTouchPageRatioOverrides"
 
     fun clampPercent(v: Int) = v.coerceIn(0, 100)
 
@@ -61,7 +61,7 @@ object TouchZoneConfig {
     fun velocityThresholdDp(s: Int) =
         clampSensitivity(s).let { if (it <= 50) 500f - 8.8f * it else 60f - 0.6f * (it - 50) }
 
-    fun pagePrefKey(p: TouchZonePage) = "swipe_zone_page_${p.key}"
+    fun pagePrefKey(p: TouchZonePage) = "edgeTouchPageRatioOverrides_${p.key}"
 
     fun toExportMap(st: TouchZoneStorage): Map<String, Any> = linkedMapOf(
         PREF_GLOBAL_PERCENT to clampPercent(st.globalPercent),
