@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tz_entry">Edge touch</string>
-    <string name="tz_title">Edge touch</string>
+    <string name="tz_title">@string/tz_entry</string>
     <string name="tz_global">Global default</string>
     <string name="tz_global_desc">Swipe right left of line to open drawer; long-press strip to adjust</string>
     <string name="tz_spring">Spring</string>
