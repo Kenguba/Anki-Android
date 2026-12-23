@@ -397,7 +397,8 @@ abstract class NavigationDrawerActivity(
                 container.setBackgroundColor(themeColor(android.R.attr.colorBackground, Color.WHITE))
             }
         }
-        drawerLayout.configureDrawer(targetW, Prefs.drawerRatio(mode))
+        val cfg = Prefs.drawerConfig(mode)
+        drawerLayout.configureDrawer(targetW, cfg.ratio, cfg.scale, cfg.mask)
         val tz = Prefs.touchZoneStorage
         val page = when (this) {
             is DeckPicker -> TouchZonePage.DECK_PICKER

@@ -33,7 +33,10 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import com.ichi2.anki.drawer.TouchZoneConfig as Tz
 import androidx.core.graphics.withTranslation
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -97,7 +100,7 @@ class DrawerSettingsFragment : Fragment() {
         val topBar =
             MyTopAppBarView(context).apply {
                 id = R.id.my_top_app_bar
-                title = getString(CommonR.string.drawer_page_title)
+                title = getString(CommonR.string.drawer_settings_title)
                 setNavigationMode(MyTopAppBarTokens.NavMode.BACK)
                 setOnNavigationClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
             }
@@ -165,6 +168,7 @@ class DrawerSettingsFragment : Fragment() {
             choices.addView(card, params)
         }
         content.addView(choices, LinearLayout.LayoutParams(-1, -2))
+        content.addView(text("参数设置", 13, accent(context), true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(8)); setOnClickListener { showCfg(selected) } })
         scroll.addView(content, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val experience = text(getString(CommonR.string.drawer_experience_title), 15, DrawerPalette.ACCENT_INK, true)
@@ -318,6 +322,27 @@ class DrawerSettingsFragment : Fragment() {
         preview.show(mode, Prefs.drawerRatio(mode), animate && !isEink(context))
         if (!animate) preview.seek(0)
         slider.refresh()
+    }
+
+    private fun showCfg(m: DrawerMode) {
+        val c = requireContext(); var cfg = Prefs.drawerConfig(m); var rt = cfg.ratio
+        val col = column().apply { setPadding(dp(20), dp(12), dp(20), 0) }
+        fun bar(lb: String, mx: Int, v: Int, fn: (Int) -> Unit) = SeekBar(c).apply {
+            val tv = text("$lb $v%", 13, DrawerPalette.INK, false); col.addView(tv); col.addView(this)
+            max = mx; progress = v.coerceIn(0, mx)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { tv.text = "$lb $p%"; if (u) fn(p) }
+                override fun onStartTrackingTouch(s: SeekBar) {}; override fun onStopTrackingTouch(s: SeekBar) {}
+            })
+        }
+        lateinit var sb: SeekBar; lateinit var mb: SeekBar; lateinit var rb: SeekBar
+        fun ap(p: Tz.OverlayCfg, r: Int = p.ratio) { cfg = p; rt = r; Prefs.saveDrawerConfig(m, p.scale, p.mask, p.preset); Prefs.setDrawerRatio(m, r); sb.progress = (p.scale * 100).roundToInt(); mb.progress = (p.mask * 100).roundToInt(); rb.progress = r; select(m, false) }
+        if (m == DrawerMode.OVERLAY) col.addView(LinearLayout(c).apply { listOf(Tz.SHALLOW to "浅层下沉", Tz.DEEP to "深层下沉").forEach { (pr, lb) -> addView(text(lb, 13, accent(c), true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(8)); setOnClickListener { ap(pr) } }, LinearLayout.LayoutParams(0, -2, 1f)) } })
+        sb = bar("下沉幅度", 25, (cfg.scale * 100).roundToInt()) { Prefs.saveDrawerConfig(m, it / 100f, cfg.mask); cfg = Prefs.drawerConfig(m) }
+        mb = bar("遮罩浓度", 70, (cfg.mask * 100).roundToInt()) { Prefs.saveDrawerConfig(m, cfg.scale, it / 100f); cfg = Prefs.drawerConfig(m) }
+        rb = bar("宽度比例", 100, rt) { rt = it.coerceAtLeast(1); Prefs.setDrawerRatio(m, rt); select(m, false) }
+        AlertDialog.Builder(c).setTitle(getString(titleRes(m)) + "参数设置").setView(col).setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton("恢复默认") { _, _ -> val d = if (m == DrawerMode.OVERLAY) Tz.preset(cfg.preset) else Tz.PLAIN; ap(d, if (m == DrawerMode.OVERLAY) d.ratio else DrawerMode.defaultRatio(m)) }.show()
     }
 
     override fun onPause() {

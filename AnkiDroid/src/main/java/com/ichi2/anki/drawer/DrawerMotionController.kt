@@ -70,15 +70,17 @@ class DrawerMotionController(
             width: Float,
             density: Float,
             viewportWidth: Float = width,
+            sinkScale: Float = 0.14f,
+            maskAlpha: Float = 0.25f,
         ) {
             fraction = if (limit <= 0) 0f else clamp(progress / limit, 0f, 1f)
             ratio = if (viewportWidth > 0f) clamp(width * fraction / viewportWidth, 0f, 1f) else fraction
             pageX = if (mode == DrawerMode.OVERLAY) 0f else width * progress
-            pageScale = if (mode == DrawerMode.OVERLAY) 1f - .14f * ratio else 1f
+            pageScale = if (mode == DrawerMode.OVERLAY) 1f - sinkScale * ratio else 1f
             menuX = if (mode == DrawerMode.PUSH) 0f else width * (min(progress, limit) - 1f)
             menuY = 0f
             menuScale = 1f
-            shade = .25f * fraction
+            shade = maskAlpha * fraction
         }
     }
 
@@ -184,7 +186,7 @@ class DrawerMotionController(
     fun animate(
         open: Boolean,
         completion: Runnable?,
-    ) = settle(if (open) limit else 0f, if (running) spring.velocity else if (open && spring.position <= 0f) TouchZoneConfig.OPEN_INITIAL_VELOCITY else 0f, completion)
+    ) = settle(if (open) limit else 0f, if (running) spring.velocity * TouchZoneConfig.SETTLE_VELOCITY_FACTOR else if (open && spring.position <= 0f) TouchZoneConfig.OPEN_INITIAL_VELOCITY else 0f, completion)
 
     fun closeThen(next: Runnable) {
         stop()

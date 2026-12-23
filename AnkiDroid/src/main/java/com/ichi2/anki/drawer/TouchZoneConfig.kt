@@ -47,7 +47,20 @@ object TouchZoneConfig {
     const val PREF_DAMPING = "edgeTouchDampingRatio"
     const val PREF_STIFFNESS = "edgeTouchStiffness"
     const val PREF_PAGE_OVERRIDES = "edgeTouchPageRatioOverrides"
-
+    const val PREF_NAV_MODE = "navigationDrawerMode"
+    const val PREF_NAV_RATIOS = "navigationDrawerRatios"
+    const val PREF_OV_PRESET = "overlayPreset"
+    const val PREF_OV_SCALE = "overlaySinkScale"
+    const val PREF_OV_MASK = "overlayMaskAlpha"
+    const val P_SHALLOW = "shallow"
+    const val P_DEEP = "deep"
+    val SHALLOW = OverlayCfg(P_SHALLOW, .02f, .30f, 90)
+    val DEEP = OverlayCfg(P_DEEP, .14f, .30f, 94)
+    val PLAIN = OverlayCfg("custom", 0f, .25f, 90)
+    data class OverlayCfg(val preset: String, val scale: Float, val mask: Float, val ratio: Int = 90)
+    fun preset(p: String?) = if (p == P_DEEP) DEEP else SHALLOW
+    fun clampScale(v: Float, d: Float = SHALLOW.scale) = if (v.isFinite()) v.coerceIn(0f, .25f) else d
+    fun clampMask(v: Float, d: Float = SHALLOW.mask) = if (v.isFinite()) v.coerceIn(0f, .70f) else d
     fun clampPercent(v: Int) = v.coerceIn(0, 100)
 
     fun clampSensitivity(v: Int) = v.coerceIn(0, 100)
@@ -64,24 +77,28 @@ object TouchZoneConfig {
 
     fun pagePrefKey(p: TouchZonePage) = "edgeTouchPageRatioOverrides_${p.key}"
 
-    fun toExportMap(st: TouchZoneStorage): Map<String, Any> = linkedMapOf(
-        PREF_GLOBAL_PERCENT to clampPercent(st.globalPercent),
-        PREF_SENSITIVITY to clampSensitivity(st.sensitivity),
-        PREF_DAMPING to clampDamping(st.damping),
-        PREF_STIFFNESS to clampStiffness(st.stiffness),
-        PREF_PAGE_OVERRIDES to buildMap {
-            TouchZonePage.entries.forEach { p -> st.pageOverride(p)?.let { put(p.key, clampPercent(it)) } }
-        },
-    )
+    fun toExportMap(st: TouchZoneStorage, navMode: String? = null, navRatios: Map<String, Int>? = null, ov: OverlayCfg? = null): Map<String, Any> =
+        linkedMapOf<String, Any>(PREF_GLOBAL_PERCENT to clampPercent(st.globalPercent), PREF_SENSITIVITY to clampSensitivity(st.sensitivity), PREF_DAMPING to clampDamping(st.damping), PREF_STIFFNESS to clampStiffness(st.stiffness), PREF_PAGE_OVERRIDES to buildMap { TouchZonePage.entries.forEach { p -> st.pageOverride(p)?.let { put(p.key, clampPercent(it)) } } }).apply {
+            navMode?.let { put(PREF_NAV_MODE, it) }; navRatios?.let { put(PREF_NAV_RATIOS, it) }
+            ov?.let { put(PREF_OV_PRESET, it.preset); put(PREF_OV_SCALE, clampScale(it.scale)); put(PREF_OV_MASK, clampMask(it.mask)) }
+        }
 
-    fun applyImportMap(st: TouchZoneStorage, data: Map<String, Any?>) {
-        (data[PREF_GLOBAL_PERCENT] as? Number)?.let { st.globalPercent = clampPercent(it.toInt()) }
-        (data[PREF_SENSITIVITY] as? Number)?.let { st.sensitivity = clampSensitivity(it.toInt()) }
-        (data[PREF_DAMPING] as? Number)?.let { st.damping = clampDamping(it.toFloat()) }
-        (data[PREF_STIFFNESS] as? Number)?.let { st.stiffness = clampStiffness(it.toFloat()) }
-        val pages = data[PREF_PAGE_OVERRIDES] as? Map<*, *> ?: return
-        TouchZonePage.entries.forEach { p ->
-            (pages[p.key] as? Number)?.let { st.setPageOverride(p, clampPercent(it.toInt())) } ?: st.clearPageOverride(p)
+    fun applyImportMap(st: TouchZoneStorage, data: Map<String, Any?>, onNav: ((String?, Map<String, Int>, OverlayCfg?) -> Unit)? = null) {
+        val ui = (data["ui"] as? Map<*, *>) ?: data
+        (ui[PREF_GLOBAL_PERCENT] as? Number)?.let { st.globalPercent = clampPercent(it.toInt()) }
+        (ui[PREF_SENSITIVITY] as? Number)?.let { st.sensitivity = clampSensitivity(it.toInt()) }
+        (ui[PREF_DAMPING] as? Number)?.let { st.damping = clampDamping(it.toFloat()) }
+        (ui[PREF_STIFFNESS] as? Number)?.let { st.stiffness = clampStiffness(it.toFloat()) }
+        (((data["pages"] as? Map<*, *>)?.get(PREF_PAGE_OVERRIDES) ?: ui[PREF_PAGE_OVERRIDES]) as? Map<*, *>)?.let { pg ->
+            TouchZonePage.entries.forEach { p -> (pg[p.key] as? Number)?.let { st.setPageOverride(p, clampPercent(it.toInt())) } ?: st.clearPageOverride(p) }
+        }
+        onNav?.let { cb ->
+            val m = (ui[PREF_NAV_MODE] ?: ui["drawer_mode"])?.toString()?.let { when (it) { "0", "push" -> "push"; "1", "overlay" -> "overlay"; else -> "full_page" } }
+            val r = linkedMapOf<String, Int>()
+            (ui[PREF_NAV_RATIOS] as? Map<*, *>)?.forEach { (k, v) -> (v as? Number)?.let { r[k.toString()] = it.toInt().coerceIn(1, 100) } }
+            listOf("full_page" to "FullPage", "overlay" to "Overlay", "push" to "Push").forEach { (k, n) -> if (k !in r) (ui["navigationDrawer${n}RatioPercent"] as? Number)?.let { r[k] = it.toInt().coerceIn(1, 100) } }
+            val s = (ui[PREF_OV_SCALE] as? Number)?.toFloat(); val a = (ui[PREF_OV_MASK] as? Number)?.toFloat()
+            cb(m, r, if (s != null || a != null) preset(ui[PREF_OV_PRESET]?.toString()).let { p -> OverlayCfg(p.preset, clampScale(s ?: p.scale, p.scale), clampMask(a ?: p.mask, p.mask)) } else null)
         }
     }
 }

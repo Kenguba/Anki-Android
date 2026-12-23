@@ -11,15 +11,23 @@ import com.ichi2.anki.R
  */
 enum class DrawerMode(
     override val entryResId: Int,
+    val key: String,
 ) : PrefEnum {
-    FULL_PAGE(R.string.drawer_mode_value_full_page),
-    OVERLAY(R.string.drawer_mode_value_overlay),
-    PUSH(R.string.drawer_mode_value_push),
+    FULL_PAGE(R.string.drawer_mode_value_full_page, "full_page"),
+    OVERLAY(R.string.drawer_mode_value_overlay, "overlay"),
+    PUSH(R.string.drawer_mode_value_push, "push"),
     ;
 
     companion object {
         const val MIN_PCT = 0
         const val MAX_PCT = 100
+
+        fun fromKeyOrLegacy(raw: String?): DrawerMode =
+            when (raw) {
+                "overlay", "1" -> OVERLAY
+                "push", "0" -> PUSH
+                else -> FULL_PAGE
+            }
 
         /** jpdict defaults: full page 100, overlay 90, push 90. */
         fun defaultRatio(mode: DrawerMode): Int =
