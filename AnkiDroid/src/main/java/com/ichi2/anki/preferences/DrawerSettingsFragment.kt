@@ -326,7 +326,7 @@ class DrawerSettingsFragment : Fragment() {
     private fun showCfg(m: DrawerMode) {
         val c = requireContext(); val P = DrawerPalette; val ac = accent(c); var cfg = Prefs.drawerConfig(m); var rt = cfg.ratio
         val col = column().apply { setPadding(dp(20), dp(12), dp(20), dp(16)) }
-        class Cap(val mn: Int, val mx: Int, v0: Int, val fn: (Int) -> Unit) : View(c) {
+        @android.annotation.SuppressLint("ViewConstructor") class Cap(val mn: Int, val mx: Int, v0: Int, val fn: (Int) -> Unit) : View(c) {
             var v = v0.coerceIn(mn, mx); val pt = Paint(1); val tx = Paint(1).apply { textAlign = Paint.Align.CENTER; textSize = dp(10).toFloat(); typeface = Typeface.DEFAULT_BOLD }
             fun set(n: Int) { v = n.coerceIn(mn, mx); invalidate() }
             override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(getDefaultSize(dp(200), w), dp(36))
