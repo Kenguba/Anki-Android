@@ -31,6 +31,7 @@ import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.greaterThan
 import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.instanceOf
+import org.hamcrest.Matchers.lessThan
 import org.hamcrest.Matchers.nullValue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -86,14 +87,14 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         host.openDrawer(GravityCompat.START, false)
         assertThat(host.isDrawerOpen, equalTo(true))
         assertThat(drawer.isInvisible, equalTo(false))
-        assertThat(host.getChildAt(1).isVisible, equalTo(true))
-        assertThat(host.getChildAt(2).isVisible, equalTo(false))
-        assertThat(host.getChildAt(4).isVisible, equalTo(false))
+        assertThat(host.getChildAt(1).isVisible, equalTo(false))
+        assertThat(host.getChildAt(2).isVisible, equalTo(true))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS))
         assertThat(opened, equalTo(1))
 
-        host.getChildAt(1).performClick()
+        host.getChildAt(2).performClick()
         assertThat(host.isDrawerOpen, equalTo(false))
         assertThat(drawer.isInvisible, equalTo(true))
         assertThat(content.importantForAccessibility, equalTo(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO))
@@ -118,11 +119,11 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat((content.background as GradientDrawable).cornerRadius, equalTo(0f))
         assertThat(content.clipToOutline, equalTo(false))
         assertThat(drawer.clipBounds, nullValue())
-        val scrim = host.getChildAt(1)
+        val scrim = host.getChildAt(2)
         assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
         assertThat(scrim.isLongClickable, equalTo(false))
         assertThat(scrim.translationX.toDouble(), closeTo(180.0, 0.01))
-        assertThat(host.getChildAt(2).isVisible, equalTo(false))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
 
         host.applyProgress(1f, notify = false)
         assertThat(content.scaleX, equalTo(1f))
@@ -137,7 +138,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         host.applyProgress(0f, notify = false)
         assertThat(host.background, nullValue())
         assertThat(content.background, nullValue())
-        assertThat(host.getChildAt(2).isVisible, equalTo(false))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
     }
 
     @Test
@@ -156,7 +157,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.pivotX.toDouble(), closeTo(200.0, 0.01))
         assertThat(content.translationX, equalTo(0f))
         assertThat((content.background as GradientDrawable).cornerRadius.toDouble(), closeTo(25.2 * dp, 0.1))
-        val scrim = host.getChildAt(1)
+        val scrim = host.getChildAt(2)
         assertThat((scrim.background as GradientDrawable).color?.defaultColor, equalTo(0x40000000))
         assertThat(scrim.scaleX.toDouble(), closeTo(0.874, 0.0001))
     }
@@ -171,8 +172,8 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         assertThat(content.elevation, equalTo(0f))
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(drawer.translationZ, equalTo(0f))
-        assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
-        assertThat(host.getChildAt(2).isVisible, equalTo(false))
+        assertThat((host.getChildAt(2).background as GradientDrawable).color?.defaultColor, equalTo(0x20000000))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
     }
 
     @Test
@@ -213,8 +214,8 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down)
             assertThat(host.onInterceptTouchEvent(move), equalTo(true))
-            assertThat(host.getChildAt(4).isVisible, equalTo(true))
-            assertThat(host.getChildAt(4).alpha.toDouble(), greaterThan(0.0))
+            assertThat(host.getChildAt(1).isVisible, equalTo(true))
+            assertThat(host.getChildAt(1).alpha.toDouble(), greaterThan(0.0))
         } finally {
             down.recycle()
             move.recycle()
@@ -227,7 +228,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down2)
             host.onInterceptTouchEvent(move2)
-            assertThat(host.getChildAt(4).isVisible, equalTo(false))
+            assertThat(host.getChildAt(1).isVisible, equalTo(false))
         } finally {
             down2.recycle()
             move2.recycle()
@@ -236,7 +237,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
 
     @Test
     fun `pull glow renders feathered blue 0x00BEFF and syncs content transform`() {
-        val (host, content, _) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
+        val (host, content, drawer) = createHost(mode = DrawerMode.FULL_PAGE, ratioPercent = 100)
         val surface = 0xFFEEF3F1.toInt()
         host.configureTheme(0xFFF4F5F9.toInt(), surface, 0xFF1A73E8.toInt(), Color.BLACK, isNight = false, isEink = false)
         val t0 = SystemClock.uptimeMillis()
@@ -245,15 +246,16 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         try {
             host.onInterceptTouchEvent(down)
             assertThat(host.onInterceptTouchEvent(move), equalTo(true))
-            val glow = host.getChildAt(4)
+            val glow = host.getChildAt(1)
             assertThat(glow.isVisible, equalTo(true))
+            assertThat(host.indexOfChild(glow), lessThan(host.indexOfChild(drawer)))
             host.measure(
                 View.MeasureSpec.makeMeasureSpec(host.width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(host.height, View.MeasureSpec.EXACTLY),
             )
             host.layout(0, 0, host.width, host.height)
             assertThat(glow.height, equalTo(host.height))
-            assertThat(glow.translationX, equalTo(0f))
+            assertThat(glow.translationX, equalTo(content.translationX))
             val bmp = androidx.core.graphics.createBitmap(host.width, host.height)
             glow.draw(android.graphics.Canvas(bmp))
             val gradField = glow.javaClass.getDeclaredField("grad").apply { isAccessible = true }
@@ -307,7 +309,7 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         val (host, content, drawer) = createHost(mode = DrawerMode.PUSH, ratioPercent = 90, rtl = false)
         host.configureTheme(0xFF0C0C0C.toInt(), Color.BLACK, Color.BLUE, Color.WHITE, isNight = true, isEink = false)
         host.applyProgress(1f, notify = false)
-        assertThat(host.getChildAt(2).isVisible, equalTo(false))
+        assertThat(host.getChildAt(3).isVisible, equalTo(false))
 
         host.layoutDirection = View.LAYOUT_DIRECTION_RTL
         host.applyProgress(1f, notify = false)
@@ -317,11 +319,11 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         host.applyProgress(0.5f, notify = false)
         assertThat(drawer.elevation, equalTo(0f))
         assertThat(content.clipToOutline, equalTo(false))
-        assertThat(host.getChildAt(2).isVisible, equalTo(true))
-        assertThat(host.getChildAt(2).alpha, equalTo(1f))
-        assertThat(host.getChildAt(2).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
-        assertThat(host.getChildAt(4).isVisible, equalTo(false))
-        assertThat((host.getChildAt(1).background as GradientDrawable).color?.defaultColor, equalTo(Color.TRANSPARENT))
+        assertThat(host.getChildAt(3).isVisible, equalTo(true))
+        assertThat(host.getChildAt(3).alpha, equalTo(1f))
+        assertThat(host.getChildAt(3).layoutParams.width, equalTo(2.dp.toPx(targetContext)))
+        assertThat(host.getChildAt(1).isVisible, equalTo(false))
+        assertThat((host.getChildAt(2).background as GradientDrawable).color?.defaultColor, equalTo(Color.TRANSPARENT))
     }
 
     @Test
@@ -355,5 +357,26 @@ class SpringDrawerLayoutTest : RobolectricTest() {
         host.closeDrawer(animate = false)
         assertThat(drawer.layerType, equalTo(View.LAYER_TYPE_NONE))
         assertThat(drawer.isInvisible, equalTo(true))
+    }
+
+    @Test
+    fun `pull glow matches jmail layering and content transform across all three drawer modes`() {
+        for (mode in listOf(DrawerMode.FULL_PAGE, DrawerMode.OVERLAY, DrawerMode.PUSH)) {
+            val ratio = if (mode == DrawerMode.FULL_PAGE) 100 else 90
+            val (host, content, drawer) = createHost(mode = mode, ratioPercent = ratio)
+            host.applyProgress(0.5f, notify = false)
+            val glow = host.getChildAt(1)
+            val scrim = host.getChildAt(2)
+            assertThat(host.indexOfChild(content), equalTo(0))
+            assertThat(host.indexOfChild(glow), equalTo(1))
+            assertThat(host.indexOfChild(scrim), equalTo(2))
+            assertThat(host.indexOfChild(drawer), equalTo(4))
+            assertThat(glow.translationX, equalTo(content.translationX))
+            assertThat(glow.pivotX, equalTo(content.pivotX))
+            assertThat(glow.scaleX, equalTo(content.scaleX))
+            assertThat(glow.scaleY, equalTo(content.scaleY))
+            assertThat(glow.translationZ, equalTo(0f))
+            assertThat(drawer.translationZ, equalTo(if (mode == DrawerMode.PUSH) -1f else 0f))
+        }
     }
 }

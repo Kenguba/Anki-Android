@@ -163,7 +163,7 @@ class SpringDrawerLayout : FrameLayout {
         if (seamView.parent == null) {
             addView(seamView, indexOfChild(drawer).coerceAtLeast(0), LayoutParams((2f * resources.displayMetrics.density + 0.5f).toInt(), MATCH_PARENT, GravityCompat.START))
         }
-        if (glowView.parent == null) addView(glowView, LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        if (glowView.parent == null) addView(glowView, idx, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         drawer.isInvisible = motion.progress() <= 0f
     }
 
@@ -322,11 +322,15 @@ class SpringDrawerLayout : FrameLayout {
         glowView.setActive(draggingFromClosed && motion.isDragging() && visible && !isEink, seamX)
 
         dismissView.isVisible = visible
-        dismissView.translationX = content.translationX
-        dismissView.pivotX = content.pivotX
-        dismissView.pivotY = height / 2f - dismissView.top
-        dismissView.scaleX = content.scaleX
-        dismissView.scaleY = content.scaleY
+        fun sync(v: View) {
+            v.translationX = content.translationX
+            v.pivotX = content.pivotX
+            v.pivotY = height / 2f - v.top
+            v.scaleX = content.scaleX
+            v.scaleY = content.scaleY
+        }
+        sync(glowView)
+        sync(dismissView)
         val a = if (isEink) 0 else (geometry.shade * 255f + 0.5f).toInt().coerceIn(0, 255)
         dismissBg.setColor(if (a == 0) Color.TRANSPARENT else (a shl 24) or SCRIM_RGB)
         if (dismissBg.cornerRadius != radius) dismissBg.cornerRadius = radius
