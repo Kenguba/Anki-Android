@@ -36,22 +36,19 @@ class SettingsPortUi(private val host: Fragment) {
         SettingsPortStrategy(object : SettingsStoreAdapter by b {
             override fun readAll() = b.readAll().let { m -> tv?.let { m + (k to it) } ?: m }
             override fun applyAtomic(updates: Map<String, Any?>, removals: Set<String>) = b.applyAtomic(updates - k, removals)
-        }, SettingsPortRegistry.sharedMemento)
+        })
     }
     private val createDoc = host.registerForActivityResult(Arc.CreateDocument("application/json")) { u -> if (u != null) io { exp(st.exportLocal(saf(u)), T.sio_io_err) } }
     private val openDoc = host.registerForActivityResult(Arc.OpenDocument()) { u -> if (u != null) io { st.previewLocalImport(saf(u)).fold(::showPreview) { msg(T.sio_io_err) } } }
 
     fun openMenu() {
         val c = ctx
-        val m = st.memento
         val d = c.resources.displayMetrics.density
 
         fun dp(v: Int) = (v * d).toInt()
 
         val pd = dp(S.PD_16)
         val p12 = dp(S.SP_12)
-        val p8 = dp(S.SP_8)
-        val p4 = dp(S.SP_4)
         val ic = dp(S.IC_24)
         val tf = S.semiboldTypeface()
         val tx = S.clTx(c)
@@ -100,25 +97,21 @@ class SettingsPortUi(private val host: Fragment) {
             return g
         }
 
-        fun LinearLayout.row(icon: Int, title: String, sub: Int, on: Boolean = true, fn: () -> Unit) {
+        fun LinearLayout.row(icon: Int, title: String, sub: Int, fn: () -> Unit) {
             if (isNotEmpty()) addView(View(c).apply { setBackgroundColor(S.clLn(c)) }, Lp(-1, S.bd05Px(c)).apply { setMargins(dp(S.HT_56), 0, pd, 0) })
             val r = LinearLayout(c)
             r.gravity = 16
             r.minimumHeight = dp(S.HT_56)
             r.setPadding(pd, p12, pd, p12)
-            r.isEnabled = on
-            r.alpha = if (on) 1f else S.OP_DIS
-            if (on) {
-                r.bg(A.selectableItemBackground)
-                r.setOnClickListener { dlg?.dismiss().also { fn() } }
-            }
+            r.bg(A.selectableItemBackground)
+            r.setOnClickListener { dlg?.dismiss().also { fn() } }
             val iv = ImageView(c)
             iv.setImageResource(icon)
-            iv.setColorFilter(if (on) S.clPri(c) else tx2)
+            iv.setColorFilter(S.clPri(c))
             r.addView(iv, Lp(ic, ic).apply { marginEnd = pd })
             val t = col()
             t.addView(tv(title, S.FS_16))
-            t.addView(tv(s(if (on) sub else T.sio_no_hist), S.FS_CAP, false))
+            t.addView(tv(s(sub), S.FS_CAP, false))
             r.addView(t, Lp(0, -2, 1f))
             addView(r, mw())
         }
@@ -130,12 +123,6 @@ class SettingsPortUi(private val host: Fragment) {
         g = card()
         g.row(D.ic_baseline_backup_24, s(T.sio_cloud_exp), T.sio_ce_s) { io { exp(st.backupToCloud(cc), T.sio_cloud_na) } }
         g.row(D.ic_backup_restore, s(T.sio_cloud_imp), T.sio_ci_s) { io { st.previewCloudImport(cc).fold(::showPreview) { msg(T.sio_cloud_na) } } }
-        val u = m.undoCount
-        val re = m.redoCount
-        body.addView(tv(s(T.sio_hist_hdr), S.FS_CAP, false), mw().apply { setMargins(p4, p12, p4, p8) })
-        g = card(0)
-        g.row(D.ic_undo_2, s(T.sio_undo, u), T.sio_un_s, u > 0) { msg(if (st.undo()) T.sio_undo_ok else T.sio_no_hist) }
-        g.row(D.ic_redo_2, s(T.sio_redo, re), T.sio_re_s, re > 0) { msg(if (st.redo()) T.sio_redo_ok else T.sio_no_hist) }
         val sv = ScrollView(c).apply { isVerticalScrollBarEnabled = false }
         sv.addView(body, mw())
         root.addView(sv, mw())

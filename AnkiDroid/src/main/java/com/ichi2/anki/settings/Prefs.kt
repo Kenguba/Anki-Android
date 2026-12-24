@@ -20,7 +20,6 @@ import com.ichi2.anki.common.utils.isRunningAsUnitTest
 import com.ichi2.anki.drawer.PrefsTouchZoneStorage
 import com.ichi2.anki.drawer.TouchZoneConfig as Tz
 import com.ichi2.anki.drawer.TouchZoneStorage
-import org.json.JSONObject
 import com.ichi2.anki.libanki.DeckId
 import com.ichi2.anki.preferences.SharedPreferencesProvider
 import com.ichi2.anki.preferences.TimeboxTimeLimit
@@ -434,26 +433,26 @@ open class PrefsRepository protected constructor(
         get() = DrawerMode.fromKeyOrLegacy(getString(R.string.drawer_mode_key, DrawerMode.FULL_PAGE.key))
         set(v) = putString(R.string.drawer_mode_key, v.key)
 
-    private fun rMap() = runCatching { JSONObject(sharedPrefs.getString(Tz.PREF_NAV_RATIOS, null) ?: "{}") }.getOrDefault(JSONObject())
+    private fun modeSuf(m: DrawerMode) = when (m) { DrawerMode.OVERLAY -> "Overlay"; DrawerMode.PUSH -> "Push"; else -> "FullPage" }
 
     fun drawerRatio(m: DrawerMode): Int {
-        val map = rMap(); val d = DrawerMode.defaultRatio(m)
-        val v = if (map.has(m.key)) map.optInt(m.key, d) else getInt(when (m) { DrawerMode.PUSH -> R.string.drawer_width_percent_key; DrawerMode.FULL_PAGE -> R.string.drawer_full_page_ratio_key; else -> R.string.drawer_overlay_ratio_key }, d)
+        val d = DrawerMode.defaultRatio(m); val k = "navigationDrawerRatio${modeSuf(m)}"
+        val v = if (sharedPrefs.contains(k)) sharedPrefs.getInt(k, d) else getInt(when (m) { DrawerMode.PUSH -> R.string.drawer_width_percent_key; DrawerMode.FULL_PAGE -> R.string.drawer_full_page_ratio_key; else -> R.string.drawer_overlay_ratio_key }, d)
         return if (v == 0) d else v.coerceIn(1, 100)
     }
 
-    fun setDrawerRatio(m: DrawerMode, r: Int) = sharedPrefs.edit { putString(Tz.PREF_NAV_RATIOS, rMap().put(m.key, r.coerceIn(1, 100)).toString()) }
+    fun setDrawerRatio(m: DrawerMode, r: Int) = sharedPrefs.edit { putInt("navigationDrawerRatio${modeSuf(m)}", r.coerceIn(1, 100)) }
 
     fun drawerConfig(m: DrawerMode): Tz.OverlayCfg {
-        val ov = m == DrawerMode.OVERLAY; val d = if (ov) Tz.preset(sharedPrefs.getString(Tz.PREF_OV_PRESET, Tz.P_SHALLOW)) else Tz.PLAIN
-        return Tz.OverlayCfg(d.overlayPreset, Tz.clampScale(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_SCALE else "ds_${m.key}", d.overlayScale), d.overlayScale), Tz.clampMask(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_MASK else "dm_${m.key}", d.overlayMask), d.overlayMask), drawerRatio(m))
+        val ov = m == DrawerMode.OVERLAY; val sf = modeSuf(m); val d = if (ov) Tz.preset(sharedPrefs.getString(Tz.PREF_OV_PRESET, Tz.P_SHALLOW)) else Tz.PLAIN
+        return Tz.OverlayCfg(d.overlayPreset, Tz.clampScale(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_SCALE else "drawerScale$sf", d.overlayScale), d.overlayScale), Tz.clampMask(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_MASK else "drawerMask$sf", d.overlayMask), d.overlayMask), drawerRatio(m))
     }
 
     fun saveDrawerConfig(m: DrawerMode, s: Float, a: Float, p: String? = null) {
-        val ov = m == DrawerMode.OVERLAY; val d = if (ov) Tz.preset(p ?: sharedPrefs.getString(Tz.PREF_OV_PRESET, Tz.P_SHALLOW)) else Tz.PLAIN
+        val ov = m == DrawerMode.OVERLAY; val sf = modeSuf(m); val d = if (ov) Tz.preset(p ?: sharedPrefs.getString(Tz.PREF_OV_PRESET, Tz.P_SHALLOW)) else Tz.PLAIN
         sharedPrefs.edit {
             if (ov) { putString(Tz.PREF_OV_PRESET, d.overlayPreset); putFloat(Tz.PREF_OV_SCALE, Tz.clampScale(s, d.overlayScale)); putFloat(Tz.PREF_OV_MASK, Tz.clampMask(a, d.overlayMask)) }
-            else { putFloat("ds_${m.key}", Tz.clampScale(s, d.overlayScale)); putFloat("dm_${m.key}", Tz.clampMask(a, d.overlayMask)) }
+            else { putFloat("drawerScale$sf", Tz.clampScale(s, d.overlayScale)); putFloat("drawerMask$sf", Tz.clampMask(a, d.overlayMask)) }
         }
     }
 

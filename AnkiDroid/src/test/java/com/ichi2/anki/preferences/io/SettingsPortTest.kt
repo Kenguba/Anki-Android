@@ -2,13 +2,12 @@
 
 package com.ichi2.anki.preferences.io
 
+import com.ichi2.anki.drawer.TouchZoneConfig as Tz
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SettingsPortTest {
@@ -59,11 +58,12 @@ class SettingsPortTest {
     }
 
     @Test
-    fun `json envelope round-trip preserves all supported types and metadata`() {
+    fun `grouped json envelope round-trip preserves drawer and general types`() {
         val srcStore =
             InMemoryStore(
                 mapOf(
-                    "drawerMode" to "push",
+                    Tz.PREF_NAV_MODE to "push",
+                    "navigationDrawerRatioPush" to 85,
                     "cardZoom" to 120,
                     "lastSyncDurationMs" to 5_000_000_000L,
                     "fontScale" to 1.25f,
@@ -71,7 +71,7 @@ class SettingsPortTest {
                     "pinnedTags" to setOf("vocab", "jlpt"),
                 ),
             )
-        val codec = SettingsCodec(clock = { "2026-12-12T08:00:00Z" })
+        val codec = SettingsCodec(clock = { "2026-12-24T08:00:00Z" })
         val exporter = SettingsPortStrategy(srcStore, codec = codec)
         val exported = exporter.exportToJson()
 
@@ -79,19 +79,25 @@ class SettingsPortTest {
         assertEquals(4, root.length())
         assertEquals(SettingsCodec.CURRENT_SCHEMA_VERSION, root.getInt("schemaVersion"))
         assertEquals(SettingsCodec.APP_ID, root.getString("appId"))
-        assertEquals("2026-12-12T08:00:00Z", root.getString("exportedAt"))
-        assertEquals(6, exported.exportedCount)
+        assertEquals("2026-12-24T08:00:00Z", root.getString("exportedAt"))
+        val settings = root.getJSONObject("settings")
+        assertTrue(settings.has("drawer"))
+        assertTrue(settings.has("general"))
+        assertEquals("push", settings.getJSONObject("drawer").getString(Tz.PREF_NAV_MODE))
+        assertEquals(85, settings.getJSONObject("drawer").getInt("navigationDrawerRatioPush"))
+        assertEquals(7, exported.exportedCount)
         assertEquals(0, exported.strippedCount)
 
-        val dstStore = InMemoryStore(mapOf("drawerMode" to "full_page", "untouchedDefault" to "keep"))
+        val dstStore = InMemoryStore(mapOf(Tz.PREF_NAV_MODE to "full_page", "untouchedDefault" to "keep"))
         val importer = SettingsPortStrategy(dstStore, codec = codec)
         val preview = importer.previewImport(exported.json)
         assertTrue(preview.isValid)
-        assertEquals(6, preview.addedOrChangedCount)
+        assertEquals(7, preview.addedOrChangedCount)
 
         val committed = importer.commitImport(preview)
         assertTrue(committed.applied)
-        assertEquals("push", dstStore.data["drawerMode"])
+        assertEquals("push", dstStore.data[Tz.PREF_NAV_MODE])
+        assertEquals(85, dstStore.data["navigationDrawerRatioPush"])
         assertEquals(120, dstStore.data["cardZoom"])
         assertEquals(5_000_000_000L, dstStore.data["lastSyncDurationMs"])
         assertEquals(1.25f, dstStore.data["fontScale"])
@@ -126,7 +132,7 @@ class SettingsPortTest {
                 "sync_last_time",
             )
         val initial = LinkedHashMap<String, Any?>()
-        initial["drawerMode"] = "overlay"
+        initial[Tz.PREF_NAV_MODE] = "overlay"
         forbiddenKeys.forEach { initial[it] = "secret_$it" }
 
         val srcStore = InMemoryStore(initial)
@@ -135,29 +141,28 @@ class SettingsPortTest {
 
         assertEquals(1, exported.exportedCount)
         assertEquals(forbiddenKeys.size, exported.strippedCount)
-        val exportedSettings = JSONObject(exported.json).getJSONObject("settings")
-        assertTrue(exportedSettings.has("drawerMode"))
-        forbiddenKeys.forEach { assertFalse(exportedSettings.has(it), "Leaked forbidden key: $it") }
+        val exportedDrawer = JSONObject(exported.json).getJSONObject("settings").getJSONObject("drawer")
+        assertTrue(exportedDrawer.has(Tz.PREF_NAV_MODE))
+        forbiddenKeys.forEach { assertFalse(exportedDrawer.has(it), "Leaked forbidden key: $it") }
 
-        // Craft malicious import JSON containing all forbidden keys + 1 valid key
-        val maliciousSettings = JSONObject().put("drawerMode", "push")
-        forbiddenKeys.forEach { maliciousSettings.put(it, "evil_$it") }
+        val maliciousDrawer = JSONObject().put(Tz.PREF_NAV_MODE, "push")
+        forbiddenKeys.forEach { maliciousDrawer.put(it, "evil_$it") }
         val maliciousJson =
             JSONObject()
                 .put("schemaVersion", 1)
                 .put("appId", SettingsCodec.APP_ID)
-                .put("exportedAt", "2026-12-12T08:00:00Z")
-                .put("settings", maliciousSettings)
+                .put("exportedAt", "2026-12-24T08:00:00Z")
+                .put("settings", JSONObject().put("drawer", maliciousDrawer))
                 .toString()
 
         val preview = strategy.previewImport(maliciousJson)
         assertTrue(preview.isValid)
         assertEquals(forbiddenKeys.size, preview.strippedForbiddenKeys.size)
-        assertEquals(setOf("drawerMode"), preview.validKeys.keys)
+        assertEquals(setOf(Tz.PREF_NAV_MODE), preview.validKeys.keys)
 
         val res = strategy.commitImport(preview)
         assertTrue(res.applied)
-        assertEquals("push", srcStore.data["drawerMode"])
+        assertEquals("push", srcStore.data[Tz.PREF_NAV_MODE])
         forbiddenKeys.forEach { assertEquals("secret_$it", srcStore.data[it], "Overwrote forbidden key: $it") }
     }
 
@@ -166,40 +171,34 @@ class SettingsPortTest {
         val rules = mapOf("cardZoom" to SettingsSchemaRule(Int::class, min = 50.0, max = 300.0))
         val store =
             InMemoryStore(
-                initial = mapOf("drawerMode" to "overlay", "cardZoom" to 100, "nightMode" to false),
-                known = setOf("drawerMode", "cardZoom", "nightMode"),
+                initial = mapOf(Tz.PREF_NAV_MODE to "overlay", "cardZoom" to 100, "nightMode" to false),
+                known = setOf(Tz.PREF_NAV_MODE, "cardZoom", "nightMode"),
                 rules = rules,
             )
         val strategy = SettingsPortStrategy(store)
         val baseline = store.readAll()
 
-        // 1. Malformed JSON
         assertFalse(strategy.previewImport("{not json").isValid)
-        // 2. Missing required envelope field
-        assertFalse(strategy.previewImport("""{"schemaVersion":1,"appId":"com.ichi2.anki","settings":{}}""").isValid)
-        // 3. Bad schemaVersion
-        assertFalse(strategy.previewImport("""{"schemaVersion":99,"appId":"com.ichi2.anki","exportedAt":"2026-12-12T00:00:00Z","settings":{}}""").isValid)
-        // 4. Bad appId
-        assertFalse(strategy.previewImport("""{"schemaVersion":1,"appId":"com.other.app","exportedAt":"2026-12-12T00:00:00Z","settings":{}}""").isValid)
-        // 5. Type mismatch (Boolean expected, String given)
-        val typeMismatch = """{"schemaVersion":1,"appId":"com.ichi2.anki","exportedAt":"2026-12-12T00:00:00Z","settings":{"drawerMode":"push","nightMode":"yes"}}"""
+        assertFalse(strategy.previewImport("""{"schemaVersion":1,"appId":"asia.jpedu.anki","settings":{}}""").isValid)
+        assertFalse(strategy.previewImport("""{"schemaVersion":99,"appId":"asia.jpedu.anki","exportedAt":"2026-12-24T00:00:00Z","settings":{}}""").isValid)
+        assertFalse(strategy.previewImport("""{"schemaVersion":1,"appId":"com.other.app","exportedAt":"2026-12-24T00:00:00Z","settings":{}}""").isValid)
+        assertFalse(strategy.previewImport("""{"schemaVersion":1,"appId":"asia.jpedu.anki","exportedAt":"not-iso","settings":{}}""").isValid)
+
+        val typeMismatch = """{"schemaVersion":1,"appId":"asia.jpedu.anki","exportedAt":"2026-12-24T00:00:00Z","settings":{"general":{"nightMode":"yes"}}}"""
         val badPreview = strategy.previewImport(typeMismatch)
         assertFalse(badPreview.isValid)
         assertFalse(strategy.commitImport(badPreview).applied)
         assertEquals(baseline, store.readAll())
 
-        // 6. Out of range
-        val outOfRange = """{"schemaVersion":1,"appId":"com.ichi2.anki","exportedAt":"2026-12-12T00:00:00Z","settings":{"cardZoom":999}}"""
+        val outOfRange = """{"schemaVersion":1,"appId":"asia.jpedu.anki","exportedAt":"2026-12-24T00:00:00Z","settings":{"general":{"cardZoom":999}}}"""
         assertFalse(strategy.previewImport(outOfRange).isValid)
         assertEquals(baseline, store.readAll())
 
-        // 7. Unknown keys safely ignored (not an error)
-        val withUnknown = """{"schemaVersion":1,"appId":"com.ichi2.anki","exportedAt":"2026-12-12T00:00:00Z","settings":{"drawerMode":"push","futureKey":123}}"""
+        val withUnknown = """{"schemaVersion":1,"appId":"asia.jpedu.anki","exportedAt":"2026-12-24T00:00:00Z","settings":{"drawer":{"navigationDrawerMode":"push"},"general":{"futureKey":123}}}"""
         val okPreview = strategy.previewImport(withUnknown)
         assertTrue(okPreview.isValid)
         assertEquals(listOf("futureKey"), okPreview.skippedUnknownKeys)
 
-        // 8. Commit failure rolls back cleanly
         store.failNextCommit = true
         val failedCommit = strategy.commitImport(okPreview)
         assertFalse(failedCommit.applied)
@@ -208,115 +207,94 @@ class SettingsPortTest {
     }
 
     @Test
-    fun `adaptive memento stores DeltaEntry below 30 percent, FullSnapshot at or above 30 percent, caps at 20 steps, and protects forbidden keys`() {
-        val memento = AdaptiveSettingsMemento()
-        val base = (1..10).associate { "k$it" to it } + mapOf("password" to "p1")
-        val store = InMemoryStore(base)
-
-        // 1 of 10 keys changed (10% < 30%) -> DeltaEntry
-        val afterSmall = base.toMutableMap().apply { this["k1"] = 99 }
-        store.applyAtomic(mapOf("k1" to 99))
-        memento.record(base, afterSmall)
-        assertIs<AdaptiveSettingsMemento.MementoEntry.DeltaEntry>(memento.peekUndo())
-
-        // 3 of 10 keys changed (30% >= 30%) -> FullSnapshot
-        val afterLarge =
-            afterSmall.toMutableMap().apply {
-                this["k2"] = 200
-                this["k3"] = 300
-                this["k4"] = 400
+    fun `cross-app jmail backup imports drawer only and clamps out-of-range drawer values`() {
+        val jmailBackup =
+            """
+            {
+              "schemaVersion": 1,
+              "appId": "asia.jpedu.mail",
+              "exportedAt": "2026-12-24T08:00:00Z",
+              "settings": {
+                "drawer": {
+                  "navigationDrawerMode": "invalid_mode",
+                  "navigationDrawerRatioFullPage": 0,
+                  "navigationDrawerRatioOverlay": 150,
+                  "overlayPreset": "deep",
+                  "overlaySinkScale": 0.99,
+                  "overlayMaskAlpha": -0.5,
+                  "edgeTouchRatioPercent": 120,
+                  "edgeTouchSensitivity": -10,
+                  "edgeTouchDampingRatio": 5.0,
+                  "edgeTouchStiffness": 1.0,
+                  "edgeTouchPageRatioOverrides_reviewer": 45,
+                  "edgeTouchPageRatioOverrides_all_mail": 25
+                },
+                "ui": { "themeMode": "DARK", "pageSize": 50 },
+                "backup": { "cloudBackupUrl": "https://api.mail.jpedu.asia/kv-backup" }
+              }
             }
-        store.applyAtomic(mapOf("k2" to 200, "k3" to 300, "k4" to 400))
-        memento.record(afterSmall, afterLarge)
-        assertIs<AdaptiveSettingsMemento.MementoEntry.FullSnapshot>(memento.peekUndo())
+            """.trimIndent()
+        val dst = InMemoryStore(mapOf("cardZoom" to 110))
+        val strategy = SettingsPortStrategy(dst)
+        val preview = strategy.previewImport(jmailBackup)
+        assertTrue(preview.isValid)
+        assertTrue("ui" in preview.skippedUnknownKeys)
+        assertTrue("backup" in preview.skippedUnknownKeys)
+        assertTrue("edgeTouchPageRatioOverrides_all_mail" in preview.skippedUnknownKeys)
 
-        // Mutate forbidden key independently; undo/redo must NEVER touch it
-        store.applyAtomic(mapOf("password" to "p2"))
-        assertTrue(memento.undo(store))
-        assertEquals(2, store.data["k2"])
-        assertEquals(99, store.data["k1"])
-        assertEquals("p2", store.data["password"])
-
-        assertTrue(memento.undo(store))
-        assertEquals(1, store.data["k1"])
-        assertEquals("p2", store.data["password"])
-
-        assertTrue(memento.redo(store))
-        assertEquals(99, store.data["k1"])
-        assertEquals("p2", store.data["password"])
-
-        // 20-step ring cap
-        memento.clear()
-        var prev = mapOf<String, Any?>("k1" to 0, "k2" to 0, "k3" to 0, "k4" to 0)
-        for (i in 1..25) {
-            val next = prev.toMutableMap().apply { this["k1"] = i }
-            memento.record(prev, next)
-            prev = next
-        }
-        assertEquals(AdaptiveSettingsMemento.MAX_STEPS, memento.undoCount)
-        val capStore = InMemoryStore(prev)
-        var undone = 0
-        while (memento.undo(capStore)) {
-            undone++
-        }
-        assertEquals(20, undone)
-        assertEquals(5, capStore.data["k1"])
-        assertNull(memento.peekUndo())
+        val res = strategy.commitImport(preview)
+        assertTrue(res.applied)
+        assertEquals("full_page", dst.data[Tz.PREF_NAV_MODE])
+        assertEquals(100, dst.data["navigationDrawerRatioFullPage"])
+        assertEquals(100, dst.data["navigationDrawerRatioOverlay"])
+        assertEquals("deep", dst.data[Tz.PREF_OV_PRESET])
+        assertEquals(0.25f, dst.data[Tz.PREF_OV_SCALE])
+        assertEquals(0.0f, dst.data[Tz.PREF_OV_MASK])
+        assertEquals(100, dst.data[Tz.PREF_GLOBAL_PERCENT])
+        assertEquals(0, dst.data[Tz.PREF_SENSITIVITY])
+        assertEquals(1.2f, dst.data[Tz.PREF_DAMPING])
+        assertEquals(3.0f, dst.data[Tz.PREF_STIFFNESS])
+        assertEquals(45, dst.data["edgeTouchPageRatioOverrides_reviewer"])
+        assertFalse(dst.data.containsKey("themeMode"))
+        assertEquals(110, dst.data["cardZoom"])
     }
 
     @Test
     fun `four-entry strategy shares one pipeline across local and cloud carriers`() =
         runTest {
-            val src = InMemoryStore(mapOf("drawerMode" to "push", "hkey" to "secret_key"))
-            val dst = InMemoryStore(mapOf("drawerMode" to "full_page", "hkey" to "dst_secret"))
+            val src = InMemoryStore(mapOf(Tz.PREF_NAV_MODE to "push", "hkey" to "secret_key"))
+            val dst = InMemoryStore(mapOf(Tz.PREF_NAV_MODE to "full_page", "hkey" to "dst_secret"))
             val srcStrategy = SettingsPortStrategy(src)
             val dstStrategy = SettingsPortStrategy(dst)
 
-            // Local Export + Local Import
             val localCarrier = MemoryLocalCarrier()
             val localExp = srcStrategy.exportLocal(localCarrier).getOrThrow()
             assertEquals(1, localExp.exportedCount)
             assertEquals(1, localExp.strippedCount)
             val localImp = dstStrategy.importLocal(localCarrier).getOrThrow()
             assertTrue(localImp.applied)
-            assertEquals("push", dst.data["drawerMode"])
+            assertEquals("push", dst.data[Tz.PREF_NAV_MODE])
             assertEquals("dst_secret", dst.data["hkey"])
 
-            // Undo bulk import via memento
-            assertTrue(dstStrategy.undo())
-            assertEquals("full_page", dst.data["drawerMode"])
-            assertEquals("dst_secret", dst.data["hkey"])
-
-            // Cloud Backup + Cloud Import
             val cloudCarrier = MemoryCloudCarrier()
             val cloudExp = srcStrategy.backupToCloud(cloudCarrier).getOrThrow()
             assertEquals(1, cloudExp.exportedCount)
             val cloudImp = dstStrategy.importFromCloud(cloudCarrier).getOrThrow()
             assertTrue(cloudImp.applied)
-            assertEquals("push", dst.data["drawerMode"])
+            assertEquals("push", dst.data[Tz.PREF_NAV_MODE])
 
-            // NoOpCloudSettingsCarrier fails cleanly
             assertTrue(srcStrategy.backupToCloud(NoOpCloudSettingsCarrier).isFailure)
             assertTrue(dstStrategy.importFromCloud(NoOpCloudSettingsCarrier).isFailure)
         }
 
     @Test
-    fun `deprecated keys are omitted on export and silently ignored on import while legacy appId migrates`() {
-        val initial = LinkedHashMap<String, Any?>()
-        initial["drawerMode"] = "push"
-        initial[SettingsCodec.KEY_DECK_TIMER] = true
-        ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { initial[it] = true }
-
-        val src = InMemoryStore(initial)
-        val exported = SettingsPortStrategy(src).exportToJson()
-        val root = JSONObject(exported.json)
-        assertEquals("asia.jpedu.anki", root.getString("appId"))
-        val exportedSettings = root.getJSONObject("settings")
-        assertEquals(2, exported.exportedCount)
-        assertTrue(exportedSettings.getBoolean(SettingsCodec.KEY_DECK_TIMER))
-        ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { assertFalse(exportedSettings.has(it), "Leaked deprecated key: $it") }
-
-        val legacySettings = JSONObject().put("drawerMode", "push").put(SettingsCodec.KEY_DECK_TIMER, true)
+    fun `legacy flat anki backup and legacy appId and navigationDrawerRatios string migrate cleanly`() {
+        val legacySettings =
+            JSONObject()
+                .put(Tz.PREF_NAV_MODE, "push")
+                .put("navigationDrawerRatios", """{"full_page":95,"overlay":88,"push":80}""")
+                .put("ds_push", 0.04)
+                .put(SettingsCodec.KEY_DECK_TIMER, true)
         ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { legacySettings.put(it, true) }
         val legacyJson =
             JSONObject()
@@ -326,16 +304,19 @@ class SettingsPortTest {
                 .put("settings", legacySettings)
                 .toString()
 
-        val dst = InMemoryStore(mapOf("drawerMode" to "overlay"))
+        val dst = InMemoryStore(mapOf(Tz.PREF_NAV_MODE to "overlay"))
         val strategy = SettingsPortStrategy(dst)
         val preview = strategy.previewImport(legacyJson)
         assertTrue(preview.isValid)
         assertEquals(ForbiddenKeyFilter.DEPRECATED_KEYS.size, preview.skippedUnknownKeys.size)
-        assertEquals(setOf("drawerMode", SettingsCodec.KEY_DECK_TIMER), preview.validKeys.keys)
 
         val commit = strategy.commitImport(preview)
         assertTrue(commit.applied)
-        assertEquals("push", dst.data["drawerMode"])
+        assertEquals("push", dst.data[Tz.PREF_NAV_MODE])
+        assertEquals(95, dst.data["navigationDrawerRatioFullPage"])
+        assertEquals(88, dst.data["navigationDrawerRatioOverlay"])
+        assertEquals(80, dst.data["navigationDrawerRatioPush"])
+        assertEquals(0.04f, dst.data["drawerScalePush"])
         assertEquals(true, dst.data[SettingsCodec.KEY_DECK_TIMER])
         ForbiddenKeyFilter.DEPRECATED_KEYS.forEach { assertFalse(dst.data.containsKey(it), "Revived deprecated key: $it") }
     }

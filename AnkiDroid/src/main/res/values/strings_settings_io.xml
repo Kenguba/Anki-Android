@@ -3,28 +3,20 @@
     <string name="pref_settings_io_screen_key" translatable="false">settingsIoScreen</string>
     <string name="sio_title" maxLength="41">Settings import &amp; export</string>
     <string name="sio_subtitle">App settings JSON only, excludes decks and cards</string>
-    <string name="sio_hist_hdr">Settings change history</string>
-    <string name="sio_summary">Export, import, and undo app preferences</string>
+    <string name="sio_summary">Export and import app preferences</string>
     <string name="sio_local_exp">Export to local JSON</string>
     <string name="sio_local_imp">Import from local JSON</string>
     <string name="sio_cloud_exp">Export to cloud</string>
     <string name="sio_cloud_imp">Import from cloud</string>
-    <string name="sio_undo">Undo last change (%1$d)</string>
-    <string name="sio_redo">Redo change (%1$d)</string>
     <string name="sio_le_s">Save JSON file</string>
     <string name="sio_li_s">Preview JSON</string>
     <string name="sio_ce_s">Cloud backup</string>
     <string name="sio_ci_s">Restore cloud</string>
-    <string name="sio_un_s">Revert change</string>
-    <string name="sio_re_s">Reapply change</string>
     <string name="sio_preview_title">Confirm import</string>
     <string name="sio_preview_msg">Changes: %1$d; unknown: %2$d; stripped: %3$d</string>
     <string name="sio_export_ok">Exported %1$d (%2$d stripped)</string>
     <string name="sio_import_ok">Imported %1$d settings</string>
     <string name="sio_invalid">Invalid file: %1$s</string>
-    <string name="sio_undo_ok">Reverted last settings change</string>
-    <string name="sio_redo_ok">Reapplied settings change</string>
-    <string name="sio_no_hist">No history available</string>
     <string name="sio_cloud_na">Cloud carrier not available</string>
     <string name="sio_io_err">File operation failed</string>
     <string name="export_cards_tpl_hint">Template-dedup format (official Anki cannot import it)</string>
