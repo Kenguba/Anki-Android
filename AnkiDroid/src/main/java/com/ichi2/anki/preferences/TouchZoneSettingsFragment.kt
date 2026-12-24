@@ -577,7 +577,7 @@ class TouchZoneSettingsFragment : Fragment() {
         init: Float,
         eink: Boolean,
         private val fmt: (Float) -> String,
-        onBusy: (Boolean) -> Unit,
+        private val onBusy: (Boolean) -> Unit,
         onSave: (Float) -> Unit,
     ) : View(c) {
         private val p =
