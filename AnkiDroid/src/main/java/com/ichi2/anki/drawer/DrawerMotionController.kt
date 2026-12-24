@@ -93,7 +93,7 @@ class DrawerMotionController(
     private val positions = FloatArray(24)
     private var width = 1f
     private var limit = 1f
-    private var sensitivity = TouchZoneConfig.DEFAULT_SENSITIVITY
+    private var edgeSensitivity = TouchZoneConfig.DEFAULT_SENSITIVITY
     private var downX = 0f
     private var downY = 0f
     private var rawStart = 0f
@@ -141,14 +141,14 @@ class DrawerMotionController(
     }
 
     fun configureFeel(
-        sensitivity: Int,
-        damping: Float,
-        stiffness: Float,
+        edgeSensitivity: Int,
+        edgeDamping: Float,
+        edgeStiffness: Float,
     ) {
-        this.sensitivity = TouchZoneConfig.clampSensitivity(sensitivity)
+        this.edgeSensitivity = TouchZoneConfig.clampSensitivity(edgeSensitivity)
         if (!preview) {
-            spring.zeta = TouchZoneConfig.clampDamping(damping)
-            spring.omega = TouchZoneConfig.clampStiffness(stiffness)
+            spring.zeta = TouchZoneConfig.clampDamping(edgeDamping)
+            spring.omega = TouchZoneConfig.clampStiffness(edgeStiffness)
         }
     }
 
@@ -333,8 +333,8 @@ class DrawerMotionController(
         if (action == MotionEvent.ACTION_UP) {
             if (dragging) {
                 val fv = velocity(fingers)
-                val posLine = limit * TouchZoneConfig.positionThresholdFraction(sensitivity)
-                val velLine = TouchZoneConfig.velocityThresholdDp(sensitivity) * density
+                val posLine = limit * TouchZoneConfig.positionThresholdFraction(edgeSensitivity)
+                val velLine = TouchZoneConfig.velocityThresholdDp(edgeSensitivity) * density
                 val target =
                     if (preview) {
                         if (abs(fv) > 320 * density && abs(dx) > 7 * density) fv > 0

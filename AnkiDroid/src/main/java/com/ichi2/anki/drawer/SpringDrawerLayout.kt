@@ -188,16 +188,16 @@ class SpringDrawerLayout : FrameLayout {
 
     fun configureTouchZone(
         zonePercent: Int,
-        sensitivity: Int,
-        damping: Float,
-        stiffness: Float,
+        edgeSensitivity: Int,
+        edgeDamping: Float,
+        edgeStiffness: Float,
     ) {
         touchZonePercent = zonePercent
-        motion.configureFeel(sensitivity, damping, stiffness)
+        motion.configureFeel(edgeSensitivity, edgeDamping, edgeStiffness)
     }
 
-    private var overlayScale = TouchZoneConfig.SHALLOW.scale
-    private var overlayMask = TouchZoneConfig.SHALLOW.mask
+    private var overlayScale = TouchZoneConfig.SHALLOW.overlayScale
+    private var overlayMask = TouchZoneConfig.SHALLOW.overlayMask
 
     fun configureDrawer(
         widthPx: Int,

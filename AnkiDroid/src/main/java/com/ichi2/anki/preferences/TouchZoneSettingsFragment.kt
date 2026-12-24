@@ -140,23 +140,23 @@ class TouchZoneSettingsFragment : Fragment() {
                 })
             val inner = col(c).apply { setPadding(dp(12), dp(8), dp(12), dp(12)) }
             inner.addView(tv(c, getString(R.string.tz_spring), 14f, S.clTx(c), true))
-            testBar = SpringBar(c, getString(R.string.tz_test), eink) { busy = it }.apply { set(st.damping, st.stiffness) }
+            testBar = SpringBar(c, getString(R.string.tz_test), eink) { busy = it }.apply { set(st.edgeDamping, st.edgeStiffness) }
             inner.addView(testBar, lp(MP, dp(STRIP_HEIGHT_DP), 6))
-            addSlider(inner, c, eink, R.string.tz_sens, st.sensitivity.toFloat(), 0f, 100f, { "${it.roundToInt()}" }, 6) { st.sensitivity = it.roundToInt() }
+            addSlider(inner, c, eink, R.string.tz_sens, st.edgeSensitivity.toFloat(), 0f, 100f, { "${it.roundToInt()}" }, 6) { st.edgeSensitivity = it.roundToInt() }
             inner.addView(tv(c, getString(R.string.tz_sens_desc), 12f, S.clTx2(c), false), descLp())
             inner.addView(tv(c, getString(R.string.tz_entry), 15f, S.clTx(c), true), lp(MP, WC, 12))
-            gStrip = HotZoneStrip(c, { if (drag && dragKey == null) dragPct else st.globalPercent.toFloat() }, { !busy }, { beginDrag(null, it) }, ::moveDrag, ::endDrag, ::onHold)
+            gStrip = HotZoneStrip(c, { if (drag && dragKey == null) dragPct else st.edgePercent.toFloat() }, { !busy }, { beginDrag(null, it) }, ::moveDrag, ::endDrag, ::onHold)
             inner.addView(gStrip, lp(MP, dp(STRIP_HEIGHT_DP), 4))
             inner.addView(tv(c, getString(R.string.tz_zone_desc), 12f, S.clTx2(c), false), lp(MP, WC, DESC_GAP_DP))
-            addSlider(inner, c, eink, R.string.tz_zeta, st.damping, 0.2f, 1.2f, ::formatZeta, 12) { v ->
+            addSlider(inner, c, eink, R.string.tz_zeta, st.edgeDamping, 0.2f, 1.2f, ::formatZeta, 12) { v ->
                 val z = Cfg.clampDamping(v)
-                st.damping = z
-                testBar.set(z, st.stiffness)
+                st.edgeDamping = z
+                testBar.set(z, st.edgeStiffness)
             }
-            addSlider(inner, c, eink, R.string.tz_omega, st.stiffness, 3f, 14f, ::formatOmega, 0) { v ->
+            addSlider(inner, c, eink, R.string.tz_omega, st.edgeStiffness, 3f, 14f, ::formatOmega, 0) { v ->
                 val w = Cfg.clampStiffness(v)
-                st.stiffness = w
-                testBar.set(st.damping, w)
+                st.edgeStiffness = w
+                testBar.set(st.edgeDamping, w)
             }
             inner.addView(tv(c, getString(R.string.tz_spring_desc), 12f, S.clTx2(c), false), descLp())
             addView(inner, lp(MP, WC))
@@ -237,7 +237,7 @@ class TouchZoneSettingsFragment : Fragment() {
                 setPadding(dp(12), dp(4), dp(12), dp(8))
                 isFocusable = true
                 setOnClickListener {
-                    st.clearPageOverride(page)
+                    st.clearPageRatio(page)
                     refresh()
                 }
             }
@@ -264,7 +264,7 @@ class TouchZoneSettingsFragment : Fragment() {
         gStrip.invalidate()
         pCards.forEach { (p, r) ->
             val sel = selKey == p.key
-            val own = st.pageOverride(p)
+            val own = st.pageRatio(p)
             styleCard(c, r.card, sel, eink)
             r.badge.text = if (own != null) "$own%" else ""
             r.badge.visibility = if (own != null && !sel) View.VISIBLE else View.GONE
@@ -280,7 +280,7 @@ class TouchZoneSettingsFragment : Fragment() {
         v.elevation = if (sel && !eink) CARD_SELECTED_ELEVATION_DP * c.resources.displayMetrics.density else 0f
     }
 
-    private fun effPct(k: String?) = TouchZonePage.entries.firstOrNull { it.key == k }?.let(st::effectivePercent) ?: st.globalPercent
+    private fun effPct(k: String?) = TouchZonePage.entries.firstOrNull { it.key == k }?.let(st::effectivePercent) ?: st.edgePercent
 
     private fun stripFor(k: String?) = if (k == null) gStrip else TouchZonePage.entries.firstOrNull { it.key == k }?.let { pCards[it]?.strip }
 
@@ -334,7 +334,7 @@ class TouchZoneSettingsFragment : Fragment() {
         if (drag) {
             val v = dragPct.roundToInt()
             val page = TouchZonePage.entries.firstOrNull { it.key == dragKey }
-            if (page == null) st.globalPercent = v else if (st.pageOverride(page) != null || v != startPct.roundToInt()) st.setPageOverride(page, v)
+            if (page == null) st.edgePercent = v else if (st.pageRatio(page) != null || v != startPct.roundToInt()) st.setPageRatio(page, v)
             drag = false
             excl(false)
             refresh()

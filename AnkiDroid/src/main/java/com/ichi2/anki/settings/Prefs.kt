@@ -438,22 +438,22 @@ open class PrefsRepository protected constructor(
 
     fun drawerRatio(m: DrawerMode): Int {
         val map = rMap(); val d = DrawerMode.defaultRatio(m)
-        if (map.has(m.key)) return map.optInt(m.key, d).coerceIn(0, 100)
-        return getInt(when (m) { DrawerMode.PUSH -> R.string.drawer_width_percent_key; DrawerMode.FULL_PAGE -> R.string.drawer_full_page_ratio_key; else -> R.string.drawer_overlay_ratio_key }, d).coerceIn(0, 100)
+        val v = if (map.has(m.key)) map.optInt(m.key, d) else getInt(when (m) { DrawerMode.PUSH -> R.string.drawer_width_percent_key; DrawerMode.FULL_PAGE -> R.string.drawer_full_page_ratio_key; else -> R.string.drawer_overlay_ratio_key }, d)
+        return if (v == 0) d else v.coerceIn(1, 100)
     }
 
-    fun setDrawerRatio(m: DrawerMode, r: Int) = sharedPrefs.edit { putString(Tz.PREF_NAV_RATIOS, rMap().put(m.key, r.coerceIn(0, 100)).toString()) }
+    fun setDrawerRatio(m: DrawerMode, r: Int) = sharedPrefs.edit { putString(Tz.PREF_NAV_RATIOS, rMap().put(m.key, r.coerceIn(1, 100)).toString()) }
 
     fun drawerConfig(m: DrawerMode): Tz.OverlayCfg {
         val ov = m == DrawerMode.OVERLAY; val d = if (ov) Tz.preset(sharedPrefs.getString(Tz.PREF_OV_PRESET, Tz.P_SHALLOW)) else Tz.PLAIN
-        return Tz.OverlayCfg(d.preset, Tz.clampScale(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_SCALE else "ds_${m.key}", d.scale), d.scale), Tz.clampMask(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_MASK else "dm_${m.key}", d.mask), d.mask), drawerRatio(m))
+        return Tz.OverlayCfg(d.overlayPreset, Tz.clampScale(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_SCALE else "ds_${m.key}", d.overlayScale), d.overlayScale), Tz.clampMask(sharedPrefs.getFloat(if (ov) Tz.PREF_OV_MASK else "dm_${m.key}", d.overlayMask), d.overlayMask), drawerRatio(m))
     }
 
     fun saveDrawerConfig(m: DrawerMode, s: Float, a: Float, p: String? = null) {
         val ov = m == DrawerMode.OVERLAY; val d = if (ov) Tz.preset(p ?: sharedPrefs.getString(Tz.PREF_OV_PRESET, Tz.P_SHALLOW)) else Tz.PLAIN
         sharedPrefs.edit {
-            if (ov) { putString(Tz.PREF_OV_PRESET, d.preset); putFloat(Tz.PREF_OV_SCALE, Tz.clampScale(s, d.scale)); putFloat(Tz.PREF_OV_MASK, Tz.clampMask(a, d.mask)) }
-            else { putFloat("ds_${m.key}", Tz.clampScale(s, d.scale)); putFloat("dm_${m.key}", Tz.clampMask(a, d.mask)) }
+            if (ov) { putString(Tz.PREF_OV_PRESET, d.overlayPreset); putFloat(Tz.PREF_OV_SCALE, Tz.clampScale(s, d.overlayScale)); putFloat(Tz.PREF_OV_MASK, Tz.clampMask(a, d.overlayMask)) }
+            else { putFloat("ds_${m.key}", Tz.clampScale(s, d.overlayScale)); putFloat("dm_${m.key}", Tz.clampMask(a, d.overlayMask)) }
         }
     }
 

@@ -348,14 +348,14 @@ class DrawerSettingsFragment : Fragment() {
         }
         fun bar(lb: String, mn: Int, mx: Int, v: Int, fn: (Int) -> Unit) = Cap(mn, mx, v, fn).also { col.addView(text(lb, 13, P.INK, false).apply { setPadding(0, dp(8), 0, dp(2)) }); col.addView(it, LinearLayout.LayoutParams(-1, dp(pk.tp48))) }
         val segs = mutableListOf<Pair<Tz.OverlayCfg, TextView>>()
-        fun sync() = segs.forEach { (pr, tv) -> val on = cfg.preset == pr.preset; tv.background = P.shape(c, if (on) P.PALE else P.STAGE, 10f, -1); tv.setTextColor(if (on) ac else P.color(c, P.INK)); tv.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
+        fun sync() = segs.forEach { (pr, tv) -> val on = cfg.overlayPreset == pr.overlayPreset; tv.background = P.shape(c, if (on) P.PALE else P.STAGE, 10f, -1); tv.setTextColor(if (on) ac else P.color(c, P.INK)); tv.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
         lateinit var sb: Cap; lateinit var mb: Cap; lateinit var rb: Cap
-        fun ap(p: Tz.OverlayCfg, r: Int = p.ratio) { cfg = p; rt = r; Prefs.saveDrawerConfig(m, p.scale, p.mask, p.preset); Prefs.setDrawerRatio(m, r); sb.set((p.scale * 100).roundToInt()); mb.set((p.mask * 100).roundToInt()); rb.set(r); sync(); select(m, false) }
+        fun ap(p: Tz.OverlayCfg, r: Int = p.ratio) { cfg = p; rt = r; Prefs.saveDrawerConfig(m, p.overlayScale, p.overlayMask, p.overlayPreset); Prefs.setDrawerRatio(m, r); sb.set((p.overlayScale * 100).roundToInt()); mb.set((p.overlayMask * 100).roundToInt()); rb.set(r); sync(); select(m, false) }
         if (m == DrawerMode.OVERLAY) col.addView(LinearLayout(c).apply { listOf(Tz.SHALLOW to "浅层下沉", Tz.DEEP to "深层下沉").forEachIndexed { i, (pr, lb) -> val tv = text(lb, 13, P.INK, false).apply { gravity = Gravity.CENTER; setPadding(0, dp(9), 0, dp(9)); setOnClickListener { ap(pr) } }; segs.add(pr to tv); addView(tv, LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) leftMargin = dp(8) }) } })
-        sb = bar("下沉幅度", 0, 25, (cfg.scale * 100).roundToInt()) { Prefs.saveDrawerConfig(m, it / 100f, cfg.mask); cfg = Prefs.drawerConfig(m); sync() }
-        mb = bar("遮罩浓度", 0, 70, (cfg.mask * 100).roundToInt()) { Prefs.saveDrawerConfig(m, cfg.scale, it / 100f); cfg = Prefs.drawerConfig(m); sync() }
+        sb = bar("下沉幅度", 0, 25, (cfg.overlayScale * 100).roundToInt()) { Prefs.saveDrawerConfig(m, it / 100f, cfg.overlayMask); cfg = Prefs.drawerConfig(m); sync() }
+        mb = bar("遮罩浓度", 0, 70, (cfg.overlayMask * 100).roundToInt()) { Prefs.saveDrawerConfig(m, cfg.overlayScale, it / 100f); cfg = Prefs.drawerConfig(m); sync() }
         rb = bar("宽度比例", 1, 100, rt) { rt = it; Prefs.setDrawerRatio(m, rt); select(m, false) }; sync()
-        col.addView(text("恢复默认", 14, ac, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(11), 0, dp(11)); background = P.shape(c, P.PALE, 999f, -1); setOnClickListener { val d = if (m == DrawerMode.OVERLAY) Tz.preset(cfg.preset) else Tz.PLAIN; ap(d, if (m == DrawerMode.OVERLAY) d.ratio else DrawerMode.defaultRatio(m)) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        col.addView(text("恢复默认", 14, ac, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(11), 0, dp(11)); background = P.shape(c, P.PALE, 999f, -1); setOnClickListener { val d = if (m == DrawerMode.OVERLAY) Tz.preset(cfg.overlayPreset) else Tz.PLAIN; ap(d, if (m == DrawerMode.OVERLAY) d.ratio else DrawerMode.defaultRatio(m)) } }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         AlertDialog.Builder(c).setTitle(getString(titleRes(m)) + "参数设置").setView(col).setCancelable(true).show()
     }
 

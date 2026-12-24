@@ -398,14 +398,14 @@ abstract class NavigationDrawerActivity(
             }
         }
         val cfg = Prefs.drawerConfig(mode)
-        drawerLayout.configureDrawer(targetW, cfg.ratio, cfg.scale, cfg.mask)
+        drawerLayout.configureDrawer(targetW, cfg.ratio, cfg.overlayScale, cfg.overlayMask)
         val tz = Prefs.touchZoneStorage
         val page = when (this) {
             is DeckPicker -> TouchZonePage.DECK_PICKER
             is CardBrowser -> TouchZonePage.CARD_BROWSER
             else -> null
         }
-        drawerLayout.configureTouchZone(tz.effectivePercent(page), tz.sensitivity, tz.damping, tz.stiffness)
+        drawerLayout.configureTouchZone(tz.effectivePercent(page), tz.edgeSensitivity, tz.edgeDamping, tz.edgeStiffness)
     }
 
     /**

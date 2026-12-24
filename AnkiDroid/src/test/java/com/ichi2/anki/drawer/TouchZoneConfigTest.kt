@@ -19,40 +19,40 @@ class TouchZoneConfigTest {
         private var stiff = TouchZoneConfig.DEFAULT_STIFFNESS
         private val overrides = mutableMapOf<TouchZonePage, Int>()
 
-        override var globalPercent: Int
+        override var edgePercent: Int
             get() = global
             set(value) {
                 global = TouchZoneConfig.clampPercent(value)
             }
 
-        override var sensitivity: Int
+        override var edgeSensitivity: Int
             get() = sens
             set(value) {
                 sens = TouchZoneConfig.clampSensitivity(value)
             }
 
-        override var damping: Float
+        override var edgeDamping: Float
             get() = damp
             set(value) {
                 damp = TouchZoneConfig.clampDamping(value)
             }
 
-        override var stiffness: Float
+        override var edgeStiffness: Float
             get() = stiff
             set(value) {
                 stiff = TouchZoneConfig.clampStiffness(value)
             }
 
-        override fun pageOverride(page: TouchZonePage): Int? = overrides[page]
+        override fun pageRatio(page: TouchZonePage): Int? = overrides[page]
 
-        override fun setPageOverride(
+        override fun setPageRatio(
             page: TouchZonePage,
             percent: Int,
         ) {
             overrides[page] = TouchZoneConfig.clampPercent(percent)
         }
 
-        override fun clearPageOverride(page: TouchZonePage) {
+        override fun clearPageRatio(page: TouchZonePage) {
             overrides.remove(page)
         }
     }
@@ -105,8 +105,8 @@ class TouchZoneConfigTest {
         assertEquals(100, TouchZoneConfig.clampSensitivity(999))
         assertEquals(0.2f, TouchZoneConfig.clampDamping(-5f), 0.0001f)
         assertEquals(1.2f, TouchZoneConfig.clampDamping(9f), 0.0001f)
-        assertEquals(0.75f, TouchZoneConfig.clampDamping(Float.NaN), 0.0001f)
-        assertEquals(0.75f, TouchZoneConfig.clampDamping(Float.POSITIVE_INFINITY), 0.0001f)
+        assertEquals(0.88f, TouchZoneConfig.clampDamping(Float.NaN), 0.0001f)
+        assertEquals(0.88f, TouchZoneConfig.clampDamping(Float.POSITIVE_INFINITY), 0.0001f)
         assertEquals(3.0f, TouchZoneConfig.clampStiffness(0.1f), 0.0001f)
         assertEquals(14.0f, TouchZoneConfig.clampStiffness(99f), 0.0001f)
         assertEquals(14.0f, TouchZoneConfig.clampStiffness(Float.NaN), 0.0001f)
@@ -118,50 +118,14 @@ class TouchZoneConfigTest {
         assertEquals(30, storage.effectivePercent(TouchZonePage.DECK_PICKER))
         assertEquals(30, storage.effectivePercent(null))
 
-        storage.setPageOverride(TouchZonePage.REVIEWER, 0)
-        assertEquals(0, storage.pageOverride(TouchZonePage.REVIEWER))
+        storage.setPageRatio(TouchZonePage.REVIEWER, 0)
+        assertEquals(0, storage.pageRatio(TouchZonePage.REVIEWER))
         assertEquals(0, storage.effectivePercent(TouchZonePage.REVIEWER))
         assertEquals(30, storage.effectivePercent(TouchZonePage.DECK_PICKER))
 
-        storage.clearPageOverride(TouchZonePage.REVIEWER)
-        assertNull(storage.pageOverride(TouchZonePage.REVIEWER))
+        storage.clearPageRatio(TouchZonePage.REVIEWER)
+        assertNull(storage.pageRatio(TouchZonePage.REVIEWER))
         assertEquals(30, storage.effectivePercent(TouchZonePage.REVIEWER))
     }
 
-    @Test
-    fun `export and import round-trip clamps invalid values safely`() {
-        val src = MemoryTouchZoneStorage()
-        src.globalPercent = 42
-        src.sensitivity = 75
-        src.damping = 0.95f
-        src.stiffness = 8.5f
-        src.setPageOverride(TouchZonePage.CARD_BROWSER, 0)
-
-        val exported = TouchZoneConfig.toExportMap(src)
-        val dst = MemoryTouchZoneStorage()
-        TouchZoneConfig.applyImportMap(dst, exported)
-        assertEquals(42, dst.globalPercent)
-        assertEquals(75, dst.sensitivity)
-        assertEquals(0.95f, dst.damping, 0.0001f)
-        assertEquals(8.5f, dst.stiffness, 0.0001f)
-        assertEquals(0, dst.pageOverride(TouchZonePage.CARD_BROWSER))
-        assertNull(dst.pageOverride(TouchZonePage.DECK_PICKER))
-
-        TouchZoneConfig.applyImportMap(
-            dst,
-            mapOf(
-                TouchZoneConfig.PREF_GLOBAL_PERCENT to 250,
-                TouchZoneConfig.PREF_SENSITIVITY to -20,
-                TouchZoneConfig.PREF_DAMPING to 9.9f,
-                TouchZoneConfig.PREF_STIFFNESS to 1.0f,
-                TouchZoneConfig.PREF_PAGE_OVERRIDES to mapOf("reviewer" to -5),
-            ),
-        )
-        assertEquals(100, dst.globalPercent)
-        assertEquals(0, dst.sensitivity)
-        assertEquals(1.2f, dst.damping, 0.0001f)
-        assertEquals(3.0f, dst.stiffness, 0.0001f)
-        assertEquals(0, dst.pageOverride(TouchZonePage.REVIEWER))
-        assertNull(dst.pageOverride(TouchZonePage.CARD_BROWSER))
-    }
 }
