@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.uiAutomator
 import org.junit.Assert.assertTrue
@@ -83,10 +84,16 @@ class BaselineProfileGenerator {
         rule.collect(packageName = targetPackage, includeInStartupProfile = true) {
             pressHome()
             startActivityAndWait()
+            val shelfList = By.res(targetPackage, "bookshelf_recycler_view")
             assertTrue(
-                "Deck list did not render within 5 seconds; refusing to capture an incomplete startup profile",
-                device.wait(Until.hasObject(By.res(targetPackage, "deck_name")), 5_000),
+                "Deck picker did not render within 5 seconds; refusing to capture an incomplete startup profile",
+                device.wait(Until.hasObject(By.res(targetPackage, "shelf_books_recycler")), 5_000) ||
+                    device.wait(Until.hasObject(By.res(targetPackage, "deck_name")), 1_000),
             )
+            device.findObject(shelfList)?.let {
+                it.fling(Direction.DOWN)
+                it.fling(Direction.UP)
+            }
             device.waitForIdle()
         }
     }
@@ -99,8 +106,9 @@ class BaselineProfileGenerator {
             val firstScreen = onElement { viewIdResourceName in setOf(id("get_started"), id("fab_main")) }
             if (firstScreen.resourceName == id("get_started")) firstScreen.click()
 
-            val deckList = onElement { viewIdResourceName in setOf(id("deck_name"), id("no_decks_placeholder")) }
-            if (deckList.resourceName == id("deck_name")) return@uiAutomator
+            val deckViewIds = setOf(id("shelf_books_recycler"), id("deck_name"))
+            val deckList = onElement { viewIdResourceName in deckViewIds + id("no_decks_placeholder") }
+            if (deckList.resourceName in deckViewIds) return@uiAutomator
 
             for (name in listOf("Japanese::Vocabulary", "Spanish")) {
                 onElement { viewIdResourceName == id("fab_main") }.click()
@@ -108,6 +116,6 @@ class BaselineProfileGenerator {
                 onElement { viewIdResourceName == id("dialog_text_input") }.text = name
                 onElement { viewIdResourceName == "android:id/button1" && isEnabled }.click()
             }
-            onElement { viewIdResourceName == id("deck_name") }
+            onElement { viewIdResourceName in deckViewIds }
         }
 }
