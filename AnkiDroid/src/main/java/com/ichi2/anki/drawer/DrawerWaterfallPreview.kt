@@ -105,7 +105,7 @@ class DrawerWaterfallPreview(
         width: Float,
         height: Float,
     ) {
-        draw(canvas, width, height, System.currentTimeMillis())
+        draw(canvas, width, height, Instant.now().toEpochMilli())
     }
 
     fun draw(
