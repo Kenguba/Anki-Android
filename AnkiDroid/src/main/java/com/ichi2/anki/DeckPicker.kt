@@ -542,8 +542,6 @@ open class DeckPicker :
             navigationBarStyle = BottomFadeFrameLayout.navigationBarStyle(),
         )
 
-        binding = ActivityHomescreenBinding.inflate(layoutInflater)
-
         // handle the first load: display the app introduction
         // This screen is currently better equipped to handle errors than IntroductionActivity
         if (!hasShownAppIntro() && !AnkiDroidApp.startupErrors.hasFatalError()) {
@@ -554,6 +552,7 @@ open class DeckPicker :
             finish() // calls onDestroy() immediately
             return
         }
+        binding = ActivityHomescreenBinding.inflate(layoutInflater)
         Timber.d("Not displaying app intro")
         if (intent.hasExtra(EXTRA_SYNC_FROM_LOGIN)) {
             Timber.d("launched from introduction activity login: syncing")
@@ -818,20 +817,21 @@ open class DeckPicker :
         b.modeShelfBtn.setTextColor(if (shelf) fg else muted)
         b.modeListBtn.background = if (!shelf) activeBg else null
         b.modeListBtn.setTextColor(if (!shelf) fg else muted)
+        val cur = viewModel.flowOfDeckList.value
+        if (animate || cur.data.isNotEmpty()) {
+            if (shelf) { shelfAdapter.submitDecks(cur.data); bookOverlay.refresh(dueTree) } else deckListAdapter.submit(cur.data, cur.hasSubDecks) {}
+        }
         val show = if (shelf) b.bookshelfRecyclerView else b.decks
         val hide = if (shelf) b.decks else b.bookshelfRecyclerView
+        show.animate().cancel(); hide.animate().cancel()
         if (!animate || animationDisabled()) {
-            show.alpha = 1f
-            show.isVisible = true
-            hide.isVisible = false
+            show.alpha = 1f; show.isVisible = true; hide.isVisible = false
         } else {
             val ez = ShareStyleTokens.ezMain()
-            show.alpha = 0f
-            show.isVisible = true
+            show.alpha = 0f; show.isVisible = true
             show.animate().alpha(1f).setDuration(ShareStyleTokens.DU_150).setInterpolator(ez).start()
             hide.animate().alpha(0f).setDuration(ShareStyleTokens.DU_150).setInterpolator(ez).withEndAction {
-                hide.isVisible = false
-                hide.alpha = 1f
+                if (viewMode == mode) { hide.isVisible = false; hide.alpha = 1f }
             }.start()
         }
         pullToSyncWrapper.isEnabled = !show.canScrollVertically(-1)
@@ -1057,15 +1057,6 @@ open class DeckPicker :
             binding.resizingDivider?.isVisible = isVisible
         }
 
-        fun onCardsDueChanged(dueCount: Int?) {
-            if (dueCount == null) {
-                supportActionBar?.subtitle = null
-                return
-            }
-
-            supportActionBar?.subtitle = null
-        }
-
         fun onStudyOptionsVisibilityChanged(collectionHasNoCards: Boolean) {
             invalidateOptionsMenu()
             binding.studyoptionsFrame?.isVisible = !collectionHasNoCards
@@ -1099,19 +1090,15 @@ open class DeckPicker :
 
         fun onDeckListChanged(deckList: FlattenedDeckList) {
             // Filtering must not recreate the study options fragment: its menu invalidation closes search.
-            shelfAdapter.submitDecks(deckList.data)
             val top = deckList.data.filter { it.depth == 0 }
             shelfSub.text = "${top.size} 本书 · 今日待复习 %,d 张".format(top.sumOf { it.newCount + it.lrnCount + it.revCount })
-            bookOverlay.refresh(dueTree)
-            deckListAdapter.submit(
-                data = deckList.data,
-                hasSubDecks = deckList.hasSubDecks,
-                onListCommitted = {
-                    // Restore the saved viewport before allowing a new selection to override it.
+            if (viewMode == DeckPickerViewMode.SHELF) {
+                shelfAdapter.submitDecks(deckList.data, top = top); bookOverlay.refresh(dueTree)
+            } else {
+                deckListAdapter.submit(deckList.data, deckList.hasSubDecks) {
                     deckPickerBinding.decks.doOnNextLayout { scrollToFocusedDeck() }
-                    deckPickerBinding.decks.requestLayout()
-                },
-            )
+                }
+            }
         }
 
         fun onFocusedDeckChanged(deckId: DeckId?) {
@@ -1201,7 +1188,6 @@ open class DeckPicker :
         viewModel.flowOfOptionsMenuState.filterNotNull().collectInLifecycle(::onOptionsMenuUpdated)
         viewModel.flowOfStudiedTodayStats.collectInLifecycle(::onStudiedTodayChanged)
         viewModel.flowOfDeckListInInitialState.filterNotNull().collectInLifecycle(::onCollectionStatusChanged)
-        viewModel.flowOfCardsDue.collectInLifecycle(::onCardsDueChanged)
         viewModel.flowOfCollectionHasNoCards.collectInLifecycle(::onStudyOptionsVisibilityChanged)
         viewModel.flowOfDeckList.collectInLifecycle(::onDeckListChanged)
         viewModel.flowOfFocusedDeck.collectInLifecycle(::onFocusedDeckChanged)
@@ -2476,7 +2462,7 @@ open class DeckPicker :
     ) {
         // ignore requests(ex: from keyboard shortcuts) when the collection is empty(and
         // adapter has no decks)
-        if (deckListAdapter.itemCount <= 0) {
+        if (viewModel.flowOfDeckList.value.data.isEmpty()) {
             return
         }
 
@@ -2672,13 +2658,13 @@ open class DeckPicker :
      */
     @get:VisibleForTesting(otherwise = VisibleForTesting.NONE)
     val visibleDeckCount: Int
-        get() = deckListAdapter.itemCount
+        get() = if (viewMode == DeckPickerViewMode.SHELF) viewModel.flowOfDeckList.value.data.size else deckListAdapter.itemCount
 
     /**
      * Check if at least one deck is being displayed.
      */
     fun hasAtLeastOneDeckBeingDisplayed(): Boolean =
-        deckListAdapter.itemCount > 0 &&
+        viewModel.flowOfDeckList.value.data.isNotEmpty() &&
             (if (viewMode == DeckPickerViewMode.SHELF) deckPickerBinding.bookshelfRecyclerView.layoutManager else decksLayoutManager)
                 ?.getChildAt(0) != null
 

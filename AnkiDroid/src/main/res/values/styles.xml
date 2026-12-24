@@ -3,12 +3,12 @@
 
     <style name="Theme.AnkiDroid.Launcher">
         <item name="android:windowBackground">@drawable/launch_screen</item>
-        <item name="android:colorBackground">@color/material_theme_grey</item>
+        <item name="android:colorBackground">@color/launcher_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
-        <item name="android:navigationBarColor">@color/material_theme_grey</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:navigationBarColor">@color/launcher_bg</item>
+        <item name="android:windowLightStatusBar">@bool/launcher_light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/launcher_light_bars</item>
     </style>
 
     <style name="Animation.Translucent" parent="@android:style/Animation.Translucent">

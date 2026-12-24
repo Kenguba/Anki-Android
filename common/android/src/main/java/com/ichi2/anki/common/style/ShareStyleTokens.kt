@@ -31,6 +31,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.widget.doAfterTextChanged
 import com.ichi2.anki.common.android.R
+import java.nio.ByteBuffer
 import androidx.appcompat.R as AppCompatR
 import androidx.appcompat.R.id as Aid
 import com.google.android.material.R as MaterialR
@@ -168,8 +169,9 @@ object ShareStyleTokens {
             val bg = background; val ba = bg?.alpha ?: 0; val et = this as? EditText; val cv = et?.isCursorVisible ?: false; val bm = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
             return try {
                 bg?.mutate()?.alpha = 0; icon?.alpha = 0; et?.isCursorVisible = false; draw(Canvas(bm))
-                val p = IntArray(w * h); bm.getPixels(p, 0, w, 0, 0, w, h); val f = p.indexOfFirst { it ushr 24 > 47 }; if (f < 0) return null
-                val t = f / w; val b = p.indexOfLast { it ushr 24 > 47 } / w; if (b - t + 1 >= textSize * 0.5f) intArrayOf(t + b, b - t + 1) else null
+                val rb = bm.rowBytes; val p = ByteArray(rb * h); bm.copyPixelsToBuffer(ByteBuffer.wrap(p))
+                val f = p.indexOfFirst { it.toInt() and 0xFF > 47 }; if (f < 0) return null
+                val t = f / rb; val b = p.indexOfLast { it.toInt() and 0xFF > 47 } / rb; if (b - t + 1 >= textSize * 0.5f) intArrayOf(t + b, b - t + 1) else null
             } finally { bg?.alpha = ba; icon?.alpha = 255; et?.isCursorVisible = cv; bm.recycle() }
         }
         fun sync(retry: Boolean) {

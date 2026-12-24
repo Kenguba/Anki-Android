@@ -53,7 +53,7 @@ class SpringDrawerLayout : FrameLayout {
     private val geometry = DrawerMotionController.Geometry()
     private val exclusionZone = Rect()
     private val exclusionList = listOf(exclusionZone)
-    private val dismissBg = GradientDrawable()
+    private val dismissBg = GradientDrawable(); private var lastDc = 0
     private val dismissView =
         View(context).apply {
             isVisible = false
@@ -332,7 +332,7 @@ class SpringDrawerLayout : FrameLayout {
         sync(glowView)
         sync(dismissView)
         val a = if (isEink) 0 else (geometry.shade * 255f + 0.5f).toInt().coerceIn(0, 255)
-        dismissBg.setColor(if (a == 0) Color.TRANSPARENT else (a shl 24) or SCRIM_RGB)
+        val dc = if (a == 0) 0 else (a shl 24) or SCRIM_RGB; if (lastDc != dc) { lastDc = dc; dismissBg.setColor(dc) }
         if (dismissBg.cornerRadius != radius) dismissBg.cornerRadius = radius
 
         if (!notify) return
@@ -500,7 +500,7 @@ class SpringDrawerLayout : FrameLayout {
         private var grad: LinearGradient? = null
         private var gradStart = -1f
         private var gradEdge = -1f
-        private var gradC16 = 0
+        private var gradC16 = 0; private val gc = intArrayOf(0, 0, GLOW_RGB); private val gs = floatArrayOf(0f, 0f, 1f)
         private var active = false
         private var pullPx = 0f
         private var fade = 0f
@@ -519,6 +519,7 @@ class SpringDrawerLayout : FrameLayout {
             pull: Float,
         ) {
             if (on) {
+                if (active && pullPx == pull && fade == 1f) return
                 removeCallbacks(fadeTick)
                 active = true
                 pullPx = pull
@@ -564,7 +565,8 @@ class SpringDrawerLayout : FrameLayout {
             val h = height.toFloat()
             val c16 = ((0.16f * fade * 255f + 0.5f).toInt().coerceIn(0, 255) shl 24) or GLOW_RGB
             if (grad == null || gradStart != stripW || gradEdge != edge || gradC16 != c16) {
-                grad = LinearGradient(0f, 0f, edge, 0f, intArrayOf(c16, c16, GLOW_RGB), floatArrayOf(0f, (0.85f * stripW / edge).coerceIn(0f, 1f), 1f), Shader.TileMode.CLAMP)
+                gc[0] = c16; gc[1] = c16; gs[1] = (0.85f * stripW / edge).coerceIn(0f, 1f)
+                grad = LinearGradient(0f, 0f, edge, 0f, gc, gs, Shader.TileMode.CLAMP)
                 gradStart = stripW
                 gradEdge = edge
                 gradC16 = c16
@@ -587,7 +589,6 @@ class SpringDrawerLayout : FrameLayout {
     }
 
     companion object {
-        const val PULL_ZONE_DP = 36f
         const val SCRIM_RGB = 0x000000
         private const val GLOW_RGB = 0x00BEFF
     }

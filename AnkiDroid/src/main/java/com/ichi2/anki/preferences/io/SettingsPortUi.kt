@@ -20,7 +20,9 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.utils.CollectionPreferences as CP
 import com.ichi2.utils.openInputStreamSafe
 import com.ichi2.utils.show
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.R.attr as A
 import android.widget.LinearLayout.LayoutParams as Lp
 import androidx.activity.result.contract.ActivityResultContracts as Arc
@@ -30,7 +32,7 @@ import com.ichi2.anki.common.style.ShareStyleTokens as S
 
 class SettingsPortUi(private val host: Fragment) {
     private val ctx get() = host.requireContext()
-    private var tv: Boolean? = null
+    @Volatile private var tv: Boolean? = null
     private val st by lazy {
         val b = SharedPreferencesStoreAdapter(Prefs.sharedPrefs); val k = SettingsCodec.KEY_DECK_TIMER
         SettingsPortStrategy(object : SettingsStoreAdapter by b {
@@ -38,8 +40,8 @@ class SettingsPortUi(private val host: Fragment) {
             override fun applyAtomic(updates: Map<String, Any?>, removals: Set<String>) = b.applyAtomic(updates - k, removals)
         })
     }
-    private val createDoc = host.registerForActivityResult(Arc.CreateDocument("application/json")) { u -> if (u != null) io { exp(st.exportLocal(saf(u)), T.sio_io_err) } }
-    private val openDoc = host.registerForActivityResult(Arc.OpenDocument()) { u -> if (u != null) io { st.previewLocalImport(saf(u)).fold(::showPreview) { msg(T.sio_io_err) } } }
+    private val createDoc = host.registerForActivityResult(Arc.CreateDocument("application/json")) { u -> if (u != null) { val c = saf(u); io({ st.exportLocal(c) }) { exp(it, T.sio_io_err) } } }
+    private val openDoc = host.registerForActivityResult(Arc.OpenDocument()) { u -> if (u != null) { val c = saf(u); io({ st.previewLocalImport(c) }) { it.fold(::showPreview) { msg(T.sio_io_err) } } } }
 
     fun openMenu() {
         val c = ctx
@@ -121,8 +123,8 @@ class SettingsPortUi(private val host: Fragment) {
         g.row(D.ic_export_file, s(T.sio_local_exp), T.sio_le_s) { createDoc.launch("ankidroid-settings.json") }
         g.row(D.ic_file_download_white, s(T.sio_local_imp), T.sio_li_s) { openDoc.launch(arrayOf("application/json", "text/plain")) }
         g = card()
-        g.row(D.ic_baseline_backup_24, s(T.sio_cloud_exp), T.sio_ce_s) { io { exp(st.backupToCloud(cc), T.sio_cloud_na) } }
-        g.row(D.ic_backup_restore, s(T.sio_cloud_imp), T.sio_ci_s) { io { st.previewCloudImport(cc).fold(::showPreview) { msg(T.sio_cloud_na) } } }
+        g.row(D.ic_baseline_backup_24, s(T.sio_cloud_exp), T.sio_ce_s) { io({ st.backupToCloud(cc) }) { exp(it, T.sio_cloud_na) } }
+        g.row(D.ic_backup_restore, s(T.sio_cloud_imp), T.sio_ci_s) { io({ st.previewCloudImport(cc) }) { it.fold(::showPreview) { msg(T.sio_cloud_na) } } }
         val sv = ScrollView(c).apply { isVerticalScrollBarEnabled = false }
         sv.addView(body, mw())
         root.addView(sv, mw())
@@ -135,10 +137,8 @@ class SettingsPortUi(private val host: Fragment) {
             setTitle(T.sio_preview_title)
             setMessage(s(T.sio_preview_msg, p.addedOrChangedCount, p.skippedUnknownKeys.size, p.strippedForbiddenKeys.size))
             setPositiveButton(CommonString.dialog_ok) { _, _ ->
-                io {
-                    val r = st.commitImport(p)
-                    if (r.applied) { (p.validKeys[SettingsCodec.KEY_DECK_TIMER] as? Boolean)?.let { runCatching { CP.timer(it) } }; msg(T.sio_import_ok, r.appliedCount) }
-                    else msg(T.sio_invalid, r.errors.firstOrNull().orEmpty())
+                io({ st.commitImport(p).also { r -> if (r.applied) (p.validKeys[SettingsCodec.KEY_DECK_TIMER] as? Boolean)?.let { runCatching { CP.timer(it) } } } }) { r ->
+                    if (r.applied) msg(T.sio_import_ok, r.appliedCount) else msg(T.sio_invalid, r.errors.firstOrNull().orEmpty())
                 }
             }
             setNegativeButton(CommonString.dialog_cancel, null)
@@ -147,7 +147,9 @@ class SettingsPortUi(private val host: Fragment) {
 
     private fun exp(r: Result<ExportResult>, err: Int) = r.fold({ msg(T.sio_export_ok, it.exportedCount, it.strippedCount) }, { msg(err) })
 
-    private fun io(fn: suspend () -> Unit) = host.viewLifecycleOwner.lifecycleScope.launch { tv = runCatching { CP.timer() }.getOrNull(); fn() }
+    private fun <T> io(w: suspend () -> T, u: (T) -> Unit) = host.viewLifecycleOwner.lifecycleScope.launch {
+        val r = withContext(Dispatchers.IO) { tv = runCatching { CP.timer() }.getOrNull(); w() }; if (host.isAdded && host.view != null) u(r)
+    }
 
     private fun s(id: Int, vararg a: Any) = host.getString(id, *a)
 
@@ -155,10 +157,11 @@ class SettingsPortUi(private val host: Fragment) {
         host.showSnackbar(if (a.isEmpty()) host.getString(id) else s(id, *a))
     }
 
-    private fun saf(u: Uri) =
-        object : LocalSettingsCarrier {
-            override fun write(json: String) = runCatching { ctx.contentResolver.openOutputStream(u)!!.bufferedWriter().use { it.write(json) } }
-
-            override fun read() = runCatching { ctx.contentResolver.openInputStreamSafe(u)!!.bufferedReader().use { it.readText() } }
+    private fun saf(u: Uri): LocalSettingsCarrier {
+        val cr = ctx.contentResolver
+        return object : LocalSettingsCarrier {
+            override fun write(json: String) = runCatching { cr.openOutputStream(u)!!.bufferedWriter().use { it.write(json) } }
+            override fun read() = runCatching { cr.openInputStreamSafe(u)!!.bufferedReader().use { it.readText() } }
         }
+    }
 }

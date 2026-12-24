@@ -184,19 +184,4 @@ class BottomNavController(
         }
         activity.findViewById<View>(fragmentContainerId).isVisible = true
     }
-
-    /**
-     * Hides all fragments in the container and collapses it.
-     * Called by Listener.onHomeSelected to reveal the deck picker content underneath.
-     */
-    fun hideAllFragments() {
-        activity.supportFragmentManager.commit {
-            activity.supportFragmentManager.fragments.forEach { existing ->
-                if (existing.id == fragmentContainerId) {
-                    hide(existing)
-                }
-            }
-        }
-        activity.findViewById<View>(fragmentContainerId).isVisible = false
-    }
 }

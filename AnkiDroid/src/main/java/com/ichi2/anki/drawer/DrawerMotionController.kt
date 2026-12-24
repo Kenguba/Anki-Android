@@ -126,8 +126,10 @@ class DrawerMotionController(
 
     fun isRunning(): Boolean = running
 
+    private fun dragV() = velocity(if (preview) fingers else positions) / width
+
     fun excludeGesture() {
-        if (dragging || heldAnimation) settle(downTarget, spring.velocity, null)
+        if (dragging || heldAnimation) settle(downTarget, if (dragging) dragV() else spring.velocity, null)
         eligible = false
         pointer = -1
     }
@@ -298,7 +300,7 @@ class DrawerMotionController(
             consumed = preview || dragging
             if (dragging || heldAnimation) {
                 listener.onRelease(downTarget > 0)
-                settle(downTarget, spring.velocity, null)
+                settle(downTarget, if (dragging) dragV() else spring.velocity, null)
             }
             eligible = false
             pointer = -1
@@ -326,7 +328,6 @@ class DrawerMotionController(
             val raw = rawStart + dx / width
             spring.position = if (preview) rubber(raw, limit, stretch, coefficient) else clamp(raw, 0f, limit)
             sample(event.eventTime, x * dir)
-            spring.velocity = velocity(if (preview) fingers else positions) / width
             listener.onProgress(spring.position)
             consumed = true
         }
@@ -346,7 +347,7 @@ class DrawerMotionController(
                         !((-fv >= velLine && dx < 0) || (limit - spring.position) >= posLine)
                     }
                 val rawV = clamp(fv * TouchZoneConfig.RELEASE_VELOCITY_FACTOR, -TouchZoneConfig.MAX_RELEASE_VELOCITY_PX, TouchZoneConfig.MAX_RELEASE_VELOCITY_PX)
-                val v = if (preview) spring.velocity else if ((target && rawV < 0f) || (!target && rawV > 0f)) 0f else rawV / width
+                val v = if (preview) dragV() else if ((target && rawV < 0f) || (!target && rawV > 0f)) 0f else rawV / width
                 suppressClickUntil = event.eventTime + 320
                 listener.onRelease(target)
                 settle(if (target) limit else 0f, v, null)

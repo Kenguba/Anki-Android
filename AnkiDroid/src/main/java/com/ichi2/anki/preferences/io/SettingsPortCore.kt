@@ -207,7 +207,7 @@ class SettingsValidator(private val expectedAppId: String = SettingsCodec.APP_ID
             is JSONArray -> (0 until raw.length()).mapTo(LinkedHashSet()) { raw.opt(it) as? String ?: return null }
             else -> return null
         }
-        return when (val t = rule?.expectedType ?: existing?.let { it::class }) {
+        return when (val t = rule?.expectedType ?: if (existing is Set<*>) Set::class else existing?.let { it::class }) {
             null -> base
             Boolean::class -> base as? Boolean
             String::class -> base as? String

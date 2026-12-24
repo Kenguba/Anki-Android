@@ -46,7 +46,6 @@ object TouchZoneConfig {
     const val PREF_SENSITIVITY = "edgeTouchSensitivity"
     const val PREF_DAMPING = "edgeTouchDampingRatio"
     const val PREF_STIFFNESS = "edgeTouchStiffness"
-    const val PREF_PAGE_OVERRIDES = "edgeTouchPageRatioOverrides"
     const val PREF_NAV_MODE = "navigationDrawerMode"
     const val PREF_OV_PRESET = "overlayPreset"
     const val PREF_OV_SCALE = "overlaySinkScale"

@@ -70,7 +70,7 @@ class SyncWaterFillView @JvmOverloads constructor(
         val wasRunning = isSyncing
         isSyncing = true
         progress = target
-        updateWaveColors()
+        if (!wasRunning) updateWaveColors()
         animate().cancel()
         alpha = 1f
         if (visibility != VISIBLE) visibility = VISIBLE
@@ -86,7 +86,7 @@ class SyncWaterFillView @JvmOverloads constructor(
                     duration = 280L
                     addUpdateListener {
                         displayedProgress = it.animatedValue as Float
-                        invalidate()
+                        if (waveAnimator?.isRunning != true) invalidate()
                     }
                     start()
                 }

@@ -84,7 +84,7 @@ abstract class NavigationDrawerActivity(
     lateinit var drawerLayout: SpringDrawerLayout
     private var navigationDrawerContainer: View? = null
     private val drawerRows = linkedMapOf<Int, View>()
-    private var selectedNavItemId = -1
+    private var selectedNavItemId = -1; private var lastNavMs = 0L
     private var lastStartInset = 0
     private var experienceDrawerOpened = false
     private var restoreDrawerOpen = false
@@ -538,10 +538,8 @@ abstract class NavigationDrawerActivity(
 
     private fun onDrawerItemClicked(itemId: Int) {
         // Don't do anything if user selects already selected position
-        if (itemId == selectedNavItemId) {
-            closeDrawer()
-            return
-        }
+        if (itemId == selectedNavItemId) { closeDrawer(); return }
+        val now = android.os.SystemClock.elapsedRealtime(); if (now - lastNavMs < 600L) return; lastNavMs = now
 
         // Return to origin: the drawer is the first layer, so entering a page
         // must not close it. Navigate immediately; this activity only stops,

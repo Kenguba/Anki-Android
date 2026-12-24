@@ -120,6 +120,7 @@ class TouchZoneSettingsFragment : Fragment() {
     }
 
     override fun onPause() {
+        busy = false
         if (::testBar.isInitialized) testBar.stop()
         if (::overlay.isInitialized) {
             drag = false
@@ -658,9 +659,7 @@ class TouchZoneSettingsFragment : Fragment() {
         override fun onTouchEvent(e: Me) = hold.onTouch(e)
 
         override fun onDetachedFromWindow() {
-            hold.cancel()
-            jelly.reset()
-            super.onDetachedFromWindow()
+            hold.cancel(); jelly.reset(); onBusy(false); super.onDetachedFromWindow()
         }
     }
 
@@ -852,13 +851,9 @@ class TouchZoneSettingsFragment : Fragment() {
         }
 
         fun stop() {
-            run = false
-            removeCallbacks(tick)
-            dropVt()
-            sp.position = 0f
-            sp.velocity = 0f
-            invalidate()
+            run = false; removeCallbacks(tick); dropVt(); sp.position = 0f; sp.velocity = 0f; invalidate()
         }
+        override fun onDetachedFromWindow() { stop(); onBusy(false); super.onDetachedFromWindow() }
 
         private fun hw() = (width * 0.38f).coerceAtLeast(64f * d)
 

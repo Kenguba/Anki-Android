@@ -53,7 +53,7 @@ class DrawerPreviewView(
     private var travel = 0f
     private var scale = 0f
     private var density: Float
-    private var open = true
+    private var open = true; private var dark = false; private var animOk = true
     private var touching = false
     private var modeChange: Runnable? = null
     private var touchX = 0f
@@ -112,7 +112,7 @@ class DrawerPreviewView(
     }
 
     private fun updateColors() {
-        val dark = DrawerPalette.isDark(context)
+        dark = DrawerPalette.isDark(context); animOk = DrawerMotionController.animationsEnabled(context)
         menuGradient =
             android.graphics.LinearGradient(
                 0f,
@@ -310,7 +310,7 @@ class DrawerPreviewView(
         val now = android.os.SystemClock.uptimeMillis()
         val target = if (touching && motion.isDragging()) 1f else 0f
         aura =
-            if (DrawerMotionController.animationsEnabled(context)) {
+            if (animOk) {
                 DrawerMotionController.clamp(aura + (target * 2 - 1) * (now - auraTime) / 160f, 0f, 1f)
             } else {
                 target
@@ -330,7 +330,6 @@ class DrawerPreviewView(
         paint.strokeWidth = density * .65f
         for (i in 0 until 2) {
             val inner = i == 0
-            val dark = DrawerPalette.isDark(context)
             val baseAlpha = if (inner) (if (dark) 0x16 else 0x2e) else (if (dark) 0x13 else 0x22)
             val alpha = if (inner) Math.round(baseAlpha + (0x48 - baseAlpha) * glow) else baseAlpha
             paint.color = (alpha shl 24) or (if (inner && glow > 0) 0xffd187 else 0xc8d2e4)
@@ -340,7 +339,7 @@ class DrawerPreviewView(
             paint.clearShadowLayer()
         }
         paint.style = Paint.Style.FILL
-        paint.color = if (DrawerPalette.isDark(context)) 0x18ffb51c else 0x18006bff
+        paint.color = if (dark) 0x18ffb51c else 0x18006bff
         canvas.drawCircle(20 * density, 20 * density, 11 * density, paint)
         paint.color = DrawerPalette.color(context, DrawerPalette.ACCENT)
         canvas.drawCircle(20 * density, 20 * density, 4.5f * density, paint)
@@ -348,7 +347,7 @@ class DrawerPreviewView(
         paint.textSize = 11 * density
         paint.color = DrawerPalette.ink(context, DrawerPalette.MUTED)
         canvas.drawText("L I V E  P R E V I E W", 36 * density, 24 * density, paint)
-        paint.color = if (DrawerPalette.isDark(context)) 0x38435e7c else 0x28405f8f
+        paint.color = if (dark) 0x38435e7c else 0x28405f8f
         val rim = (if (interactive) 6 else 5) * density
         val rimRadius = (if (interactive) 29 else 14) * density
         canvas.drawRoundRect(
@@ -360,7 +359,7 @@ class DrawerPreviewView(
             rimRadius,
             paint,
         )
-        paint.setShadowLayer(6 * density, 0f, 4 * density, if (DrawerPalette.isDark(context)) 0x44030b15 else 0x20426388)
+        paint.setShadowLayer(6 * density, 0f, 4 * density, if (dark) 0x44030b15 else 0x20426388)
         paint.color = DrawerPalette.color(context, DrawerPalette.RIM)
         canvas.drawRoundRect(phone.left - rim, phone.top - rim, phone.right + rim, phone.bottom + rim, rimRadius, rimRadius, paint)
         paint.clearShadowLayer()
@@ -440,7 +439,7 @@ class DrawerPreviewView(
         paint.shader = thumbnailFrame
         canvas.drawRoundRect(0f, 0f, getWidth().toFloat(), getHeight().toFloat(), 11 * density, 11 * density, paint)
         paint.shader = null
-        paint.color = if (DrawerPalette.isDark(context)) 0x18bdd3ef else 0x408aa3c4
+        paint.color = if (dark) 0x18bdd3ef else 0x408aa3c4
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = density
         canvas
@@ -510,7 +509,7 @@ class DrawerPreviewView(
             val density = this@DrawerPreviewView.density
             if (geometry.pageScale != 1f) canvas.scale(geometry.pageScale, geometry.pageScale, phone.width() / 2, phone.height() / 2)
             val radius = 18 * density * scale * geometry.ratio
-            paint.color = if (DrawerPalette.isDark(context)) 0xff122036.toInt() else 0xffced8e5.toInt()
+            paint.color = if (dark) 0xff122036.toInt() else 0xffced8e5.toInt()
             canvas.drawRoundRect(-3 * density, 0f, phone.width(), phone.height(), radius, radius, paint)
             paint.color = DrawerPalette.color(context, DrawerPalette.PAPER)
             canvas.drawRoundRect(0f, 0f, phone.width(), phone.height(), radius, radius, paint)
@@ -535,7 +534,7 @@ class DrawerPreviewView(
                 paint.clearShadowLayer()
             } else {
                 for (i in 0 until 3) {
-                    paint.color = if (DrawerPalette.isDark(context)) 0xffb0bed0.toInt() else 0xffb7cae4.toInt()
+                    paint.color = if (dark) 0xffb0bed0.toInt() else 0xffb7cae4.toInt()
                     val y = phone.height() * (.28f + i * .2f)
                     canvas.drawRoundRect(
                         phone.width() * .22f,
@@ -574,7 +573,7 @@ class DrawerPreviewView(
                 val shift = -(1 - geometry.fraction) * (3 + i * 2.4f) * density * scale
                 val rowHeight = phone.height() * .105f
                 if (interactive) {
-                    paint.color = if (DrawerPalette.isDark(context)) 0x143f5678 else 0x70ffffff
+                    paint.color = if (dark) 0x143f5678 else 0x70ffffff
                     canvas.drawRoundRect(
                         10 * density + shift,
                         y,
@@ -584,7 +583,7 @@ class DrawerPreviewView(
                         6 * density,
                         paint,
                     )
-                    paint.color = if (DrawerPalette.isDark(context)) 0xffa4bad5.toInt() else 0xff8faacb.toInt()
+                    paint.color = if (dark) 0xffa4bad5.toInt() else 0xff8faacb.toInt()
                     canvas.drawRoundRect(
                         17 * density + shift,
                         y + (rowHeight - 7 * density) / 2,
@@ -595,7 +594,7 @@ class DrawerPreviewView(
                         paint,
                     )
                 }
-                paint.color = if (DrawerPalette.isDark(context)) 0xff91a9c6.toInt() else 0xff95b0d2.toInt()
+                paint.color = if (dark) 0xff91a9c6.toInt() else 0xff95b0d2.toInt()
                 val left = if (interactive) 31 * density else travel * .18f
                 val factor =
                     if (i == 2) {
@@ -660,6 +659,8 @@ class DrawerPreviewView(
             )
         }
     }
+
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) animOk = DrawerMotionController.animationsEnabled(context) }
 
     override fun onDetachedFromWindow() {
         motion.stop()
