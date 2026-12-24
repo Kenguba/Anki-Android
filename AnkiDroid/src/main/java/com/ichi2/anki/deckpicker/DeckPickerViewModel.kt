@@ -47,6 +47,7 @@ import com.ichi2.anki.progress.ProgressManager
 import com.ichi2.anki.reviewreminders.ScheduleRemindersDestination
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.sync.MeteredSyncPolicy
+import com.ichi2.anki.sync.SyncAuth
 import com.ichi2.anki.sync.syncStatus
 import com.ichi2.anki.syncAuth
 import com.ichi2.anki.utils.Destination
@@ -65,6 +66,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.ankiweb.rsdroid.BackendException
 import net.ankiweb.rsdroid.RustCleanup
@@ -659,18 +662,34 @@ class DeckPickerViewModel :
         return AutomaticSyncAction.NONE
     }
 
+    private val syncStatusMutex = Mutex()
+    private var cachedSyncStatus: Triple<String, Long, SyncStatusResponse>? = null
+    internal var syncStatusClockMs: () -> Long = { System.nanoTime() / 1_000_000L }
+
+    fun invalidateSyncStatusCache() {
+        cachedSyncStatus = null
+    }
+
+    private suspend fun getSyncStatusCached(auth: SyncAuth): SyncStatusResponse =
+        syncStatusMutex.withLock {
+            val key = "${auth.hkey}\u0000${auth.endpoint.orEmpty()}"
+            val now = syncStatusClockMs()
+            cachedSyncStatus?.takeIf { it.first == key && now - it.second in 0 until SYNC_STATUS_CACHE_MS }?.third
+                ?: withContext(Dispatchers.IO) { CollectionManager.getBackend().syncStatus(auth) }.also {
+                    cachedSyncStatus = Triple(key, syncStatusClockMs(), it)
+                }
+        }
+
     /** Returns whether there are collection changes to sync, or null if the collection is closed. */
     private suspend fun areThereChangesToSync(): Boolean? {
         val auth = syncAuth() ?: return false
         val status =
-            withContext(Dispatchers.IO) {
+            try {
                 // The status check may wait for the network. Do not hold the collection queue.
-                try {
-                    CollectionManager.getBackend().syncStatus(auth)
-                } catch (_: BackendCollectionNotOpenException) {
-                    null
-                }
-            } ?: return null
+                getSyncStatusCached(auth)
+            } catch (_: BackendCollectionNotOpenException) {
+                return null
+            }
 
         return when (status.required) {
             SyncStatusResponse.Required.NO_CHANGES,
@@ -788,7 +807,7 @@ class DeckPickerViewModel :
         return try {
             // Use CollectionManager to ensure that this doesn't block 'deck count' tasks
             // throws if a .colpkg import or similar occurs just before this call
-            val output = withContext(Dispatchers.IO) { CollectionManager.getBackend().syncStatus(auth) }
+            val output = getSyncStatusCached(auth)
             if (output.hasNewEndpoint() && output.newEndpoint.isNotEmpty()) {
                 Prefs.currentSyncUri = output.newEndpoint
             }
@@ -871,6 +890,7 @@ class DeckPickerViewModel :
 
         /** Skip foreground automatic sync until this delay has elapsed. */
         private val AUTOMATIC_SYNC_MINIMAL_INTERVAL = 10.minutes
+        private const val SYNC_STATUS_CACHE_MS = 60_000L
     }
 }
 

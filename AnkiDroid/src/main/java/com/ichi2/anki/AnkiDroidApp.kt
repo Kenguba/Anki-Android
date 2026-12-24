@@ -78,7 +78,6 @@ import com.ichi2.anki.startup.StartupErrors
 import com.ichi2.anki.startup.configureBackendTemporaryDirectory
 import com.ichi2.anki.startup.getDefaultAnkiDroidDirectory
 import com.ichi2.anki.startup.maybeSetDefaultCollectionPath
-import com.ichi2.anki.ui.dialogs.ActivityAgnosticDialogs
 import com.ichi2.anki.widget.RECURRING_WIDGETS
 import com.ichi2.utils.LanguageUtil
 import com.ichi2.utils.measureTime
@@ -111,7 +110,6 @@ open class AnkiDroidApp :
     @LegacyNotifications("The widget triggers notifications by posting null to this, but we plan to stop relying on the widget")
     private val notifications = MutableLiveData<Void?>()
 
-    lateinit var activityAgnosticDialogs: ActivityAgnosticDialogs
     val sharedPrefsLastDeckIdRepository = SharedPreferencesLastDeckIdRepository()
 
     /**
@@ -242,7 +240,6 @@ open class AnkiDroidApp :
         }
 
         setupLifecycleLogging()
-        setupActivityAgnosticDialogs()
         setupTextToSpeech()
         setupCustomFieldFilters()
     }
@@ -621,12 +618,6 @@ open class AnkiDroidApp :
                 },
             )
         }
-
-    private fun setupActivityAgnosticDialogs() {
-        setup("setupActivityAgnosticDialogs") {
-            activityAgnosticDialogs = ActivityAgnosticDialogs.register(this)
-        }
-    }
 
     private fun setupTextToSpeech() {
         setup("setupTextToSpeech") {

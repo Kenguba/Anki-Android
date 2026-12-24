@@ -39,7 +39,7 @@ object TouchZoneConfig {
     const val ACCENT_BLUE = 0xFF006BFF.toInt()
     const val PREDICTIVE_BACK_GUARD_PX = 16f
     const val SETTLE_VELOCITY_FACTOR = 0.2f
-    const val OPEN_INITIAL_VELOCITY = 100f
+    const val OPEN_INITIAL_VELOCITY = 2f
     const val RELEASE_VELOCITY_FACTOR = 0.45f
     const val MAX_RELEASE_VELOCITY_PX = 2000f
     const val PREF_GLOBAL_PERCENT = "edgeTouchRatioPercent"

@@ -162,7 +162,6 @@ class BookshelfAdapter(
         init {
             title.setTextColor(txColor); counts.fontFeatureSettings = S.FONT_FEATURE_TNUM
             itemView.setOnClickListener { node?.let { handleTap(it, cover) } }
-            itemView.setOnLongClickListener(null); itemView.isLongClickable = false
             itemView.setOnTouchListener { view, e ->
                 val n = node ?: return@setOnTouchListener false
                 when (e.actionMasked) {

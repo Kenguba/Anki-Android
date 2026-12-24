@@ -263,10 +263,8 @@ class SettingsPortStrategy(
 
     fun exportLocal(c: LocalSettingsCarrier) = exportToJson().let { r -> c.write(r.json).map { r } }
     fun previewLocalImport(c: LocalSettingsCarrier) = c.read().map(::previewImport)
-    fun importLocal(c: LocalSettingsCarrier) = previewLocalImport(c).map(::commitImport)
     suspend fun backupToCloud(c: CloudSettingsCarrier) = exportToJson().let { r -> c.upload(r.json).map { r } }
     suspend fun previewCloudImport(c: CloudSettingsCarrier) = c.pull().map(::previewImport)
-    suspend fun importFromCloud(c: CloudSettingsCarrier) = previewCloudImport(c).map(::commitImport)
 }
 
 object SettingsPortRegistry {

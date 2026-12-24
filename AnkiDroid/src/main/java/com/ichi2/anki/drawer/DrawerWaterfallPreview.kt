@@ -100,6 +100,12 @@ class DrawerWaterfallPreview(
         target.removeCallbacks(this)
     }
 
+    fun release() {
+        pause()
+        backdrop?.recycle()
+        backdrop = null
+    }
+
     fun draw(
         canvas: Canvas,
         width: Float,
@@ -118,7 +124,7 @@ class DrawerWaterfallPreview(
         val w = maxOf(1, width.roundToInt())
         val h = maxOf(1, height.roundToInt())
         var back = backdrop
-        if (back == null || back.width != w || back.height != h) {
+        if (back == null || back.isRecycled || back.width != w || back.height != h) {
             back?.recycle()
             back = createBitmap(w, h, Bitmap.Config.ARGB_8888)
             backdrop = back

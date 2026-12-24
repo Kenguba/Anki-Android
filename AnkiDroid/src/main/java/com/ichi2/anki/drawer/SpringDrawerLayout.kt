@@ -295,7 +295,7 @@ class SpringDrawerLayout : FrameLayout {
         drawer.pivotY = height / 2f - drawer.top
         drawer.scaleX = geometry.menuScale
         drawer.scaleY = geometry.menuScale
-        drawer.elevation = 0f
+        if (drawer.elevation != 0f) drawer.elevation = 0f
         drawer.isInvisible = !visible
 
         val radius = if (!isEink && visible && overlay) screenCornerPx() * geometry.ratio else 0f
@@ -304,7 +304,7 @@ class SpringDrawerLayout : FrameLayout {
         content.pivotY = height / 2f - content.top
         content.scaleX = geometry.pageScale
         content.scaleY = geometry.pageScale
-        content.elevation = 0f
+        if (content.elevation != 0f) content.elevation = 0f
         if (contentPageBg.cornerRadius != radius) {
             contentPageBg.cornerRadius = radius
             content.clipToOutline = radius > 0f

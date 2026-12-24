@@ -40,7 +40,6 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.io.IOException
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -133,7 +132,6 @@ class AnkiDroidAppTest {
         assertSame(ThrowableFilterService.uncaughtExceptionHandler, Thread.getDefaultUncaughtExceptionHandler())
         assertIs<AnalyticsExceptionHandler>(ThrowableFilterService.originalUncaughtExceptionHandler)
         assertNull(app.profileManager)
-        assertFailsWith<UninitializedPropertyAccessException> { app.activityAgnosticDialogs }
     }
 
     @Test
@@ -143,7 +141,6 @@ class AnkiDroidAppTest {
 
         assertFalse(AnkiDroidApp.isInitialized)
         assertNull(app.profileManager)
-        assertFailsWith<UninitializedPropertyAccessException> { app.activityAgnosticDialogs }
     }
 
     @Test

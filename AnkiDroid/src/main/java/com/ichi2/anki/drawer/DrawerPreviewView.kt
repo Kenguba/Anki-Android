@@ -664,7 +664,7 @@ class DrawerPreviewView(
 
     override fun onDetachedFromWindow() {
         motion.stop()
-        waterfall?.pause()
+        waterfall?.release()
         super.onDetachedFromWindow()
     }
 }

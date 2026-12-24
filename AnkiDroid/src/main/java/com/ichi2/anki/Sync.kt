@@ -149,6 +149,7 @@ fun DeckPicker.handleNewSync(
             }
             withCol { notetypes.clearCache() }
             notifySubscribersAllValuesChanged(deckPicker)
+            deckPicker.viewModel.invalidateSyncStatusCache()
             refreshState()
         } finally {
             setLastSyncTimeToNow()

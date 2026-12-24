@@ -546,7 +546,6 @@ abstract class NavigationDrawerActivity(
         // so the drawer is still open and unchanged when the user returns.
         when (itemId) {
             R.id.nav_decks -> {
-                Timber.i("Navigating to decks")
                 val deckPicker = Intent(this@NavigationDrawerActivity, DeckPicker::class.java)
                 // opening DeckPicker should use the instance on the back stack & clear back history
                 deckPicker.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -554,27 +553,22 @@ abstract class NavigationDrawerActivity(
             }
 
             R.id.nav_browser -> {
-                Timber.i("Navigating to card browser")
                 openCardBrowser()
             }
 
             R.id.nav_stats -> {
-                Timber.i("Navigating to stats")
                 openStatistics()
             }
 
             R.id.nav_drawer_settings -> {
-                Timber.i("Navigating to drawer settings")
                 openDrawerSettings()
             }
 
             R.id.nav_touch_zone_settings -> {
-                Timber.i("Navigating to touch zone settings")
                 startActivity(SingleFragmentActivity.getIntent(this, TouchZoneSettingsFragment::class))
             }
 
             R.id.nav_help -> {
-                Timber.i("Navigating to help")
                 showDialogFragment(HelpDialog.newHelpInstance())
             }
         }

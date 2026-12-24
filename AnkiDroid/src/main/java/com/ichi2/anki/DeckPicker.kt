@@ -1863,6 +1863,7 @@ open class DeckPicker :
                 if (runInBackground) {
                     Timber.i("autoSync: starting background")
                     val auth = syncAuth() ?: return false
+                    viewModel.invalidateSyncStatusCache()
                     SyncWorker.start(this, auth, shouldFetchMedia())
                 } else {
                     Timber.i("autoSync: starting foreground")

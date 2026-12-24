@@ -75,7 +75,7 @@ class DrawerMotionController(
         ) {
             fraction = if (limit <= 0) 0f else clamp(progress / limit, 0f, 1f)
             ratio = if (viewportWidth > 0f) clamp(width * fraction / viewportWidth, 0f, 1f) else fraction
-            pageX = if (mode == DrawerMode.OVERLAY) 0f else width * progress
+            pageX = if (mode == DrawerMode.OVERLAY) 0f else width * min(progress, limit)
             pageScale = if (mode == DrawerMode.OVERLAY) 1f - sinkScale * ratio else 1f
             menuX = if (mode == DrawerMode.PUSH) 0f else width * (min(progress, limit) - 1f)
             menuY = 0f

@@ -271,7 +271,7 @@ class SettingsPortTest {
             val localExp = srcStrategy.exportLocal(localCarrier).getOrThrow()
             assertEquals(1, localExp.exportedCount)
             assertEquals(1, localExp.strippedCount)
-            val localImp = dstStrategy.importLocal(localCarrier).getOrThrow()
+            val localImp = dstStrategy.commitImport(dstStrategy.previewLocalImport(localCarrier).getOrThrow())
             assertTrue(localImp.applied)
             assertEquals("push", dst.data[Tz.PREF_NAV_MODE])
             assertEquals("dst_secret", dst.data["hkey"])
@@ -279,12 +279,12 @@ class SettingsPortTest {
             val cloudCarrier = MemoryCloudCarrier()
             val cloudExp = srcStrategy.backupToCloud(cloudCarrier).getOrThrow()
             assertEquals(1, cloudExp.exportedCount)
-            val cloudImp = dstStrategy.importFromCloud(cloudCarrier).getOrThrow()
+            val cloudImp = dstStrategy.commitImport(dstStrategy.previewCloudImport(cloudCarrier).getOrThrow())
             assertTrue(cloudImp.applied)
             assertEquals("push", dst.data[Tz.PREF_NAV_MODE])
 
             assertTrue(srcStrategy.backupToCloud(NoOpCloudSettingsCarrier).isFailure)
-            assertTrue(dstStrategy.importFromCloud(NoOpCloudSettingsCarrier).isFailure)
+            assertTrue(dstStrategy.previewCloudImport(NoOpCloudSettingsCarrier).isFailure)
         }
 
     @Test

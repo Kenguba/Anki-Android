@@ -82,10 +82,35 @@ class AutomaticSyncActionTest : JvmTest() {
     fun `normal and full sync status request collection sync`() =
         runTest {
             for (required in listOf(SyncStatusResponse.Required.NORMAL_SYNC, SyncStatusResponse.Required.FULL_SYNC)) {
+                viewModel.invalidateSyncStatusCache()
                 every { backend.syncStatus(any<SyncAuth>()) } returns syncStatusResponse { this.required = required }
 
                 assertEquals(AutomaticSyncAction.COLLECTION, viewModel.automaticSyncAction())
                 assertEquals(0L, Prefs.lastSyncTime)
             }
+        }
+
+    @Test
+    fun `syncStatus cache deduplicates within 60s and expires after 60s or invalidation`() =
+        runTest {
+            var now = 1_000L
+            viewModel.syncStatusClockMs = { now }
+            Prefs.displaySyncStatus = true
+
+            assertEquals(AutomaticSyncAction.COLLECTION, viewModel.automaticSyncAction())
+            assertEquals(SyncIconState.PendingChanges, viewModel.fetchSyncIconState())
+            verify(exactly = 1) { backend.syncStatus(any<SyncAuth>()) }
+
+            now += 59_999L
+            assertEquals(SyncIconState.PendingChanges, viewModel.fetchSyncIconState())
+            verify(exactly = 1) { backend.syncStatus(any<SyncAuth>()) }
+
+            now += 1L
+            assertEquals(SyncIconState.PendingChanges, viewModel.fetchSyncIconState())
+            verify(exactly = 2) { backend.syncStatus(any<SyncAuth>()) }
+
+            viewModel.invalidateSyncStatusCache()
+            assertEquals(SyncIconState.PendingChanges, viewModel.fetchSyncIconState())
+            verify(exactly = 3) { backend.syncStatus(any<SyncAuth>()) }
         }
 }
