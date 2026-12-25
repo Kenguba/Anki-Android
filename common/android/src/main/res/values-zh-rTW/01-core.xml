@@ -102,7 +102,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">卡片種類</string>
     <string name="card_template_editor_deck_override" maxLength="28">牌組覆蓋</string>
-    <string name="card_template_editor_insert_field" maxLength="28">插入欄位</string>
     <string name="card_template_editor_select_field">欄位選擇</string>
     <string name="card_template_editor_cant_delete">需要至少一個卡片種類。</string>
     <plurals name="card_template_editor_confirm_add">
@@ -112,7 +111,6 @@
         <item quantity="other">刪除卡片種類 \"%2$s\"，和它的 %1$d 張卡片？</item>
     </plurals>
     <string name="card_template_editor_save_error">無法儲存卡片模板變更：%s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">當前卡片的卡片類型已被刪除。</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">讀寫 AnkiDroid 資料庫</string>

@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">ڈیک اوور رائیڈ (آن)</string>
     <string name="card_template_editor_deck_override_off">ڈیک اوور رائڈ (آف)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' ڈیفالٹ ڈیک کو \'%2$s\' پر سیٹ کریں</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' کے لیے ڈیفالٹ ڈیک کو ہٹا دیا گیا</string>
     <string name="deck_override_explanation">نئے \'%s\' کارڈز رکھنے کے لیے ڈیک کو منتخب کریں۔</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">فلٹر ڈیک</string>
 </resources>

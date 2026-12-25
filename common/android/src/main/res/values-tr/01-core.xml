@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Kart türleri</string>
     <string name="card_template_editor_deck_override" maxLength="28">Desteyi geçersiz kılma</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Alan ekle</string>
     <string name="card_template_editor_select_field">Alan seç</string>
     <string name="card_template_editor_cant_delete">En az bir kart türü gerekiyor.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">\"%2$s\" kart türü ve %1$d kartı silinsin mi?</item>
     </plurals>
     <string name="card_template_editor_save_error">Kart şablon değişiklikleri kaydedilemiyor: %s</string>
-    <string name="card_template_editor_changes_saved">Değişiklik kaydedildi</string>
     <string name="template_for_current_card_deleted">Geçerli kart için kart türü silindi.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid veritabanına okut ve yaz</string>

@@ -249,17 +249,6 @@
     <string name="error_no_changes_to_save">ساقلايدىغان ئۆزگىرىش يوق</string>
     <string name="choose_color">رەڭ تاللىنىدۇ</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">بۆلەك</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">ئالاھىدە</string>
-    <string name="special_field_example_suffix"><![CDATA[: «<b>%1$s</b>»]]></string>
-    <string name="special_field_front_side_help">ئالدى قېلىپ مەزمۇنى. ئاۋاز ئۆزلۈكىدىن ياڭرىتىلمايدۇ</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">كارتىنىڭ تولۇق دەستىسى، ئاتا دەستە %s نى ئۆز ئىچىگە ئالىدۇ</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">كارتىنىڭ نۆۋەتتىكى دەستىسى، ئاتا دەستە %s بۇنىڭ سىرتىدا</string>
-    <string name="special_field_flag_help">چىقىرىش «%1$s»، بۇنىڭدىكى %2$s بەلگە كودى  (%3$s\–%4$s\)</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">خاتىرە %s نىڭ بەلگىسى</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">كارتا %s نىڭ كىملىكى</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">كارتا قېلىپى %s نىڭ ئىسمى</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">قۇرۇلما تۈرى %s نىڭ ئىسمى</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">نەدىن</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">نەگە</string>

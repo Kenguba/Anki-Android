@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">کارڈ کی اقسام</string>
     <string name="card_template_editor_deck_override" maxLength="28">ڈیک اوور رائڈ</string>
-    <string name="card_template_editor_insert_field" maxLength="28">فیلڈ داخل کریں</string>
     <string name="card_template_editor_select_field">فیلڈ منتخب کریں</string>
     <string name="card_template_editor_cant_delete">کم از کم ایک کارڈ کی قسم کی ضرورت ہے</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">\"%2$s\" کارڈ کی قسم، اور اس کے %1$d کارڈز کو حذف کریں؟</item>
     </plurals>
     <string name="card_template_editor_save_error">کارڈ ٹیمپلیٹ کی تبدیلیاں محفوظ کرنے سے قاصر: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">موجودہ کارڈ کے لیے کارڈ کی قسم کو حذف کر دیا گیا تھا۔</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid ڈیٹا بیس کو پڑھیں اور لکھیں۔</string>

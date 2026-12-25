@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Karta turlari</string>
     <string name="card_template_editor_deck_override" maxLength="28">Dastani özgartiriş</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Maydon qöşiş</string>
     <string name="card_template_editor_select_field">Maydonni tanlaş</string>
     <string name="card_template_editor_cant_delete">Kamida bitta karta turi talab qilinadi</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">“%2$s” karta turini va şu turdagi  %1$d ta karta öçirilsinmi?</item>
     </plurals>
     <string name="card_template_editor_save_error">Karta şablon özgarişlarini saqlab bölmadi: %s</string>
-    <string name="card_template_editor_changes_saved">Özgarişlar saqlandi</string>
     <string name="template_for_current_card_deleted">Joriy kartaning karta turi öçirilgan.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid maʼlumotlar bazasidan oʼqiş va yoziş</string>

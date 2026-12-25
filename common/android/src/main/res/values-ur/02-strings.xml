@@ -331,11 +331,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">ساخت کی قسم منتخب کریں۔</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ٹیگ ایڈیٹر</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">سامنے والے ٹیمپلیٹ میں ترمیم کریں۔</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">واپس ٹیمپلیٹ میں ترمیم کریں۔</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">اسٹائل میں ترمیم کریں</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">ٹیمپلیٹ کو بطور مارک ڈاؤن کاپی کریں</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">براؤزر کی ظاہری شکل میں ترمیم کریں</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">صارف کی کارروائی %s اس نوٹ ٹائپ میں سیٹ نہیں ہے۔ براہ کرم اسے ترتیب دیں</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">یہاں %s تک رسائی کو بحال کرنے کے بارے میں مزید جانیں یا کلیکشن فولڈر کو اپ ڈیٹ کرنے کے لیے سیٹنگز پر جائیں۔</string>

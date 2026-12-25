@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">Dastani özgartiriş (yoniq)</string>
     <string name="card_template_editor_deck_override_off">Dastani özgartiriş (öçiq)</string>
-    <string name="model_manager_deck_override_added_message">‘%2$s’ dastasi ‘%1$s’ uçun birlamçi dasta sifatida sozlandi</string>
-    <string name="model_manager_deck_override_removed_message">‘%s’ uçun birlamçi dasta olib taşlandi</string>
     <string name="deck_override_explanation">Yangi “%s” kartalarini joylaştiriş uçun dastani tanlang</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Dastalarni filtrlaş</string>
 </resources>

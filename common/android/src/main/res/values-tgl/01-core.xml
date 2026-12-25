@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Mga uri ng baraha</string>
     <string name="card_template_editor_deck_override" maxLength="28">Deck override</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Insert field</string>
     <string name="card_template_editor_select_field">Select field</string>
     <string name="card_template_editor_cant_delete">Kinakailangan ang hindi bababa sa isang uri ng card</string>
     <plurals name="card_template_editor_confirm_add">
@@ -120,7 +119,6 @@ Burahin ang “%2$s” uri ng baraha, at ang %1$d mga baraha?</item>
 Burahin ang “%2$s” uri ng baraha, at ang %1$d mga baraha?</item>
     </plurals>
     <string name="card_template_editor_save_error">Unable to save card template changes: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">The card type for the current card was deleted.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Pagbasa at pagsulat sa database ng AnkiDroid</string>

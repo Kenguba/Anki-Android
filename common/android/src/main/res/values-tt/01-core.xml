@@ -101,7 +101,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Кәрт төрләре</string>
     <string name="card_template_editor_deck_override" maxLength="28">Колода үзгәртү</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Insert field</string>
     <string name="card_template_editor_select_field">Select field</string>
     <string name="card_template_editor_cant_delete">Бер булса да кәрт төрен сайлау кирәк</string>
     <plurals name="card_template_editor_confirm_add">
@@ -111,7 +110,6 @@
         <item quantity="other">\"%2$s\" кәрт төрен hәм аның %1$d кәртен бетерергәме?</item>
     </plurals>
     <string name="card_template_editor_save_error">Кәрт шаблонындагы үзгәртүләрне саклап булмый: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Бу кәртнең кәрт төре бетерелгән иде.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid мәгълүмәт базасына уку һәм язу</string>

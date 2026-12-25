@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">دەستە قاپلاش (ئوچۇق)</string>
     <string name="card_template_editor_deck_override_off">دەستە قاپلاش (تاقاق)</string>
-    <string name="model_manager_deck_override_added_message">«%1$s» نىڭ كۆڭۈلدىكى دەستىسىنى «%2$s» غا تەڭشەيدۇ</string>
-    <string name="model_manager_deck_override_removed_message">«%s» نىڭ كۆڭۈلدىكى دەستىسى چىقىرىۋېتىلدى</string>
     <string name="deck_override_explanation">«%s» يېڭى كارتىنى تاللىغان دەستىگە جايلاشتۇرىدۇ</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">سۈزۈلگەن دەستە</string>
 </resources>

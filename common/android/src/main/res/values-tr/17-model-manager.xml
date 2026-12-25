@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">Desteyi geçersiz kılma (açık)</string>
     <string name="card_template_editor_deck_override_off">Desteyi geçersiz kılma (kapalı)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' varsayılan destesini \'%2$s\' olarak ayarlayın</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' için varsayılan deste kaldırıldı</string>
     <string name="deck_override_explanation">Yeni \'%s\' kartlarının yerleştirileceği desteyi seçin</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Desteyi filtrele</string>
 </resources>

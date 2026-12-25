@@ -265,17 +265,6 @@
     <string name="error_no_changes_to_save">Немає змін для збереження</string>
     <string name="choose_color">Виберіть колір</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">Поля</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">Спеціальні</string>
-    <string name="special_field_example_suffix"><![CDATA[: ‘<b>%1$s</b>’]]></string>
-    <string name="special_field_front_side_help">Вміст переднього шаблону. Аудіо не відтворюється автоматично</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">Повна колода картки, включаючи батьківські колоди%s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">Поточна колода картки, без урахування батьківських колод%s</string>
-    <string name="special_field_flag_help">Виводить ‘%1$s’, де %2$s це код прапорця (%3$s\–%4$s\)</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Теги запису%s</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">ID картки%s</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Назва шаблону картки%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Назва типу структури%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">З</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">На</string>

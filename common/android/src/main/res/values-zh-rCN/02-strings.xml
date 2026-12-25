@@ -327,11 +327,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">选择结构类型</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">标签编辑器</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">卡片模板编辑器</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">编辑正面模板</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">编辑背面模板</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">编辑样式</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">将模板复制为Markdown</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">编辑浏览器外观</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">此结构类型中未设置用户操作 %s；请配置它</string>
     <string name="feature_not_supported_by_study_screen">此卡片具有新学习界面尚不支持的功能</string>
     <string name="directory_inaccessible_info">要了解有关如何恢复访问权限的更多信息，请访问此处 %s，或前往设置更新集合文件夹</string>
