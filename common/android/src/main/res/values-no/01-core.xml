@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Korttyper</string>
     <string name="card_template_editor_deck_override" maxLength="28">Overstyr kortstokk</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Legg til felt</string>
     <string name="card_template_editor_select_field">Velg felt</string>
     <string name="card_template_editor_cant_delete">Minst én korttype kreves.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Slette korttypen \"%2$s\" og dens %1$d kort?</item>
     </plurals>
     <string name="card_template_editor_save_error">Ute av stand til å lagre kortmal endringer: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Korttypen for nåværende kort var slettet</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Les og skriv til AnkiDroid databasen.</string>

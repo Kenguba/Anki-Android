@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">ਕਾਰਡ ਦੀਆਂ ਕਿਸਮਾਂ</string>
     <string name="card_template_editor_deck_override" maxLength="28">ਡੈੱਕ ਓਵਰਰਾਈਡ</string>
-    <string name="card_template_editor_insert_field" maxLength="28">ਖੇਤਰ ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="card_template_editor_select_field">ਖੇਤਰ ਚੁਣੋ</string>
     <string name="card_template_editor_cant_delete">ਘੱਟੋ-ਘੱਟ ਇੱਕ ਕਾਰਡ ਕਿਸਮ ਦੀ ਲੋੜ ਹੈ</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">ਕੀ ਕਾਰਡ ਕਿਸਮ “%2$s”, ਅਤੇ ਇਸਦੇ %1$d ਕਾਰਡਾਂ ਨੂੰ ਮਿਟਾਉਣਾ ਹੈ?</item>
     </plurals>
     <string name="card_template_editor_save_error">ਕਾਰਡ ਟੈਮਪਲੇਟ ਤਬਦੀਲੀਆਂ ਨੂੰ ਸੁਰੱਖਿਅਤ ਕਰਨ ਵਿੱਚ ਅਸਮਰੱਥ: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">ਮੌਜੂਦਾ ਕਾਰਡ ਲਈ ਕਾਰਡ ਦੀ ਕਿਸਮ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਸੀ।</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid ਡੇਟਾਬੇਸ ਨੂੰ ਪੜ੍ਹੋ ਅਤੇ ਲਿਖੋ</string>

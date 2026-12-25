@@ -71,8 +71,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">Kavas aizvietošana (ieslēgta)</string>
     <string name="card_template_editor_deck_override_off">Kavas aizvietošana (izslēgta)</string>
-    <string name="model_manager_deck_override_added_message">Iestatīt \"%2$s\" kā \"%1$s\" noklusējuma kavu</string>
-    <string name="model_manager_deck_override_removed_message">Tika noņemta \"%s\" noklusējuma kava</string>
     <string name="deck_override_explanation">Atlasīt kavu, kurā ievietot jaunās \"%s\" kartītes</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Atlasīt kavas</string>
 </resources>

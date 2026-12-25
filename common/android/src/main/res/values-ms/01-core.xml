@@ -101,7 +101,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Jenis kad</string>
     <string name="card_template_editor_deck_override" maxLength="28">Dek pencelah</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Masukkan medan</string>
     <string name="card_template_editor_select_field">Pilih medan</string>
     <string name="card_template_editor_cant_delete">Sekurang-kurangnya satu jenis kad diperlukan</string>
     <plurals name="card_template_editor_confirm_add">
@@ -111,7 +110,6 @@
         <item quantity="other">Padam jenis kad “%2$s”, dan %1$d kad-kadnya?</item>
     </plurals>
     <string name="card_template_editor_save_error">Gagal simpan suntingan templat kad: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Jenis kad bagi kad ini telah dipadam.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Baca dan tulis ke pangkalan data AnkiDroid</string>

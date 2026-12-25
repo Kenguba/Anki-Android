@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">ਡੈੱਕ ਓਵਰਰਾਈਡ (ਚਾਲੂ)</string>
     <string name="card_template_editor_deck_override_off">ਡੈੱਕ ਓਵਰਰਾਈਡ (ਬੰਦ)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' ਡਿਫੌਲਟ ਡੈੱਕ ਨੂੰ \'%2$s\' \'ਤੇ ਸੈੱਟ ਕਰੋ</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' ਲਈ ਡਿਫੌਲਟ ਡੈੱਕ ਹਟਾਇਆ ਗਿਆ</string>
     <string name="deck_override_explanation">ਨਵੇਂ \'%s\' ਕਾਰਡਾਂ ਨੂੰ ਰੱਖਣ ਲਈ ਡੈੱਕ ਦੀ ਚੋਣ ਕਰੋ</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">ਫਿਲਟਰ ਡੈੱਕ</string>
 </resources>

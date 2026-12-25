@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">ഡെക്ക് ഓവർറൈഡ് (ഓൺ)</string>
     <string name="card_template_editor_deck_override_off">ഡെക്ക് ഓവർറൈഡ് (ഓഫ്)</string>
-    <string name="model_manager_deck_override_added_message">‘%1$s’ ഡിഫോൾട്ട് ഡെക്ക് ‘%2$s’ ആയി സജ്ജീകരിക്കുക</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' എന്നതിനായുള്ള ഡിഫോൾട്ട് ഡെക്ക് നീക്കംചെയ്തു</string>
     <string name="deck_override_explanation">പുതിയ \'%s\' കാർഡുകൾ സ്ഥാപിക്കാൻ ഡെക്ക് തിരഞ്ഞെടുക്കുക</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">ഫിൽട്ടർ ഡെക്കുകൾ</string>
 </resources>

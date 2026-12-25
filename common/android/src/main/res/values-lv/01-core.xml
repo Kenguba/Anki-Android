@@ -107,7 +107,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Kartīšu veidi</string>
     <string name="card_template_editor_deck_override" maxLength="28">Kavas aizvietošana</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Ievietot lauku</string>
     <string name="card_template_editor_select_field">Atlasīt lauku</string>
     <string name="card_template_editor_cant_delete">Nepieciešams vismaz viens kartīšu veids</string>
     <plurals name="card_template_editor_confirm_add">
@@ -121,7 +120,6 @@
         <item quantity="other">Izdzēst kartīšu veidu \"%2$s\" un tā %1$d kartītes?</item>
     </plurals>
     <string name="card_template_editor_save_error">Nav iespējams saglabāt kartīšu veidnes izmaiņas: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Pašreizējās kartītes veids tika izdzēsts.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lasīt un rakstīt AnkiDroid datubāzē</string>

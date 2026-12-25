@@ -110,7 +110,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Kortelių tipai</string>
     <string name="card_template_editor_deck_override" maxLength="28">Rinkinio perrašymas</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Įterpti laukelį</string>
     <string name="card_template_editor_select_field">Pasirinkti laukelį</string>
     <string name="card_template_editor_cant_delete">Reikalingas bent vienas kortelės tipas</string>
     <plurals name="card_template_editor_confirm_add">
@@ -126,7 +125,6 @@
         <item quantity="other">Ar tikrai ištrinti “%2$s” kortelių tipą ir su juo susijusias %1$d kortelių?</item>
     </plurals>
     <string name="card_template_editor_save_error">Negalima užsaugoti kortelių šablono pakeitimo: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Esamos kortelės šablonas buvo ištrintas.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Skaitykite ir rašykite į „AnkiDroid“ duomenų bazę</string>

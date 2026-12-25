@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Картын төрлүүд</string>
     <string name="card_template_editor_deck_override" maxLength="28">Багцыг шууд сонгох</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Талбар оруулах</string>
     <string name="card_template_editor_select_field">Талбараа сонгох</string>
     <string name="card_template_editor_cant_delete">дор хаяж нэг картны төрөл шаардлагатай</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">“%2$s\" энэ төрлийн картыг, мөн үүний %1$d картыг устгах уу?</item>
     </plurals>
     <string name="card_template_editor_save_error">Картны загварын өөрчлөлтүүдийг хадгалах боломжгүй байна:%s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Энэ картны төрөл нь устгагдсан байна</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Read and write to the AnkiDroid database</string>

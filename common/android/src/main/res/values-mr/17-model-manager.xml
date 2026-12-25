@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">डेक ओव्हरराइड (चालू)</string>
     <string name="card_template_editor_deck_override_off">डेक ओव्हरराइड (बंद)</string>
-    <string name="model_manager_deck_override_added_message">‘%1$s’ डीफॉल्ट डेकला ‘%2$s’ वर सेट करा</string>
-    <string name="model_manager_deck_override_removed_message">‘%s’ साठी डीफॉल्ट डेक काढला</string>
     <string name="deck_override_explanation">मध्ये नवीन ‘%s’ कार्ड ठेवण्यासाठी डेक निवडा</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">फिल्टर डेक</string>
 </resources>
