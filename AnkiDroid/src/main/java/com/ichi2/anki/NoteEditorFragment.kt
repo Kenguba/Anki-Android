@@ -69,7 +69,11 @@ import androidx.draganddrop.DropHelper
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import com.ichi2.anki.cardviewer.*
+import com.ichi2.anki.common.storage.CollectionHelper.getMediaDirectory
+import com.ichi2.anki.libanki.SoundOrVideoTag
 import anki.notes.NoteFieldsCheckResponse
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -362,6 +366,9 @@ class NoteEditorFragment :
 
     @VisibleForTesting
     internal val multimediaController: NoteEditorMultimediaController = NoteEditorMultimediaController(this, multimediaFragmentLauncher)
+    private var previewPlayer: SoundTagPlayer? = null
+    private fun playFieldAudio(t: SoundOrVideoTag) { val d = kotlin.runCatching { getMediaDirectory(requireContext()) }.getOrNull() ?: return; val p = previewPlayer ?: SoundTagPlayer(getMediaBaseUrl(d), VideoPlayer(JavascriptEvaluator {})).also { previewPlayer = it }; lifecycleScope.launch { kotlin.runCatching { p.play(t, null) } } }
+    override fun onDestroyView() { previewPlayer?.release(); previewPlayer = null; super.onDestroyView() }
 
     private val requestTemplateEditLauncher =
         registerForActivityResult(
@@ -1967,11 +1974,11 @@ class NoteEditorFragment :
             )
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                 if (i == 0) {
-                    requireView().findViewById<View>(R.id.note_type_spinner).nextFocusForwardId = newEditText.id
+                    requireView().findViewById<View>(R.id.note_type_spinner).nextFocusForwardId = R.id.CardEditorTagButton
+                    requireView().findViewById<View>(R.id.CardEditorTagButton).nextFocusForwardId = R.id.CardEditorCardsButton
+                    requireView().findViewById<View>(R.id.CardEditorCardsButton).nextFocusForwardId = newEditText.id
                 }
-                if (previous != null) {
-                    previous.lastViewInTabOrder.nextFocusForwardId = newEditText.id
-                }
+                if (previous != null) previous.lastViewInTabOrder.nextFocusForwardId = newEditText.id
             }
             previous = editLineView
             editLineView.enableAnimation = requireActivity().animationEnabled()
@@ -2000,9 +2007,9 @@ class NoteEditorFragment :
             } else {
                 toggleStickyButton.setBackgroundResource(0)
             }
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                previous.lastViewInTabOrder.nextFocusForwardId = R.id.CardEditorTagButton
-            }
+            val dir = kotlin.runCatching { getMediaDirectory(requireContext()) }.getOrNull()
+            editLineView.bindMediaPreview(dir, ::playFieldAudio)
+            newEditText.doAfterTextChanged { editLineView.bindMediaPreview(dir, ::playFieldAudio) }
             mediaButton.contentDescription =
                 getString(CommonString.multimedia_editor_attach_mm_content, editLineView.name)
             toggleStickyButton.contentDescription =

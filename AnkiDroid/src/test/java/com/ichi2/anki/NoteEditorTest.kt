@@ -1474,6 +1474,43 @@ class NoteEditorTest : RobolectricTest() {
             this.notetype = notetype
         }
     }
+
+    @Test
+    fun `top cards are ordered deck notetype tags cards fields`() {
+        val editor = getNoteEditorEditingExistingBasicNote("FrontVal", "BackVal", DECK_LIST)
+        val container = editor.requireView().findViewById<android.widget.LinearLayout>(R.id.CardEditorLayout)
+        val tagIdx = container.indexOfChild(editor.requireView().findViewById(R.id.CardEditorTagButton))
+        val cardsIdx = container.indexOfChild(editor.requireView().findViewById(R.id.CardEditorCardsButton))
+        val fieldsIdx = container.indexOfChild(editor.requireView().findViewById(R.id.CardEditorEditFieldsLayout))
+        assertTrue(tagIdx >= 2, "Tags card sits below Deck and NoteType")
+        assertEquals(tagIdx + 1, cardsIdx)
+        assertEquals(cardsIdx + 1, fieldsIdx)
+    }
+
+    @Test
+    fun `empty field collapses by default and media preview preserves raw tags`() {
+        val editor = getNoteEditorEditingExistingBasicNote("Hello", "", DECK_LIST)
+        val line = FieldEditLine(editor.requireContext()).apply { enableAnimation = false }
+        line.setContent("", replaceNewline = false)
+        assertFalse(line.binding.editText.isVisible)
+
+        line.binding.label.performClick()
+        assertTrue(line.binding.editText.isVisible)
+
+        val audioTag = "[sound:sample.mp3]"
+        line.setContent(audioTag, replaceNewline = false)
+        line.bindMediaPreview(null) {}
+        assertTrue(line.binding.mediaPreview.isVisible)
+        assertFalse(line.binding.editText.isVisible)
+        assertEquals(audioTag, line.binding.editText.text.toString())
+
+        val mixed = "Word <img src=\"pic.png\">"
+        line.setContent(mixed, replaceNewline = false)
+        line.bindMediaPreview(null) {}
+        assertTrue(line.binding.mediaPreview.isVisible)
+        assertTrue(line.binding.editText.isVisible)
+        assertEquals(mixed, line.binding.editText.text.toString())
+    }
 }
 
 /**

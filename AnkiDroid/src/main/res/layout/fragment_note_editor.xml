@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center_horizontal"
-        android:padding="5dp"
+        android:padding="@dimen/share_style_sp12"
         android:layout_marginBottom="@dimen/note_editor_toolbar_height">
 
         <LinearLayout
@@ -21,23 +21,23 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" >
 
-            <!-- Deck selector -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/share_style_sp12"
+                android:layout_marginBottom="@dimen/share_style_sp8"
+                android:background="@drawable/bg_editor_card"
+                android:gravity="center_vertical"
                 android:orientation="horizontal" >
                 <com.ichi2.ui.FixedTextView
                     android:id="@+id/CardEditorDeckText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginLeft="8dip"
-                    android:layout_marginRight="8dip"
+                    android:layout_marginEnd="@dimen/share_style_sp8"
                     android:clickable="false"
-                    android:gravity="start|center_vertical"
                     android:textStyle="bold"
+                    android:textColor="?attr/shareStyleTextTertiary"
                     android:text="@string/CardEditorNoteDeck" />
-                <!-- different horizontal padding to match note_type_spinner drop down alignment -->
                 <com.ichi2.ui.FixedTextView
                     android:id="@+id/note_deck_name"
                     android:layout_width="match_parent"
@@ -46,36 +46,60 @@
                     android:paddingEnd="12dp"
                     android:drawableEnd="@drawable/id_arrow_drop_down"
                     android:background="?attr/selectableItemBackground"
-                    android:minHeight="?attr/listPreferredItemHeightSmall"
+                    android:minHeight="@dimen/share_style_tp48"
                     android:gravity="center_vertical"
-                    tools:text="Deck name here"
-                    />
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Deck name here" />
             </LinearLayout>
 
-            <!-- Note type selector -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/share_style_sp12"
+                android:layout_marginBottom="@dimen/share_style_sp8"
+                android:background="@drawable/bg_editor_card"
+                android:gravity="center_vertical"
                 android:orientation="horizontal" >
                 <com.ichi2.ui.FixedTextView
                     android:id="@+id/CardEditorModelText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginLeft="8dip"
-                    android:layout_marginRight="8dip"
+                    android:layout_marginEnd="@dimen/share_style_sp8"
                     android:clickable="false"
-                    android:gravity="start|center_vertical"
                     android:textStyle="bold"
+                    android:textColor="?attr/shareStyleTextTertiary"
                     android:text="@string/CardEditorModel" />
                 <Spinner
                     android:id="@+id/note_type_spinner"
                     android:layout_width="match_parent"
-                    android:layout_height="?minTouchTargetSize"
-                    />
+                    android:layout_height="?minTouchTargetSize" />
             </LinearLayout>
 
-            <!-- Front/Back/Attach views added in NoteEditor.populateEditFields(..) -->
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/CardEditorTagButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/share_style_tp48"
+                tools:text="Tags: AnkiDroid"
+                android:gravity="start|center_vertical"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnSurface"
+                android:paddingHorizontal="@dimen/share_style_pd16"
+                android:layout_marginBottom="@dimen/share_style_sp8"
+                android:background="@drawable/bg_editor_card"/>
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/CardEditorCardsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/share_style_tp48"
+                tools:text="Cards: Card 1"
+                android:gravity="start|center_vertical"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnSurface"
+                android:paddingHorizontal="@dimen/share_style_pd16"
+                android:layout_marginBottom="@dimen/share_style_sp8"
+                android:background="@drawable/bg_editor_card"/>
+
             <LinearLayout
                 android:id="@+id/CardEditorEditFieldsLayout"
                 android:layout_width="match_parent"
@@ -83,8 +107,7 @@
                 android:orientation="vertical"
                 android:focusable="true"
                 android:animateLayoutChanges="true"
-                android:paddingVertical="@dimen/keyline_1"
-                android:paddingHorizontal="6dip" />
+                android:paddingVertical="@dimen/keyline_1" />
 
             <LinearLayout
                 android:id="@+id/ImageOcclusionButtonsLayout"
@@ -106,18 +129,17 @@
                     android:orientation="vertical"
                     android:paddingTop="14dp">
 
-                        <com.ichi2.ui.FixedTextView
-                            android:id="@+id/ImageSelectionForOcclusionLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="start"
-                            android:layout_marginLeft="8dip"
-                            android:layout_marginRight="8dip"
-                            android:layout_marginBottom="4dip"
-                            android:clickable="false"
-                            android:gravity="start|center_vertical"
-                            android:textStyle="bold"
-                            tools:text="Image:"/>
+                    <com.ichi2.ui.FixedTextView
+                        android:id="@+id/ImageSelectionForOcclusionLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_marginHorizontal="8dip"
+                        android:layout_marginBottom="4dip"
+                        android:clickable="false"
+                        android:gravity="start|center_vertical"
+                        android:textStyle="bold"
+                        tools:text="Image:"/>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/GalleryForOcclusionButton"
@@ -136,7 +158,7 @@
                         app:icon="@drawable/ic_camera"
                         app:iconGravity="textStart"
                         android:text="@string/multimedia_editor_image_field_editing_photo" />
-                    
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/PasteImageForOcclusionButton"
                         android:layout_width="match_parent"
@@ -147,29 +169,6 @@
                         android:text="@string/paste_from_clipboard" />
                 </LinearLayout>
             </LinearLayout>
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/CardEditorTagButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:text="Tags: AnkiDroid"
-                android:gravity="start|center_vertical"
-                android:paddingStart="15dip"
-                android:paddingEnd="15dip"
-                android:elevation="50dip"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/button_background"/>
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/CardEditorCardsButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:text="Cards: Card 1"
-                android:gravity="start|center_vertical"
-                android:paddingStart="15dip"
-                android:paddingEnd="15dip"
-                android:elevation="50dip"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/button_background"/>
         </LinearLayout>
     </ScrollView>
     <com.ichi2.anki.noteeditor.Toolbar

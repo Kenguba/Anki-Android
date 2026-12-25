@@ -67,7 +67,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private val tabToCur = HashMap<Int, HashMap<EditTab, Int>>()
 
   private var miniBar = true; private var wordWrap = false; private var readOnly = false; private var dark = false; private var saving = false
-  private var matches: List<IntRange> = emptyList(); private var matchIdx = -1
+  private var matches: List<IntRange> = emptyList(); private var matchIdx = -1; private var latestLint: CodeEditorView.LintResult? = null
 
   private lateinit var tvName: TextView; private lateinit var btnRo: ImageButton
   private lateinit var btnUndo: ImageButton; private lateinit var btnRedo: ImageButton
@@ -135,7 +135,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     tempNoteType?.toBundle()?.let { outState.putAll(it) }
   }
 
-  override fun onDestroy() { draftJob?.let { draftHandler.removeCallbacks(it) }; super.onDestroy() }
+  override fun onDestroy() { draftJob?.let { draftHandler.removeCallbacks(it) }; codeEditor.shutdown(); super.onDestroy() }
 
   private fun strokeDrawable(pathData: String) = object : android.graphics.drawable.Drawable() {
     private val path = PathParser.createPathFromPathData(pathData)
@@ -205,7 +205,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     codeEditor.onTextModified = { text ->
       tempNoteType?.let { m ->
         when (currentEditTab) { EditTab.FRONT -> m.getTemplate(selectedOrd).qfmt = text; EditTab.BACK -> m.getTemplate(selectedOrd).afmt = text; EditTab.STYLING -> m.css = text }
-        markDirty()
+        markDirty(); scheduleBgLint()
       }
     }
     codeEditor.onHistoryChanged = { updateHistoryUi() }
@@ -225,7 +225,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     codeEditor.autocompleteEnabled = !isCss
     val text = when (currentEditTab) { EditTab.FRONT -> t.qfmt; EditTab.BACK -> t.afmt; EditTab.STYLING -> m.css }
     codeEditor.setCode(text, tabToCur[selectedOrd]?.get(currentEditTab) ?: 0, resetHistory = true)
-    updateTagsUi(); updateHistoryUi()
+    updateTagsUi(); updateHistoryUi(); scheduleBgLint()
   }
 
   private fun saveCur() { tabToCur.getOrPut(selectedOrd) { HashMap() }[currentEditTab] = codeEditor.editText.selectionStart.coerceAtLeast(0) }
@@ -327,19 +327,26 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private fun toggleSearch(force: Boolean? = null) {
     val show = force ?: !b.searchBar.isVisible; b.searchBar.isVisible = show
     if (show) { etSearch.requestFocus(); runSearch(etSearch.text?.toString().orEmpty()) }
-    else { etSearch.setText(""); matches = emptyList(); matchIdx = -1; codeEditor.findMatches("") }
+    else { etSearch.setText(""); matches = emptyList(); matchIdx = -1; tvCount.text = "0/0"; codeEditor.findMatches("") }
   }
 
   private fun runSearch(q: String) {
-    matches = codeEditor.findMatches(q); matchIdx = if (matches.isEmpty()) -1 else 0
-    tvCount.text = if (matches.isEmpty()) "0/0" else "1/${matches.size}"
-    if (matchIdx >= 0) codeEditor.jumpToRange(matches[0])
+    codeEditor.searchAsync(q) { found ->
+      matches = found; matchIdx = if (found.isEmpty()) -1 else 0
+      tvCount.text = if (found.isEmpty()) "0/0" else "第1/共${found.size}"
+      if (matchIdx >= 0) codeEditor.setActiveMatch(0)
+    }
   }
 
   private fun navSearch(d: Int) {
     if (matches.isEmpty()) return
     matchIdx = (matchIdx + d + matches.size) % matches.size
-    tvCount.text = "${matchIdx + 1}/${matches.size}"; codeEditor.jumpToRange(matches[matchIdx])
+    tvCount.text = "第${matchIdx + 1}/共${matches.size}"; codeEditor.setActiveMatch(matchIdx)
+  }
+
+  private fun scheduleBgLint() {
+    latestLint = null
+    codeEditor.scheduleLint(currentEditTab == EditTab.STYLING, fieldNames) { latestLint = it }
   }
 
   private fun showGotoLine() {
@@ -358,7 +365,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private fun showStats() {
     val t = codeEditor.getCode(); val lines = if (t.isEmpty()) 0 else t.count { it == '\n' } + 1
     val words = t.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
-    val lint = formatLint("", CodeEditorView.checkTemplateIssues(t, currentEditTab == EditTab.STYLING, fieldNames)).ifEmpty { listOf("OK (0 issues)") }.joinToString("\n")
+    val lint = formatLint("", latestLint ?: CodeEditorView.checkTemplateIssues(t, currentEditTab == EditTab.STYLING, fieldNames)).ifEmpty { listOf("OK (0 issues)") }.joinToString("\n")
     AlertDialog.Builder(this).setTitle("Statistics")
       .setMessage("Lines: $lines\nWords: $words\nChars: ${t.length}\nBytes: ${t.toByteArray().size}\n\nLint:\n$lint")
       .setPositiveButton(CommonString.dialog_ok, null).show()

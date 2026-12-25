@@ -184,4 +184,24 @@ class CardTemplateEditorTest : RobolectricTest() {
             assertEquals(0, selectedOrd)
         }
     }
+
+    @Test
+    fun `large template line index gotoLine and field search work accurately`() {
+        withCardTemplateEditor(col.notetypes.basic) {
+            val big = (1..2500).joinToString("\n") { i -> if (i == 2000) "<div>{{Front}}</div>" else "line_$i" }
+            codeEditor.setCode(big, resetHistory = true)
+            assertEquals(2500, codeEditor.lineCount())
+
+            codeEditor.gotoLine(2000)
+            val off = codeEditor.editText.selectionStart
+            assertEquals(1999, codeEditor.lineOfOffset(off))
+            assertTrue(big.substring(off).startsWith("<div>{{Front}}</div>"))
+
+            val fieldHits = CodeEditorView.computeMatches(big, "{{Front}}")
+            assertEquals(1, fieldHits.size)
+            assertEquals(1, codeEditor.findMatches("{{Front}}").size)
+            codeEditor.setActiveMatch(0)
+            assertEquals(fieldHits[0].first, codeEditor.editText.selectionStart)
+        }
+    }
 }

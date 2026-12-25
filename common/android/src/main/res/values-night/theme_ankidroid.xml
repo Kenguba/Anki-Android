@@ -73,9 +73,6 @@
         <item name="duplicateColor">#855</item>
         <item name="android:textColorHighlight">@color/material_light_blue_900</item>
         <item name="toolbarBackgroundColor">#616161</item>
-        <item name="buttonShadowColor">#bdbdbd</item>
-        <item name="buttonRippleColor">#BABABA</item>
-        <item name="buttonForegroundColor">#757575</item>
         <item name="clozeColor">#1976D2</item>
         <item name="popupBackgroundColor">?attr/colorSurfaceContainer</item>
         <item name="dialogBackground">?attr/colorSurfaceContainer</item>
