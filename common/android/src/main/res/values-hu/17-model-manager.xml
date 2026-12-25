@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">Pakli felülírása (be)</string>
     <string name="card_template_editor_deck_override_off">Pakli felülírása (ki)</string>
-    <string name="model_manager_deck_override_added_message">Állítsa az alapértelmezett  ‘%1$s’  pakli értékét,  ‘%2$s’ értékre</string>
-    <string name="model_manager_deck_override_removed_message">Az alapértelmezett  ‘%s’ pakli eltávolításra került</string>
     <string name="deck_override_explanation">Válasszon egy paklit az új ‘%s’ kártyáknak</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Pakli szűrés</string>
 </resources>

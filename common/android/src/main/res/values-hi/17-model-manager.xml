@@ -71,8 +71,6 @@
     <string name="card_template_editor_deck_override_on">डेक ओवरराइड (चालू करो)
 dek ovararaid</string>
     <string name="card_template_editor_deck_override_off">डेक ओवरराइड (बंद करो)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' डिफ़ॉल्ट डेक को \'%2$s\' सेट करें</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' के लिए डिफ़ॉल्ट डेक निकालें</string>
     <string name="deck_override_explanation">नए ‘%s’ कार्ड रखने के लिए डेक का चयन करें</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">डेक्स निस्पंदन करे</string>
 </resources>

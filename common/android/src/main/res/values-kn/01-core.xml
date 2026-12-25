@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">ಕಾರ್ಡ್ ಪ್ರಕಾರಗಳು</string>
     <string name="card_template_editor_deck_override" maxLength="28">ಡೆಕ್ ಅತಿಕ್ರಮಿಸಿ</string>
-    <string name="card_template_editor_insert_field" maxLength="28">ಕ್ಷೇತ್ರವನ್ನು ಸೇರಿಸಿ</string>
     <string name="card_template_editor_select_field">ಕ್ಷೇತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="card_template_editor_cant_delete">ಕನಿಷ್ಠ ಒಂದು ಕಾರ್ಡ್ ಪ್ರಕಾರದ ಅಗತ್ಯವಿದೆ</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">“%2$s” ಕಾರ್ಡ್ ಪ್ರಕಾರ ಮತ್ತು ಅದರ %1$d ಕಾರ್ಡ್‌ಗಳನ್ನು ಅಳಿಸುವುದೇ?</item>
     </plurals>
     <string name="card_template_editor_save_error">ಕಾರ್ಡ್ ಟೆಂಪ್ಲೇಟ್ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ:%s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">ಪ್ರಸ್ತುತ ಕಾರ್ಡ್‌ನ ಕಾರ್ಡ್ ಪ್ರಕಾರವನ್ನು ಅಳಿಸಲಾಗಿದೆ.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">ಆಂಕಿಡ್ರಾಯ್ಡ್ ಡೇಟಾಬೇಸ್‌ಗೆ ಓದಿ ಮತ್ತು ಬರೆಯಿರಿ</string>

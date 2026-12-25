@@ -333,11 +333,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">Odaberi tip strukture</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">Uređivač oznaka</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Uredi predložak prednje strane</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">Uredi predložak poleđine</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">Uredi formatiranje</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Kopiraj predložak kao markdown</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">Uredi izgled preglednika</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">Korisnička radnja %s nije postavljena u uvom tipu bilješke. Podesite je</string>
     <string name="feature_not_supported_by_study_screen">Ova kartica ima značajke koje još nisu podržane u novom ekranu za učenje</string>
     <string name="directory_inaccessible_info">Naučite više o tome kako obnoviti pristup ovdje %s ili odite u postavke kako biste ažurirali mapu za kolekcije.</string>

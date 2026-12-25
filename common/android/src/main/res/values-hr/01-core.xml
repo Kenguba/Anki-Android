@@ -107,7 +107,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Vrste kartica</string>
     <string name="card_template_editor_deck_override" maxLength="28">Deck override</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Umetni polje</string>
     <string name="card_template_editor_select_field">Odaberi polje</string>
     <string name="card_template_editor_cant_delete">Potrebna je barem jedna vrsta kartice</string>
     <plurals name="card_template_editor_confirm_add">
@@ -121,7 +120,6 @@
         <item quantity="other">Izbrisati \"%2$s\" vrstu kartica i njezinih %1$d kartica?</item>
     </plurals>
     <string name="card_template_editor_save_error">Greška pri spremanju promjena u predlošku kartice: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Tip kartice za trenutnu karticu je obrisan.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Čitanje i pisanje u AnkiDroid bazu podataka</string>

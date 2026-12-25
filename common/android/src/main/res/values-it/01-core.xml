@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Tipi di carte</string>
     <string name="card_template_editor_deck_override" maxLength="28">Sovrascrivi mazzo</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Inserisci campo</string>
     <string name="card_template_editor_select_field">Seleziona campo</string>
     <string name="card_template_editor_cant_delete">È necessario almeno un tipo di carta.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Eliminare il tipo di carta «%2$s», e le sue carte %1$d?</item>
     </plurals>
     <string name="card_template_editor_save_error">Impossibile salvare le modifiche al modello di carta: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Il tipo di carta per la carta attuale è stato eliminato.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Leggere e scrivere nel database di AnkiDroid</string>

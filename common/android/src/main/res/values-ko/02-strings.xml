@@ -327,11 +327,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">구조 유형 선택</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">태그 편집기</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">카드 템플릿 편집기</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">앞면 템플릿 편집</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">뒷면 템플릿 편집</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">스타일 편집</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">마크다운으로 템플릿 복사</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">브라우저 외관 편집</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">이 구조 유형에는 사용자 행동 %s이(가) 설정되어 있지 않습니다. 설정을 확인해 주세요.</string>
     <string name="feature_not_supported_by_study_screen">이 카드에는 새 학습 화면에서 아직 지원하지 않는 기능이 있습니다</string>
     <string name="directory_inaccessible_info">여기에서 액세스를 복원하는 방법에 대해 자세히 알아보세요 %s 또는 설정으로 이동하여 컬렉션 폴더를 업데이트하세요.</string>

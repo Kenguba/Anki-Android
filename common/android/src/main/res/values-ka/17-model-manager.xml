@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">დასტაზე გადაწერა (ჩართული)</string>
     <string name="card_template_editor_deck_override_off">დასტაზე გადაწერა (გამორთული)</string>
-    <string name="model_manager_deck_override_added_message">„%1$s-თვის“ ნაგულისხმევი დასტა დაყენდა „%2$s-ზე“</string>
-    <string name="model_manager_deck_override_removed_message">მოშორდა „%s-თვის“ ნაგულისხმევი დასტა</string>
     <string name="deck_override_explanation">აირჩიეთ დასტა, რომელსაც დაემატება ახალი „%s“ ბარათები</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">დასტების გაფილტვრა</string>
 </resources>

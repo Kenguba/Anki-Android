@@ -101,7 +101,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Tipe kartu</string>
     <string name="card_template_editor_deck_override" maxLength="28">Paksa Lokasi Dek</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Masukkan bidang</string>
     <string name="card_template_editor_select_field">Pilih bidang</string>
     <string name="card_template_editor_cant_delete">Setidaknya satu tipe kartu diperlukan.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -111,7 +110,6 @@
         <item quantity="other">Hapus tipe kartu \"%2$s\", beserta kartu %1$d?</item>
     </plurals>
     <string name="card_template_editor_save_error">Tidak dapat menyimpan perubahan templat kartu: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Templat untuk kartu ini sudah dihapus.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Baca dan tulis ke basisdata AnkiDroid</string>

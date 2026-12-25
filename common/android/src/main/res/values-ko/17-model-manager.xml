@@ -69,8 +69,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">덱 덮어쓰기 on</string>
     <string name="card_template_editor_deck_override_off">덱 덮어쓰기 off</string>
-    <string name="model_manager_deck_override_added_message">‘%1$s’을 ‘%2$s’의 기본 덱으로 설정</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\'에서 기본 덱 삭제</string>
     <string name="deck_override_explanation">새 \'%s\' 카드가 들어갈 덱 선택하기</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">필터 덱</string>
 </resources>

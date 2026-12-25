@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Kártyatípusok</string>
     <string name="card_template_editor_deck_override" maxLength="28">Kártyacsomag felülírása</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Mező beszúrása</string>
     <string name="card_template_editor_select_field">Válassz mezőt</string>
     <string name="card_template_editor_cant_delete">Legalább egy kártya típus szükséges</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Törlöd a “%2$s” kártyatípust és a %1$d kártyákat?</item>
     </plurals>
     <string name="card_template_editor_save_error">Nem lehet elmenteni a kártya sablonjának változásait: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">A kártya típusa törölve lett.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid adatbázist olvasás/írás</string>

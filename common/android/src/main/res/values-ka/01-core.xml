@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">ბარათის ტიპები</string>
     <string name="card_template_editor_deck_override" maxLength="28">დასტის გადატანა</string>
-    <string name="card_template_editor_insert_field" maxLength="28">ველის ჩასმა</string>
     <string name="card_template_editor_select_field">ველის არჩევა</string>
     <string name="card_template_editor_cant_delete">სულ მცირე ერთი ბარათი მაინც არის საჭირო</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">წავშალოთ \"%2$s\" ბარათის ტიპი და მისი %1$d ბარათი?</item>
     </plurals>
     <string name="card_template_editor_save_error">ბარათის შაბლონის შენახვა შეუძლებელია: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">ბარათის ტიპი ამ ბარათიდან წაიშალა.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">წაკითხვა და ჩაწერა AnkiDroid-ის მონაცემთა ბაზაში</string>

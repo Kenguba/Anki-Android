@@ -101,7 +101,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">カードタイプ</string>
     <string name="card_template_editor_deck_override" maxLength="28">デッキ選択を上書き</string>
-    <string name="card_template_editor_insert_field" maxLength="28">フィールドを挿入</string>
     <string name="card_template_editor_select_field">挿入するフィールドを選択してください</string>
     <string name="card_template_editor_cant_delete">カードタイプは少なくとも１種類必要です。</string>
     <plurals name="card_template_editor_confirm_add">
@@ -111,7 +110,6 @@
         <item quantity="other">カードタイプ \'%2$s\' とそのカード%1$d枚を削除しますか？</item>
     </plurals>
     <string name="card_template_editor_save_error">カードテンプレートの変更を保存できません: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">現在のカードのカードタイプが削除されました。</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroidデータベースの読み取りと書き込み</string>

@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">ಡೆಕ್ ಓವರ್‌ರೈಡ್ (ಆನ್)</string>
     <string name="card_template_editor_deck_override_off">ಡೆಕ್ ಓವರ್‌ರೈಡ್ (ಆಫ್)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' ಡೀಫಾಲ್ಟ್ ಡೆಕ್ ಅನ್ನು \'%2$s\' ಗೆ ಹೊಂದಿಸಿ</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' ಗಾಗಿ ಡೀಫಾಲ್ಟ್ ಡೆಕ್ ಅನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ</string>
     <string name="deck_override_explanation">ಹೊಸ \'%s\' ಕಾರ್ಡ್‌ಗಳನ್ನು ಇರಿಸಲು ಡೆಕ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">ಫಿಲ್ಟರ್ ಡೆಕ್ಗಳು</string>
 </resources>

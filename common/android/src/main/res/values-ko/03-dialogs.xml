@@ -241,17 +241,6 @@
     <string name="error_no_changes_to_save">저장할 변경 사항이 없습니다</string>
     <string name="choose_color">색상 선택</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">필드</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">특수</string>
-    <string name="special_field_example_suffix"><![CDATA[: ‘<b>%1$s</b>’]]></string>
-    <string name="special_field_front_side_help">앞면 템플릿의 내용입니다. 오디오는 자동으로 재생되지 않습니다</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">상위 덱을 포함하여 카드가 속한 전체 덱%s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">상위 덱을 제외하고 카드가 속한 현재 덱%s</string>
-    <string name="special_field_flag_help">Outputs ‘%1$s’, where %2$s is the flag code (%3$s\–%4$s\)</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">노트%s의 태그</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">카드%s의 ID</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">카드 템플릿%s의 이름</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">노트 타입%s의 이름</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">에서</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">으로</string>
