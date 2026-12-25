@@ -17,6 +17,7 @@
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/note_editor_fragment_frame"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="0dp"
+            android:layout_weight="1" />
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

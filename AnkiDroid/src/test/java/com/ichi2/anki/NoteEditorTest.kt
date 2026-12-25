@@ -1511,6 +1511,19 @@ class NoteEditorTest : RobolectricTest() {
         assertTrue(line.binding.editText.isVisible)
         assertEquals(mixed, line.binding.editText.text.toString())
     }
+
+    @Test
+    fun `editing existing note starts at top without stealing focus and uses symmetric edge-to-edge layout`() {
+        val editor = getNoteEditorEditingExistingBasicNote("FrontVal", "BackVal", DECK_LIST)
+        val scroll = editor.requireView().findViewById<androidx.core.widget.NestedScrollView>(R.id.note_editor_layout)
+        val content = editor.requireView().findViewById<android.widget.LinearLayout>(R.id.CardEditorLayout)
+        assertEquals(0, scroll.paddingLeft)
+        assertEquals(0, scroll.paddingRight)
+        assertEquals(0, scroll.scrollY)
+        assertEquals(content.paddingLeft, content.paddingRight)
+        assertTrue(content.paddingLeft > 0)
+        assertFalse(editor.getFieldForTest(0).hasFocus())
+    }
 }
 
 /**

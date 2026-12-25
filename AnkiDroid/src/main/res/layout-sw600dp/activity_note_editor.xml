@@ -18,7 +18,8 @@
         <com.ichi2.anki.ui.ResizablePaneLayout
             android:id="@+id/note_editor_xl_view"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:background="?android:attr/colorBackground"
             android:orientation="horizontal">
             <androidx.fragment.app.FragmentContainerView

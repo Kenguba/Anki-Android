@@ -7,18 +7,26 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/note_editor_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center_horizontal"
-        android:padding="@dimen/share_style_sp12"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls"
+        android:descendantFocusability="beforeDescendants"
+        android:scrollbarSize="1px"
+        android:scrollbarThumbVertical="@drawable/scrollbar_thumb_1px"
         android:layout_marginBottom="@dimen/note_editor_toolbar_height">
 
         <LinearLayout
             android:id="@+id/CardEditorLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/share_style_sp8"
+            android:paddingTop="@dimen/share_style_sp8"
+            android:paddingBottom="@dimen/share_style_pd16"
             android:orientation="vertical" >
 
             <LinearLayout
@@ -84,7 +92,7 @@
                 android:gravity="start|center_vertical"
                 android:textAllCaps="false"
                 android:textColor="?attr/colorOnSurface"
-                android:paddingHorizontal="@dimen/share_style_pd16"
+                android:paddingHorizontal="@dimen/share_style_sp12"
                 android:layout_marginBottom="@dimen/share_style_sp8"
                 android:background="@drawable/bg_editor_card"/>
             <androidx.appcompat.widget.AppCompatButton
@@ -96,7 +104,7 @@
                 android:gravity="start|center_vertical"
                 android:textAllCaps="false"
                 android:textColor="?attr/colorOnSurface"
-                android:paddingHorizontal="@dimen/share_style_pd16"
+                android:paddingHorizontal="@dimen/share_style_sp12"
                 android:layout_marginBottom="@dimen/share_style_sp8"
                 android:background="@drawable/bg_editor_card"/>
 
@@ -105,9 +113,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:focusable="true"
-                android:animateLayoutChanges="true"
-                android:paddingVertical="@dimen/keyline_1" />
+                android:focusable="true" />
 
             <LinearLayout
                 android:id="@+id/ImageOcclusionButtonsLayout"
@@ -170,7 +176,7 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
     <com.ichi2.anki.noteeditor.Toolbar
         android:layout_gravity="bottom"
         android:id="@+id/editor_toolbar"

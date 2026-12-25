@@ -26,12 +26,14 @@ import com.ichi2.ui.AnimationUtil.expandView
 import kotlinx.parcelize.Parcelize
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.Executors
 
 @KotlinCleanup("replace _name with `field`")
 class FieldEditLine : FrameLayout {
     val binding = ViewCardMultimediaEditlineBinding.inflate(LayoutInflater.from(context), this, true)
     private var _name: String? = null
     private var expansionState = ExpansionState.EXPANDED
+    private var mediaKey: String? = null
     var enableAnimation = true
 
     constructor(context: Context) : super(context)
@@ -96,21 +98,25 @@ class FieldEditLine : FrameLayout {
     }
 
     fun bindMediaPreview(mediaDir: File?, onPlayAudio: (SoundOrVideoTag) -> Unit) {
-        val raw = binding.editText.text?.toString().orEmpty(); val box = binding.mediaPreview; box.removeAllViews()
+        val raw = binding.editText.text?.toString().orEmpty(); val box = binding.mediaPreview
         val sounds = SOUND_RE.findAll(raw).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
         val images = IMG_RE.findAll(raw).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
-        if (sounds.isEmpty() && images.isEmpty()) { box.isVisible = false; if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = true; return }
-        val p = getDensityAdjustedValue(context, 8f).toInt(); val th = p * 6
-        fun chip(lbl: String, @DrawableRes ic: Int, bmp: Bitmap?, fn: (() -> Unit)?) = LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL; setBackgroundResource(R.drawable.bg_editor_card); setPadding(p, p, p, p)
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = p / 2 }
-            val sz = if (bmp != null) th else p * 3
-            addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; if (bmp != null) setImageBitmap(bmp) else setImageResource(ic) }, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = p })
-            addView(TextView(context).apply { text = lbl; textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE }, LinearLayout.LayoutParams(0, -2, 1f))
-            if (fn != null) setOnClickListener { fn() }
+        if (sounds.isEmpty() && images.isEmpty()) { if (mediaKey != null) { box.removeAllViews(); mediaKey = null }; box.isVisible = false; if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = true; return }
+        val key = "${mediaDir?.path}|$sounds|$images"
+        if (key != mediaKey) {
+            mediaKey = key; box.removeAllViews()
+            val p = getDensityAdjustedValue(context, 8f).toInt(); val th = p * 6
+            fun chip(lbl: String, @DrawableRes ic: Int, img: File?, fn: (() -> Unit)?) = LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL; setBackgroundResource(R.drawable.bg_editor_card); setPadding(p, p, p, p)
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = p / 2 }
+                val iv = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageResource(ic) }
+                val sz = if (img != null) th else p * 3; addView(iv, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = p })
+                addView(TextView(context).apply { text = lbl; textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE }, LinearLayout.LayoutParams(0, -2, 1f))
+                img?.let { loadThumb(iv, it, th) }; fn?.let { f -> setOnClickListener { f() } }
+            }
+            sounds.forEach { f -> box.addView(chip(f, R.drawable.round_play_arrow_24, null) { onPlayAudio(SoundOrVideoTag(f)) }) }
+            images.forEach { f -> box.addView(chip(f, R.drawable.ic_image_not_supported, mediaDir?.let { File(it, f) }, null)) }
         }
-        sounds.forEach { f -> box.addView(chip(f, R.drawable.round_play_arrow_24, null) { onPlayAudio(SoundOrVideoTag(f)) }) }
-        images.forEach { f -> box.addView(chip(f, R.drawable.ic_image_not_supported, mediaDir?.let { decodeThumb(File(it, f), th) }, null)) }
         box.isVisible = true
         if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = IMG_RE.replace(SOUND_RE.replace(raw, ""), "").replace(STRIP_WS_RE, "").isNotBlank()
     }
@@ -150,6 +156,12 @@ class FieldEditLine : FrameLayout {
     companion object {
         private val IMG_RE = Regex("(?i)<img[^>]+src\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>")
         private val STRIP_WS_RE = Regex("(?i)<br\\s*/?>|&nbsp;")
+        private val cache = LruCache<String, Bitmap>(24)
+        private val io = Executors.newSingleThreadExecutor()
+        private fun loadThumb(iv: ImageView, f: File, req: Int) {
+            val k = "${f.absolutePath}#$req"; cache.get(k)?.let { iv.setImageBitmap(it); return }; iv.tag = k
+            io.execute { decodeThumb(f, req)?.let { b -> cache.put(k, b); iv.post { if (iv.tag == k) iv.setImageBitmap(b) } } }
+        }
         private fun decodeThumb(f: File, req: Int): Bitmap? = if (!f.isFile) null else kotlin.runCatching {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(f.absolutePath, o)
             var s = 1; while (o.outWidth / (s * 2) >= req && o.outHeight / (s * 2) >= req) s *= 2

@@ -921,13 +921,11 @@ class NoteEditorFragment :
             requireActivity().window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         }
 
-        // set focus to FieldEditText 'first' on startup like Anki desktop
-        if (editFields != null && !editFields!!.isEmpty()) {
-            // EXTRA_TEXT_FROM_SEARCH_VIEW takes priority over other intent inputs
-            if (!getTextFromSearchView.isNullOrEmpty()) {
-                editFields!!.first().setText(getTextFromSearchView)
-            }
-            editFields!!.first().requestFocus()
+        if (!editFields.isNullOrEmpty()) {
+            val hasSearch = !getTextFromSearchView.isNullOrEmpty()
+            if (hasSearch) editFields!!.first().setText(getTextFromSearchView)
+            if (addNote || hasSearch) editFields!!.first().requestFocus()
+            else binding.noteEditorLayout.let { sv -> sv.scrollTo(0, 0); sv.post { sv.scrollTo(0, 0) } }
         }
 
         if (caller == NoteEditorCaller.IMG_OCCLUSION) {
@@ -2347,22 +2345,19 @@ class NoteEditorFragment :
             applyBottomInset()
             insets
         }
-        binding.noteEditorLayout.doOnApplyWindowInsets { fields, insets, initial ->
+        binding.CardEditorLayout.doOnApplyWindowInsets { fields, insets, initial ->
             val bars = insets.paneInsets()
-            fields.updatePadding(
-                left = initial.padding.left + bars.left,
-                right = initial.padding.right + bars.right,
-            )
+            fields.updatePadding(left = initial.padding.left + bars.left, right = initial.padding.right + bars.right)
         }
+        toolbar.addOnLayoutChangeListener { _, _, t, _, b, _, ot, _, ob -> if (b - t != ob - ot) applyBottomInset() }
         ViewCompat.requestApplyInsets(binding.rootLayout)
     }
 
     private fun applyBottomInset() {
-        val toolbarHeight =
-            if (toolbar.isVisible) resources.getDimensionPixelSize(R.dimen.note_editor_toolbar_height) else 0
+        val h = if (toolbar.isVisible) resources.getDimensionPixelSize(R.dimen.note_editor_toolbar_height) else 0
         toolbar.updatePadding(bottom = bottomInsetPx)
         binding.noteEditorLayout.updateLayoutParams<MarginLayoutParams> {
-            bottomMargin = toolbarHeight + bottomInsetPx
+            bottomMargin = if (toolbar.isVisible) maxOf(h + bottomInsetPx, toolbar.height) else bottomInsetPx
         }
     }
 

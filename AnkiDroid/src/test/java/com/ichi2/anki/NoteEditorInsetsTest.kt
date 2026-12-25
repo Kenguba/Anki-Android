@@ -52,14 +52,15 @@ class NoteEditorInsetsTest : RobolectricTest() {
     @Test
     fun `the fields are padded past a side navigation bar and cutout`() =
         withNoteEditor { activity ->
-            val fields = activity.editorFields
-            val baseLeft = fields.paddingLeft
-            val baseRight = fields.paddingRight
+            val content = activity.editorContent
+            val baseLeft = content.paddingLeft
+            val baseRight = content.paddingRight
 
             activity.dispatchInsets(navBarRight = 48.dp, cutoutLeft = 32.dp)
 
-            assertThat(fields.paddingLeft, equalTo(baseLeft + 32.dp.toPx(targetContext)))
-            assertThat(fields.paddingRight, equalTo(baseRight + 48.dp.toPx(targetContext)))
+            assertThat(content.paddingLeft, equalTo(baseLeft + 32.dp.toPx(targetContext)))
+            assertThat(content.paddingRight, equalTo(baseRight + 48.dp.toPx(targetContext)))
+            assertThat("outer scroll view stays edge-to-edge", activity.editorFields.paddingLeft + activity.editorFields.paddingRight, equalTo(0))
         }
 
     @Test
@@ -258,6 +259,8 @@ class NoteEditorInsetsTest : RobolectricTest() {
     private val NoteEditorActivity.formattingToolbarRow: HorizontalScrollView get() = findViewById(R.id.toolbar_scrollview)
 
     private val NoteEditorActivity.editorFields: View get() = findViewById(R.id.note_editor_layout)
+
+    private val NoteEditorActivity.editorContent: View get() = findViewById(R.id.CardEditorLayout)
 
     private val NoteEditorActivity.fragmentRoot: View get() = getNoteEditorFragment().requireView()
 
