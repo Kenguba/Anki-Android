@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">𐌿𐍆𐌰𐍂𐌼𐌴𐌻𐌴𐌹𐌽𐍃 𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌹𐍃 (𐌰𐌽𐌰)</string>
     <string name="card_template_editor_deck_override_off">𐌿𐍆𐌰𐍂𐌼𐌴𐌻𐌴𐌹𐌽𐍃 𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌹𐍃 (𐌿𐍄)</string>
-    <string name="model_manager_deck_override_added_message">𐌻𐌰𐌲𐌴𐌹 ‘%1$s’ 𐌱𐌹𐌿𐌷𐍄 𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳 𐌳𐌿 ‘%2$s’</string>
-    <string name="model_manager_deck_override_removed_message">𐌿𐍃𐌽𐌰𐌼 𐌱𐌹𐌿𐌷𐍄 𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳 𐍆𐌰𐌿𐍂 ‘%s’</string>
     <string name="deck_override_explanation">𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳 𐍅𐌰𐌻𐌾𐌰𐌽 𐌳𐌿 𐌻𐌰𐌲𐌾𐌰𐌽 𐌽𐌹𐌿𐌾𐍉𐍃  ‘%s’ 𐌺𐌰𐍂𐍄𐍉𐍃 𐌹𐌽</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">𐍃𐌴𐌹𐍈𐌰𐌽 𐌺𐌰𐍂𐍄𐌰𐌷𐌿𐌶𐌳𐌰</string>
 </resources>

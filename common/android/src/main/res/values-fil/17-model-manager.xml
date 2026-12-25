@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">I-override ang deck (bukas)</string>
     <string name="card_template_editor_deck_override_off">I-override ang deck (sara)</string>
-    <string name="model_manager_deck_override_added_message">I-set ang default deck na \'%1$s\' ng \'%2$s\'</string>
-    <string name="model_manager_deck_override_removed_message">Tinanggal ang default deck para sa \'%s\'</string>
     <string name="deck_override_explanation">Pumili ng deck na paglalagyan ng mga bagong card ng \'%s\'</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Salain ang mga deck</string>
 </resources>

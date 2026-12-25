@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Uri ng mga kard</string>
     <string name="card_template_editor_deck_override" maxLength="28">I-override ang deck</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Maglagay ng patlang</string>
     <string name="card_template_editor_select_field">Pumili ng patlang</string>
     <string name="card_template_editor_cant_delete">Hindi bababa sa isang uri ng kard ang kinakailangan</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Burahin ang \"%2$s\" uri ng kard, at ang %1$d kard nito?</item>
     </plurals>
     <string name="card_template_editor_save_error">Hindi ma-i-save ang mga binago sa padron ng card: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Nabura ang uri ng card sa kasalukuyang card.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Basahin at isulat sa database ng AnkiDroid</string>

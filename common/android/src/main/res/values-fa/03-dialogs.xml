@@ -249,17 +249,6 @@
     <string name="error_no_changes_to_save">تغییرای برای ذخیره‌سازی نیست</string>
     <string name="choose_color">انتخاب رنگ</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">فیلدها</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">ویژه</string>
-    <string name="special_field_example_suffix"><![CDATA[: ‘<b>%1$s</b>’]]></string>
-    <string name="special_field_front_side_help">محتویات نمای جلوی کارت. صدا به صورت خودکار پخش نمی‌شود</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">مجموعهٔ کامل کارت،با احتساب دسته‌های اصلی %s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">دستهٔ فعلی کارت، بدون در نظر گرفتن دسته‌های اصلی %s</string>
-    <string name="special_field_flag_help">خروجی «%1$s» را می‌دهد. به‌طوری‌که %2$s کد پرچم است (محدودهٔ %3$s تا %4$s).</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">برچسب‌ها در این یادداشت %s</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">شمارهٔ شناسایی کارت %s</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">نام قالب‌بندی کارت %s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">اسم نوع ساختار%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">از</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">به</string>

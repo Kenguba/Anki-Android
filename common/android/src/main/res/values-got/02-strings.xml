@@ -330,11 +330,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">𐌲𐌰𐍄𐌹𐌼𐍂𐌴𐌹𐌽𐌰𐌹𐍃 𐌺𐌹𐌽𐌸 𐍅𐌰𐌻𐌾𐌰𐌽</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐍉 𐍃𐍉𐌺𐌽𐌹𐍅𐌰𐌿𐍂𐌳𐌴</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">Card template editor</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">Edit front template</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">Edit back template</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">𐍃𐍄𐌴𐌹𐌻𐌰 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">Copy template as markdown</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">𐍅𐌻𐌹𐍄𐍃 𐌱𐍂𐌰𐍅𐍃𐌰𐌹𐍂𐍃 𐌹𐌽𐌼𐌰𐌹𐌳𐌾𐌰𐌽</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">User action %s is not set in this structure type. Please configure it</string>
     <string name="feature_not_supported_by_study_screen">This card has features that are not yet supported by the new study screen.</string>
     <string name="directory_inaccessible_info">𐌸𐌿𐌺 𐌼𐌰𐌹𐍃 𐌻𐌰𐌹𐍃𐌾𐌰𐌽 𐌳𐌿 𐌽𐌰𐍃𐌾𐌰𐌽 𐌰𐍄𐌲𐌰𐌲𐌲 𐌷𐌴𐍂 %s 𐌸𐌰𐌿 𐌲𐌰𐌲𐌲 𐌳𐌿 𐌻𐌰𐌲𐌴𐌹𐌽𐌹𐌼 𐌰𐍆𐍄𐍂𐌰𐌰𐌽𐌰𐌽𐌹𐌿𐌾𐌰𐌽 𐍃𐍄𐌰𐌸 𐌷𐌿𐌶𐌳𐌹𐍃.</string>

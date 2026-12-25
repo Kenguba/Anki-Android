@@ -332,11 +332,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">انتخاب نوع ساختار</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">ویرایشگر یادداشت</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">ویرایشگر قالب کارت</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">ویرایش قالب جلو</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">ویرایش قالب عقب</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">ویرایش طراحی</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">ویرایش قالب به عنوان مارک‌داون</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">ویرایش ظاهر مرورگر</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">عمل کاربر %s در این نوع کارت تنظیم نشده است. لطفاً آن را پیکربندی کنید.</string>
     <string name="feature_not_supported_by_study_screen">این کارت ویژگی‌هایی دارد که در حال حاضر در صفحهٔ مطالعهٔ جدید پشتیبانی نمی‌شوند.</string>
     <string name="directory_inaccessible_info">برای کسب اطلاعات بیشتر در مورد نحوه بازیابی دسترسی اینجا %s را ببینید یا به تنظیمات بروید تا پوشه مجموعه را به‌روزرسانی کنید.</string>

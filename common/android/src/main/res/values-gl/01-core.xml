@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Tipos de tarxetas</string>
     <string name="card_template_editor_deck_override" maxLength="28">Baralla por defecto</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Inserir campo</string>
     <string name="card_template_editor_select_field">Seleccionar campo</string>
     <string name="card_template_editor_cant_delete">Cómpre como mínimo un tipo de tarxeta</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Eliminar o tipo de tarxeta “%2$s” e as súas %1$d tarxetas?</item>
     </plurals>
     <string name="card_template_editor_save_error">Non se puideron gardar os cambios no modelo de tarxetas: %s</string>
-    <string name="card_template_editor_changes_saved">Gardáronse os cambios</string>
     <string name="template_for_current_card_deleted">Eliminouse o modelo de tarxeta desta tarxeta.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Ler e escribir na base de datos do AnkiDroid</string>
