@@ -498,9 +498,9 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   }
 
   private fun draftFile() = File(cacheDir, "card_template_draft_${noteTypeId}.json")
-  private fun scheduleDraft() { draftJob?.let { draftHandler.removeCallbacks(it) }; draftJob = Runnable { tempNoteType?.let { runCatching { draftFile().writeText(it.notetype.toString()) } } }; draftHandler.postDelayed(draftJob!!, 600L) }
-  private fun loadDraft(dbNt: NotetypeJson) = draftFile().takeIf { it.exists() }?.let { f -> runCatching { NotetypeJson(JSONObject(f.readText())).takeIf { it.id == dbNt.id && it != dbNt } }.getOrNull() }
-  private fun clearDraft() { runCatching { draftFile().delete() } }
+  private fun scheduleDraft() { draftJob?.let { draftHandler.removeCallbacks(it) }; draftJob = Runnable { tempNoteType?.let { kotlin.runCatching { draftFile().writeText(it.notetype.toString()) } } }; draftHandler.postDelayed(draftJob!!, 600L) }
+  private fun loadDraft(dbNt: NotetypeJson) = draftFile().takeIf { it.exists() }?.let { f -> kotlin.runCatching { NotetypeJson(JSONObject(f.readText())).takeIf { it.id == dbNt.id && it != dbNt } }.getOrNull() }
+  private fun clearDraft() { kotlin.runCatching { draftFile().delete() } }
 
   override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
     if (event.isCtrlPressed) when (keyCode) {
