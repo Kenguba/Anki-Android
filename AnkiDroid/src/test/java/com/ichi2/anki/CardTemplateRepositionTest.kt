@@ -4,8 +4,6 @@ package com.ichi2.anki
 
 import androidx.appcompat.app.AlertDialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.ichi2.anki.common.R.plurals as CommonPlurals
-import com.ichi2.anki.common.R.string as CommonString
 import com.ichi2.anki.libanki.Notetypes
 import com.ichi2.anki.libanki.testutils.ext.addNote
 import com.ichi2.utils.getInputField

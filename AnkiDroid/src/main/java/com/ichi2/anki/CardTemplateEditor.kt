@@ -3,6 +3,7 @@
 package com.ichi2.anki
 
 import android.content.*
+import android.content.ClipboardManager
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.os.*
@@ -31,19 +32,20 @@ import com.ichi2.anki.databinding.ActivityCardTemplateEditorBinding
 import com.ichi2.anki.dialogs.*
 import com.ichi2.anki.editor.CodeEditorView
 import com.ichi2.anki.libanki.*
+import com.ichi2.anki.libanki.Collection
+import com.ichi2.anki.libanki.utils.append
 import com.ichi2.anki.libanki.exception.ConfirmModSchemaException
 import com.ichi2.anki.model.*
 import com.ichi2.anki.notetype.*
 import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.snackbar.showSnackbar
+import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.*
 import timber.log.Timber
 import java.io.File
-import com.ichi2.anki.common.R.plurals as CommonPlurals
-import com.ichi2.anki.common.R.string as CommonString
 
 private typealias BackendCardTemplate = com.ichi2.anki.libanki.CardTemplate
 
@@ -73,7 +75,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private val draftHandler = Handler(Looper.getMainLooper()); private var draftJob: Runnable? = null
 
   @VisibleForTesting val displayDiscardChangesCallback = object : OnBackPressedCallback(false) {
-    override fun handleOnBackPressed() = DiscardChangesDialog.showDialog(this@CardTemplateEditor) { clearDraft(); finish() }
+    override fun handleOnBackPressed() { DiscardChangesDialog.showDialog(this@CardTemplateEditor) { clearDraft(); finish() } }
   }
 
   private val browserLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -422,7 +424,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     }
   }
 
-  private fun confirmFlip() = confirm(TR.cardTemplatesSwapQAndA()) { curTmpl()?.let { val q = it.qfmt; it.qfmt = it.afmt; it.afmt = q; loadBuffer(); markDirty() } }
+  private fun confirmFlip() = confirm(TR.cardTemplatesFlip()) { curTmpl()?.let { val q = it.qfmt; it.qfmt = it.afmt; it.afmt = q; loadBuffer(); markDirty() } }
 
   @VisibleForTesting fun deleteCardTemplate() {
     val m = tempNoteType ?: return
@@ -466,10 +468,10 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   private fun showDeckOverride() {
     val m = tempNoteType ?: return; if (!m.notetype.isStd) return
-    startDeckSelection(getString(CommonString.card_template_editor_deck_override), getString(CommonString.deck_override_explanation, m.getTemplate(selectedOrd).name), false, false)
+    startDeckSelection(title = getString(CommonString.card_template_editor_deck_override), templateEditorMessage = getString(CommonString.deck_override_explanation, m.getTemplate(selectedOrd).name), allowAll = false, allowFiltered = false)
   }
 
-  private fun onDeckSelected(deck: SelectableDeck?) { curTmpl()?.did = (deck as? SelectableDeck.Deck)?.deckId; markDirty() }
+  private fun onDeckSelected(deck: SelectableDeck?) { curTmpl()?.jsonObject?.put("did", (deck as? SelectableDeck.Deck)?.deckId ?: JSONObject.NULL); markDirty() }
   private fun openBrowserAppearance() { curTmpl()?.let { browserLauncher.launch(CardTemplateBrowserAppearanceEditor.getIntentFromTemplate(this, it)) } }
 
   private fun restoreToDefault() {
