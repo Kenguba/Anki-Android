@@ -249,17 +249,6 @@
     <string name="error_no_changes_to_save">Peruna modìfica de sarvare</string>
     <string name="choose_color">Issèbera unu colore</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">Campos</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">Ispetziales</string>
-    <string name="special_field_example_suffix"><![CDATA[: ‘<b>%1$s</b>’]]></string>
-    <string name="special_field_front_side_help">Su cuntenutu de su modellu frontale. S\'àudio no est riproduidu in manera automàtica</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">Su matzu intreu de sa carta, incluidos sos matzos superiores%s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">Su matzu atuale de sa carta, chene sos matzos superiores%s</string>
-    <string name="special_field_flag_help">Produit ‘%1$s’, in ue %2$s est su còdighe de sa bandera (%3$s–%4$s)</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Sas etichetas de sa nota%s</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">S\'ID de sa carta%s</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Su nùmene de su modellu de carta%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Su nùmene de sa casta de istrutura%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">Dae</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">A</string>

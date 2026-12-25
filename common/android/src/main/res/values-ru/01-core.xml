@@ -110,7 +110,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Типы карточек</string>
     <string name="card_template_editor_deck_override" maxLength="28">Переопределение колоды</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Вставить поле</string>
     <string name="card_template_editor_select_field">Выбрать поле</string>
     <string name="card_template_editor_cant_delete">Нужен хотя бы один тип карточек</string>
     <plurals name="card_template_editor_confirm_add">
@@ -126,7 +125,6 @@
         <item quantity="other">Удалить тип “%2$s” и его %1$d карточек?</item>
     </plurals>
     <string name="card_template_editor_save_error">Не удаётся сохранить изменения в шаблоне: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Тип карточек текущей карточки был удалён.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Чтение и запись в базу данных AnkiDroid</string>

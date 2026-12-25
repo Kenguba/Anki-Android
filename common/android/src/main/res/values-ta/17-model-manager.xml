@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">டெக் ஓவர்ரைடு (ஆன்)</string>
     <string name="card_template_editor_deck_override_off">டெக் ஓவர்ரைடு (ஆஃப்)</string>
-    <string name="model_manager_deck_override_added_message">‘%1$s’ இயல்புநிலை டெக்கை ‘%2$s’ ஆக அமைக்கவும்</string>
-    <string name="model_manager_deck_override_removed_message">‘%s’க்கான இயல்புநிலை தளம் அகற்றப்பட்டது</string>
     <string name="deck_override_explanation">புதிய ‘%s’ கார்டுகளை வைக்க டெக்கைத் தேர்ந்தெடுக்கவும்</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">வடிகட்டி அடுக்குகள்</string>
 </resources>

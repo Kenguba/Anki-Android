@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Tipos de cartões</string>
     <string name="card_template_editor_deck_override" maxLength="28">Substituição de baralho</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Inserir campo</string>
     <string name="card_template_editor_select_field">Selecionar campo</string>
     <string name="card_template_editor_cant_delete">Ao menos um tipo de cartão é necessário.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Excluir o tipo de cartão %2$s e seus %1$d cartões?</item>
     </plurals>
     <string name="card_template_editor_save_error">Não foi possível salvar as alterações do modelo do cartão: %s</string>
-    <string name="card_template_editor_changes_saved">Alterações salvas</string>
     <string name="template_for_current_card_deleted">O tipo de cartão para o cartão atual foi excluído.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Ler e escrever para o banco de dados do AnkiDroid</string>

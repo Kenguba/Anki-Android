@@ -110,7 +110,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Typ karty</string>
     <string name="card_template_editor_deck_override" maxLength="28">Nadpisanie talii</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Wstaw pole</string>
     <string name="card_template_editor_select_field">Wybierz pole</string>
     <string name="card_template_editor_cant_delete">Wymagany jest przynajmniej jeden typ karty.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -126,7 +125,6 @@
         <item quantity="other">Czy usunąć typ kart “%2$s” oraz jego %1$d kart?</item>
     </plurals>
     <string name="card_template_editor_save_error">Nie można zapisać zmian szablonu karty: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Typ karty dla aktualnej karty został usunięty</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Odczyt i zapis do bazy danych AnkiDroid</string>

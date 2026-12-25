@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Korttyper</string>
     <string name="card_template_editor_deck_override" maxLength="28">Åsidosätt kortlek</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Lägg till fält</string>
     <string name="card_template_editor_select_field">Välj fält</string>
     <string name="card_template_editor_cant_delete">Minst en korttyp krävs.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Ta bort korttypen \"%2$s\" och dess %1$d kort?</item>
     </plurals>
     <string name="card_template_editor_save_error">Det går inte att spara ändringar i kortmallen: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Korttypen för det aktuella kortet har tagits bort.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Läs och skriv till AnkiDroid-databasen</string>

@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Llojet e kartave</string>
     <string name="card_template_editor_deck_override" maxLength="28">Mbështetja e kuvertës</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Fut fushën</string>
     <string name="card_template_editor_select_field">Zgjidhni fushën</string>
     <string name="card_template_editor_cant_delete">Kërkohet të paktën një lloj karte</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Të fshihet lloji i kartës \"%2$s\" dhe %1$d kartat e saj?</item>
     </plurals>
     <string name="card_template_editor_save_error">Ndryshimet e modelit të kartës nuk mund të ruhen: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Lloji i kartës për kartën aktuale u fshi.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lexoni dhe shkruani në bazën e të dhënave AnkiDroid</string>

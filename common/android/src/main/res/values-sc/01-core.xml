@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Castas de carta</string>
     <string name="card_template_editor_deck_override" maxLength="28">Sostitutzione de su matzu</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Inserta unu campu</string>
     <string name="card_template_editor_select_field">Seletziona unu campu</string>
     <string name="card_template_editor_cant_delete">B\'at bisòngiu de a su nessi una casta de carta</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Cheres iscantzellare sa casta de carta “%2$s” e sas %1$d cartas suas?</item>
     </plurals>
     <string name="card_template_editor_save_error">Impossìbile sarvare sas modìficas a su modellu de carta: %s</string>
-    <string name="card_template_editor_changes_saved">Modìficas sarvadas</string>
     <string name="template_for_current_card_deleted">Sa casta de carta pro sa carta atuale est istada iscantzellada.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lèghere e iscrìere in sa base de datos de AnkiDroid</string>

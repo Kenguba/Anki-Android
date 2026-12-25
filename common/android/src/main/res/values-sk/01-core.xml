@@ -110,7 +110,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Typy kartičiek</string>
     <string name="card_template_editor_deck_override" maxLength="28">Prepísanie balíčka</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Vložiť pole</string>
     <string name="card_template_editor_select_field">Vybrať pole</string>
     <string name="card_template_editor_cant_delete">Vyžaduje sa aspoň jeden typ kartičky</string>
     <plurals name="card_template_editor_confirm_add">
@@ -126,7 +125,6 @@
         <item quantity="other">Vymazať “%2$s” typov kartičiek a ich %1$d kartičiek?</item>
     </plurals>
     <string name="card_template_editor_save_error">Nepodarilo sa uložiť zmeny pre šablóny kartičiek: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Typ kartičky pre aktuálnu kartičku bol vymazaný.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Čítať a písať do databázy AnkiDroid</string>

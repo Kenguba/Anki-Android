@@ -249,17 +249,6 @@
     <string name="error_no_changes_to_save">Inga ändringar att spara</string>
     <string name="choose_color">Välj färg</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">Fält</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">Speciella fält</string>
-    <string name="special_field_example_suffix"><![CDATA[: ‘<b>%1$s</b>’]]></string>
-    <string name="special_field_front_side_help">Innehållet i den främre mallen. Ljud spelas ej upp automatiskt</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">Kortets kompletta kortlek, inklusive överordnade kortlekar%s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">Kortets nuvarande kortlek, exklusive överordnade kortlekar%s</string>
-    <string name="special_field_flag_help">Visar \'%1$s\', där %2$s är flaggans kod (%3$s\-%4$s\)</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Anteckningens taggar%s</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">Kortets ID%s</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Kortmallens namn%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Strukturtypens namn%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">Från</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">Till</string>

@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">చీటి రకాలు</string>
     <string name="card_template_editor_deck_override" maxLength="28">డెక్ ఓవర్‌రైడ్</string>
-    <string name="card_template_editor_insert_field" maxLength="28">ఫీల్డ్‌ను చొప్పించండి</string>
     <string name="card_template_editor_select_field">ఫీల్డ్‌ను ఎంచుకోండి</string>
     <string name="card_template_editor_cant_delete">కనీసం ఒక కార్డు రకం అవసరం</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">తొలగించు \"%2$s\" కార్డు రకం, మరియు దాని %1$d కార్డులు?</item>
     </plurals>
     <string name="card_template_editor_save_error">చీటి టెంప్లేట్ మార్పులను సేవ్ చేయడం సాధ్యపడలేదు: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">ప్రస్తుత చీటి కోసం చీటి రకం తొలగించబడింది.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">AnkiDroid డేటాబేస్కు చదవండి మరియు వ్రాయండి</string>

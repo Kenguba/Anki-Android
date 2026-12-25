@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">డెక్ ఓవర్‌రైడ్ (ఆన్)</string>
     <string name="card_template_editor_deck_override_off">డెక్ ఓవర్‌రైడ్ (ఆఫ్)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' డిఫాల్ట్ డెక్‌ని \'%2$s\'కి సెట్ చేయండి</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\' కోసం డిఫాల్ట్ డెక్ తీసివేయబడింది</string>
     <string name="deck_override_explanation">కొత్త \'%s\' కార్డ్‌లను ఉంచడానికి డెక్‌ను ఎంచుకోండి</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">ఫిల్టర్ డెక్స్</string>
 </resources>

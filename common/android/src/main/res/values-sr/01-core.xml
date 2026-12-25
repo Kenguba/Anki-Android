@@ -107,7 +107,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Типови картица</string>
     <string name="card_template_editor_deck_override" maxLength="28">Замени постојећи сет</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Додај поље</string>
     <string name="card_template_editor_select_field">Изабери поље</string>
     <string name="card_template_editor_cant_delete">Потребан је бар један тип.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -121,7 +120,6 @@
         <item quantity="other">Да избришем тип картице \'%2$s\' и све %1$d његове картице?</item>
     </plurals>
     <string name="card_template_editor_save_error">Грешка при чувању шаблона картице: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Тип картице за тренутну картицу је обрисан.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Читати и писати у бази података AnkiDroid</string>
