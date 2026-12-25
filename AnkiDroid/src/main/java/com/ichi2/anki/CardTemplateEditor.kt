@@ -42,6 +42,7 @@ import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
+import com.ichi2.anki.utils.ext.showDialogFragment
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.*
 import timber.log.Timber
@@ -408,7 +409,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     val nt = tempNoteType?.notetype ?: return
     launchCatchingTask {
       val note = withCol { (if (noteId > 0) runCatching { getNote(noteId) }.getOrNull() else null) ?: Note.fromNotetypeId(this@withCol, nt.id) }
-      startActivity(ReviewerFragment.getTemplatePreviewIntent(this@CardTemplateEditor, TemplatePreviewerArguments(NotetypeFile(this@CardTemplateEditor, nt), note.id, selectedOrd, note.fields, note.tags, fillEmpty = true)))
+      startActivity(ReviewerFragment.getTemplatePreviewIntent(this@CardTemplateEditor, TemplatePreviewerArguments(NotetypeFile(this@CardTemplateEditor, nt), note.fields, note.tags, id = note.id, ord = selectedOrd, fillEmpty = true)))
     }
   }
 
@@ -490,7 +491,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   private fun withSyncCheck(action: () -> Unit) {
     if (!getColUnsafe.schemaChanged()) try { getColUnsafe.modSchema(check = true) } catch (_: ConfirmModSchemaException) {
-      ConfirmationDialog().apply { setArgs(getString(CommonString.full_sync_confirmation)); setConfirm { getColUnsafe.modSchema(check = false); action() } }.also { showDialogFragment(it) }
+      ConfirmationDialog().apply { setArgs(getString(CommonString.full_sync_confirmation)); setConfirm(Runnable { getColUnsafe.modSchema(check = false); action() }) }.also { showDialogFragment(it) }
       return
     }
     action()
@@ -518,8 +519,8 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   companion object {
     const val EXTRA_NOTE_TYPE_ID = "modelId"; const val EXTRA_NOTE_ID = "noteId"; const val EXTRA_START_ORD_ID = "ordId"; const val NOT_FOUND_NOTE_TYPE = -1L
     private const val K_ORD = "ord"; private const val K_TAB = "tab"; private const val K_FLAGS = "flags"; private const val GREEN = 0xFF22C55E.toInt()
-    fun getIntent(context: Context, noteTypeId: NoteTypeId, noteId: NoteId = -1L, ord: CardOrdinal = -1) =
-      Intent(context, CardTemplateEditor::class.java).apply { putExtra(EXTRA_NOTE_TYPE_ID, noteTypeId); putExtra(EXTRA_NOTE_ID, noteId); putExtra(EXTRA_START_ORD_ID, ord) }
+    fun getIntent(context: Context, noteTypeId: NoteTypeId, noteId: NoteId? = null, ord: CardOrdinal? = null) =
+      Intent(context, CardTemplateEditor::class.java).apply { putExtra(EXTRA_NOTE_TYPE_ID, noteTypeId); noteId?.let { putExtra(EXTRA_NOTE_ID, it) }; ord?.let { putExtra(EXTRA_START_ORD_ID, it) } }
   }
 }
 
