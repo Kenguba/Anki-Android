@@ -4,10 +4,7 @@ package com.ichi2.anki
 
 import androidx.fragment.app.Fragment
 import com.ichi2.anki.browser.BrowserColumnSelectionFragment
-import com.ichi2.anki.cardviewer.SingleCardSide
 import com.ichi2.anki.dialogs.ChangeNoteTypeDialog
-import com.ichi2.anki.dialogs.InsertFieldDialog
-import com.ichi2.anki.dialogs.InsertFieldMetadata
 import com.ichi2.anki.dialogs.customstudy.CustomStudyDialog
 import com.ichi2.anki.filtered.FilteredDeckOptionsFragment
 import com.ichi2.anki.mediacheck.MediaCheckFragment
@@ -64,13 +61,6 @@ fun fragmentLifecycleFixtures(): List<FragmentLifecycleFixture> =
         },
         FragmentLifecycleFixture("AddReminder", hasFragmentView = false) {
             AddEditReminderDialog.getInstance(AddEditReminderDialog.DialogMode.Add(ReviewReminderScope.Global))
-        },
-        FragmentLifecycleFixture("InsertField") {
-            InsertFieldDialog.newInstance(
-                fieldItems = listOf("Front", "Back"),
-                metadata = InsertFieldMetadata(SingleCardSide.FRONT, "Card 1", "Basic", null, null, null, "Default"),
-                requestKey = "insert-field-test",
-            )
         },
         FragmentLifecycleFixture("BrowserColumns", host = CardBrowser::class.java) {
             BrowserColumnSelectionFragment.createInstance(CardsOrNotes.CARDS)

@@ -23,8 +23,6 @@ import timber.log.Timber
  * A dialog to display all [fields][Field] in the collection for selection
  *
  * Use [registerFieldSelectionHandler] to handle results from this class
- *
- * @see InsertFieldDialog for selecting fields for use in the card template editor
  */
 // TODO: Support searching
 // TODO: Support looking up via note type.
