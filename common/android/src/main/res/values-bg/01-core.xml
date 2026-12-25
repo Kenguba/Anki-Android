@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Видове карта</string>
     <string name="card_template_editor_deck_override" maxLength="28">Предефениране на тестето</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Вмъкване на поле</string>
     <string name="card_template_editor_select_field">Избор на поле</string>
     <string name="card_template_editor_cant_delete">Трябва да има поне една карта</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Изтриване на тип карта \"%2$s\" и неговите %1$d карти?</item>
     </plurals>
     <string name="card_template_editor_save_error">Не може да се запазят промените в шаблона на картата: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Видът карта за текущата карта беше изтрит.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Четене и писане в базата от данни на AnkiDroid</string>

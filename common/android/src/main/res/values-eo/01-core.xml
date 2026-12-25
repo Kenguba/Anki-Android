@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Kartotipoj</string>
     <string name="card_template_editor_deck_override" maxLength="28">Superskribi kartaron</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Enmeti kampon</string>
     <string name="card_template_editor_select_field">Elekti kampon</string>
     <string name="card_template_editor_cant_delete">Almenaŭ unu kartotipo estas postulata</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Ĉu forigi la kartotipon “%2$s” kaj ĝiajn %1$d kartojn?</item>
     </plurals>
     <string name="card_template_editor_save_error">Malsukcesis konservi la ŝanĝojn al la ŝablono de karto: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">La kartotipo por la nuna karto estas forigita.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Legi kaj skribi al la datumbazo de AnkiDroid</string>

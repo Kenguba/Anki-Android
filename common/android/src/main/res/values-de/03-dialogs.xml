@@ -249,17 +249,6 @@
     <string name="error_no_changes_to_save">Keine Änderungen zum Speichern</string>
     <string name="choose_color">Farbe wählen</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">Felder</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">Spezial</string>
-    <string name="special_field_example_suffix"><![CDATA[:´<b>%1$s</b>´]]></string>
-    <string name="special_field_front_side_help">Der Inhalt der Vorderseitenvorlage. Audio wird nicht automatisch abgespielt</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">Das Komplette Deck der Karte, inklusive der übergeordneten Decks%s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">Das Deck der Karte, ohne übergeordneten Decks%s</string>
-    <string name="special_field_flag_help">Ausgabe \'%1$s\', wobei %2$s der markierte code (%3$s\-%4$s\) ist</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Die Tags der Notiz%s</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">Die ID der Karte%s</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Der Name der Kartenvorlage%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Der Name des Strukturtypen%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">Von</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">Zu</string>

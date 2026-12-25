@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">Superskribi kartaron (ŝaltita)</string>
     <string name="card_template_editor_deck_override_off">Superskribi kartaron (malŝaltita)</string>
-    <string name="model_manager_deck_override_added_message">Agordi “%1$s” kiel implicitan kartaron por “%2$s”</string>
-    <string name="model_manager_deck_override_removed_message">Forigis implicitan kartaron por “%s”</string>
     <string name="deck_override_explanation">Elektu kartaron por enmeti novajn kartojn “%s”</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Filtri kartarojn</string>
 </resources>

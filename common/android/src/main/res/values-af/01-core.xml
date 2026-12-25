@@ -104,7 +104,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Kaarttipes</string>
     <string name="card_template_editor_deck_override" maxLength="28">Pak oorskrywing</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Voeg veld in</string>
     <string name="card_template_editor_select_field">Kies veld</string>
     <string name="card_template_editor_cant_delete">Ten minste een kaarttipe word benodig.</string>
     <plurals name="card_template_editor_confirm_add">
@@ -116,7 +115,6 @@
         <item quantity="other">Skrap die \"%2$s\" kaarttipe en die samegaande %1$d kaarte?</item>
     </plurals>
     <string name="card_template_editor_save_error">Kan nie kaartsjabloonveranderinge stoor nie: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Die kaarttipe vir huidige kaart is uitgevee.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Lees en skryf na die AnkiDroid databasis</string>

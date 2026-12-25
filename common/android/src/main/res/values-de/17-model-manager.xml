@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">Stapel übergehen (ein)</string>
     <string name="card_template_editor_deck_override_off">Stapel übergehen (aus)</string>
-    <string name="model_manager_deck_override_added_message">»%1$s«-Standardstapel auf »%2$s« festlegen</string>
-    <string name="model_manager_deck_override_removed_message">Standardstapel für »%s« entfernt</string>
     <string name="deck_override_explanation">Wählen Sie den Stapel aus, dem neue »%s«-Karten hinzugefügt werden sollen</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">Stapel filtern</string>
 </resources>

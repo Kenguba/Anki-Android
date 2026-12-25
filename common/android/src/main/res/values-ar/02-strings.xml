@@ -342,11 +342,6 @@
     <string name="select_note_type" comment="Description of the shortcut that shows the note selection spinner">إختر نوع البنية</string>
     <string name="tag_editor" comment="Description of the shortcut that opens the tags dialog">محرر الوسوم</string>
     <string name="card_template_editor_group" comment="Label for the group of shortcuts related to the card template editor">محرر قوالب البطاقات</string>
-    <string name="edit_front_template" comment="Description of the shortcut that shows the question side of the card template">حرر القالب الأمامي</string>
-    <string name="edit_back_template" comment="Description of the shortcut that shows the answer side of the card template">تحرير القالب الخلفي</string>
-    <string name="edit_styling" comment="Description of the shortcut that shows the styling side of the card template">تحرير التنسيق</string>
-    <string name="copy_the_template" comment="Description of the shortcut that copy the template as markdown">نسخ القالب بصيغة «Markdown»</string>
-    <string name="edit_browser_appearance" comment="Description of the shortcut that edits the browser appearance of card template">تعديل مظهر المتصفح</string>
     <string name="missing_user_action_dialog_message" comment="%s is the user action number">لم يتم تعيين إجراء رقم %s في نوع الملحوظات هذا. عَيِّنه رجاءًا</string>
     <string name="feature_not_supported_by_study_screen">لدى هذه البطاقة ميزات غير متاحة حالياً في شاشة الدراسة الجديدة.</string>
     <string name="directory_inaccessible_info">تعلم أكثر عن كيفية إستعادة الإتاحة هنا %s أو إذهب إلى الإعدادات لتحديث ملف المجموعة.</string>

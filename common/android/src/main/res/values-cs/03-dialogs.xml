@@ -265,17 +265,6 @@
     <string name="error_no_changes_to_save">Žádné změny k uložení</string>
     <string name="choose_color">Choose color</string>
     <!-- Special Fields -->
-    <string name="standard_fields_tab_header" comment="Tab header for inserting non-special fields: {{Front}}">Pole</string>
-    <string name="special_fields_tab_header" comment="Tab header for inserting special fields: {{Deck}}">Speciální</string>
-    <string name="special_field_example_suffix"><![CDATA[: ‘<b>%1$s</b>’]]></string>
-    <string name="special_field_front_side_help">Obsah šablony líce. Zvuk se nepřehrává automaticky</string>
-    <string name="special_field_deck_help" comment="%s: either blank or \' %s\'">Celý balíček karty, včetně nadřazených balíčků%s</string>
-    <string name="special_field_subdeck_help" comment="%s: either blank or \' %s\'">Aktuální balíček karty, nezahrnuje nadřazené balíčky%s</string>
-    <string name="special_field_flag_help">Zobrazí „%1$s“, kde %2$s je kód příznaku (%3$s\–%4$s\)</string>
-    <string name="special_field_tags_help" comment="%s: either blank or \' %s\'">Štítky poznámky%s</string>
-    <string name="special_field_card_id_help" comment="%s: either blank or \' %s\'">ID karty%s</string>
-    <string name="special_field_card_help" comment="%s: either blank or \' %s\'">Název šablony karty%s</string>
-    <string name="special_field_type_help" comment="%s: either blank or \' %s\'">Název typu struktury%s</string>
     <!-- Change Note Type Dialog -->
     <string name="change_note_type_from" comment="Label indicating the original note type before changing it">Z</string>
     <string name="change_note_type_to" comment="Label indicating the new note type to change to">Na</string>

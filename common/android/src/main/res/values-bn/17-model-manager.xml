@@ -70,8 +70,6 @@
     <!-- Deck Override -->
     <string name="card_template_editor_deck_override_on">ডেক ওভাররাইড (চালু)</string>
     <string name="card_template_editor_deck_override_off">ডেক ওভাররাইড (বন্ধ)</string>
-    <string name="model_manager_deck_override_added_message">\'%1$s\' ডিফল্ট ডেক \'%2$s\' এ সেট করুন</string>
-    <string name="model_manager_deck_override_removed_message">\'%s\'-এর জন্য ডিফল্ট ডেক সরানো হয়েছে</string>
     <string name="deck_override_explanation">নতুন \'%s\' কার্ড রাখার জন্য ডেক নির্বাচন করুন</string>
     <string name="deck_picker_dialog_filter_decks" maxLength="28">ফিল্টার ডেক</string>
 </resources>

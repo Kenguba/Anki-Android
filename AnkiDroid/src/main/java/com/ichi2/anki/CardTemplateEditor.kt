@@ -98,11 +98,11 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
       noteTypeId = intent.getLongExtra(EXTRA_NOTE_TYPE_ID, NOT_FOUND_NOTE_TYPE)
       noteId = intent.getLongExtra(EXTRA_NOTE_ID, -1L); startOrd = intent.getIntExtra(EXTRA_START_ORD_ID, -1)
     } else {
-      noteTypeId = savedInstanceState.getLong(EXTRA_NOTE_TYPE_ID, NOT_FOUND_NOTE_TYPE)
-      noteId = savedInstanceState.getLong(EXTRA_NOTE_ID, -1L)
-      selectedOrd = savedInstanceState.getInt(K_ORD, 0)
-      currentEditTab = EditTab.entries.getOrElse(savedInstanceState.getInt(K_TAB, 0)) { EditTab.FRONT }
-      savedInstanceState.getBooleanArray(K_FLAGS)?.takeIf { it.size == 4 }?.let { miniBar = it[0]; wordWrap = it[1]; readOnly = it[2]; dark = it[3] }
+      noteTypeId = savedInstanceState.getLong(STATE_NOTE_TYPE_ID, NOT_FOUND_NOTE_TYPE)
+      noteId = savedInstanceState.getLong(STATE_NOTE_ID, -1L)
+      selectedOrd = savedInstanceState.getInt(STATE_ORD, 0)
+      currentEditTab = EditTab.entries.getOrElse(savedInstanceState.getInt(STATE_TAB, 0)) { EditTab.FRONT }
+      savedInstanceState.getBooleanArray(STATE_FLAGS)?.takeIf { it.size == 4 }?.let { miniBar = it[0]; wordWrap = it[1]; readOnly = it[2]; dark = it[3] }
       tempNoteType = CardTemplateNotetype.fromBundle(savedInstanceState)
     }
     ViewCompat.setOnApplyWindowInsetsListener(b.rootLayout) { v, ins ->
@@ -129,9 +129,9 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
-    outState.putLong(EXTRA_NOTE_TYPE_ID, noteTypeId); outState.putLong(EXTRA_NOTE_ID, noteId)
-    outState.putInt(K_ORD, selectedOrd); outState.putInt(K_TAB, currentEditTab.ordinal)
-    outState.putBooleanArray(K_FLAGS, booleanArrayOf(miniBar, wordWrap, readOnly, dark))
+    outState.putLong(STATE_NOTE_TYPE_ID, noteTypeId); outState.putLong(STATE_NOTE_ID, noteId)
+    outState.putInt(STATE_ORD, selectedOrd); outState.putInt(STATE_TAB, currentEditTab.ordinal)
+    outState.putBooleanArray(STATE_FLAGS, booleanArrayOf(miniBar, wordWrap, readOnly, dark))
     tempNoteType?.toBundle()?.let { outState.putAll(it) }
   }
 
@@ -498,9 +498,9 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   }
 
   private fun draftFile() = File(cacheDir, "card_template_draft_${noteTypeId}.json")
-  private fun scheduleDraft() { draftJob?.let { draftHandler.removeCallbacks(it) }; draftJob = Runnable { tempNoteType?.let { kotlin.runCatching { draftFile().writeText(it.notetype.toString()) } } }; draftHandler.postDelayed(draftJob!!, 600L) }
-  private fun loadDraft(dbNt: NotetypeJson) = draftFile().takeIf { it.exists() }?.let { f -> kotlin.runCatching { NotetypeJson(JSONObject(f.readText())).takeIf { it.id == dbNt.id && it != dbNt } }.getOrNull() }
-  private fun clearDraft() { kotlin.runCatching { draftFile().delete() } }
+  private fun scheduleDraft() { draftJob?.let { draftHandler.removeCallbacks(it) }; draftJob = Runnable { tempNoteType?.let { runCatching { draftFile().writeText(it.notetype.toString()) } } }; draftHandler.postDelayed(draftJob!!, 600L) }
+  private fun loadDraft(dbNt: NotetypeJson) = draftFile().takeIf { it.exists() }?.let { f -> runCatching { NotetypeJson(JSONObject(f.readText())).takeIf { it.id == dbNt.id && it != dbNt } }.getOrNull() }
+  private fun clearDraft() { runCatching { draftFile().delete() } }
 
   override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
     if (event.isCtrlPressed) when (keyCode) {
@@ -518,7 +518,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   companion object {
     const val EXTRA_NOTE_TYPE_ID = "modelId"; const val EXTRA_NOTE_ID = "noteId"; const val EXTRA_START_ORD_ID = "ordId"; const val NOT_FOUND_NOTE_TYPE = -1L
-    private const val K_ORD = "ord"; private const val K_TAB = "tab"; private const val K_FLAGS = "flags"; private const val GREEN = 0xFF22C55E.toInt()
+    private const val STATE_NOTE_TYPE_ID = "modelId"; private const val STATE_NOTE_ID = "noteId"; private const val STATE_ORD = "ord"; private const val STATE_TAB = "tab"; private const val STATE_FLAGS = "flags"; private const val GREEN = 0xFF22C55E.toInt()
     fun getIntent(context: Context, noteTypeId: NoteTypeId, noteId: NoteId? = null, ord: CardOrdinal? = null) =
       Intent(context, CardTemplateEditor::class.java).apply { putExtra(EXTRA_NOTE_TYPE_ID, noteTypeId); noteId?.let { putExtra(EXTRA_NOTE_ID, it) }; ord?.let { putExtra(EXTRA_START_ORD_ID, it) } }
   }

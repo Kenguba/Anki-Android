@@ -116,7 +116,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">أنواع البطاقات</string>
     <string name="card_template_editor_deck_override" maxLength="28">الرزمة المهيمنة</string>
-    <string name="card_template_editor_insert_field" maxLength="28">إدراج حقل</string>
     <string name="card_template_editor_select_field">تحديد حقل</string>
     <string name="card_template_editor_cant_delete">مطلوب نوع بطاقة واحد على الأقل</string>
     <plurals name="card_template_editor_confirm_add">
@@ -136,7 +135,6 @@
         <item quantity="other">أَواثق من حذف نوع البطاقة «%2$s» وبطاقاته البالغ عددها %1$d بطاقة؟</item>
     </plurals>
     <string name="card_template_editor_save_error">يتعذر حفظ تغييرات قالب البطاقة: %s</string>
-    <string name="card_template_editor_changes_saved">تم حفظ التغييرات</string>
     <string name="template_for_current_card_deleted">تم حذف نوع البطاقة للبطاقة الحالية.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">القراءة والكتابة إلى قاعدة بيانات آنكي درويد</string>

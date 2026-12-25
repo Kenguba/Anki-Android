@@ -110,7 +110,6 @@
     <!-- Card template editor -->
     <string name="title_activity_template_editor">Typ karet</string>
     <string name="card_template_editor_deck_override" maxLength="28">Přepsat balíček</string>
-    <string name="card_template_editor_insert_field" maxLength="28">Vložit pole</string>
     <string name="card_template_editor_select_field">Vybrat pole</string>
     <string name="card_template_editor_cant_delete">Je vyžadován alespoň jeden typ karty</string>
     <plurals name="card_template_editor_confirm_add">
@@ -126,7 +125,6 @@
         <item quantity="other">Odstranit typ karty „%2$s“ a jeho %1$d karet?</item>
     </plurals>
     <string name="card_template_editor_save_error">Změny šablony karty nelze uložit: %s</string>
-    <string name="card_template_editor_changes_saved">Changes saved</string>
     <string name="template_for_current_card_deleted">Typ karty současné karty byl odstraněn.</string>
     <!-- Permissions -->
     <string name="read_write_permission_label">Čtení a zápis do AnkiDroid databáze</string>
