@@ -25,15 +25,13 @@ class ReviewerMenuRepository(
                 if (prefValue.isNullOrEmpty()) {
                     mutableListOf()
                 } else {
-                    val actionNames = prefValue.split(SEPARATOR)
-                    actionNames.mapNotNullTo(mutableListOf()) { name ->
-                        actionsNameMap[name]
+                    prefValue.split(SEPARATOR).mapNotNullTo(mutableListOf()) { name ->
+                        actionsNameMap[name]?.takeIf { allConfiguredActions.add(it) }
                     }
                 }
             if (displayType in selected) {
                 actionsMap[displayType] = configuredActions
             }
-            allConfiguredActions.addAll(configuredActions)
         }
 
         // Add any menu action that hasn't been configured to its default display type
@@ -50,7 +48,8 @@ class ReviewerMenuRepository(
         menuOnlyActions: Iterable<ViewerAction>,
         disabledActions: Iterable<ViewerAction>,
     ) {
-        fun Iterable<ViewerAction>.toPreferenceString() = this.joinToString(SEPARATOR) { it.name }
+        val seen = mutableSetOf<ViewerAction>()
+        fun Iterable<ViewerAction>.toPreferenceString() = filter { seen.add(it) }.joinToString(SEPARATOR) { it.name }
         preferences.edit {
             putString(MenuDisplayType.ALWAYS.preferenceKey, alwaysShowActions.toPreferenceString())
             putString(MenuDisplayType.MENU_ONLY.preferenceKey, menuOnlyActions.toPreferenceString())

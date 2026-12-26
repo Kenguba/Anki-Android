@@ -42,6 +42,7 @@ class ReviewerMenuView : LinearLayout {
     private val frontMenu: Menu = binding.frontMenuView.menu
     private var popup: NestedOverflowPopup? = null
     private var listener: ActionMenuView.OnMenuItemClickListener? = null
+    private var lastPair: Pair<List<ViewerAction>, List<ViewerAction>>? = null
     private val overflowMenu: Menu =
         binding.overflowMenuView.menu.apply {
             (this as? MenuBuilder)?.setOptionalIconsVisible(true)
@@ -84,6 +85,7 @@ class ReviewerMenuView : LinearLayout {
         alwaysShow: List<ViewerAction>,
         menuOnly: List<ViewerAction>,
     ) {
+        lastPair = alwaysShow.toList() to menuOnly.toList()
         addActionsToMenu(frontMenu, alwaysShow, MenuItem.SHOW_AS_ACTION_ALWAYS)
         addActionsToMenu(overflowMenu, menuOnly, MenuItem.SHOW_AS_ACTION_NEVER)
 
@@ -94,7 +96,17 @@ class ReviewerMenuView : LinearLayout {
                 action.drawableRes?.let { setIconRes(context, it) }
             }
         }
+        context.increaseHorizontalPaddingOfMenuIcons(overflowMenu)
         popup?.rebindOverflow()
+    }
+
+    fun reloadIfChanged(): Boolean {
+        val m = repository.getActionsByMenuDisplayTypes(MenuDisplayType.ALWAYS, MenuDisplayType.MENU_ONLY)
+        val p = m.getValue(MenuDisplayType.ALWAYS) to m.getValue(MenuDisplayType.MENU_ONLY)
+        if (p == lastPair) return false
+        clear(); addActions(p.first, p.second)
+        findViewTreeLifecycleOwner()?.lifecycleScope?.launch { setFlagTitles() }
+        return true
     }
 
     suspend fun setFlagTitles() {
@@ -128,8 +140,6 @@ class ReviewerMenuView : LinearLayout {
     private fun setupMenus() {
         val menuItems = repository.getActionsByMenuDisplayTypes(MenuDisplayType.ALWAYS, MenuDisplayType.MENU_ONLY)
         addActions(menuItems.getValue(MenuDisplayType.ALWAYS), menuItems.getValue(MenuDisplayType.MENU_ONLY))
-
-        context.increaseHorizontalPaddingOfMenuIcons(overflowMenu)
 
         // wait until attached to a fragment or activity to launch the coroutine to setup flags
         viewTreeObserver.addOnGlobalLayoutListener(

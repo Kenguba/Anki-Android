@@ -39,6 +39,7 @@ internal data class ToolbarColumn(
 internal class ReviewerMenuDragController(
     private val columns: List<ToolbarColumn>,
     private val onDrop: () -> Unit,
+    private val onPreviewChanged: () -> Unit = {},
 ) {
     private val ctx = columns.first().container.context
     private val density = ctx.resources.displayMetrics.density
@@ -47,11 +48,10 @@ internal class ReviewerMenuDragController(
     private var activeAction: ViewerAction? = null
     private var curCol = -1
     private var curPos = -1
+    private var hoverCol = -1
 
-    fun attach() {
-        columns.forEachIndexed { colIdx, col ->
-            col.recyclerView.setOnDragListener { _, event -> handleDrag(colIdx, col, event) }
-        }
+    fun attach() = columns.forEachIndexed { i, col ->
+        View.OnDragListener { v, e -> handleDrag(i, col, v, e) }.let { col.container.setOnDragListener(it); col.recyclerView.setOnDragListener(it) }
     }
 
     fun startDrag(
@@ -79,34 +79,33 @@ internal class ReviewerMenuDragController(
         }
     }
 
+    private fun setHover(colIdx: Int) {
+        if (hoverCol == colIdx) return
+        columns.getOrNull(hoverCol)?.let { it.container.background = it.baseBg }
+        hoverCol = colIdx; columns.getOrNull(colIdx)?.let { it.container.background = it.dragBg }
+    }
+
     private fun handleDrag(
         colIdx: Int,
         col: ToolbarColumn,
+        target: View,
         e: DragEvent,
     ): Boolean =
         when (e.action) {
             DragEvent.ACTION_DRAG_STARTED -> activeAction != null
-            DragEvent.ACTION_DRAG_ENTERED -> {
-                col.container.background = col.dragBg
-                true
-            }
-            DragEvent.ACTION_DRAG_EXITED -> {
-                col.container.background = col.baseBg
-                true
-            }
+            DragEvent.ACTION_DRAG_ENTERED -> { setHover(colIdx); true }
+            DragEvent.ACTION_DRAG_EXITED -> { if (target === col.container && hoverCol == colIdx) setHover(-1); true }
             DragEvent.ACTION_DRAG_LOCATION -> {
+                setHover(colIdx)
                 val rv = col.recyclerView
-                if (e.y < edgeZonePx) {
-                    rv.scrollBy(0, -scrollStep)
-                } else if (e.y > rv.height - edgeZonePx) {
-                    rv.scrollBy(0, scrollStep)
-                }
-                moveToTarget(colIdx, rv, e.y)
+                val localY = if (target === rv) e.y else e.y - rv.top
+                if (localY < edgeZonePx) rv.scrollBy(0, -scrollStep) else if (localY > rv.height - edgeZonePx) rv.scrollBy(0, scrollStep)
+                moveToTarget(colIdx, rv, localY)
                 true
             }
             DragEvent.ACTION_DROP -> true
             DragEvent.ACTION_DRAG_ENDED -> {
-                col.container.background = col.baseBg
+                setHover(-1)
                 if (activeAction != null) finishDrag()
                 true
             }
@@ -144,6 +143,7 @@ internal class ReviewerMenuDragController(
         }
         curCol = targetCol
         curPos = clamped
+        onPreviewChanged()
     }
 
     private fun finishDrag() {

@@ -204,4 +204,24 @@ class CardTemplateEditorTest : RobolectricTest() {
             assertEquals(fieldHits[0].first, codeEditor.editText.selectionStart)
         }
     }
+
+    @Test
+    fun `tracked highlight and search spans update cleanly and clear when search emptied`() {
+        withCardTemplateEditor(col.notetypes.basic) {
+            val sample = "<div class=\"front\">{{Front}}</div>\n<!-- note -->"
+            codeEditor.setCode(sample, resetHistory = true)
+            codeEditor.applyVisibleHighlight(true)
+            assertTrue(codeEditor.trackedHighlightSpanCount() > 0)
+
+            val hits = codeEditor.findMatches("Front")
+            assertEquals(2, hits.size)
+            assertTrue(codeEditor.trackedSearchSpanCount() > 0)
+
+            assertEquals(0, codeEditor.findMatches("").size)
+            assertEquals(0, codeEditor.trackedSearchSpanCount())
+
+            val cssSpans = CodeEditorView.computeHighlightSpans(".card { color: #ff00aa; }", 0, CodeEditorView.SyntaxMode.CSS, true)
+            assertTrue(cssSpans.isNotEmpty() && cssSpans.size % 3 == 0)
+        }
+    }
 }

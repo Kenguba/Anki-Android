@@ -2003,7 +2003,7 @@ class NoteEditorFragment :
                 toggleStickyButton.setBackgroundResource(R.drawable.ic_baseline_push_pin_24)
                 setToggleStickyButtonListener(toggleStickyButton, i)
             } else {
-                toggleStickyButton.setBackgroundResource(0)
+                toggleStickyButton.isVisible = false
             }
             val dir = kotlin.runCatching { getMediaDirectory(requireContext()) }.getOrNull()
             editLineView.bindMediaPreview(dir, ::playFieldAudio)

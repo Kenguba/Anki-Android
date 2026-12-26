@@ -1524,6 +1524,25 @@ class NoteEditorTest : RobolectricTest() {
         assertTrue(content.paddingLeft > 0)
         assertFalse(editor.getFieldForTest(0).hasFocus())
     }
+
+    @Test
+    fun `mixed field hides media tags when unfocused and restores editable tags on focus`() {
+        val editor = getNoteEditorEditingExistingBasicNote("FrontVal", "BackVal", DECK_LIST)
+        val firstLine = editor.requireView().findViewById<android.widget.LinearLayout>(R.id.CardEditorEditFieldsLayout).getChildAt(0) as FieldEditLine
+        assertFalse(firstLine.binding.toggleSticky.isVisible)
+
+        val line = FieldEditLine(editor.requireContext()).apply { enableAnimation = false }
+        val mixed = "Word <img src=\"pic.png\"> [sound:a.mp3]"
+        line.setContent(mixed, replaceNewline = false)
+        line.bindMediaPreview(null) {}
+        val ed = line.binding.editText.text!!
+        assertEquals(mixed, ed.toString())
+        assertEquals(2, ed.getSpans(0, ed.length, android.text.style.ReplacementSpan::class.java).size)
+
+        line.binding.editText.onFocusChangeListener?.onFocusChange(line.binding.editText, true)
+        assertEquals(0, ed.getSpans(0, ed.length, android.text.style.ReplacementSpan::class.java).size)
+        assertEquals(mixed, ed.toString())
+    }
 }
 
 /**

@@ -3,10 +3,12 @@
 package com.ichi2.anki
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.*
-import android.graphics.drawable.Drawable
+import android.graphics.drawable.*
 import android.os.*
-import android.text.TextUtils
+import android.text.*
+import android.text.style.ReplacementSpan
 import android.util.*
 import android.view.*
 import android.view.inputmethod.InputMethodManager
@@ -15,6 +17,7 @@ import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.view.isVisible
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.android.getDensityAdjustedValue
 import com.ichi2.anki.common.utils.annotation.KotlinCleanup
 import com.ichi2.anki.compat.setTooltipTextCompat
@@ -34,6 +37,7 @@ class FieldEditLine : FrameLayout {
     private var _name: String? = null
     private var expansionState = ExpansionState.EXPANDED
     private var mediaKey: String? = null
+    private val hideSpans = ArrayList<HideTagSpan>(4)
     var enableAnimation = true
 
     constructor(context: Context) : super(context)
@@ -54,6 +58,7 @@ class FieldEditLine : FrameLayout {
                 clone(binding.constraintLayout)
                 connect(binding.toggleSticky.id, ConstraintSet.END, binding.mediaButton.id, ConstraintSet.START)
                 connect(binding.mediaButton.id, ConstraintSet.END, binding.expandButton.id, ConstraintSet.START)
+                connect(binding.label.id, ConstraintSet.TOP, binding.expandButton.id, ConstraintSet.TOP); connect(binding.label.id, ConstraintSet.BOTTOM, binding.expandButton.id, ConstraintSet.BOTTOM)
                 applyTo(binding.constraintLayout)
             }
         }
@@ -61,7 +66,8 @@ class FieldEditLine : FrameLayout {
         binding.expandButton.setOnClickListener { toggleExpansionState() }
         binding.label.setOnClickListener { expandAndFocus() }
         binding.editText.init()
-        binding.label.setPaddingRelative(getDensityAdjustedValue(context, 3.4f).toInt(), 0, 0, 0)
+        binding.editText.setOnFocusChangeListener { _, hasFocus -> syncMediaTagSpans(hasFocus) }
+        binding.label.setPaddingRelative(0, 0, 0, 0)
     }
 
     private fun expandAndFocus() {
@@ -97,27 +103,42 @@ class FieldEditLine : FrameLayout {
         setExpanderBackgroundImage()
     }
 
+    internal fun syncMediaTagSpans(focused: Boolean = binding.editText.hasFocus()) {
+        val ed = binding.editText.text ?: return
+        hideSpans.forEach(ed::removeSpan); hideSpans.clear()
+        if (focused) return
+        val raw = ed.toString()
+        for (re in arrayOf(SOUND_RE, IMG_RE)) for (m in re.findAll(raw)) HideTagSpan().also { ed.setSpan(it, m.range.first, m.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE); hideSpans += it }
+    }
+
     fun bindMediaPreview(mediaDir: File?, onPlayAudio: (SoundOrVideoTag) -> Unit) {
         val raw = binding.editText.text?.toString().orEmpty(); val box = binding.mediaPreview
         val sounds = SOUND_RE.findAll(raw).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
         val images = IMG_RE.findAll(raw).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
-        if (sounds.isEmpty() && images.isEmpty()) { if (mediaKey != null) { box.removeAllViews(); mediaKey = null }; box.isVisible = false; if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = true; return }
+        if (sounds.isEmpty() && images.isEmpty()) { if (mediaKey != null) { box.removeAllViews(); mediaKey = null }; box.isVisible = false; syncMediaTagSpans(); if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = true; return }
         val key = "${mediaDir?.path}|$sounds|$images"
         if (key != mediaKey) {
             mediaKey = key; box.removeAllViews()
-            val p = getDensityAdjustedValue(context, 8f).toInt(); val th = p * 6
-            fun chip(lbl: String, @DrawableRes ic: Int, img: File?, fn: (() -> Unit)?) = LinearLayout(context).apply {
-                gravity = Gravity.CENTER_VERTICAL; setBackgroundResource(R.drawable.bg_editor_card); setPadding(p, p, p, p)
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = p / 2 }
-                val iv = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageResource(ic) }
-                val sz = if (img != null) th else p * 3; addView(iv, LinearLayout.LayoutParams(sz, sz).apply { marginEnd = p })
-                addView(TextView(context).apply { text = lbl; textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE }, LinearLayout.LayoutParams(0, -2, 1f))
-                img?.let { loadThumb(iv, it, th) }; fn?.let { f -> setOnClickListener { f() } }
-            }
-            sounds.forEach { f -> box.addView(chip(f, R.drawable.round_play_arrow_24, null) { onPlayAudio(SoundOrVideoTag(f)) }) }
-            images.forEach { f -> box.addView(chip(f, R.drawable.ic_image_not_supported, mediaDir?.let { File(it, f) }, null)) }
+            val p = getDensityAdjustedValue(context, 8f).toInt(); val th = p * 6; val bgC = ShareStyleTokens.clCard2(context); val txC = ShareStyleTokens.clTx(context)
+            val sw = ShareStyleTokens.bd05Px(context); val sc = ShareStyleTokens.clLn(context); val lp = { LinearLayout.LayoutParams(-1, -2).apply { topMargin = p / 2 } }
+            sounds.forEach { f -> box.addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL; setPadding(p, p, p, p); layoutParams = lp(); background = GradientDrawable().apply { cornerRadius = p * 1.25f; setColor(bgC); setStroke(sw, sc) }
+                addView(ImageView(context).apply { setImageResource(R.drawable.round_play_arrow_24); imageTintList = ColorStateList.valueOf(txC) }, LinearLayout.LayoutParams(p * 3, p * 3).apply { marginEnd = p })
+                addView(TextView(context).apply { text = f; textSize = 14f; maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE; setTextColor(txC) }, LinearLayout.LayoutParams(0, -2, 1f))
+                setOnClickListener { onPlayAudio(SoundOrVideoTag(f)) }
+            }) }
+            if (images.isNotEmpty()) box.addView(LinearLayout(context).apply {
+                layoutParams = lp()
+                images.forEachIndexed { i, f ->
+                    val iv = ImageView(context).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP; contentDescription = f; setImageResource(R.drawable.ic_image_not_supported); setBackgroundColor(bgC); clipToOutline = true
+                        outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, p.toFloat()) }
+                    }
+                    addView(iv, LinearLayout.LayoutParams(th, th).apply { if (i > 0) marginStart = p }); mediaDir?.let { loadThumb(iv, File(it, f), th) }
+                }
+            })
         }
-        box.isVisible = true
+        box.isVisible = true; syncMediaTagSpans()
         if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = IMG_RE.replace(SOUND_RE.replace(raw, ""), "").replace(STRIP_WS_RE, "").isNotBlank()
     }
 
@@ -152,6 +173,11 @@ class FieldEditLine : FrameLayout {
     internal class SavedState(val state: Parcelable?, val name: String?, val content: String?, val ord: Int, val expansionState: ExpansionState, val selectionStart: Int, val selectionEnd: Int) : BaseSavedState(state)
 
     enum class ExpansionState { EXPANDED, COLLAPSED }
+
+    private class HideTagSpan : ReplacementSpan() {
+        override fun getSize(p: Paint, t: CharSequence?, s: Int, e: Int, fm: Paint.FontMetricsInt?) = 0
+        override fun draw(c: Canvas, t: CharSequence?, s: Int, e: Int, x: Float, top: Int, y: Int, b: Int, p: Paint) {}
+    }
 
     companion object {
         private val IMG_RE = Regex("(?i)<img[^>]+src\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>")

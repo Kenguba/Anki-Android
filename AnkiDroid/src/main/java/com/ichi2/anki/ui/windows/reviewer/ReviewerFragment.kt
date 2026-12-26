@@ -157,6 +157,11 @@ class ReviewerFragment :
         shakeDetector?.start()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!isTemplatePreview && binding.reviewerMenuView.reloadIfChanged()) binding.reviewerMenuView.apply { isVisible = !isEmpty(); setup(lifecycle, viewModel) }
+    }
+
     override fun onStop() {
         super.onStop()
         if (!requireActivity().isChangingConfigurations) {

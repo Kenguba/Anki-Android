@@ -85,6 +85,7 @@
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/CardEditorTagButton"
+                android:stateListAnimator="@null"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/share_style_tp48"
@@ -97,6 +98,7 @@
                 android:background="@drawable/bg_editor_card"/>
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/CardEditorCardsButton"
+                android:stateListAnimator="@null"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/share_style_tp48"

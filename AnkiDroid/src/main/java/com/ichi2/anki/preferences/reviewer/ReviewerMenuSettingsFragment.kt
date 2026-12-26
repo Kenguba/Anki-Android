@@ -103,9 +103,7 @@ class ReviewerMenuSettingsFragment :
             ToolbarColumn(col, rv, adapter, baseBg, dragBg)
         }
 
-        dragController = ReviewerMenuDragController(columns) {
-            persistAndRefresh(lists[0], lists[1], lists[2])
-        }.also { it.attach() }
+        dragController = ReviewerMenuDragController(columns, { persistAndRefresh(lists[0], lists[1], lists[2]) }) { refreshTopToolbar(lists[0], lists[1]) }.also { it.attach() }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.columnsContainer) { _, insets ->
             val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
@@ -114,15 +112,15 @@ class ReviewerMenuSettingsFragment :
         }
     }
 
+    private fun refreshTopToolbar(always: List<ViewerAction>, menuOnly: List<ViewerAction>) {
+        if (view == null) return
+        binding.reviewerMenuView.apply { clear(); addActions(always, menuOnly) }
+        viewLifecycleOwner.lifecycleScope.launch { binding.reviewerMenuView.setFlagTitles() }
+    }
+
     private fun persistAndRefresh(always: List<ViewerAction>, menuOnly: List<ViewerAction>, disabled: List<ViewerAction>) {
         repository.setDisplayTypeActions(alwaysShowActions = always, menuOnlyActions = menuOnly, disabledActions = disabled)
-        if (view == null) return
-        viewLifecycleOwner.lifecycleScope.launch {
-            val menu = binding.reviewerMenuView
-            menu.clear()
-            menu.addActions(always, menuOnly)
-            menu.setFlagTitles()
-        }
+        refreshTopToolbar(always, menuOnly)
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {

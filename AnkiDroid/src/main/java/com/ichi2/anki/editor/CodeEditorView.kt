@@ -57,9 +57,12 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
 
   private val undoStack = ArrayDeque<Snap>(); private val redoStack = ArrayDeque<Snap>()
   private var lastSnap = Snap("", 0); private var suppress = false; private var lineStarts = intArrayOf(0)
+  private var pendingUndoDirty = false; private var undoJob: Runnable? = null
   private var hlSt = -1; private var hlEn = -1; private var hlVer = 0; private var hlDoneVer = -1
+  private val hlSpans = ArrayList<ForegroundColorSpan>(256); private val srSpans = ArrayList<BackgroundColorSpan>(64)
+  private var srVisSt = -1; private var srVisEn = -1; private var srVisAct = -1; private var srDirty = false
   private val main = Handler(Looper.getMainLooper()); private var hlJob: Runnable? = null; private var srJob: Runnable? = null; private var ltJob: Runnable? = null
-  private val bg = Executors.newSingleThreadExecutor(); private val srSeq = AtomicInteger(); private val ltSeq = AtomicInteger()
+  private val bg = Executors.newSingleThreadExecutor(); private val hlSeq = AtomicInteger(); private val srSeq = AtomicInteger(); private val ltSeq = AtomicInteger()
   private var srMatches: List<IntRange> = emptyList(); private var srActive = -1
   private var popup: PopupWindow? = null; private var popupList: ListView? = null; private var popupItems: List<String> = emptyList(); private var triggerStart = -1
 
@@ -73,24 +76,35 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
       background = null; gravity = Gravity.TOP or Gravity.START; setPadding(p, p, 12.dp, p); minLines = 12
       setHorizontallyScrolling(true); isVerticalScrollBarEnabled = true; isHorizontalScrollBarEnabled = true; scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
       inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-      setOnScrollChangeListener { _, _, _, _, _ -> gutter.invalidate(); schedHl(16L); applyVisSearch() }
+      setOnScrollChangeListener { _, _, _, _, _ -> gutter.invalidate(); schedHl(75L); applyVisSearch() }
     }
     addView(LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; addView(gutter, LinearLayout.LayoutParams(WC, MP)); addView(editText, LinearLayout.LayoutParams(0, MP, 1f)) }, LayoutParams(MP, MP))
     editText.doAfterTextChanged { s ->
       if (suppress || s == null) return@doAfterTextChanged
-      val cur = s.toString()
-      if (cur != lastSnap.text) {
-        if (undoStack.size >= 100) undoStack.removeFirst()
-        undoStack.addLast(lastSnap); redoStack.clear(); lastSnap = Snap(cur, editText.selectionStart.coerceIn(0, cur.length)); onHistoryChanged?.invoke()
-      }
-      indexLines(cur); hlVer++; gutter.sync(); schedHl(40L); onTextModified?.invoke(cur); updateAutocompletePopup(cur)
+      val wasDirty = pendingUndoDirty; pendingUndoDirty = true; redoStack.clear()
+      undoJob?.let { main.removeCallbacks(it) }; undoJob = Runnable { flushPendingUndo() }; main.postDelayed(undoJob!!, 400L)
+      if (!wasDirty) onHistoryChanged?.invoke()
+      indexLines(s); hlVer++; gutter.sync(); schedHl(60L)
+      val cur = s.toString(); onTextModified?.invoke(cur); updateAutocompletePopup(cur)
     }
     applyTheme()
   }
 
+  private fun cancelUndo() { undoJob?.let { main.removeCallbacks(it) }; undoJob = null; pendingUndoDirty = false }
+
+  private fun flushPendingUndo() {
+    val dirty = pendingUndoDirty; cancelUndo(); if (!dirty) return
+    val cur = getCode()
+    if (cur != lastSnap.text) {
+      if (undoStack.size >= 100) undoStack.removeFirst()
+      undoStack.addLast(lastSnap); redoStack.clear(); lastSnap = Snap(cur, editText.selectionStart.coerceIn(0, cur.length)); onHistoryChanged?.invoke()
+    }
+  }
+
   private fun indexLines(cs: CharSequence) {
-    var n = 1; for (i in 0 until cs.length) if (cs[i] == '\n') n++
-    val a = IntArray(n); var k = 1; for (i in 0 until cs.length) if (cs[i] == '\n') a[k++] = i + 1; lineStarts = a
+    var a = IntArray(max(16, cs.length / 32 + 1)); var k = 1
+    for (i in 0 until cs.length) if (cs[i] == '\n') { if (k == a.size) a = a.copyOf(a.size * 2); a[k++] = i + 1 }
+    lineStarts = if (k == a.size) a else a.copyOf(k)
   }
 
   internal fun lineOfOffset(off: Int): Int {
@@ -100,48 +114,52 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
   }
 
   internal fun lineCount() = lineStarts.size
+  internal fun trackedHighlightSpanCount() = hlSpans.size
+  internal fun trackedSearchSpanCount() = srSpans.size
 
   fun setCode(text: String, cursor: Int = 0, resetHistory: Boolean = true) {
-    dismissPopup(); suppress = true; editText.setText(text)
+    dismissPopup(); cancelUndo()
+    suppress = true; editText.setText(text)
     val pos = cursor.coerceIn(0, text.length); editText.setSelection(pos); suppress = false
     if (resetHistory) { undoStack.clear(); redoStack.clear() }
-    lastSnap = Snap(text, pos); indexLines(text); hlVer++; hlSt = -1; hlEn = -1; gutter.sync()
+    lastSnap = Snap(text, pos); indexLines(text); hlVer++; hlSt = -1; hlEn = -1; hlSpans.clear(); srSpans.clear(); srDirty = true; gutter.sync()
     post { applyVisibleHighlight(true) }; onHistoryChanged?.invoke()
   }
 
   fun getCode() = editText.text?.toString().orEmpty()
   fun setSyntaxMode(m: SyntaxMode) { if (mode != m) { mode = m; hlVer++; if (m == SyntaxMode.CSS) dismissPopup(); post { applyVisibleHighlight(true) } } }
-  fun setDarkTheme(isDark: Boolean) { dark = isDark; hlVer++; applyTheme(); post { applyVisibleHighlight(true); applyVisSearch() } }
+  fun setDarkTheme(isDark: Boolean) { dark = isDark; hlVer++; srDirty = true; applyTheme(); post { applyVisibleHighlight(true); applyVisSearch() } }
   fun setWordWrap(wrap: Boolean) { editText.setHorizontallyScrolling(!wrap); editText.requestLayout(); gutter.invalidate() }
   fun setReadOnly(ro: Boolean) { readOnly = ro; editText.isFocusable = !ro; editText.isFocusableInTouchMode = !ro; editText.isCursorVisible = !ro; if (ro) dismissPopup() }
 
-  val canUndo get() = undoStack.isNotEmpty(); val canRedo get() = redoStack.isNotEmpty()
-  fun undo() = undoStack.removeLastOrNull()?.also { redoStack.addLast(lastSnap); applySnap(it) } != null
-  fun redo() = redoStack.removeLastOrNull()?.also { undoStack.addLast(lastSnap); applySnap(it) } != null
+  val canUndo get() = undoStack.isNotEmpty() || pendingUndoDirty; val canRedo get() = redoStack.isNotEmpty()
+  fun undo(): Boolean { flushPendingUndo(); return undoStack.removeLastOrNull()?.also { redoStack.addLast(lastSnap); applySnap(it) } != null }
+  fun redo(): Boolean { flushPendingUndo(); return redoStack.removeLastOrNull()?.also { undoStack.addLast(lastSnap); applySnap(it) } != null }
 
   private fun applySnap(s: Snap) {
-    dismissPopup(); suppress = true; editText.setText(s.text); editText.setSelection(s.sel.coerceIn(0, s.text.length))
-    suppress = false; lastSnap = s; indexLines(s.text); hlVer++; gutter.sync(); post { applyVisibleHighlight(true) }; onTextModified?.invoke(s.text); onHistoryChanged?.invoke()
+    dismissPopup(); cancelUndo()
+    suppress = true; editText.setText(s.text); editText.setSelection(s.sel.coerceIn(0, s.text.length))
+    suppress = false; lastSnap = s; indexLines(s.text); hlVer++; hlSpans.clear(); srSpans.clear(); srDirty = true; gutter.sync(); post { applyVisibleHighlight(true) }; onTextModified?.invoke(s.text); onHistoryChanged?.invoke()
   }
 
   fun findMatches(q: String): List<IntRange> {
     srSeq.incrementAndGet(); srJob?.let { main.removeCallbacks(it) }
-    val out = computeMatches(getCode(), q); srMatches = out; srActive = if (out.isEmpty()) -1 else 0; applyVisSearch(); return out
+    val out = computeMatches(getCode(), q); srMatches = out; srActive = if (out.isEmpty()) -1 else 0; srDirty = true; applyVisSearch(); return out
   }
 
   fun searchAsync(q: String, delayMs: Long = 120L, onResult: (List<IntRange>) -> Unit) {
     srJob?.let { main.removeCallbacks(it) }; val seq = srSeq.incrementAndGet()
-    if (q.isEmpty()) { srMatches = emptyList(); srActive = -1; applyVisSearch(); onResult(emptyList()); return }
+    if (q.isEmpty()) { srMatches = emptyList(); srActive = -1; srDirty = true; applyVisSearch(); onResult(emptyList()); return }
     srJob = Runnable {
       val snap = getCode(); if (bg.isShutdown) return@Runnable
       bg.execute {
         val out = computeMatches(snap, q)
-        main.post { if (seq == srSeq.get()) { srMatches = out; srActive = if (out.isEmpty()) -1 else 0; applyVisSearch(); onResult(out) } }
+        main.post { if (seq == srSeq.get()) { srMatches = out; srActive = if (out.isEmpty()) -1 else 0; srDirty = true; applyVisSearch(); onResult(out) } }
       }
     }; main.postDelayed(srJob!!, delayMs)
   }
 
-  fun setActiveMatch(idx: Int) { if (srMatches.isEmpty()) return; srActive = idx.coerceIn(0, srMatches.lastIndex); jumpToRange(srMatches[srActive]); applyVisSearch() }
+  fun setActiveMatch(idx: Int) { if (srMatches.isEmpty()) return; srActive = idx.coerceIn(0, srMatches.lastIndex); srDirty = true; jumpToRange(srMatches[srActive]); applyVisSearch() }
 
   fun scheduleLint(isCss: Boolean, knownFields: List<String>, delayMs: Long = 450L, onResult: (LintResult) -> Unit) {
     ltJob?.let { main.removeCallbacks(it) }; val seq = ltSeq.incrementAndGet(); val copy = knownFields.toList()
@@ -177,15 +195,28 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
     return ly.getLineStart(lo).coerceIn(0, len) until ly.getLineEnd(hi).coerceIn(0, len)
   }
 
+  private fun firstMatchAtOrAfter(offset: Int): Int {
+    var lo = 0; var hi = srMatches.size
+    while (lo < hi) { val mid = (lo + hi) ushr 1; if (srMatches[mid].last < offset) lo = mid + 1 else hi = mid }
+    return lo
+  }
+
   private fun applyVisSearch() {
+    if (srMatches.isEmpty() && srSpans.isEmpty()) return
     val ed = editText.text ?: return
-    ed.getSpans(0, ed.length, BackgroundColorSpan::class.java).forEach { ed.removeSpan(it) }
+    val vis = visRange(4)
+    if (!srDirty && srVisSt == vis.first && srVisEn == vis.last && srVisAct == srActive) return
+    for (sp in srSpans) ed.removeSpan(sp); srSpans.clear()
+    srVisSt = vis.first; srVisEn = vis.last; srVisAct = srActive; srDirty = false
     if (srMatches.isEmpty()) return
-    val vis = visRange(4); val bgN = c(0x55553300, 0x80FFE58F.toInt()); val bgA = c(0xAA22C55E.toInt(), 0xCC86EFAC.toInt())
-    for (i in srMatches.indices) {
-      val r = srMatches[i]; if (r.last < vis.first) continue; if (r.first > vis.last) break
-      val st = r.first.coerceIn(0, ed.length); val en = (r.last + 1).coerceIn(st, ed.length)
-      if (en > st) ed.setSpan(BackgroundColorSpan(if (i == srActive) bgA else bgN), st, en, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+    val bgN = c(0x55553300, 0x80FFE58F.toInt()); val bgA = c(0xAA22C55E.toInt(), 0xCC86EFAC.toInt())
+    val len = ed.length
+    var i = firstMatchAtOrAfter(vis.first)
+    while (i < srMatches.size) {
+      val r = srMatches[i]; if (r.first > vis.last) break
+      val st = r.first.coerceIn(0, len); val en = (r.last + 1).coerceIn(st, len)
+      if (en > st) { val sp = BackgroundColorSpan(if (i == srActive) bgA else bgN); ed.setSpan(sp, st, en, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE); srSpans.add(sp) }
+      i++
     }
   }
 
@@ -197,19 +228,34 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
 
   private fun schedHl(ms: Long) { hlJob?.let { main.removeCallbacks(it) }; hlJob = Runnable { applyVisibleHighlight(false) }; main.postDelayed(hlJob!!, ms) }
 
+  private fun clearHlSpans(ed: Editable) { for (sp in hlSpans) ed.removeSpan(sp); hlSpans.clear() }
+
+  private fun commitHighlightSpans(ed: Editable, spans: IntArray, st: Int, en: Int, ver: Int) {
+    clearHlSpans(ed)
+    val len = ed.length; var i = 0
+    while (i + 2 < spans.size) {
+      val s = spans[i + 1]; val e = spans[i + 2]
+      if (s in 0 until len && e in (s + 1)..len) { val sp = ForegroundColorSpan(spans[i]); ed.setSpan(sp, s, e, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE); hlSpans.add(sp) }
+      i += 3
+    }
+    hlSt = st; hlEn = en; hlDoneVer = ver
+  }
+
   internal fun applyVisibleHighlight(force: Boolean = false) {
     val ed = editText.text ?: return; val len = ed.length
-    if (len == 0) { hlSt = 0; hlEn = 0; hlDoneVer = hlVer; return }
+    if (len == 0) { hlSeq.incrementAndGet(); clearHlSpans(ed); hlSt = 0; hlEn = 0; hlDoneVer = hlVer; return }
     val vis = visRange(30); val st = vis.first; val en = (vis.last + 1).coerceIn(st, len)
     if (!force && hlDoneVer == hlVer && hlSt >= 0 && st >= hlSt && en <= hlEn) return
-    ed.getSpans(0, len, ForegroundColorSpan::class.java).forEach { ed.removeSpan(it) }
+    val seq = hlSeq.incrementAndGet(); val ver = hlVer; val curMode = mode; val curDark = dark
     val slice = ed.subSequence(st, en).toString()
-    val cTag = c(0xFF569CD6.toInt(), 0xFF116329.toInt()); val cAtr = c(0xFF9CDCFE.toInt(), 0xFF0550AE.toInt())
-    val cStr = c(0xFFCE9178.toInt(), 0xFF0A3069.toInt()); val cFld = c(0xFF4EC9B0.toInt(), 0xFF15803D.toInt()); val cCom = c(0xFF6A9955.toInt(), 0xFF6E7781.toInt())
-    val rules = if (mode == SyntaxMode.HTML) listOf(HTML_TAG to cTag, HTML_ATTR to cAtr, STR to cStr, FIELD to cFld, HTML_COM to cCom)
-    else listOf(CSS_PROP to cAtr, CSS_COL to cStr, CSS_SEL to cTag, CSS_COM to cCom)
-    for ((re, col) in rules) re.findAll(slice).forEach { ed.setSpan(ForegroundColorSpan(col), st + it.range.first, st + it.range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE) }
-    hlSt = st; hlEn = en; hlDoneVer = hlVer
+    if (force || bg.isShutdown) {
+      commitHighlightSpans(ed, computeHighlightSpans(slice, st, curMode, curDark), st, en, ver)
+    } else {
+      bg.execute {
+        val spans = computeHighlightSpans(slice, st, curMode, curDark)
+        main.post { if (seq == hlSeq.get() && ver == hlVer) editText.text?.let { commitHighlightSpans(it, spans, st, en, ver) } }
+      }
+    }
   }
 
   internal fun updateAutocompletePopup(text: String) {
@@ -260,7 +306,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
 
   fun isAutocompleteShowing() = popup?.isShowing == true
   fun dismissPopup() { popup?.dismiss(); triggerStart = -1 }
-  fun shutdown() { hlJob?.let { main.removeCallbacks(it) }; srJob?.let { main.removeCallbacks(it) }; ltJob?.let { main.removeCallbacks(it) }; srSeq.incrementAndGet(); ltSeq.incrementAndGet(); bg.shutdownNow() }
+  fun shutdown() { hlJob?.let { main.removeCallbacks(it) }; srJob?.let { main.removeCallbacks(it) }; ltJob?.let { main.removeCallbacks(it) }; cancelUndo(); hlSeq.incrementAndGet(); srSeq.incrementAndGet(); ltSeq.incrementAndGet(); bg.shutdownNow() }
   override fun onDetachedFromWindow() { dismissPopup(); shutdown(); super.onDetachedFromWindow() }
 
   companion object {
@@ -276,6 +322,19 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
     private val DIV_O = Regex("<div\\b[^>]*>", RegexOption.IGNORE_CASE)
     private val DIV_C = Regex("</div\\s*>", RegexOption.IGNORE_CASE)
     private val BUILTIN = setOf("FrontSide", "Tags", "Type", "Deck", "Subdeck", "Card", "CardFlag", "CardID", "NoteID")
+
+    internal fun computeHighlightSpans(slice: String, base: Int, m: SyntaxMode, dark: Boolean): IntArray {
+      fun col(d: Int, l: Int) = if (dark) d else l
+      val cTag = col(0xFF569CD6.toInt(), 0xFF116329.toInt()); val cAtr = col(0xFF9CDCFE.toInt(), 0xFF0550AE.toInt())
+      val cStr = col(0xFFCE9178.toInt(), 0xFF0A3069.toInt()); val cFld = col(0xFF4EC9B0.toInt(), 0xFF15803D.toInt()); val cCom = col(0xFF6A9955.toInt(), 0xFF6E7781.toInt())
+      val rules = if (m == SyntaxMode.HTML) listOf(HTML_TAG to cTag, HTML_ATTR to cAtr, STR to cStr, FIELD to cFld, HTML_COM to cCom) else listOf(CSS_PROP to cAtr, CSS_COL to cStr, CSS_SEL to cTag, CSS_COM to cCom)
+      var out = IntArray(192); var n = 0
+      for ((re, color) in rules) re.findAll(slice).forEach {
+        if (n + 3 > out.size) out = out.copyOf(out.size * 2)
+        out[n++] = color; out[n++] = base + it.range.first; out[n++] = base + it.range.last + 1
+      }
+      return if (n == out.size) out else out.copyOf(n)
+    }
 
     fun computeMatches(text: String, q: String): List<IntRange> {
       if (q.isEmpty() || text.isEmpty()) return emptyList()

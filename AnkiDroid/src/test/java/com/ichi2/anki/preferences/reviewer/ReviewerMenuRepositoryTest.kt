@@ -73,4 +73,28 @@ class ReviewerMenuRepositoryTest {
         assertThrows<NoSuchElementException> { three.getValue(MenuDisplayType.DISABLED) }
         assertThrows<NoSuchElementException> { three.getValue(MenuDisplayType.MENU_ONLY) }
     }
+
+    @Test
+    fun `repository deduplicates actions within and across columns by priority`() {
+        repository.setDisplayTypeActions(
+            alwaysShowActions = listOf(ViewerAction.UNDO, ViewerAction.UNDO),
+            menuOnlyActions = listOf(ViewerAction.UNDO, ViewerAction.MARK, ViewerAction.MARK),
+            disabledActions = listOf(ViewerAction.MARK, ViewerAction.BROWSE),
+        )
+        assertEquals("UNDO", prefs.getString(MenuDisplayType.ALWAYS.preferenceKey, null))
+        assertEquals("MARK", prefs.getString(MenuDisplayType.MENU_ONLY.preferenceKey, null))
+        assertEquals("BROWSE", prefs.getString(MenuDisplayType.DISABLED.preferenceKey, null))
+
+        prefs.edit()
+            .putString(MenuDisplayType.ALWAYS.preferenceKey, "UNDO,UNDO")
+            .putString(MenuDisplayType.MENU_ONLY.preferenceKey, "UNDO,MARK,MARK")
+            .putString(MenuDisplayType.DISABLED.preferenceKey, "MARK,BROWSE,BROWSE")
+            .apply()
+        val map = repository.getActionsByMenuDisplayTypes()
+        assertEquals(listOf(ViewerAction.UNDO), map.getValue(MenuDisplayType.ALWAYS))
+        assertEquals(1, map.getValue(MenuDisplayType.MENU_ONLY).count { it == ViewerAction.MARK })
+        assertEquals(0, map.getValue(MenuDisplayType.MENU_ONLY).count { it == ViewerAction.UNDO })
+        assertEquals(1, map.getValue(MenuDisplayType.DISABLED).count { it == ViewerAction.BROWSE })
+        assertEquals(0, map.getValue(MenuDisplayType.DISABLED).count { it == ViewerAction.MARK })
+    }
 }

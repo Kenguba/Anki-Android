@@ -55,4 +55,20 @@ class ReviewerMenuSettingsTest {
     fun `previous card info title stays untouched without digit stripping`() {
         assertEquals("上一个卡片信息", formatToolbarCardTitle(ViewerAction.PREVIOUS_CARD_INFO, "上一个卡片信息"))
     }
+
+    @Test
+    fun `repeated cross-column moves preserve unique action set across all three columns`() {
+        val columns = listOf(
+            mutableListOf(ViewerAction.UNDO, ViewerAction.REDO),
+            mutableListOf(ViewerAction.MARK, ViewerAction.FLAG_MENU),
+            mutableListOf(ViewerAction.BROWSE),
+        )
+        val initialSet = columns.flatten().toSet()
+        assertTrue(moveAction(columns, 0, 1, 1, 0))
+        assertTrue(moveAction(columns, 1, 2, 2, 1))
+        assertTrue(moveAction(columns, 2, 0, 0, 1))
+        val flat = columns.flatten()
+        assertEquals(initialSet.size, flat.size)
+        assertEquals(initialSet, flat.toSet())
+    }
 }
