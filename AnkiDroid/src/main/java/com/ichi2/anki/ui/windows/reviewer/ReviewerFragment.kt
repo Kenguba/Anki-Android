@@ -132,6 +132,7 @@ class ReviewerFragment :
     private val isSettingsPreview: Boolean get() = arguments?.getBoolean(ARG_PREVIEW_MODE, false) == true
     private val isPreviewMode: Boolean get() = isSettingsPreview || isTemplatePreview
     private var cardDef: Array<Any>? = null
+    private var menuJob: Job? = null
 
     override val baseSnackbarBuilder: SnackbarBuilder = {
         anchorView =
@@ -159,7 +160,7 @@ class ReviewerFragment :
 
     override fun onResume() {
         super.onResume()
-        if (!isTemplatePreview && binding.reviewerMenuView.reloadIfChanged()) binding.reviewerMenuView.apply { isVisible = !isEmpty(); setup(lifecycle, viewModel) }
+        setupMenu(true)
     }
 
     override fun onStop() {
@@ -492,14 +493,17 @@ class ReviewerFragment :
         }
     }
 
-    private fun setupMenu() {
+    private fun setupMenu(reload: Boolean = false) {
         if (isTemplatePreview) {
             binding.reviewerMenuView.isVisible = false
             return
         }
         binding.reviewerMenuView.apply {
-            setup(lifecycle, viewModel)
-            if (!isPreviewMode) setOnMenuItemClickListener(this@ReviewerFragment)
+            if (reload && !reloadIfChanged()) return
+            isVisible = !isEmpty()
+            menuJob?.cancel()
+            menuJob = setup(lifecycle, viewModel)
+            if (!reload) setOnMenuItemClickListener(this@ReviewerFragment)
         }
     }
 
@@ -616,6 +620,7 @@ class ReviewerFragment :
         setupImmersiveMode()
         setupAnswerButtons()
         setupToolbarPosition()
+        setupMenu(true)
         viewModel.refreshHeaderMeta()
         webViewLayout.evaluateJavascript("document.body.classList.${if (Prefs.centerVertically) "add" else "remove"}('vertically_centered');")
         setupMargins()

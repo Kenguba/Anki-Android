@@ -18,24 +18,30 @@ import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.utils.ext.menu
 import com.ichi2.anki.utils.ext.removeSubMenu
 import com.ichi2.utils.setPaddedIcon
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 fun ReviewerMenuView.setup(
     lifecycle: Lifecycle,
     viewModel: ReviewerViewModel,
-) {
+): Job? {
     if (isEmpty()) {
         isVisible = false
-        return
+        return null
     }
+    val ctx = lifecycle.coroutineScope.coroutineContext
+    val job = SupervisorJob(ctx[Job])
+    val scope = CoroutineScope(ctx + job)
 
     findItem(ViewerAction.FLAG_MENU.menuId)?.let { flagItem ->
         viewModel.flagFlow
             .flowWithLifecycle(lifecycle)
             .onEach { flagCode ->
                 flagItem.setPaddedIcon(context, flagCode.drawableRes)
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.MARK.menuId)?.let { markItem ->
@@ -49,7 +55,7 @@ fun ReviewerMenuView.setup(
                     markItem.setPaddedIcon(context, R.drawable.ic_star_border_white)
                     markItem.title = with(context) { TR.sentenceCase.markNote }
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.UNDO.menuId)?.let { undoItem ->
@@ -58,7 +64,7 @@ fun ReviewerMenuView.setup(
             .onEach { label ->
                 undoItem.title = label ?: CollectionManager.TR.undoUndo()
                 undoItem.isEnabled = label != null
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.REDO.menuId)?.let { redoItem ->
@@ -67,12 +73,11 @@ fun ReviewerMenuView.setup(
             .onEach { label ->
                 redoItem.title = label ?: CollectionManager.TR.undoRedo()
                 redoItem.isEnabled = label != null
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.SUSPEND_MENU.menuId)?.let { suspendItem ->
-        val suspendFlow = viewModel.canSuspendNoteFlow.flowWithLifecycle(lifecycle)
-        suspendFlow
+        viewModel.canSuspendNoteFlow.flowWithLifecycle(lifecycle)
             .onEach { canSuspendNote ->
                 if (canSuspendNote) {
                     if (suspendItem.hasSubMenu()) return@onEach
@@ -87,12 +92,11 @@ fun ReviewerMenuView.setup(
                     suspendItem.removeSubMenu()
                     suspendItem.title = ViewerAction.SUSPEND_CARD.title(context)
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.BURY_MENU.menuId)?.let { buryItem ->
-        val buryFlow = viewModel.canBuryNoteFlow.flowWithLifecycle(lifecycle)
-        buryFlow
+        viewModel.canBuryNoteFlow.flowWithLifecycle(lifecycle)
             .onEach { canBuryNote ->
                 if (canBuryNote) {
                     if (buryItem.hasSubMenu()) return@onEach
@@ -107,11 +111,10 @@ fun ReviewerMenuView.setup(
                     buryItem.removeSubMenu()
                     buryItem.title = ViewerAction.BURY_CARD.title(context)
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
     findItem(ViewerAction.RECORD_VOICE.menuId)?.let { recordVoiceItem ->
-        val recordVoiceFlow = viewModel.voiceRecorderEnabledFlow.flowWithLifecycle(lifecycle)
-        recordVoiceFlow
+        viewModel.voiceRecorderEnabledFlow.flowWithLifecycle(lifecycle)
             .onEach { isEnabled ->
                 if (isEnabled) {
                     recordVoiceItem.setPaddedIcon(context, R.drawable.ic_action_mic)
@@ -120,12 +123,11 @@ fun ReviewerMenuView.setup(
                     recordVoiceItem.setPaddedIcon(context, R.drawable.ic_mic_outlined)
                     recordVoiceItem.setTitle(CommonString.enable_voice_recording)
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.TOGGLE_WHITEBOARD.menuId)?.let { toggleWhiteboardItem ->
-        val toggleWhiteboardFlow = viewModel.whiteboardEnabledFlow.flowWithLifecycle(lifecycle)
-        toggleWhiteboardFlow
+        viewModel.whiteboardEnabledFlow.flowWithLifecycle(lifecycle)
             .onEach { isEnabled ->
                 if (isEnabled) {
                     toggleWhiteboardItem.setPaddedIcon(context, R.drawable.ic_draw_filled)
@@ -134,12 +136,11 @@ fun ReviewerMenuView.setup(
                     toggleWhiteboardItem.setPaddedIcon(context, R.drawable.ic_enable_whiteboard)
                     toggleWhiteboardItem.setTitle(CommonString.enable_whiteboard)
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
 
     findItem(ViewerAction.TOGGLE_AUTO_ADVANCE.menuId)?.let { autoAdvanceItem ->
-        val isAutoAdvancedEnabledFlow = viewModel.isAutoAdvanceEnabledFlow.flowWithLifecycle(lifecycle)
-        isAutoAdvancedEnabledFlow
+        viewModel.isAutoAdvanceEnabledFlow.flowWithLifecycle(lifecycle)
             .onEach { isEnabled ->
                 if (isEnabled) {
                     autoAdvanceItem.setPaddedIcon(context, R.drawable.ic_fast_forward)
@@ -148,6 +149,7 @@ fun ReviewerMenuView.setup(
                     autoAdvanceItem.setPaddedIcon(context, R.drawable.ic_fast_forward_outlined)
                     autoAdvanceItem.setTitle(CommonString.enable_auto_advance)
                 }
-            }.launchIn(lifecycle.coroutineScope)
+            }.launchIn(scope)
     }
+    return job
 }

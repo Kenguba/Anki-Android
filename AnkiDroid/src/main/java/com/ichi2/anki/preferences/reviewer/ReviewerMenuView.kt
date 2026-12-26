@@ -105,6 +105,7 @@ class ReviewerMenuView : LinearLayout {
         val p = m.getValue(MenuDisplayType.ALWAYS) to m.getValue(MenuDisplayType.MENU_ONLY)
         if (p == lastPair) return false
         clear(); addActions(p.first, p.second)
+        binding.frontMenuView.requestLayout()
         findViewTreeLifecycleOwner()?.lifecycleScope?.launch { setFlagTitles() }
         return true
     }

@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import anki.scheduler.CardAnswer.Rating
 import app.cash.turbine.test
 import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.common.destinations.NoteEditorDestination
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.utils.ext.cardStateCustomizer
 import com.ichi2.anki.preferences.reviewer.ViewerAction
@@ -202,6 +203,43 @@ class ReviewerViewModelTest : RobolectricTest() {
                 viewModel.answerCard(Rating.GOOD)
                 advanceUntilIdle()
                 assertEquals(1, col.getCard(card.id).reps)
+            }
+        }
+
+    @Test
+    fun `preview mode edit action navigates to note editor for current card`() =
+        runTest {
+            val card = addBasicNote().firstCard()
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_PREVIEW_MODE to true)))
+                    .also { viewModelStore.put("reviewer", it) }
+
+            viewModel.navigateFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+                viewModel.executeAction(ViewerAction.EDIT)
+                advanceUntilIdle()
+                val destination = assertIs<NoteEditorDestination.EditNoteFromPreviewer>(awaitItem())
+                assertEquals(card.id, destination.cardId)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `preview mode edit action on empty collection does not block actions mutex`() =
+        runTest {
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_PREVIEW_MODE to true)))
+                    .also { viewModelStore.put("reviewer", it) }
+
+            viewModel.finishResultFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+                viewModel.executeAction(ViewerAction.EDIT)
+                viewModel.executeAction(ViewerAction.EXIT)
+                advanceUntilIdle()
+                awaitItem()
+                cancelAndIgnoreRemainingEvents()
             }
         }
 }

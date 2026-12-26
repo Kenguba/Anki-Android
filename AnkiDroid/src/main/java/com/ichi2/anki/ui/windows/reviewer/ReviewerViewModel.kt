@@ -320,6 +320,7 @@ class ReviewerViewModel(
     }
 
     private suspend fun emitEditNoteDestination() {
+        if (isPreviewMode && !currentCard.isCompleted) return
         val cardId = currentCard.await().id
         Timber.i("Opening 'edit note' for card %d", cardId)
         navigateFlow.emit(NoteEditorDestination.EditNoteFromPreviewer(cardId))
@@ -1001,6 +1002,7 @@ class ReviewerViewModel(
                 ViewerAction.ANSWER_HARD,
                 ViewerAction.ANSWER_GOOD,
                 ViewerAction.ANSWER_EASY,
+                ViewerAction.EDIT,
                 ViewerAction.SHOW_HINT,
                 ViewerAction.SHOW_ALL_HINTS,
                 ViewerAction.PLAY_MEDIA,
