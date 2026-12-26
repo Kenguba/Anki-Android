@@ -9,10 +9,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import anki.scheduler.CardAnswer.Rating
 import app.cash.turbine.test
 import com.ichi2.anki.RobolectricTest
+import com.ichi2.anki.common.destinations.BrowserDestination
+import com.ichi2.anki.common.destinations.CardInfoDestination
+import com.ichi2.anki.common.destinations.DeckOptionsDestination
 import com.ichi2.anki.common.destinations.NoteEditorDestination
+import com.ichi2.anki.common.destinations.StatisticsDestination
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.utils.ext.cardStateCustomizer
 import com.ichi2.anki.preferences.reviewer.ViewerAction
+import com.ichi2.anki.utils.ext.flag
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -241,5 +246,106 @@ class ReviewerViewModelTest : RobolectricTest() {
                 awaitItem()
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `preview mode allows safe jump actions`() =
+        runTest {
+            val card = addBasicNote().firstCard()
+            val deckId = col.decks.selected()
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_PREVIEW_MODE to true)))
+                    .also { viewModelStore.put("reviewer", it) }
+
+            viewModel.navigateFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+
+                viewModel.executeAction(ViewerAction.BROWSE)
+                advanceUntilIdle()
+                val browse = assertIs<BrowserDestination.ScrollToCard>(awaitItem())
+                assertEquals(deckId, browse.deckId)
+                assertEquals(card.id, browse.cardId)
+
+                viewModel.executeAction(ViewerAction.STATISTICS)
+                advanceUntilIdle()
+                assertIs<StatisticsDestination>(awaitItem())
+
+                viewModel.executeAction(ViewerAction.CARD_INFO)
+                advanceUntilIdle()
+                val cardInfo = assertIs<CardInfoDestination>(awaitItem())
+                assertEquals(card.id, cardInfo.cardId)
+                assertEquals(CardInfoDestination.EntryPoint.CURRENT_CARD_STUDY, cardInfo.entryPoint)
+
+                viewModel.executeAction(ViewerAction.DECK_OPTIONS)
+                advanceUntilIdle()
+                val deckOptions = assertIs<DeckOptionsDestination>(awaitItem())
+                assertEquals(deckId, deckOptions.deckId)
+
+                viewModel.executeAction(ViewerAction.ADD_NOTE)
+                advanceUntilIdle()
+                assertIs<NoteEditorDestination.AddNoteFromReviewer>(awaitItem())
+
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun `preview mode card-dependent jump actions on empty collection do not block actions mutex`() =
+        runTest {
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_PREVIEW_MODE to true)))
+                    .also { viewModelStore.put("reviewer", it) }
+
+            viewModel.finishResultFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+                viewModel.executeAction(ViewerAction.CARD_INFO)
+                viewModel.executeAction(ViewerAction.DECK_OPTIONS)
+                viewModel.executeAction(ViewerAction.BROWSE)
+                viewModel.executeAction(ViewerAction.EXIT)
+                advanceUntilIdle()
+                awaitItem()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `preview mode blocks dangerous write actions without mutating collection`() =
+        runTest {
+            val card = addBasicNote("one", "1").firstCard()
+            addBasicNote("two", "2")
+            val initialNoteCount = col.noteCount()
+            val initialQueue = col.getCard(card.id).queue
+            val initialFlag = col.getCard(card.id).flag
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_PREVIEW_MODE to true)))
+                    .also { viewModelStore.put("reviewer", it) }
+
+            viewModel.onPageFinished(false)
+            advanceUntilIdle()
+            listOf(
+                ViewerAction.DELETE,
+                ViewerAction.UNDO,
+                ViewerAction.REDO,
+                ViewerAction.BURY_CARD,
+                ViewerAction.BURY_NOTE,
+                ViewerAction.SUSPEND_CARD,
+                ViewerAction.SUSPEND_NOTE,
+                ViewerAction.MARK,
+                ViewerAction.FLAG_RED,
+                ViewerAction.TAG,
+                ViewerAction.RESCHEDULE_NOTE,
+                ViewerAction.RESET_PROGRESS,
+                ViewerAction.TOGGLE_WHITEBOARD,
+                ViewerAction.RECORD_VOICE,
+                ViewerAction.TOGGLE_AUTO_ADVANCE,
+            ).forEach { viewModel.executeAction(it) }
+            advanceUntilIdle()
+
+            assertEquals(initialNoteCount, col.noteCount())
+            assertEquals(initialQueue, col.getCard(card.id).queue)
+            assertEquals(initialFlag, col.getCard(card.id).flag)
+            assertFalse(col.getNote(card.nid).hasTag(col, "marked"))
         }
 }

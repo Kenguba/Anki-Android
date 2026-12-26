@@ -319,9 +319,11 @@ class ReviewerViewModel(
         mutationSignal.complete(Unit)
     }
 
+    private suspend fun previewSafeCard(): Card? =
+        if (isPreviewMode && !currentCard.isCompleted) null else currentCard.await()
+
     private suspend fun emitEditNoteDestination() {
-        if (isPreviewMode && !currentCard.isCompleted) return
-        val cardId = currentCard.await().id
+        val cardId = previewSafeCard()?.id ?: return
         Timber.i("Opening 'edit note' for card %d", cardId)
         navigateFlow.emit(NoteEditorDestination.EditNoteFromPreviewer(cardId))
     }
@@ -332,7 +334,7 @@ class ReviewerViewModel(
     }
 
     private suspend fun emitCardInfoDestination() {
-        val cardId = currentCard.await().id
+        val cardId = previewSafeCard()?.id ?: return
         val destination = CardInfoDestination(cardId, EntryPoint.CURRENT_CARD_STUDY)
         Timber.i("Launching 'card info' for card %d", cardId)
         navigateFlow.emit(destination)
@@ -352,8 +354,8 @@ class ReviewerViewModel(
 
     @NeedsTest("verify that we show the proper deck option targets for the current card")
     private suspend fun emitDeckOptionsDestination() {
+        val card = previewSafeCard() ?: return
         val deckId = withCol { decks.getCurrentId() }
-        val card = currentCard.await()
         val options = getDeckOptionsTargets(deckId, card)
         val isFiltered = options.first { it.deckId == deckId }.isFiltered
         val destination = DeckOptionsDestination(deckId, isFiltered, options)
@@ -394,8 +396,8 @@ class ReviewerViewModel(
     }
 
     private suspend fun emitBrowseDestination() {
+        val cardId = previewSafeCard()?.id ?: return
         val deckId = withCol { decks.getCurrentId() }
-        val cardId = currentCard.await().id
         val destination = BrowserDestination.ScrollToCard(deckId, cardId)
         Timber.i("Launching 'browse options' for deck %d", deckId)
         navigateFlow.emit(destination)
@@ -1003,6 +1005,11 @@ class ReviewerViewModel(
                 ViewerAction.ANSWER_GOOD,
                 ViewerAction.ANSWER_EASY,
                 ViewerAction.EDIT,
+                ViewerAction.ADD_NOTE,
+                ViewerAction.CARD_INFO,
+                ViewerAction.DECK_OPTIONS,
+                ViewerAction.BROWSE,
+                ViewerAction.STATISTICS,
                 ViewerAction.SHOW_HINT,
                 ViewerAction.SHOW_ALL_HINTS,
                 ViewerAction.PLAY_MEDIA,
