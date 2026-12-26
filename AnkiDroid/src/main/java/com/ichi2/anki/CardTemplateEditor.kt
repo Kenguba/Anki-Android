@@ -66,7 +66,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private val tabToEdit = HashMap<Int, EditTab>()
   private val tabToCur = HashMap<Int, HashMap<EditTab, Int>>()
 
-  private var miniBar = true; private var wordWrap = false; private var readOnly = false; private var dark = false; private var saving = false
+  private var miniBar = true; private var wordWrap = false; private var readOnly = false; private var dark = false; private var saving = false; private var botIn = 0
   private var matches: List<IntRange> = emptyList(); private var matchIdx = -1; private var latestLint: CodeEditorView.LintResult? = null
 
   private lateinit var tvName: TextView; private lateinit var btnRo: ImageButton
@@ -107,7 +107,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     }
     ViewCompat.setOnApplyWindowInsetsListener(b.rootLayout) { v, ins ->
       val i = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-      v.setPadding(i.left, i.top, i.right, i.bottom); ins
+      v.setPadding(i.left, i.top, i.right, 0); syncInset(i.bottom); ins
     }
     buildChrome(); startLoadingCollection()
   }
@@ -123,7 +123,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
       if (draft != null) showSnackbar("已恢复自动保存草稿")
     }
     selectedOrd = selectedOrd.coerceIn(0, (tempNoteType!!.templateCount - 1).coerceAtLeast(0))
-    b.bottomToolbar.isVisible = miniBar; codeEditor.setWordWrap(wordWrap)
+    syncInset(); codeEditor.setWordWrap(wordWrap)
     setReadOnly(readOnly); applyTheme(); loadBuffer(); updateDiscard()
   }
 
@@ -137,22 +137,23 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   override fun onDestroy() { draftJob?.let { draftHandler.removeCallbacks(it) }; codeEditor.shutdown(); super.onDestroy() }
 
-  private fun strokeDrawable(pathData: String) = object : android.graphics.drawable.Drawable() {
+  internal fun syncInset(i: Int = botIn, s: Boolean = miniBar) { botIn = i; miniBar = s; b.bottomToolbar.apply { isVisible = s; updatePadding(bottom = if (s) i else 0) }; b.rootLayout.updatePadding(bottom = if (s) 0 else i) }
+  private fun strokeDrawable(pathData: String, sz: Int = 22) = object : android.graphics.drawable.Drawable() {
     private val path = PathParser.createPathFromPathData(pathData)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; color = Color.BLACK }
-    override fun getIntrinsicWidth() = 22.dp
-    override fun getIntrinsicHeight() = 22.dp
+    override fun getIntrinsicWidth() = sz.dp
+    override fun getIntrinsicHeight() = sz.dp
     override fun draw(canvas: Canvas) { canvas.save(); val sc = bounds.width() / 24f; canvas.translate(bounds.left.toFloat(), bounds.top.toFloat()); canvas.scale(sc, sc); canvas.drawPath(path, paint); canvas.restore() }
     override fun setAlpha(a: Int) { paint.alpha = a }
     override fun setColorFilter(cf: ColorFilter?) { paint.colorFilter = cf }
     @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
   }
 
-  private fun iconBtn(pathData: String, desc: String, borderless: Boolean, onClick: (View) -> Unit): ImageButton {
+  private fun iconBtn(pathData: String, desc: String, borderless: Boolean, sz: Int = 22, onClick: (View) -> Unit): ImageButton {
     val tv = TypedValue()
     theme.resolveAttribute(if (borderless) android.R.attr.selectableItemBackgroundBorderless else android.R.attr.selectableItemBackground, tv, true)
     return ImageButton(this).apply {
-      setImageDrawable(strokeDrawable(pathData)); contentDescription = desc; setBackgroundResource(tv.resourceId)
+      setImageDrawable(strokeDrawable(pathData, sz)); contentDescription = desc; setBackgroundResource(tv.resourceId)
       scaleType = ImageView.ScaleType.CENTER; setOnClickListener(onClick)
     }.also { icons += it }
   }
@@ -183,16 +184,16 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     }
 
     listOf(
-      Triple("M6,6l12,12M18,6L6,18", "Close") { if (noteTypeHasChanged()) displayDiscardChangesCallback.handleOnBackPressed() else finish() },
+      Triple("M5,5l14,14M19,5L5,19", "Close") { if (noteTypeHasChanged()) displayDiscardChangesCallback.handleOnBackPressed() else finish() },
       Triple("M11,11m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0M16,16l4.5,4.5", "Search") { toggleSearch() },
-      Triple("M9,7l-5,5 5,5M4,12h11a5,5 0,0 1,0 10h-2", getString(CommonString.undo)) { codeEditor.undo(); Unit },
-      Triple("M15,7l5,5 -5,5M20,12H9a5,5 0,0 0,0 10h2", "Redo") { codeEditor.redo(); Unit },
+      Triple("M9,5l-5,5 5,5M4,10h11a4.5,4.5 0,0 1,0 9h-2", getString(CommonString.undo)) { codeEditor.undo(); Unit },
+      Triple("M15,5l5,5 -5,5M20,10H9a4.5,4.5 0,0 0,0 9h2", "Redo") { codeEditor.redo(); Unit },
       Triple("M5,4h11l3,3v13H5V4zM8,4v5h7V4M8,20v-6h8v6", getString(CommonString.save)) { saveWithLint() },
       Triple("M7,5l12,7 -12,7V5z", getString(CommonString.card_editor_preview_card)) { preview() },
     ).forEachIndexed { idx, (res, desc, act) ->
-      val btn = iconBtn(res, desc, false) { act() }
+      val btn = iconBtn(res, desc, false, 18) { act() }
       if (idx == 2) btnUndo = btn; if (idx == 3) btnRedo = btn
-      b.bottomToolbar.addView(btn, lp(0, 52.dp, 1f))
+      b.bottomToolbar.addView(btn, lp(0, 38.dp, 1f))
     }
 
     codeEditor.fieldSuggestionsProvider = {
@@ -316,7 +317,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     add("Statistics", null) { showStats() }
     add("Execute", null) { preview() }
     add("Print", null) { printCode() }
-    add("Mini Toolbar", miniBar) { miniBar = !miniBar; b.bottomToolbar.isVisible = miniBar }
+    add("Mini Toolbar", miniBar) { syncInset(s = !miniBar) }
     add("Word Wrap", wordWrap) { wordWrap = !wordWrap; codeEditor.setWordWrap(wordWrap) }
     add("Read Only", readOnly) { setReadOnly(!readOnly) }
   }

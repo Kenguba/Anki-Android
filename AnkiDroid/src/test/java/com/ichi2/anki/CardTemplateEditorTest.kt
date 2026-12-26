@@ -2,6 +2,10 @@
 
 package com.ichi2.anki
 
+import android.view.MotionEvent
+import android.view.View
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.editor.CodeEditorView
 import com.ichi2.anki.libanki.NotetypeJson
@@ -222,6 +226,52 @@ class CardTemplateEditorTest : RobolectricTest() {
 
             val cssSpans = CodeEditorView.computeHighlightSpans(".card { color: #ff00aa; }", 0, CodeEditorView.SyntaxMode.CSS, true)
             assertTrue(cssSpans.isNotEmpty() && cssSpans.size % 3 == 0)
+        }
+    }
+
+    @Test
+    fun `bottom toolbar is 38dp with 18dp icons and inset fallback`() {
+        withCardTemplateEditor(col.notetypes.basic) {
+            val bar = findViewById<LinearLayout>(R.id.bottom_toolbar)
+            val root = findViewById<LinearLayout>(R.id.root_layout)
+            val d = resources.displayMetrics.density
+            assertEquals(6, bar.childCount)
+            for (i in 0 until bar.childCount) {
+                val btn = bar.getChildAt(i) as ImageButton
+                assertEquals((38 * d).toInt(), btn.layoutParams.height)
+                assertEquals((18 * d).toInt(), btn.drawable.intrinsicWidth)
+                assertEquals((18 * d).toInt(), btn.drawable.intrinsicHeight)
+            }
+            syncInset(48, true)
+            assertEquals(48, bar.paddingBottom)
+            assertEquals(0, root.paddingBottom)
+            syncInset(48, false)
+            assertEquals(0, bar.paddingBottom)
+            assertEquals(48, root.paddingBottom)
+        }
+    }
+
+    @Test
+    fun `code editor vertical drag locks axis and defers highlight`() {
+        withCardTemplateEditor(col.notetypes.basic) {
+            codeEditor.setCode((1..200).joinToString("\n") { "<div class=\"r$it\">{{Front}}</div>" }, resetHistory = true)
+            val w = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY)
+            val h = View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY)
+            codeEditor.measure(w, h); codeEditor.layout(0, 0, 400, 300)
+            val et = codeEditor.editText
+            val t = 1000L
+            fun ev(dt: Long, a: Int, x: Float, y: Float) = MotionEvent.obtain(t, t + dt, a, x, y, 0).also { et.onTouchEvent(it); it.recycle() }
+            ev(0, MotionEvent.ACTION_DOWN, 100f, 240f)
+            ev(10, MotionEvent.ACTION_MOVE, 102f, 160f)
+            ev(20, MotionEvent.ACTION_MOVE, 104f, 80f)
+            assertTrue(codeEditor.isScrollActive())
+            assertTrue(et.scrollY > 0)
+            assertEquals(0, et.scrollX)
+            codeEditor.applyVisibleHighlight(false)
+            ev(30, MotionEvent.ACTION_UP, 104f, 40f)
+            et.computeScroll()
+            codeEditor.shutdown()
+            assertFalse(codeEditor.isScrollActive())
         }
     }
 }

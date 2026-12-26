@@ -12,6 +12,7 @@ import android.text.style.*
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.*
+import android.view.MotionEvent.*
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT as MP
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT as WC
 import android.widget.*
@@ -38,20 +39,36 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
     override fun onDraw(cv: Canvas) {
       cv.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bp); cv.drawLine(width - 1f, 0f, width - 1f, height.toFloat(), divP)
       val ly = editText.layout ?: return; val txt = editText.text ?: return
-      val pt = editText.totalPaddingTop; val sy = editText.scrollY
-      val lo = max(0, ly.getLineForVertical(max(0, sy - pt)) - 2); val hi = min(ly.lineCount - 1, ly.getLineForVertical(max(0, sy + height - pt)) + 2)
-      val x = (width - 8.dp).toFloat()
-      for (dl in lo..hi) {
-        val off = ly.getLineStart(dl)
-        if (dl == 0 || (off in 1..txt.length && txt[off - 1] == '\n')) cv.drawText((lineOfOffset(off) + 1).toString(), x, (ly.getLineBaseline(dl) + pt - sy).toFloat(), tp)
-      }
+      val pt = 8.dp; val sy = editText.scrollY; val x = (width - pt).toFloat()
+      for (dl in visLines(ly, 2)) { val off = ly.getLineStart(dl); if (dl == 0 || (off in 1..txt.length && txt[off - 1] == '\n')) cv.drawText((lineOfOffset(off) + 1).toString(), x, (ly.getLineBaseline(dl) + pt - sy).toFloat(), tp) }
     }
   }
 
-  private val gutter = GutterView(context)
-  val editText = EditText(context)
-
-  private var mode = SyntaxMode.HTML; private var dark = false; private var readOnly = false
+  private inner class CE(c: Context) : EditText(c) {
+    val sc = OverScroller(c); val vc = ViewConfiguration.get(c); var vt: VelocityTracker? = null; var ax = 0; var lx = 0f; var ly = 0f
+    fun maxY() = layout?.let { max(0, it.height + 16.dp - height) } ?: 0
+    fun maxX() = if (wordWrap) 0 else layout?.let { l -> max(scrollX, visLines(l, 2).maxOf { l.getLineRight(it) }.toInt() + 20.dp - width + 1) } ?: 0
+    fun stop(a: Boolean = true) { if (a) sc.abortAnimation(); vt?.recycle(); vt = null; ax = 0 }
+    override fun computeScroll() { if (sc.computeScrollOffset()) { scrollTo(sc.currX, sc.currY); if (sc.isFinished) schedHl(80L) else postInvalidateOnAnimation() } }
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+      if (e.pointerCount > 1) { stop(false); return super.onTouchEvent(e) }
+      val m = e.actionMasked; val x = e.x; val y = e.y
+      if (m == ACTION_DOWN) { stop(false); ax = if (sc.isFinished) 0 else -1; sc.forceFinished(true); lx = x; ly = y; vt = VelocityTracker.obtain() }
+      vt?.addMovement(e)
+      if (m == ACTION_MOVE) {
+        val dx = x - lx; val dy = y - ly
+        if (ax <= 0 && max(abs(dx), abs(dy)) > vc.scaledTouchSlop) { if (ax == 0) obtain(e).apply { action = ACTION_CANCEL; super.onTouchEvent(this); recycle() }; ax = if (wordWrap || abs(dy) > abs(dx) * 1.2f) 1 else 2; cancelLongPress(); parent?.requestDisallowInterceptTouchEvent(true) }
+        else if (ax > 0) { if (ax == 1) scrollTo(scrollX, (scrollY - dy.toInt()).coerceIn(0, maxY())) else scrollTo((scrollX - dx.toInt()).coerceIn(0, maxX()), scrollY); awakenScrollBars() }
+        if (ax > 0) { lx = x; ly = y }
+      } else if (m == ACTION_UP || m == ACTION_CANCEL) {
+        val a = ax; if (a > 0) { if (m == ACTION_UP) vt?.run { computeCurrentVelocity(1000, vc.scaledMaximumFlingVelocity.toFloat()); val v = (if (a == 1) yVelocity else xVelocity).toInt(); if (abs(v) >= vc.scaledMinimumFlingVelocity) { sc.fling(scrollX, scrollY, if (a == 2) -v else 0, if (a == 1) -v else 0, 0, maxX(), 0, maxY()); postInvalidateOnAnimation() } }; if (sc.isFinished) schedHl(80L) }
+        stop(false); if (a != 0) return true
+      }
+      return if (ax != 0) true else super.onTouchEvent(e)
+    }
+  }
+  private val gutter = GutterView(context); private val ce = CE(context); val editText: EditText = ce
+  private var mode = SyntaxMode.HTML; private var dark = false; private var readOnly = false; private var wordWrap = false
   var autocompleteEnabled = true; var fieldSuggestionsProvider: () -> List<String> = { emptyList() }
   var onTextModified: ((String) -> Unit)? = null; var onHistoryChanged: (() -> Unit)? = null
 
@@ -76,7 +93,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
       background = null; gravity = Gravity.TOP or Gravity.START; setPadding(p, p, 12.dp, p); minLines = 12
       setHorizontallyScrolling(true); isVerticalScrollBarEnabled = true; isHorizontalScrollBarEnabled = true; scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
       inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-      setOnScrollChangeListener { _, _, _, _, _ -> gutter.invalidate(); schedHl(75L); applyVisSearch() }
+      setOnScrollChangeListener { _, _, _, _, _ -> gutter.invalidate(); schedHl(80L); applyVisSearch() }
     }
     addView(LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; addView(gutter, LinearLayout.LayoutParams(WC, MP)); addView(editText, LinearLayout.LayoutParams(0, MP, 1f)) }, LayoutParams(MP, MP))
     editText.doAfterTextChanged { s ->
@@ -115,7 +132,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
 
   internal fun lineCount() = lineStarts.size
   internal fun trackedHighlightSpanCount() = hlSpans.size
-  internal fun trackedSearchSpanCount() = srSpans.size
+  internal fun trackedSearchSpanCount() = srSpans.size; internal fun isScrollActive() = ce.ax > 0 || !ce.sc.isFinished
 
   fun setCode(text: String, cursor: Int = 0, resetHistory: Boolean = true) {
     dismissPopup(); cancelUndo()
@@ -129,7 +146,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
   fun getCode() = editText.text?.toString().orEmpty()
   fun setSyntaxMode(m: SyntaxMode) { if (mode != m) { mode = m; hlVer++; if (m == SyntaxMode.CSS) dismissPopup(); post { applyVisibleHighlight(true) } } }
   fun setDarkTheme(isDark: Boolean) { dark = isDark; hlVer++; srDirty = true; applyTheme(); post { applyVisibleHighlight(true); applyVisSearch() } }
-  fun setWordWrap(wrap: Boolean) { editText.setHorizontallyScrolling(!wrap); editText.requestLayout(); gutter.invalidate() }
+  fun setWordWrap(wrap: Boolean) { wordWrap = wrap; editText.setHorizontallyScrolling(!wrap); editText.requestLayout(); gutter.invalidate() }
   fun setReadOnly(ro: Boolean) { readOnly = ro; editText.isFocusable = !ro; editText.isFocusableInTouchMode = !ro; editText.isCursorVisible = !ro; if (ro) dismissPopup() }
 
   val canUndo get() = undoStack.isNotEmpty() || pendingUndoDirty; val canRedo get() = redoStack.isNotEmpty()
@@ -179,21 +196,10 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
     scrollToOffset(off); editText.requestFocus(); editText.setSelection(off)
   }
 
-  private fun scrollToOffset(off: Int) {
-    val ly = editText.layout ?: return
-    val y = max(0, ly.getLineTop(ly.getLineForOffset(off.coerceIn(0, editText.length()))) - 24.dp)
-    val maxY = max(0, ly.height + editText.totalPaddingTop + editText.totalPaddingBottom - editText.height)
-    editText.scrollTo(editText.scrollX, y.coerceAtMost(maxY)); gutter.invalidate()
-  }
+  private fun scrollToOffset(off: Int) { ce.sc.abortAnimation(); val ly = editText.layout ?: return; editText.scrollTo(editText.scrollX, max(0, ly.getLineTop(ly.getLineForOffset(off.coerceIn(0, editText.length()))) - 24.dp).coerceAtMost(ce.maxY())); gutter.invalidate() }
 
-  private fun visRange(buf: Int): IntRange {
-    val len = editText.length(); if (len == 0) return 0 until 0
-    val ly = editText.layout ?: return 0 until min(len, 4096)
-    val pt = editText.totalPaddingTop; val sy = editText.scrollY
-    val lo = max(0, ly.getLineForVertical(max(0, sy - pt)) - buf)
-    val hi = min(ly.lineCount - 1, ly.getLineForVertical(max(0, sy + max(editText.height, 400.dp) - pt)) + buf)
-    return ly.getLineStart(lo).coerceIn(0, len) until ly.getLineEnd(hi).coerceIn(0, len)
-  }
+  private fun visLines(l: Layout, b: Int, h: Int = editText.height) = (editText.scrollY - 8.dp).let { t -> max(0, l.getLineForVertical(max(0, t)) - b)..min(l.lineCount - 1, l.getLineForVertical(max(0, t + h)) + b) }
+  private fun visRange(buf: Int): IntRange { val len = editText.length(); if (len == 0) return 0 until 0; val ly = editText.layout ?: return 0 until min(len, 4096); return visLines(ly, buf, max(editText.height, 400.dp)).let { ly.getLineStart(it.first).coerceIn(0, len) until ly.getLineEnd(it.last).coerceIn(0, len) } }
 
   private fun firstMatchAtOrAfter(offset: Int): Int {
     var lo = 0; var hi = srMatches.size
@@ -230,32 +236,15 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
 
   private fun clearHlSpans(ed: Editable) { for (sp in hlSpans) ed.removeSpan(sp); hlSpans.clear() }
 
-  private fun commitHighlightSpans(ed: Editable, spans: IntArray, st: Int, en: Int, ver: Int) {
-    clearHlSpans(ed)
-    val len = ed.length; var i = 0
-    while (i + 2 < spans.size) {
-      val s = spans[i + 1]; val e = spans[i + 2]
-      if (s in 0 until len && e in (s + 1)..len) { val sp = ForegroundColorSpan(spans[i]); ed.setSpan(sp, s, e, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE); hlSpans.add(sp) }
-      i += 3
-    }
-    hlSt = st; hlEn = en; hlDoneVer = ver
-  }
+  private fun commitHighlightSpans(ed: Editable, spans: IntArray, st: Int, en: Int, ver: Int) { editText.beginBatchEdit(); try { clearHlSpans(ed); val len = ed.length; var i = 0; while (i + 2 < spans.size) { val s = spans[i + 1]; val e = spans[i + 2]; if (s in 0 until len && e in (s + 1)..len) ForegroundColorSpan(spans[i]).also { ed.setSpan(it, s, e, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE); hlSpans += it }; i += 3 }; hlSt = st; hlEn = en; hlDoneVer = ver } finally { editText.endBatchEdit() } }
 
   internal fun applyVisibleHighlight(force: Boolean = false) {
-    val ed = editText.text ?: return; val len = ed.length
-    if (len == 0) { hlSeq.incrementAndGet(); clearHlSpans(ed); hlSt = 0; hlEn = 0; hlDoneVer = hlVer; return }
-    val vis = visRange(30); val st = vis.first; val en = (vis.last + 1).coerceIn(st, len)
-    if (!force && hlDoneVer == hlVer && hlSt >= 0 && st >= hlSt && en <= hlEn) return
-    val seq = hlSeq.incrementAndGet(); val ver = hlVer; val curMode = mode; val curDark = dark
-    val slice = ed.subSequence(st, en).toString()
-    if (force || bg.isShutdown) {
-      commitHighlightSpans(ed, computeHighlightSpans(slice, st, curMode, curDark), st, en, ver)
-    } else {
-      bg.execute {
-        val spans = computeHighlightSpans(slice, st, curMode, curDark)
-        main.post { if (seq == hlSeq.get() && ver == hlVer) editText.text?.let { commitHighlightSpans(it, spans, st, en, ver) } }
-      }
-    }
+    if (!force && isScrollActive()) { schedHl(80L); return }
+    val ed = editText.text ?: return; val len = ed.length; if (len == 0) { hlSeq.incrementAndGet(); clearHlSpans(ed); hlSt = 0; hlEn = 0; hlDoneVer = hlVer; return }
+    val v = visRange(80); val st = v.first; val en = (v.last + 1).coerceIn(st, len); if (!force && hlDoneVer == hlVer && hlSt >= 0 && st >= hlSt && en <= hlEn) return
+    val seq = hlSeq.incrementAndGet(); val ver = hlVer; val m = mode; val d = dark; val sl = ed.subSequence(st, en).toString()
+    if (force || bg.isShutdown) commitHighlightSpans(ed, computeHighlightSpans(sl, st, m, d), st, en, ver)
+    else bg.execute { val sp = computeHighlightSpans(sl, st, m, d); main.post { if (seq == hlSeq.get() && ver == hlVer) if (isScrollActive()) schedHl(80L) else editText.text?.let { commitHighlightSpans(it, sp, st, en, ver) } } }
   }
 
   internal fun updateAutocompletePopup(text: String) {
@@ -306,7 +295,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
 
   fun isAutocompleteShowing() = popup?.isShowing == true
   fun dismissPopup() { popup?.dismiss(); triggerStart = -1 }
-  fun shutdown() { hlJob?.let { main.removeCallbacks(it) }; srJob?.let { main.removeCallbacks(it) }; ltJob?.let { main.removeCallbacks(it) }; cancelUndo(); hlSeq.incrementAndGet(); srSeq.incrementAndGet(); ltSeq.incrementAndGet(); bg.shutdownNow() }
+  fun shutdown() { ce.stop(); hlJob?.let { main.removeCallbacks(it) }; srJob?.let { main.removeCallbacks(it) }; ltJob?.let { main.removeCallbacks(it) }; cancelUndo(); hlSeq.incrementAndGet(); srSeq.incrementAndGet(); ltSeq.incrementAndGet(); bg.shutdownNow() }
   override fun onDetachedFromWindow() { dismissPopup(); shutdown(); super.onDetachedFromWindow() }
 
   companion object {
