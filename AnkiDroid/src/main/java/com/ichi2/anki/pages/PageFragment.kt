@@ -16,7 +16,7 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.ichi2.anki.R
 import com.ichi2.anki.workarounds.OnWebViewRecreatedListener
 import com.ichi2.anki.workarounds.SafeWebViewLayout
-import com.ichi2.themes.Themes
+import com.ichi2.themes.*
 import com.ichi2.utils.showDialogIfWebViewOutdated
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -127,6 +127,7 @@ abstract class PageFragment(
             setWebViewClient(pageWebViewClient)
             setWebChromeClient(PageChromeClient())
             setupBridgeCommand(pageWebViewClient)
+            pageWebViewClient.onPageFinishedCallbacks.add(::syncStatusBarFromWeb)
             onWebViewCreated()
         }
         PostRequestBridge(this, viewLifecycleOwner.lifecycleScope).attachTo(webViewLayout)
@@ -182,6 +183,9 @@ abstract class PageFragment(
         super.onDestroyView()
     }
 
+    protected open fun syncStatusBarFromWeb(w: android.webkit.WebView) {
+        if (view?.findViewById<View>(R.id.toolbar)?.visibility != View.VISIBLE) w.evaluateJavascript("getComputedStyle(document.body).backgroundColor") { parseCssRgb(it)?.let { activity?.applyRouteStatusBar(it, view) } }
+    }
     override fun onWebViewRecreated() {
         setupWebView(null)
     }

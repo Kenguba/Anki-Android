@@ -15,7 +15,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.FragmentActivity
-import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.*
 import com.ichi2.anki.BuildConfig
 import com.ichi2.anki.R
 import com.ichi2.anki.common.utils.android.systemIsInNightMode
@@ -116,6 +116,14 @@ fun FragmentActivity.setTransparentStatusBar() {
         Themes.currentTheme !is NightTheme
     window.statusBarColor = Color.TRANSPARENT
 }
+
+@Suppress("DEPRECATION")
+fun FragmentActivity.applyRouteStatusBar(bg: Int = MaterialColors.getColor(this, com.ichi2.anki.common.android.R.attr.appBarColor, 0), root: android.view.View? = null) {
+    window.statusBarColor = Color.TRANSPARENT
+    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = androidx.core.graphics.ColorUtils.calculateLuminance(bg) > 0.5
+    root?.setBackgroundColor(bg)
+}
+internal fun parseCssRgb(s: String?) = Regex("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*0\\s*\\))?").find(s.orEmpty())?.takeIf { !it.value.endsWith(")") }?.destructured?.let { (r, g, b) -> Color.rgb(r.toInt(), g.toInt(), b.toInt()) }
 
 fun FragmentActivity.setTransparentBackground() {
     window.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())

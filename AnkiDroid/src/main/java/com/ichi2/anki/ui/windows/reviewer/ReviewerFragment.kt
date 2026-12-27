@@ -92,7 +92,7 @@ import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.anki.utils.ext.window
 import com.ichi2.anki.workarounds.SafeWebViewLayout
 import com.ichi2.compose.theme.AnkiDroidTheme
-import com.ichi2.themes.Themes
+import com.ichi2.themes.*
 import com.ichi2.ui.TypeAnswerEditText
 import com.ichi2.utils.ViewGroupUtils.setRenderWorkaround
 import com.ichi2.utils.show
@@ -161,6 +161,7 @@ class ReviewerFragment :
     override fun onResume() {
         super.onResume()
         setupMenu(true)
+        if (!isSettingsPreview && Prefs.toolbarPosition == ToolbarPosition.TOP) activity?.applyRouteStatusBar()
     }
 
     override fun onStop() {
@@ -242,16 +243,13 @@ class ReviewerFragment :
                     if ("null" == result) {
                         viewModel.onStateMutationCallback()
                     }
-                    if (isSettingsPreview) {
+                    if (Prefs.toolbarPosition != ToolbarPosition.TOP) {
                         webViewLayout.evaluateJavascript(
                             "(function(){var q=document.getElementById('qa');for(var e of[q&&q.firstElementChild,document.querySelector('.card'),document.body,document.documentElement]){var c=e&&getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return c}return ''})()",
                         ) { raw ->
-                            val m = Regex("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)").find(raw) ?: return@evaluateJavascript
-                            val (r, g, b) = m.destructured
-                            (parentFragment as? com.ichi2.anki.preferences.ReviewerOptionsFragment)?.syncPreviewTopColor(
-                                android.graphics.Color.rgb(r.toInt(), g.toInt(), b.toInt()),
-                                true,
-                            )
+                            val c = parseCssRgb(raw) ?: return@evaluateJavascript
+                            if (isSettingsPreview) (parentFragment as? com.ichi2.anki.preferences.ReviewerOptionsFragment)?.syncPreviewTopColor(c, true)
+                            else activity?.applyRouteStatusBar(c, binding.root)
                         }
                     }
                 }
@@ -538,9 +536,9 @@ class ReviewerFragment :
                     systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     if (hideStatus) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
                     if (hideNav) hide(WindowInsetsCompat.Type.navigationBars()) else show(WindowInsetsCompat.Type.navigationBars())
-                    if (Prefs.toolbarPosition == ToolbarPosition.TOP) isAppearanceLightStatusBars = false
                 }
             }
+            if (Prefs.toolbarPosition == ToolbarPosition.TOP) requireActivity().applyRouteStatusBar()
             val defaultTypes = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
             val typeMask =
                 if (ignoreDisplayCutout) {
@@ -550,7 +548,7 @@ class ReviewerFragment :
                 }
             val bars = insets.getInsets(typeMask)
             // don't let a 'card' frame reach the top of the screen
-            val topPadding = if (ignoreDisplayCutout) minTopPadding else max(bars.top, minTopPadding)
+            val topPadding = max(bars.top, minTopPadding)
             val topBar = Prefs.toolbarPosition == ToolbarPosition.TOP
             binding.toolsLayout.updatePadding(top = if (topBar) topPadding else 0)
             v.updatePadding(left = bars.left, top = if (topBar) 0 else topPadding, right = bars.right, bottom = bars.bottom)

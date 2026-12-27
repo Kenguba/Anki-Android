@@ -25,32 +25,35 @@ import org.mockito.kotlin.verify
 @RunWith(AndroidJUnit4::class)
 class CardInfoThemeInjectionTest : RobolectricTest() {
     @Test
-    fun `card info css uses theme vars and preserves stats table`() {
+    fun `card info css uses native layout without edge clipping and preserves stats table`() {
         val css = targetContext.assets.open(CardInfoWebViewClient.CARD_INFO_CSS_ASSET).bufferedReader().use { it.readText() }
         assertThat(css, containsString("--anki-surface"))
-        assertThat(css, containsString("--anki-accent"))
+        assertThat(css, containsString("box-sizing:border-box"))
+        assertThat(css, containsString("overflow-x:hidden"))
         assertThat(css, containsString("clip-path:inset(50%)"))
         assertThat(css, not(containsString("display:none")))
+        assertThat(css, not(containsString(".ci-bt")))
     }
 
     @Test
-    fun `card info js is idempotent and builds progressbar`() {
+    fun `card info js is idempotent and uses native kv rows without progressbar`() {
         val js = targetContext.assets.open(CardInfoWebViewClient.CARD_INFO_JS_ASSET).bufferedReader().use { it.readText() }
         assertThat(js, containsString("__CI_INIT__"))
         assertThat(js, containsString("MutationObserver"))
-        assertThat(js, containsString("progressbar"))
+        assertThat(js, containsString("ci-row"))
         assertThat(js, containsString("ci-sr-only"))
+        assertThat(js, not(containsString("progressbar")))
     }
 
     @Test
-    fun `buildConfigJson emits all five localized group titles`() {
+    fun `buildConfigJson emits four localized native group titles without Overview`() {
         val g = JSONObject(CardInfoWebViewClient.buildConfigJson(targetContext)).getJSONArray("g")
-        assertThat(g.length(), equalTo(5))
-        assertThat(g.getString(0), containsString("Overview"))
+        assertThat(g.length(), equalTo(4))
+        assertThat(g.getString(0), containsString("Schedule"))
+        assertThat(g.getString(0), not(containsString("Overview")))
         assertThat(g.getString(1), containsString("Time"))
         assertThat(g.getString(2), containsString("Card"))
-        assertThat(g.getString(3), containsString("Identifiers"))
-        assertThat(g.getString(4), containsString("Review"))
+        assertThat(g.getString(3), containsString("Review"))
     }
 
     @Test

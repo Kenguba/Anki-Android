@@ -29,7 +29,6 @@ import android.widget.TextView
 import androidx.appcompat.widget.ThemeUtils
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type.displayCutout
@@ -65,7 +64,7 @@ import com.ichi2.anki.study.StudyCompletionUi
 import com.ichi2.anki.study.currentDeckStudyState
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.CollectionPreferences as CP
-import com.ichi2.themes.Themes
+import com.ichi2.themes.*
 import com.ichi2.utils.createUnified
 
 class ReviewerOptionsFragment :
@@ -436,12 +435,9 @@ class ReviewerOptionsFragment :
 
     internal fun syncPreviewTopColor(color: Int, fromModern: Boolean = false) {
         if (fromModern) modernTopBg = color
-        previewContainer?.setBackgroundColor(color)
-        val w = activity?.window ?: return
-        WindowInsetsControllerCompat(w, w.decorView).let {
-            if (savedLightBars == null) savedLightBars = it.isAppearanceLightStatusBars
-            it.isAppearanceLightStatusBars = ColorUtils.calculateLuminance(color) > 0.5
-        }
+        val a = activity ?: run { previewContainer?.setBackgroundColor(color); return }
+        if (savedLightBars == null) savedLightBars = WindowInsetsControllerCompat(a.window, a.window.decorView).isAppearanceLightStatusBars
+        a.applyRouteStatusBar(color, previewContainer)
     }
 
     private fun refreshPreview(forceReload: Boolean = false) {
@@ -456,7 +452,8 @@ class ReviewerOptionsFragment :
         } else {
             cur.applyPreviewSettings(showProgressState)
         }
-        syncPreviewTopColor(modernTopBg ?: ThemeUtils.getThemeAttrColor(requireContext(), MaterialR.attr.colorSurfaceDim))
+        val top = Prefs.toolbarPosition == ToolbarPosition.TOP
+        syncPreviewTopColor(modernTopBg.takeIf { !top } ?: ThemeUtils.getThemeAttrColor(requireContext(), if (top) com.ichi2.anki.common.android.R.attr.appBarColor else MaterialR.attr.colorSurfaceDim))
         syncHostWindowBars()
     }
 

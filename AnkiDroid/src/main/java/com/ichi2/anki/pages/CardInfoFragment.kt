@@ -56,17 +56,15 @@ internal class CardInfoWebViewClient(
 
         @VisibleForTesting
         internal fun buildConfigJson(c: Context): String {
-            val g = JSONArray(intArrayOf(R.string.ci_g_ov, R.string.ci_g_tm, R.string.ci_g_ow, R.string.ci_g_id, R.string.ci_g_rv).map(c::getString))
+            val g = JSONArray(intArrayOf(R.string.ci_g_sc, R.string.ci_g_tm, R.string.ci_g_ow, R.string.ci_g_rv).map(c::getString))
             val m = JSONObject()
             runCatching {
                 with(CollectionManager.TR) {
                     fun p(k: String, vararg v: String) = v.forEach { if (it.isNotEmpty()) m.put(it, k) }
-                    p("0h", statisticsDueDate(), cardStatsNewCardPosition(), cardStatsInterval())
-                    p("0r", cardStatsFsrsRetrievability())
-                    p("0", cardStatsFsrsStability(), cardStatsFsrsDifficulty(), cardStatsEase(), cardStatsReviewCount(), cardStatsLapseCount())
+                    p("0", statisticsDueDate(), cardStatsNewCardPosition(), cardStatsInterval(), cardStatsFsrsRetrievability(), cardStatsFsrsStability(), cardStatsFsrsDifficulty(), cardStatsEase(), cardStatsReviewCount(), cardStatsLapseCount())
                     p("1", cardStatsAdded(), cardStatsFirstReview(), cardStatsLatestReview(), cardStatsAverageTime(), cardStatsTotalTime())
-                    p("2f", cardStatsDeckName(), cardStatsNoteType(), cardStatsCardTemplate(), cardStatsPreset(), cardStatsCustomData())
-                    p("3", cardStatsCardId(), cardStatsNoteId())
+                    p("2", cardStatsDeckName(), cardStatsNoteType(), cardStatsCardTemplate(), cardStatsPreset(), cardStatsCustomData())
+                    p("2m", cardStatsCardId(), cardStatsNoteId())
                 }
             }
             return JSONObject().put("g", g).put("m", m).toString()

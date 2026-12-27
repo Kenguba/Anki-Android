@@ -34,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/share_style_sp12"
                 android:layout_marginBottom="@dimen/share_style_sp8"
-                android:background="@drawable/bg_editor_card"
+                android:background="@drawable/bg_editor_meta_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal" >
                 <com.ichi2.ui.FixedTextView
@@ -43,6 +43,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/share_style_sp8"
                     android:clickable="false"
+                    android:gravity="center_vertical"
+                    android:drawablePadding="8dp"
+                    app:drawableStartCompat="@drawable/ic_change_deck"
+                    app:drawableTint="?attr/colorPrimary"
                     android:textStyle="bold"
                     android:textColor="?attr/shareStyleTextTertiary"
                     android:text="@string/CardEditorNoteDeck" />
@@ -65,7 +69,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/share_style_sp12"
                 android:layout_marginBottom="@dimen/share_style_sp8"
-                android:background="@drawable/bg_editor_card"
+                android:background="@drawable/bg_editor_meta_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal" >
                 <com.ichi2.ui.FixedTextView
@@ -74,6 +78,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/share_style_sp8"
                     android:clickable="false"
+                    android:gravity="center_vertical"
+                    android:drawablePadding="8dp"
+                    app:drawableStartCompat="@drawable/ic_change_notetype"
+                    app:drawableTint="?attr/colorPrimary"
                     android:textStyle="bold"
                     android:textColor="?attr/shareStyleTextTertiary"
                     android:text="@string/CardEditorModel" />
@@ -94,8 +102,11 @@
                 android:textAllCaps="false"
                 android:textColor="?attr/colorOnSurface"
                 android:paddingHorizontal="@dimen/share_style_sp12"
+                android:drawablePadding="8dp"
+                app:drawableStartCompat="@drawable/ic_tag"
+                app:drawableTint="?attr/colorPrimary"
                 android:layout_marginBottom="@dimen/share_style_sp8"
-                android:background="@drawable/bg_editor_card"/>
+                android:background="@drawable/bg_editor_meta_card"/>
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/CardEditorCardsButton"
                 android:stateListAnimator="@null"
@@ -107,8 +118,11 @@
                 android:textAllCaps="false"
                 android:textColor="?attr/colorOnSurface"
                 android:paddingHorizontal="@dimen/share_style_sp12"
-                android:layout_marginBottom="@dimen/share_style_sp8"
-                android:background="@drawable/bg_editor_card"/>
+                android:drawablePadding="8dp"
+                app:drawableStartCompat="@drawable/ic_cards_stack"
+                app:drawableTint="?attr/colorPrimary"
+                android:layout_marginBottom="@dimen/share_style_sp12"
+                android:background="@drawable/bg_editor_meta_card"/>
 
             <LinearLayout
                 android:id="@+id/CardEditorEditFieldsLayout"

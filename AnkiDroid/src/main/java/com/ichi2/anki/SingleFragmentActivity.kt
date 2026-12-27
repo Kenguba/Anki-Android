@@ -4,10 +4,8 @@ package com.ichi2.anki
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
@@ -24,7 +22,7 @@ import com.ichi2.anki.snackbar.BaseSnackbarBuilderProvider
 import com.ichi2.anki.snackbar.SnackbarBuilder
 import com.ichi2.anki.startup.ensureStorageIsReady
 import com.ichi2.anki.utils.ConfigAwareSingleFragmentActivity
-import com.ichi2.themes.Themes
+import com.ichi2.themes.applyRouteStatusBar
 import com.ichi2.utils.FragmentFactoryUtils
 import timber.log.Timber
 import kotlin.reflect.KClass
@@ -61,8 +59,9 @@ open class SingleFragmentActivity :
         if (!ensureStorageIsReady()) {
             return
         }
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { Themes.isNightTheme })
+        enableEdgeToEdge()
         val root = findViewById<CoordinatorLayout>(R.id.root_layout)
+        applyRouteStatusBar(root = root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val constraints = insets.getInsets(systemBars() or displayCutout())
             // apply the insets only for content/fragments defined by SingleFragmentActivity

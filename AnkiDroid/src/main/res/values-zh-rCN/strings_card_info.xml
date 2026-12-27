@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ci_g_ov">概览</string>
+    <string name="ci_g_sc">调度与记忆</string>
     <string name="ci_g_tm">时间</string>
-    <string name="ci_g_ow">归属</string>
+    <string name="ci_g_ow">归属与编号</string>
     <string name="ci_g_rv">复习历史</string>
-    <string name="ci_g_id">编号</string>
 </resources>
