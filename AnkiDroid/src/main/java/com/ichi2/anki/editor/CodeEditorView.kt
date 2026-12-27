@@ -68,7 +68,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
     }
   }
   private val gutter = GutterView(context); private val ce = CE(context); val editText: EditText = ce
-  private var mode = SyntaxMode.HTML; private var dark = false; private var readOnly = false; private var wordWrap = false
+  private var mode = SyntaxMode.HTML; private var dark = false; private var wordWrap = false
   var autocompleteEnabled = true; var fieldSuggestionsProvider: () -> List<String> = { emptyList() }
   var onTextModified: ((String) -> Unit)? = null; var onHistoryChanged: (() -> Unit)? = null
 
@@ -147,7 +147,6 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
   fun setSyntaxMode(m: SyntaxMode) { if (mode != m) { mode = m; hlVer++; if (m == SyntaxMode.CSS) dismissPopup(); post { applyVisibleHighlight(true) } } }
   fun setDarkTheme(isDark: Boolean) { dark = isDark; hlVer++; srDirty = true; applyTheme(); post { applyVisibleHighlight(true); applyVisSearch() } }
   fun setWordWrap(wrap: Boolean) { wordWrap = wrap; editText.setHorizontallyScrolling(!wrap); editText.requestLayout(); gutter.invalidate() }
-  fun setReadOnly(ro: Boolean) { readOnly = ro; editText.isFocusable = !ro; editText.isFocusableInTouchMode = !ro; editText.isCursorVisible = !ro; if (ro) dismissPopup() }
 
   val canUndo get() = undoStack.isNotEmpty() || pendingUndoDirty; val canRedo get() = redoStack.isNotEmpty()
   fun undo(): Boolean { flushPendingUndo(); return undoStack.removeLastOrNull()?.also { redoStack.addLast(lastSnap); applySnap(it) } != null }
@@ -248,7 +247,7 @@ class CodeEditorView @JvmOverloads constructor(context: Context, attrs: Attribut
   }
 
   internal fun updateAutocompletePopup(text: String) {
-    if (!autocompleteEnabled || readOnly || mode == SyntaxMode.CSS) { dismissPopup(); return }
+    if (!autocompleteEnabled || mode == SyntaxMode.CSS) { dismissPopup(); return }
     val cur = editText.selectionStart.coerceIn(0, text.length)
     val lineSt = lineStarts[lineOfOffset(cur)].coerceIn(0, cur)
     val open = text.lastIndexOf("{{", max(lineSt, cur - 1))

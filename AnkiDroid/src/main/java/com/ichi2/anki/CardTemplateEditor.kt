@@ -66,10 +66,10 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private val tabToEdit = HashMap<Int, EditTab>()
   private val tabToCur = HashMap<Int, HashMap<EditTab, Int>>()
 
-  private var miniBar = true; private var wordWrap = false; private var readOnly = false; private var dark = false; private var saving = false; private var botIn = 0
+  private var miniBar = true; private var wordWrap = false; private var dark = false; private var saving = false; private var botIn = 0
   private var matches: List<IntRange> = emptyList(); private var matchIdx = -1; private var latestLint: CodeEditorView.LintResult? = null
 
-  private lateinit var tvName: TextView; private lateinit var btnRo: ImageButton
+  private lateinit var tvName: TextView
   private lateinit var btnUndo: ImageButton; private lateinit var btnRedo: ImageButton
   private lateinit var etSearch: EditText; private lateinit var tvCount: TextView
   private val icons = mutableListOf<ImageButton>(); private val tags = mutableMapOf<EditTab, TextView>(); private val sTexts = mutableListOf<TextView>()
@@ -102,7 +102,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
       noteId = savedInstanceState.getLong(STATE_NOTE_ID, -1L)
       selectedOrd = savedInstanceState.getInt(STATE_ORD, 0)
       currentEditTab = EditTab.entries.getOrElse(savedInstanceState.getInt(STATE_TAB, 0)) { EditTab.FRONT }
-      savedInstanceState.getBooleanArray(STATE_FLAGS)?.takeIf { it.size == 4 }?.let { miniBar = it[0]; wordWrap = it[1]; readOnly = it[2]; dark = it[3] }
+      savedInstanceState.getBooleanArray(STATE_FLAGS)?.takeIf { it.size == 3 }?.let { miniBar = it[0]; wordWrap = it[1]; dark = it[2] }
       tempNoteType = CardTemplateNotetype.fromBundle(savedInstanceState)
     }
     ViewCompat.setOnApplyWindowInsetsListener(b.rootLayout) { v, ins ->
@@ -124,14 +124,14 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     }
     selectedOrd = selectedOrd.coerceIn(0, (tempNoteType!!.templateCount - 1).coerceAtLeast(0))
     syncInset(); codeEditor.setWordWrap(wordWrap)
-    setReadOnly(readOnly); applyTheme(); loadBuffer(); updateDiscard()
+    applyTheme(); loadBuffer(); updateDiscard()
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
     outState.putLong(STATE_NOTE_TYPE_ID, noteTypeId); outState.putLong(STATE_NOTE_ID, noteId)
     outState.putInt(STATE_ORD, selectedOrd); outState.putInt(STATE_TAB, currentEditTab.ordinal)
-    outState.putBooleanArray(STATE_FLAGS, booleanArrayOf(miniBar, wordWrap, readOnly, dark))
+    outState.putBooleanArray(STATE_FLAGS, booleanArrayOf(miniBar, wordWrap, dark))
     tempNoteType?.toBundle()?.let { outState.putAll(it) }
   }
 
@@ -163,8 +163,6 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     b.topFileRow.addView(iconBtn("M4,6h16M4,12h16M4,18h16", "Menu", true) { showHamburger(it) }, lp(sz, sz))
     tvName = TextView(this).apply { textSize = 16f; setTypeface(null, Typeface.BOLD); maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(6.dp, 0, 6.dp, 0) }
     b.topFileRow.addView(tvName, lp(0, WC, 1f))
-    b.topFileRow.addView(iconBtn("M2,12s3.5,-6 10,-6s10,6 10,6s-3.5,6 -10,6S2,12 2,12zM12,9a3,3 0,1 0,0.01 0z", getString(CommonString.card_editor_preview_card), true) { preview() }, lp(sz, sz))
-    btnRo = iconBtn("M16.5,3.5a2.1,2.1 0,0 1,3 3L7,19l-4,1 1,-4L16.5,3.5z", "Read Only", true) { setReadOnly(!readOnly) }.also { b.topFileRow.addView(it, lp(sz, sz)) }
     b.topFileRow.addView(iconBtn("M12,5h0.01M12,12h0.01M12,19h0.01", "More", true) { showOverflow(it) }, lp(sz, sz))
 
     EditTab.entries.forEach { tab ->
@@ -267,7 +265,6 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   }
 
   private fun updateHistoryUi() { btnUndo.alpha = if (codeEditor.canUndo) 1f else 0.35f; btnRedo.alpha = if (codeEditor.canRedo) 1f else 0.35f }
-  private fun setReadOnly(ro: Boolean) { readOnly = ro; codeEditor.setReadOnly(ro); btnRo.alpha = if (ro) 0.4f else 1f }
   internal fun canReposition() = tempNoteType?.let { it.notetype.isStd && it.templateCount > 1 } == true
 
   private fun confirm(msg: CharSequence, title: CharSequence? = null, @StringRes okRes: Int = CommonString.dialog_ok, onOk: () -> Unit) {
@@ -305,7 +302,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     }
   }
 
-  internal fun overflowMenuTitles() = listOf("Search", "Share", "Goto Line", "Syntax", "Encoding", "Visual Styles", "Statistics", "Execute", "Print", "Mini Toolbar", "Word Wrap", "Read Only")
+  internal fun overflowMenuTitles() = listOf("Search", "Share", "Goto Line", "Syntax", "Encoding", "Visual Styles", "Statistics", "Execute", "Print", "Mini Toolbar", "Word Wrap")
 
   private fun showOverflow(anchor: View) = popupMenu(anchor) { add ->
     add("Search", null) { toggleSearch(true) }
@@ -319,7 +316,6 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     add("Print", null) { printCode() }
     add("Mini Toolbar", miniBar) { syncInset(s = !miniBar) }
     add("Word Wrap", wordWrap) { wordWrap = !wordWrap; codeEditor.setWordWrap(wordWrap) }
-    add("Read Only", readOnly) { setReadOnly(!readOnly) }
   }
 
   private fun pick(title: String, items: Array<String>, cur: Int, fn: (Int) -> Unit) =

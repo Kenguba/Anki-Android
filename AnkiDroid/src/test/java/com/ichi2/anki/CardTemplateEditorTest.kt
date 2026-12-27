@@ -138,7 +138,7 @@ class CardTemplateEditorTest : RobolectricTest() {
     }
 
     @Test
-    fun `overflow menu titles match exact 12 English items in order`() {
+    fun `overflow menu titles match exact 11 English items and top bar drops preview and read only`() {
         withCardTemplateEditor(col.notetypes.basic) {
             assertEquals(
                 listOf(
@@ -153,10 +153,13 @@ class CardTemplateEditorTest : RobolectricTest() {
                     "Print",
                     "Mini Toolbar",
                     "Word Wrap",
-                    "Read Only",
                 ),
                 overflowMenuTitles(),
             )
+            assertEquals(3, findViewById<LinearLayout>(R.id.top_file_row).childCount)
+            assertTrue(codeEditor.editText.isFocusable)
+            assertTrue(codeEditor.editText.isFocusableInTouchMode)
+            assertTrue(codeEditor.editText.isCursorVisible)
         }
     }
 
