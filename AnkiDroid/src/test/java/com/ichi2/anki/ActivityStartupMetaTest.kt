@@ -35,7 +35,6 @@ class ActivityStartupMetaTest : AndroidTest {
         val manifestActivityNames =
             manifestActivities
                 .map { it.name }
-                .filter { it != "com.ichi2.anki.TestCardTemplatePreviewer" }
                 // activity aliases
                 .filter { it != "asia.jpedu.anki.AnkiCardContextMenuAction" }
                 .filter { it != "com.ichi2.anki.CardBrowserDeepLink" }

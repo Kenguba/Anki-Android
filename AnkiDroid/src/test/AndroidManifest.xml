@@ -4,8 +4,5 @@
 
         <!-- To use AndroidX Test APIs on Activity sub-classes, you must have valid
              Activity entries in your AndroidManifest -->
-        <activity
-            android:name="com.ichi2.anki.TestCardTemplatePreviewer">
-        </activity>
     </application>
 </manifest>
