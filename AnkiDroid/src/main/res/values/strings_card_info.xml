@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ci_g_ov">Overview</string>
+    <string name="ci_g_tm">Time</string>
+    <string name="ci_g_ow">Card &amp; Deck</string>
+    <string name="ci_g_rv">Review history</string>
+    <string name="ci_g_id">Identifiers</string>
+</resources>

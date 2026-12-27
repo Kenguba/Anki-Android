@@ -2,30 +2,74 @@
 
 package com.ichi2.anki.pages
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebView
+import androidx.annotation.VisibleForTesting
+import androidx.core.net.toUri
 import com.google.android.material.appbar.MaterialToolbar
+import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.R
+import com.ichi2.themes.Themes
+import org.json.JSONArray
+import org.json.JSONObject
 
 class CardInfoFragment : PageFragment() {
-    override val pagePath: String by lazy {
-        val cardId = requireArguments().getLong(ARG_CARD_ID)
-        "card-info/$cardId"
-    }
+    override val pagePath by lazy { "card-info/${requireArguments().getLong(ARG_CARD_ID)}" }
 
-    override fun onViewCreated(
-        view: View,
-        savedInstanceState: Bundle?,
-    ) {
+    override fun onCreateWebViewClient(savedInstanceState: Bundle?): PageWebViewClient =
+        requireContext().let { CardInfoWebViewClient(Themes.isNightTheme, StatisticsWebViewClient.buildThemeCssVariables(it), CardInfoWebViewClient.buildConfigJson(it)) }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val title = requireArguments().getString(ARG_TITLE)
-        if (title != null) {
-            view.findViewById<MaterialToolbar>(R.id.toolbar)?.setTitle(title)
-        }
+        requireArguments().getString(ARG_TITLE)?.let { view.findViewById<MaterialToolbar>(R.id.toolbar)?.setTitle(it) }
     }
 
     companion object {
         const val ARG_CARD_ID = "cardId"
         const val ARG_TITLE = "title"
+    }
+}
+
+internal class CardInfoWebViewClient(
+    night: Boolean,
+    vars: String = "",
+    private val cfg: String = "{}",
+) : StatisticsWebViewClient(night, vars) {
+    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+        super.onPageStarted(view, url, favicon)
+        if (view == null || url == null || !isInternalUrl(url.toUri())) return
+        fun rd(p: String) = runCatching { view.context.assets.open(p).bufferedReader().use { it.readText() } }.getOrNull()
+        rd(CARD_INFO_CSS_ASSET)?.let {
+            val id = CARD_INFO_STYLE_ID
+            view.evaluateAfterDOMContentLoaded("""(document.getElementById("$id")||(document.head||document.documentElement).appendChild(Object.assign(document.createElement("style"),{id:"$id"}))).textContent=${JSONObject.quote(it)};""")
+        }
+        rd(CARD_INFO_JS_ASSET)?.let { view.evaluateAfterDOMContentLoaded("window.__CI_CFG__=$cfg;\n$it") }
+    }
+
+    companion object {
+        const val CARD_INFO_CSS_ASSET = "styles/card_info_theme.css"
+        const val CARD_INFO_JS_ASSET = "scripts/card_info_enhance.js"
+        const val CARD_INFO_STYLE_ID = "ankidroid-card-info-theme"
+
+        @VisibleForTesting
+        internal fun buildConfigJson(c: Context): String {
+            val g = JSONArray(intArrayOf(R.string.ci_g_ov, R.string.ci_g_tm, R.string.ci_g_ow, R.string.ci_g_id, R.string.ci_g_rv).map(c::getString))
+            val m = JSONObject()
+            runCatching {
+                with(CollectionManager.TR) {
+                    fun p(k: String, vararg v: String) = v.forEach { if (it.isNotEmpty()) m.put(it, k) }
+                    p("0h", statisticsDueDate(), cardStatsNewCardPosition(), cardStatsInterval())
+                    p("0r", cardStatsFsrsRetrievability())
+                    p("0", cardStatsFsrsStability(), cardStatsFsrsDifficulty(), cardStatsEase(), cardStatsReviewCount(), cardStatsLapseCount())
+                    p("1", cardStatsAdded(), cardStatsFirstReview(), cardStatsLatestReview(), cardStatsAverageTime(), cardStatsTotalTime())
+                    p("2f", cardStatsDeckName(), cardStatsNoteType(), cardStatsCardTemplate(), cardStatsPreset(), cardStatsCustomData())
+                    p("3", cardStatsCardId(), cardStatsNoteId())
+                }
+            }
+            return JSONObject().put("g", g).put("m", m).toString()
+        }
     }
 }
