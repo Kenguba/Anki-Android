@@ -25,7 +25,8 @@
             android:layout_height="wrap_content"
             android:minHeight="44dp"
             android:gravity="center_vertical"
-            android:layout_marginHorizontal="4dp"
+            android:background="?attr/appBarColor"
+            android:theme="@style/ActionBarStyle"
             >
 
             <androidx.appcompat.widget.AppCompatImageButton

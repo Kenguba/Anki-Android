@@ -475,11 +475,6 @@ class ReviewerFragment :
     }
 
     private fun setupCounts() {
-        if (isTemplatePreview) {
-            binding.studyCounts.isVisible = false
-            binding.deckTitleEta.isVisible = false
-            return
-        }
         viewModel.countsFlow.collectInViewLifecycle { binding.studyCounts.updateCounts(it) }
         viewModel.headerMetaFlow.collectInViewLifecycle { d ->
             val t = d.orEmpty()
@@ -494,10 +489,6 @@ class ReviewerFragment :
     }
 
     private fun setupMenu(reload: Boolean = false) {
-        if (isTemplatePreview) {
-            binding.reviewerMenuView.isVisible = false
-            return
-        }
         binding.reviewerMenuView.apply {
             if (reload && !reloadIfChanged()) return
             isVisible = !isEmpty()
@@ -547,6 +538,7 @@ class ReviewerFragment :
                     systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     if (hideStatus) hide(WindowInsetsCompat.Type.statusBars()) else show(WindowInsetsCompat.Type.statusBars())
                     if (hideNav) hide(WindowInsetsCompat.Type.navigationBars()) else show(WindowInsetsCompat.Type.navigationBars())
+                    if (Prefs.toolbarPosition == ToolbarPosition.TOP) isAppearanceLightStatusBars = false
                 }
             }
             val defaultTypes = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
@@ -559,12 +551,9 @@ class ReviewerFragment :
             val bars = insets.getInsets(typeMask)
             // don't let a 'card' frame reach the top of the screen
             val topPadding = if (ignoreDisplayCutout) minTopPadding else max(bars.top, minTopPadding)
-            v.updatePadding(
-                left = bars.left,
-                top = topPadding,
-                right = bars.right,
-                bottom = bars.bottom,
-            )
+            val topBar = Prefs.toolbarPosition == ToolbarPosition.TOP
+            binding.toolsLayout.updatePadding(top = if (topBar) topPadding else 0)
+            v.updatePadding(left = bars.left, top = if (topBar) 0 else topPadding, right = bars.right, bottom = bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
         ViewCompat.requestApplyInsets(binding.root)

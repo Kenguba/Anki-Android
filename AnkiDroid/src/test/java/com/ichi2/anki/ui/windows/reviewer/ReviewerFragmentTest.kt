@@ -22,7 +22,12 @@ import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.dialogs.tags.TagsDialog
 import com.ichi2.anki.preferences.reviewer.ViewerAction
 import com.ichi2.anki.preferences.reviewer.WhiteboardAction
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.ichi2.anki.NotetypeFile
 import com.ichi2.anki.previewer.CardViewerActivity
+import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.reviewer.Binding
 import com.ichi2.anki.reviewer.CardSide
 import com.ichi2.anki.reviewer.MappableBinding.Companion.toPreferenceString
@@ -384,6 +389,31 @@ class ReviewerFragmentTest : RobolectricTest() {
                 val reopenedDialog = assertNotNull(currentDialog)
                 assertNotSame(dialog, reopenedDialog)
                 assertTrue(reopenedDialog.requireDialog().isShowing)
+            }
+        }
+
+    @Test
+    fun templatePreviewSharesGreenTopBarAndInsets() =
+        runTest {
+            val note = addBasicNote()
+            val args = TemplatePreviewerArguments(NotetypeFile(targetContext, note.notetype), note.fields, note.tags, id = note.id)
+            val intent = ReviewerFragment.getTemplatePreviewIntent(targetContext, args)
+            Robolectric.buildActivity(CardViewerActivity::class.java, intent).use { controller ->
+                controller.setup()
+                advanceUntilIdle()
+                val f = controller.get().fragment as ReviewerFragment
+                val tools = f.requireView().findViewById<View>(R.id.tools_layout)
+                val menu = f.requireView().findViewById<View>(R.id.reviewer_menu_view)
+                assertNotNull(tools.background)
+                assertEquals(View.VISIBLE, tools.visibility)
+                assertEquals(View.VISIBLE, menu.visibility)
+                val lp = tools.layoutParams as android.view.ViewGroup.MarginLayoutParams
+                assertEquals(0, lp.leftMargin)
+                assertEquals(0, lp.rightMargin)
+                val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 64, 0, 0)).build()
+                ViewCompat.dispatchApplyWindowInsets(f.requireView(), insets)
+                assertEquals(64, tools.paddingTop)
+                assertEquals(0, f.requireView().paddingTop)
             }
         }
 
