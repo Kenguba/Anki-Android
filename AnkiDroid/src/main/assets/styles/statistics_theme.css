@@ -49,8 +49,9 @@ html, body {
   color: var(--anki-fg) !important;
   font-variant-numeric: tabular-nums;
   scrollbar-width: none !important;
-  overflow-x: hidden;
+  height: auto !important;
 }
+body { min-height: 100%; overflow-x: hidden; }
 
 *::-webkit-scrollbar {
   display: none !important;
