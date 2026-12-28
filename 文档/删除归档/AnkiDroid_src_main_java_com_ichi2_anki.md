@@ -41,3 +41,16 @@
                 textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val c = (t + b - dy) / 2; super.setBounds(l, c - ch / 2, l + cw, c - ch / 2 + ch) } }.apply { setColor(s.clPri(this@DeckPicker)); setSize(cw, ch) }
             }
 ```
+
+
+## `NoteEditorFragment.kt`
+
+### 2026-12-29 · 基线 e629c5ed05e2（26.12.29-00003R） · 状态：已归档（重复 import）
+
+- 原位置锚点：位于 `import androidx.lifecycle.Lifecycle` 与 `import androidx.lifecycle.lifecycleScope` 之间（与 `import androidx.draganddrop.DropHelper` 上方的同名 import 完全重复）。
+- 删除原因：重复 import 冗余行，零功能影响。
+- 原文字节数：47 B
+
+```kotlin
+import androidx.core.widget.doAfterTextChanged
+```

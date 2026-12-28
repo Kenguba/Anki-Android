@@ -236,3 +236,43 @@ class AndroidCardRenderContext(
     }
 }
 ```
+
+
+## `ViewerRefresh.kt`
+
+- 日期：2026-12-29
+- 基线版本：e629c5ed05e2（26.12.29-00003R）
+- 状态：已归档
+- 原位置锚点：整文件归档（位于 `com.ichi2.anki.cardviewer` 包内，与 `CardAppearance.kt` / `Gamepad.kt` 同目录）
+- 删除原因：经典复习器删除（`0a5f3d5`）遗留孤儿类，全仓 `git grep -Fn ViewerRefresh` 零外部引用。
+- 原文字节数：880 B
+
+```kotlin
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.ichi2.anki.cardviewer
+
+import anki.collection.OpChanges
+
+/** Data for a deferred refresh of the CardViewer */
+data class ViewerRefresh(
+    val queues: Boolean,
+    val note: Boolean,
+    val card: Boolean,
+) {
+    companion object {
+        /** updates the current state of the ViewerRefresh with additional data */
+        fun updateState(
+            currentState: ViewerRefresh?,
+            changes: OpChanges,
+        ): ViewerRefresh? {
+            if (!changes.studyQueues && !changes.noteText && !changes.card) return currentState
+            return ViewerRefresh(
+                queues = changes.studyQueues || currentState?.queues == true,
+                note = changes.noteText || currentState?.note == true,
+                card = changes.card || currentState?.card == true,
+            )
+        }
+    }
+}
+```
