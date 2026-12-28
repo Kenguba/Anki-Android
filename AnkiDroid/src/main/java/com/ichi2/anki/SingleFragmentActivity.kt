@@ -18,6 +18,7 @@ import androidx.fragment.app.commit
 import com.ichi2.anki.android.input.ShortcutGroup
 import com.ichi2.anki.android.input.ShortcutGroupProvider
 import com.ichi2.anki.common.utils.android.showThemedToast
+import com.ichi2.anki.previewer.PreviewerFragment
 import com.ichi2.anki.snackbar.BaseSnackbarBuilderProvider
 import com.ichi2.anki.snackbar.SnackbarBuilder
 import com.ichi2.anki.startup.ensureStorageIsReady
@@ -67,7 +68,7 @@ open class SingleFragmentActivity :
             // apply the insets only for content/fragments defined by SingleFragmentActivity
             // directly, subclasses(ex. ManageSpaceActivity, Preferences) should handle their
             // content independently
-            if (this::class.java == SingleFragmentActivity::class.java) {
+            if (this::class.java == SingleFragmentActivity::class.java || fragment is PreviewerFragment) {
                 findViewById<FragmentContainerView>(R.id.fragment_container)?.updatePadding(
                     left = constraints.left,
                     right = constraints.right,

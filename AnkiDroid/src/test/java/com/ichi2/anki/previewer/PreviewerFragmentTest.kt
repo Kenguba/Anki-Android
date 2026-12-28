@@ -3,11 +3,16 @@
 package com.ichi2.anki.previewer
 
 import android.view.KeyEvent
+import android.view.View
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.CommonString
+import com.ichi2.anki.R
 import com.ichi2.anki.RobolectricTest
 import com.ichi2.anki.browser.IdsFile
 import com.ichi2.testutils.createTransientDirectory
@@ -145,6 +150,27 @@ class PreviewerFragmentTest : RobolectricTest() {
                 Espresso.pressBack()
                 assertThat("Activity is finishing after back press", previewer.isFinishing)
             }
+        }
+    }
+
+    @Test
+    fun `previewer applies system bar insets to fragment container`() {
+        val note = addBasicNote()
+        val file = IdsFile(createTransientDirectory(), note.cardIds(col), IdsFile.Purpose.PREVIEW)
+        val intent = PreviewerFragment.getIntent(targetContext, file, currentIndex = 0)
+        Robolectric.buildActivity(CardViewerActivity::class.java, intent).use { controller ->
+            val activity = controller.setup().get()
+            val root = activity.findViewById<View>(R.id.root_layout)
+            val container = activity.findViewById<View>(R.id.fragment_container)
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 72, 0, 0))
+                    .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 48))
+                    .build()
+            ViewCompat.dispatchApplyWindowInsets(root, insets)
+            assertEquals(72, container.paddingTop)
+            assertEquals(48, container.paddingBottom)
         }
     }
 }

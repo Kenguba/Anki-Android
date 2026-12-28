@@ -999,7 +999,7 @@ class ReviewerViewModel(
         }
 
     companion object {
-        private val PREVIEW_ALLOWED_ACTIONS =
+        internal val PREVIEW_ALLOWED_ACTIONS =
             setOf(
                 ViewerAction.SHOW_ANSWER,
                 ViewerAction.ANSWER_AGAIN,

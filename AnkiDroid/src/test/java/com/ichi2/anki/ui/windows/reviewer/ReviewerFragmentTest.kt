@@ -20,6 +20,7 @@ import com.ichi2.anki.cardviewer.Gesture
 import com.ichi2.anki.cardviewer.TypeAnswerWebView
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.dialogs.tags.TagsDialog
+import com.ichi2.anki.preferences.reviewer.ReviewerMenuView
 import com.ichi2.anki.preferences.reviewer.ViewerAction
 import com.ichi2.anki.preferences.reviewer.WhiteboardAction
 import androidx.core.graphics.Insets
@@ -414,6 +415,33 @@ class ReviewerFragmentTest : RobolectricTest() {
                 ViewCompat.dispatchApplyWindowInsets(f.requireView(), insets)
                 assertEquals(64, tools.paddingTop)
                 assertEquals(0, f.requireView().paddingTop)
+            }
+        }
+
+    @Test
+    fun `template preview hides non-whitelisted menu items and keeps allowed items visible`() =
+        runTest {
+            val note = addBasicNote()
+            val args = TemplatePreviewerArguments(NotetypeFile(targetContext, note.notetype), note.fields, note.tags, id = 0L)
+            val intent = ReviewerFragment.getTemplatePreviewIntent(targetContext, args)
+            Robolectric.buildActivity(CardViewerActivity::class.java, intent).use { controller ->
+                controller.setup()
+                advanceUntilIdle()
+                val f = controller.get().fragment as ReviewerFragment
+                val menuView = f.requireView().findViewById<ReviewerMenuView>(R.id.reviewer_menu_view)
+                for (action in ViewerAction.entries) {
+                    val item = menuView.findItem(action.menuId) ?: continue
+                    assertEquals(
+                        action in ReviewerViewModel.PREVIEW_ALLOWED_ACTIONS,
+                        item.isVisible,
+                        "Unexpected visibility for $action in template preview",
+                    )
+                }
+                val container = controller.get().findViewById<View>(R.id.fragment_container)
+                val root = controller.get().findViewById<View>(R.id.root_layout)
+                val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 64, 0, 0)).build()
+                ViewCompat.dispatchApplyWindowInsets(root, insets)
+                assertEquals(0, container.paddingTop)
             }
         }
 

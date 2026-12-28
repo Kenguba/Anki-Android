@@ -214,6 +214,9 @@ class ReviewerFragment :
             setupWhiteboard()
             setupTimebox()
         }
+        viewModel.actionFeedbackFlow.collectInViewLifecycle { message ->
+            showSnackbar(message, duration = 500)
+        }
 
         val viewScope = viewLifecycleOwner.lifecycleScope
 
@@ -489,6 +492,7 @@ class ReviewerFragment :
     private fun setupMenu(reload: Boolean = false) {
         binding.reviewerMenuView.apply {
             if (reload && !reloadIfChanged()) return
+            if (isTemplatePreview) ViewerAction.entries.forEach { if (it !in ReviewerViewModel.PREVIEW_ALLOWED_ACTIONS) findItem(it.menuId)?.isVisible = false }
             isVisible = !isEmpty()
             menuJob?.cancel()
             menuJob = setup(lifecycle, viewModel)
@@ -746,10 +750,6 @@ class ReviewerFragment :
     }
 
     private fun setupActions() {
-        viewModel.actionFeedbackFlow.collectInViewLifecycle { message ->
-            showSnackbar(message, duration = 500)
-        }
-
         viewModel.editNoteTagsFlow.collectInViewLifecycle { noteId ->
             tagsDialogFactory.show(requireActivity(), noteIds = listOf(noteId))
         }
