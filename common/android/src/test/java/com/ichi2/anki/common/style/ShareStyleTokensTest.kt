@@ -253,4 +253,38 @@ class ShareStyleTokensTest {
             assertTrue(Color.alpha(line) > 0, "${theme.name}: clLn must be non-transparent")
         }
     }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R])
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun `applySearchBar preserves calibrated padding across second layout pass and sets search cursor`() {
+        val ctx = themed(DayTheme.LIGHT)
+        val et =
+            android.widget.EditText(ctx).apply {
+                textSize = 14f
+                setText("搜")
+            }
+        ShareStyleTokens.applySearchBar(et, sample = "搜")
+        et.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(240, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(48, android.view.View.MeasureSpec.EXACTLY),
+        )
+        et.layout(0, 0, 240, 48)
+        val topAfterFirst = et.paddingTop
+        val botAfterFirst = et.paddingBottom
+        val iconAfterFirst = et.compoundDrawablesRelative[0]
+        assertNotNull(iconAfterFirst)
+        assertTrue(iconAfterFirst.bounds.width() > 0)
+        assertTrue(et.textCursorDrawable is GradientDrawable)
+
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        et.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(240, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(48, android.view.View.MeasureSpec.EXACTLY),
+        )
+        et.layout(0, 0, 240, 48)
+        assertEquals(topAfterFirst, et.paddingTop)
+        assertEquals(botAfterFirst, et.paddingBottom)
+        assertEquals(iconAfterFirst.bounds, et.compoundDrawablesRelative[0]?.bounds)
+    }
 }
