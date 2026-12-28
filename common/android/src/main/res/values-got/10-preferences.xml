@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">𐌲𐌰𐍂𐌴𐌷𐍃𐌽𐍃</string>
     <string name="pref_cat_whiteboard" maxLength="41">𐍈𐌴𐌹𐍄𐌰𐌱𐌰𐌿𐍂𐌳</string>
     <string name="pref_cat_themes" maxLength="41">𐌸𐌰𐌹𐌼𐍉𐍃</string>
-    <string name="pref_cat_gestures" maxLength="41">𐍄𐌰𐌹𐌺𐌽𐌴𐌹𐍃</string>
     <string name="pref_cat_controls" maxLength="41">𐍃𐍄𐌹𐌿𐍂𐌹</string>
     <string name="pref_cat_advanced" maxLength="41">𐍆𐍂𐌰𐌼𐌲𐌰𐌷𐍄</string>
     <string name="pref_cat_workarounds" maxLength="41">Workarounds</string>
@@ -203,8 +202,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Custom root certificate (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">𐌱𐍉𐌺𐌰𐌱𐌰𐌿𐍂𐌳</string>
-    <string name="bluetooth">𐌱𐌻𐌴𐍅𐌰𐍄𐌿𐌽𐌸𐌿𐍃</string>
     <string name="answer_buttons" maxLength="41">𐌷𐌰𐌿𐌱𐌹𐌳𐌹𐌻𐍉𐌽𐍃 𐌰𐌽𐌳𐌰𐌷𐌰𐍆𐍄𐌴</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">𐌺𐌰𐍂𐍄𐌰</string>
     <string name="note" maxLength="41">𐌼𐌴𐌻𐌴𐌹𐌽𐍃</string>

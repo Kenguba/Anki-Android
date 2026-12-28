@@ -43,7 +43,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Programare</string>
     <string name="pref_cat_whiteboard" maxLength="41">Tablă</string>
     <string name="pref_cat_themes" maxLength="41">Teme</string>
-    <string name="pref_cat_gestures" maxLength="41">Gesturi</string>
     <string name="pref_cat_controls" maxLength="41">Moduri de control</string>
     <string name="pref_cat_advanced" maxLength="41">Avansat</string>
     <string name="pref_cat_workarounds" maxLength="41">Workarounds</string>
@@ -206,8 +205,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Custom root certificate (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Keyboard</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">Answer buttons</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Card</string>
     <string name="note" maxLength="41">Note</string>

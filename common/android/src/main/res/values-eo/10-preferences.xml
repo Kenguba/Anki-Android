@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Planado</string>
     <string name="pref_cat_whiteboard" maxLength="41">Skribtabulo</string>
     <string name="pref_cat_themes" maxLength="41">Haŭto</string>
-    <string name="pref_cat_gestures" maxLength="41">Gestoj</string>
     <string name="pref_cat_controls" maxLength="41">Stiriloj</string>
     <string name="pref_cat_advanced" maxLength="41">Altnivelaj</string>
     <string name="pref_cat_workarounds" maxLength="41">Provizoraĵoj</string>
@@ -197,8 +196,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Propra radika atestilo (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Klavaro</string>
-    <string name="bluetooth">Bludento</string>
     <string name="answer_buttons" maxLength="41">Respondobutonoj</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Karto</string>
     <string name="note" maxLength="41">Noto</string>

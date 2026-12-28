@@ -44,7 +44,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Планування</string>
     <string name="pref_cat_whiteboard" maxLength="41">Дошка</string>
     <string name="pref_cat_themes" maxLength="41">Теми</string>
-    <string name="pref_cat_gestures" maxLength="41">Жести</string>
     <string name="pref_cat_controls" maxLength="41">Керування</string>
     <string name="pref_cat_advanced" maxLength="41">Розширені налаштування</string>
     <string name="pref_cat_workarounds" maxLength="41">Спеціальні функції</string>
@@ -208,8 +207,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Синхронізувати URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Власний кореневий сертифікат (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Клавіатура</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">Кнопки відповідей</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Картка</string>
     <string name="note" maxLength="41">Запис</string>

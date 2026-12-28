@@ -41,7 +41,6 @@
     <string name="pref_cat_scheduling" maxLength="41">計畫任務</string>
     <string name="pref_cat_whiteboard" maxLength="41">白板</string>
     <string name="pref_cat_themes" maxLength="41">佈景</string>
-    <string name="pref_cat_gestures" maxLength="41">手勢</string>
     <string name="pref_cat_controls" maxLength="41">控制</string>
     <string name="pref_cat_advanced" maxLength="41">進階設定</string>
     <string name="pref_cat_workarounds" maxLength="41">解決方案</string>
@@ -199,8 +198,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">自訂根憑證 (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">鍵盤</string>
-    <string name="bluetooth">藍芽</string>
     <string name="answer_buttons" maxLength="41">回答按鈕</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">卡</string>
     <string name="note" maxLength="41">筆記</string>

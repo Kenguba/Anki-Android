@@ -44,7 +44,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Planavimas</string>
     <string name="pref_cat_whiteboard" maxLength="41">Lenta</string>
     <string name="pref_cat_themes" maxLength="41">Apipavidalinimas</string>
-    <string name="pref_cat_gestures" maxLength="41">Gestai</string>
     <string name="pref_cat_controls" maxLength="41">Valdymas</string>
     <string name="pref_cat_advanced" maxLength="41">Sudėtingiau</string>
     <string name="pref_cat_workarounds" maxLength="41">Alternatyvūs būdai</string>
@@ -209,8 +208,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Pasirinktinis šakninis sertifikatas (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Klaviatūra</string>
-    <string name="bluetooth">\"Bluetooth\"</string>
     <string name="answer_buttons" maxLength="41">Atsakymų mygtukai</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Kortelė</string>
     <string name="note" maxLength="41">Užrašas</string>

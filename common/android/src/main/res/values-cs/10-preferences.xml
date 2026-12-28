@@ -44,7 +44,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Plánování</string>
     <string name="pref_cat_whiteboard" maxLength="41">Tabule</string>
     <string name="pref_cat_themes" maxLength="41">Motivy vzhledu</string>
-    <string name="pref_cat_gestures" maxLength="41">Gesta</string>
     <string name="pref_cat_controls" maxLength="41">Ovládání</string>
     <string name="pref_cat_advanced" maxLength="41">Pokročilé</string>
     <string name="pref_cat_workarounds" maxLength="41">Možná zástupná řešení</string>
@@ -208,8 +207,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">URL synchronizace</string>
     <string name="custom_sync_certificate_title" maxLength="41">Vlastní kořenový certifikát (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Klávesnice</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">Tlačítka odpovědí</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Karta</string>
     <string name="note" maxLength="41">Poznámka</string>

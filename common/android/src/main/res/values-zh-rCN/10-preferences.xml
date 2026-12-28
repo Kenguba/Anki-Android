@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">计划任务</string>
     <string name="pref_cat_whiteboard" maxLength="41">白板</string>
     <string name="pref_cat_themes" maxLength="41">主题</string>
-    <string name="pref_cat_gestures" maxLength="41">手势操作</string>
     <string name="pref_cat_controls" maxLength="41">按键控制</string>
     <string name="pref_cat_advanced" maxLength="41">高级设置</string>
     <string name="pref_cat_workarounds" maxLength="41">调试选项</string>
@@ -200,8 +199,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">同步 URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">自定义根证书 (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">键盘</string>
-    <string name="bluetooth">蓝牙</string>
     <string name="answer_buttons" maxLength="41">回答按钮</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">卡片</string>
     <string name="note" maxLength="41">备注</string>
@@ -454,9 +451,7 @@
     <string name="toolbar_position" maxLength="28">工具栏位置</string>
     <string name="new_study_screen" maxLength="41">新学习屏</string>
     <string name="new_study_screen_summ"><![CDATA[完善了新学习屏，它会取代当前的学习屏；旧屏幕的一些功能已经更改或删除；请报告任何<a href="%1$s">反馈</a>或<a href="%2$s">故障</a>]]></string>
-    <string name="study_screen_modern_title" maxLength="41">学习界面</string>
     <string name="study_screen_study_now" maxLength="28">立即学习</string>
-    <string name="study_screen_default_summary">默认：%1$s</string>
     <string name="show_answer_feedback" maxLength="41">显示回答反馈</string>
     <string name="screen" maxLength="41">屏幕</string>
     <string name="pref_display_category" maxLength="41">显示</string>

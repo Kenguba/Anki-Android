@@ -44,7 +44,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Расписание</string>
     <string name="pref_cat_whiteboard" maxLength="41">Доска</string>
     <string name="pref_cat_themes" maxLength="41">Темы</string>
-    <string name="pref_cat_gestures" maxLength="41">Жесты</string>
     <string name="pref_cat_controls" maxLength="41">Управление</string>
     <string name="pref_cat_advanced" maxLength="41">Расширенные</string>
     <string name="pref_cat_workarounds" maxLength="41">Костыли и велосипеды</string>
@@ -207,8 +206,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Синхронизация URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Свой корневой сертификат (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Клавиатура</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">Кнопки ответа</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Карточка</string>
     <string name="note" maxLength="41">Запись</string>

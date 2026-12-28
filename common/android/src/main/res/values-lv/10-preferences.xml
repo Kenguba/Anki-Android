@@ -43,7 +43,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Ieplānošana</string>
     <string name="pref_cat_whiteboard" maxLength="41">Tāfele</string>
     <string name="pref_cat_themes" maxLength="41">Izskati</string>
-    <string name="pref_cat_gestures" maxLength="41">Kustības</string>
     <string name="pref_cat_controls" maxLength="41">Vadība</string>
     <string name="pref_cat_advanced" maxLength="41">Papildu</string>
     <string name="pref_cat_workarounds" maxLength="41">Aprisinājumi</string>
@@ -205,8 +204,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Pielāgots saknes sertifikāts (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Tastatūra</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">Atbilžu pogas</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Kartīte</string>
     <string name="note" maxLength="41">Piezīme</string>

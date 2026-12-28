@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">शेड्युलिंग</string>
     <string name="pref_cat_whiteboard" maxLength="41">व्हाइटबोर्ड</string>
     <string name="pref_cat_themes" maxLength="41">थीम्स</string>
-    <string name="pref_cat_gestures" maxLength="41">जेश्चर</string>
     <string name="pref_cat_controls" maxLength="41">नियंत्रणे</string>
     <string name="pref_cat_advanced" maxLength="41">आधुनिक</string>
     <string name="pref_cat_workarounds" maxLength="41">वर्कराउंड्स</string>
@@ -200,8 +199,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">कस्टम रूट प्रमाणपत्र (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">कीबोर्ड</string>
-    <string name="bluetooth">ब्लूटूथ</string>
     <string name="answer_buttons" maxLength="41">उत्तर बटणे</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">कार्ड</string>
     <string name="note" maxLength="41">नोंद</string>

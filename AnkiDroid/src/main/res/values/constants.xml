@@ -218,17 +218,6 @@
         <item>@string/pref_cat_system_wide</item>
     </string-array>
 
-    <string-array name="study_screen_summary_entries">
-        <item>@string/screen</item>
-        <item>@string/toolbar</item>
-        <item>@string/answer_buttons</item>
-    </string-array>
-
-    <string-array name="reviewing_summary_entries">
-        <item>@string/pref_cat_scheduling</item>
-        <item>@string/pref_keep_screen_on</item>
-    </string-array>
-
     <string-array name="sync_summary_entries">
         <item>@string/automatic_sync_choice</item>
     </string-array>
@@ -247,17 +236,6 @@
     <string-array name="appearance_summary_entries">
         <item>@string/pref_cat_themes</item>
         <item>@string/background_image_title</item>
-    </string-array>
-
-    <string-array name="accessibility_summary_entries">
-        <item>@string/card_zoom</item>
-        <item>@string/button_size</item>
-    </string-array>
-
-    <string-array name="controls_summary_entries">
-        <item>@string/pref_cat_gestures</item>
-        <item>@string/keyboard</item>
-        <item>@string/bluetooth</item>
     </string-array>
 
     <string-array name="advanced_summary_entries">

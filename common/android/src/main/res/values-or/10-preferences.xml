@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">ନିର୍ଦ୍ଧାରଣ</string>
     <string name="pref_cat_whiteboard" maxLength="41">ଧଳାପଟା</string>
     <string name="pref_cat_themes" maxLength="41">ଥିମ୍</string>
-    <string name="pref_cat_gestures" maxLength="41">ଅଙ୍ଗଭଙ୍ଗୀ</string>
     <string name="pref_cat_controls" maxLength="41">ନିୟନ୍ତ୍ରଣ</string>
     <string name="pref_cat_advanced" maxLength="41">ଵିକଶିତ</string>
     <string name="pref_cat_workarounds" maxLength="41">କାର୍ଯ୍ୟକ୍ଷେତ୍ର</string>
@@ -202,8 +201,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">Custom root certificate (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">କୀବୋର୍ଡ୍</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">ଉତ୍ତର ବଟନ୍</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">ପତ୍ର</string>
     <string name="note" maxLength="41">ନୋଟ୍</string>

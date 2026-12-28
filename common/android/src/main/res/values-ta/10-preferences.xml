@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">திட்டமிடல்</string>
     <string name="pref_cat_whiteboard" maxLength="41">வெள்ளை பலகை</string>
     <string name="pref_cat_themes" maxLength="41">தீம்கள்</string>
-    <string name="pref_cat_gestures" maxLength="41">சைகைகள்</string>
     <string name="pref_cat_controls" maxLength="41">கட்டுப்பாடுகள்</string>
     <string name="pref_cat_advanced" maxLength="41">மேம்பட்டது</string>
     <string name="pref_cat_workarounds" maxLength="41">தீர்வுகள்</string>
@@ -202,8 +201,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">Sync URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">தனிப்பயன் ரூட் சான்றிதழ் (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">விசைப்பலகை</string>
-    <string name="bluetooth">புளூடூத்</string>
     <string name="answer_buttons" maxLength="41">பதில் பொத்தான்கள்</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">அட்டை</string>
     <string name="note" maxLength="41">குறிப்பு</string>

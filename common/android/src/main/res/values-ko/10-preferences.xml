@@ -41,7 +41,6 @@
     <string name="pref_cat_scheduling" maxLength="41">스케줄링</string>
     <string name="pref_cat_whiteboard" maxLength="41">화이트보드</string>
     <string name="pref_cat_themes" maxLength="41">테마</string>
-    <string name="pref_cat_gestures" maxLength="41">제스쳐</string>
     <string name="pref_cat_controls" maxLength="41">컨트롤</string>
     <string name="pref_cat_advanced" maxLength="41">고급 설정</string>
     <string name="pref_cat_workarounds" maxLength="41">차선책</string>
@@ -198,8 +197,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">동기화 URL</string>
     <string name="custom_sync_certificate_title" maxLength="41">사용자 지정 루트 인증서 (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">키보드</string>
-    <string name="bluetooth">블루투스</string>
     <string name="answer_buttons" maxLength="41">답변 버튼</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">카드</string>
     <string name="note" maxLength="41">노트</string>

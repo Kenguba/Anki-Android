@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">Planification</string>
     <string name="pref_cat_whiteboard" maxLength="41">Tableau blanc</string>
     <string name="pref_cat_themes" maxLength="41">Thèmes</string>
-    <string name="pref_cat_gestures" maxLength="41">Gestes</string>
     <string name="pref_cat_controls" maxLength="41">Contrôles</string>
     <string name="pref_cat_advanced" maxLength="41">Avancé</string>
     <string name="pref_cat_workarounds" maxLength="41">Solution</string>
@@ -202,8 +201,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">URL de synchronisation</string>
     <string name="custom_sync_certificate_title" maxLength="41">Certificat racine personnalisé (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">Clavier</string>
-    <string name="bluetooth">Bluetooth</string>
     <string name="answer_buttons" maxLength="41">Boutons de réponse</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">Carte</string>
     <string name="note" maxLength="41">Note</string>

@@ -42,7 +42,6 @@
     <string name="pref_cat_scheduling" maxLength="41">زمان‌بندی</string>
     <string name="pref_cat_whiteboard" maxLength="41">وایت بورد</string>
     <string name="pref_cat_themes" maxLength="41">تِم ها</string>
-    <string name="pref_cat_gestures" maxLength="41">حرکات دست</string>
     <string name="pref_cat_controls" maxLength="41">کنترل ها</string>
     <string name="pref_cat_advanced" maxLength="41">پیشرفته</string>
     <string name="pref_cat_workarounds" maxLength="41">راه‌حل‌ها</string>
@@ -201,8 +200,6 @@
     <string name="custom_sync_server_base_url_title" maxLength="41">آدرس همگام‌سازی</string>
     <string name="custom_sync_certificate_title" maxLength="41">گواهی ریشه سفارشی (PEM)</string>
     <!-- Key Bindings -->
-    <string name="keyboard">کیبورد</string>
-    <string name="bluetooth">بلوتوث</string>
     <string name="answer_buttons" maxLength="41">دکمه های پاسخ</string>
     <string name="card" maxLength="41" comment="Generic term to refer to a card">کارت</string>
     <string name="note" maxLength="41">یادداشت</string>
