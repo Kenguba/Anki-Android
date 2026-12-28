@@ -57,7 +57,6 @@
     <string name="allow_card_external_launch_summ">Kort kan öppna andra appar på din enhet, vilket kan utlösa potentiellt oönskade åtgärder.\nWebblänkar kan fortfarande öppna andra appar när denna inställning är inaktiverad.\nLåt vara inaktiverad om du inte litar på alla kort och mallar i din samling.</string>
     <string name="card_external_launch_denied_snackbar">Säkerhet: Kortet blockerades från att starta en annan app.\nOm du litar på alla kort och mallar i din samling kan detta tillåtas under avancerade inställningar.</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">Streckbredd</string>
     <string name="use_input_tag" maxLength="41">Skriv svar i kortet</string>
     <string name="use_input_tag_summ">Använd en textinmatningsruta i kortet för att skriva in svaret</string>
     <string name="reset_languages" maxLength="41">Nollställ språk</string>
