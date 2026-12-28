@@ -43,11 +43,13 @@ html.night-mode {
   --anki-accent: #8CD5BF;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
 html, body {
   background-color: var(--anki-bg) !important;
   color: var(--anki-fg) !important;
   font-variant-numeric: tabular-nums;
   scrollbar-width: none !important;
+  overflow-x: hidden;
 }
 
 *::-webkit-scrollbar {
@@ -61,6 +63,7 @@ main, .container, .container-fluid {
   padding-top: 12px !important;
   padding-bottom: 24px !important;
 }
+main .container, main .container-fluid { padding: 0 !important; }
 
 .card, section[class*="card"], div[class*="graph-container"] {
   background-color: var(--anki-surface) !important;
@@ -69,7 +72,11 @@ main, .container, .container-fluid {
   box-shadow: none !important;
   padding: 16px !important;
   margin-bottom: 24px !important;
+  overflow-x: auto;
+  max-width: 100%;
 }
+.card div[class*="graph-container"] { border: none !important; border-radius: 0 !important; padding: 0 !important; margin-bottom: 0 !important; }
+.card svg, .card canvas, div[class*="graph-container"] svg, div[class*="graph-container"] canvas { display: block; max-width: 100% !important; height: auto !important; }
 
 .card h1, .card h2, section h1, section h2 {
   font-size: 16px !important;
@@ -83,6 +90,8 @@ main, .container, .container-fluid {
 .card h3, section h3, .card p, .card small, .legend {
   color: var(--anki-fg-muted) !important;
   font-size: 12px !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
 }
 
 .btn-group, div[role="radiogroup"] {
@@ -91,7 +100,9 @@ main, .container, .container-fluid {
   padding: 4px !important;
   border: none !important;
   display: inline-flex !important;
-  gap: 2px !important;
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
+  gap: 4px !important;
 }
 
 .btn-group .btn, div[role="radiogroup"] label {
@@ -99,9 +110,10 @@ main, .container, .container-fluid {
   border: none !important;
   box-shadow: none !important;
   color: var(--anki-fg-muted) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
-  padding: 6px 12px !important;
+  padding: 5px 10px !important;
+  white-space: nowrap !important;
   background: transparent !important;
 }
 
@@ -120,8 +132,11 @@ input[type="text"], input[type="search"], input[type="number"], .form-control, .
   border-radius: 16px !important;
   min-height: 40px !important;
   padding: 0 14px !important;
+  max-width: 100%;
   box-shadow: none !important;
 }
+.input-group { flex-wrap: wrap !important; gap: 8px !important; }
+#statisticsSearchText { flex: 1 1 160px !important; min-width: 0 !important; }
 
 input[type="text"]:focus, input[type="search"]:focus, .form-control:focus, .form-select:focus, .form-check-input:focus, #statisticsSearchText:focus {
   border-color: var(--anki-accent) !important;

@@ -80,4 +80,23 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
             anyOrNull(),
         )
     }
+
+    @Test
+    fun `statistics theme css asset enforces responsive layout and filter wrapping rules`() {
+        val css =
+            targetContext.assets
+                .open(StatisticsWebViewClient.STATS_THEME_CSS_ASSET)
+                .bufferedReader()
+                .use { it.readText() }
+        assertThat(css, containsString("box-sizing: border-box;"))
+        assertThat(css, containsString("overflow-x: hidden;"))
+        assertThat(css, containsString("main .container, main .container-fluid { padding: 0 !important; }"))
+        assertThat(css, containsString(".card div[class*=\"graph-container\"]"))
+        assertThat(css, containsString("max-width: 100% !important; height: auto !important;"))
+        assertThat(css, containsString("overflow-wrap: anywhere;"))
+        assertThat(css, containsString("flex-wrap: wrap !important;"))
+        assertThat(css, containsString("white-space: nowrap !important;"))
+        assertThat(css, containsString(".input-group { flex-wrap: wrap !important; gap: 8px !important; }"))
+        assertThat(css, containsString("#statisticsSearchText { flex: 1 1 160px !important; min-width: 0 !important; }"))
+    }
 }

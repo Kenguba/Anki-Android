@@ -374,4 +374,59 @@ class ReviewerViewModelTest : RobolectricTest() {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `template preview card info opens persisted card for saved note`() =
+        runTest {
+            val note = addBasicNote("front", "back")
+            val persistedCardId = note.firstCard().id
+            val args =
+                com.ichi2.anki.previewer.TemplatePreviewerArguments(
+                    notetypeFile = com.ichi2.anki.NotetypeFile(targetContext, note.notetype),
+                    fields = note.fields,
+                    tags = note.tags,
+                    id = note.id,
+                    ord = 0,
+                    fillEmpty = false,
+                )
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_TEMPLATE_PREVIEW to args)))
+                    .also { viewModelStore.put("reviewer", it) }
+            viewModel.navigateFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+                viewModel.executeAction(ViewerAction.CARD_INFO)
+                advanceUntilIdle()
+                val destination = assertIs<CardInfoDestination>(awaitItem())
+                assertEquals(persistedCardId, destination.cardId)
+                assertEquals(CardInfoDestination.EntryPoint.CURRENT_CARD_STUDY, destination.entryPoint)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `template preview card info emits no card feedback for unsaved note`() =
+        runTest {
+            val note = addBasicNote("front", "back")
+            val args =
+                com.ichi2.anki.previewer.TemplatePreviewerArguments(
+                    notetypeFile = com.ichi2.anki.NotetypeFile(targetContext, note.notetype),
+                    fields = note.fields,
+                    tags = note.tags,
+                    id = 0L,
+                    ord = 0,
+                    fillEmpty = false,
+                )
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_TEMPLATE_PREVIEW to args)))
+                    .also { viewModelStore.put("reviewer", it) }
+            viewModel.actionFeedbackFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+                viewModel.executeAction(ViewerAction.CARD_INFO)
+                advanceUntilIdle()
+                assertEquals(com.ichi2.anki.CollectionManager.TR.cardStatsNoCardClean(), awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }

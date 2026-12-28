@@ -335,7 +335,10 @@ class ReviewerViewModel(
     }
 
     private suspend fun emitCardInfoDestination() {
-        val cardId = previewSafeCard()?.id ?: return
+        val card = previewSafeCard() ?: return
+        val cardId = card.id.takeIf { it > 0L } ?: templatePreviewArgs?.id?.takeIf { it > 0L }?.let { nid ->
+            withCol { cardIdsOfNote(nid).map(::getCard).run { firstOrNull { it.ord == card.ord } ?: firstOrNull() }?.id }
+        } ?: 0L
         if (cardId <= 0L) { actionFeedbackFlow.emit(TR.cardStatsNoCardClean()); return }
         val destination = CardInfoDestination(cardId, EntryPoint.CURRENT_CARD_STUDY)
         Timber.i("Launching 'card info' for card %d", cardId)
