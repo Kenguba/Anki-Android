@@ -63,8 +63,29 @@
                     <include
                         android:id="@+id/nav_drawer_settings"
                         layout="@layout/item_nav_drawer_row" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                style="@style/NavDrawerCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/nav_drawer_card_margin">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="6dp">
                     <include
-                        android:id="@id/nav_help"
+                        android:id="@+id/nav_study_screen"
+                        layout="@layout/item_nav_drawer_row" />
+                    <include
+                        android:id="@+id/nav_controls_settings"
+                        layout="@layout/item_nav_drawer_row" />
+                    <include
+                        android:id="@+id/nav_accessibility_settings"
+                        layout="@layout/item_nav_drawer_row" />
+                    <include
+                        android:id="@+id/nav_reviewing_settings"
                         layout="@layout/item_nav_drawer_row" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

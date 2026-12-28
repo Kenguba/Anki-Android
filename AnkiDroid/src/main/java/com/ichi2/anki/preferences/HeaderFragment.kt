@@ -19,6 +19,7 @@ import com.ichi2.anki.account.AccountActivity
 import com.ichi2.anki.common.android.AdaptionUtil
 import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.compat.CompatHelper
+import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.preferences.io.SettingsPortUi
 import com.ichi2.anki.preferences.profiles.SwitchProfilesFragment
 import com.ichi2.anki.preferences.reviewer.ReviewerMenuSettingsFragment
@@ -26,6 +27,7 @@ import com.ichi2.anki.reviewreminders.ScheduleRemindersFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
+import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.preferences.HeaderPreference
 
 class HeaderFragment : SettingsFragment() {
@@ -46,7 +48,7 @@ class HeaderFragment : SettingsFragment() {
 
         requirePreference<HeaderPreference>(R.string.pref_appearance_screen_key)
             .title = TR.preferencesAppearance()
-        updateStudyScreenSummary()
+        requirePreference<HeaderPreference>(R.string.pref_help_screen_key).setOnPreferenceClickListener { showDialogFragment(HelpDialog.newHelpInstance()); true }
 
         requirePreference<HeaderPreference>(R.string.pref_sync_screen_key).summary =
             HeaderPreference.buildHeaderSummary(
@@ -91,7 +93,6 @@ class HeaderFragment : SettingsFragment() {
 
     override fun onResume() {
         super.onResume()
-        updateStudyScreenSummary()
         findAccountHeaderPreference()?.let { listView.adapter?.notifyDataSetChanged() }
     }
 
@@ -101,11 +102,6 @@ class HeaderFragment : SettingsFragment() {
             if (pref is AccountHeaderPreference) return pref
         }
         return null
-    }
-
-    private fun updateStudyScreenSummary() {
-        requirePreference<HeaderPreference>(R.string.new_reviewer_options_key).summary =
-            getString(CommonString.study_screen_default_summary, getString(CommonString.study_screen_modern_title))
     }
 
     fun highlightPreference(

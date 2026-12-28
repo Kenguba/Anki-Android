@@ -87,7 +87,6 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     categories.map { it.title?.toString() },
                     contains(
                         activity.getString(CommonString.pref_cat_general),
-                        activity.getString(CommonString.pref_group_interface),
                         activity.getString(CommonString.pref_cat_advanced),
                     ),
                 )
@@ -103,15 +102,15 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
                     ),
                 )
 
-                val interfaceCat = categories[1]
-                val interfaceKeys = (0 until interfaceCat.preferenceCount).map { interfaceCat.getPreference(it).key }
+                val advancedCat = categories[1]
+                val advancedKeys = (0 until advancedCat.preferenceCount).map { advancedCat.getPreference(it).key }
                 assertThat(
-                    interfaceKeys,
+                    advancedKeys,
                     contains(
-                        activity.getString(R.string.new_reviewer_options_key),
-                        activity.getString(R.string.pref_controls_screen_key),
-                        activity.getString(R.string.pref_accessibility_screen_key),
-                        activity.getString(R.string.pref_reviewing_screen_key),
+                        activity.getString(R.string.pref_advanced_screen_key),
+                        activity.getString(R.string.pref_developer_options_screen_key),
+                        activity.getString(R.string.pref_help_screen_key),
+                        activity.getString(R.string.about_screen_key),
                     ),
                 )
             }

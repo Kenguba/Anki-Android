@@ -47,6 +47,7 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.pref_review_reminders_screen_key, // reviewRemindersScreen
             R.string.pref_backup_limits_screen_key, // backupLimitsScreen
             R.string.pref_settings_io_screen_key, // settingsIoScreen
+            R.string.pref_help_screen_key, // helpScreen
             R.string.about_screen_key, // aboutScreen
             R.string.pref_switch_profile_screen_key, // switchProfileScreen
             // Categories: don't have a value

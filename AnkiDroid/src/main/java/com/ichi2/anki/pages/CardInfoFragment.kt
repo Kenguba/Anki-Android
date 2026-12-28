@@ -12,6 +12,8 @@ import androidx.core.net.toUri
 import com.google.android.material.appbar.MaterialToolbar
 import com.ichi2.anki.CollectionManager
 import com.ichi2.anki.R
+import com.ichi2.anki.common.utils.android.showThemedToast
+import com.ichi2.anki.utils.ext.cardStatsNoCardClean
 import com.ichi2.themes.Themes
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,6 +25,12 @@ class CardInfoFragment : PageFragment() {
         requireContext().let { CardInfoWebViewClient(Themes.isNightTheme, StatisticsWebViewClient.buildThemeCssVariables(it), CardInfoWebViewClient.buildConfigJson(it)) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        if (requireArguments().getLong(ARG_CARD_ID) <= 0L) {
+            webViewLayout = view.findViewById(R.id.webview_layout)
+            showThemedToast(requireContext(), CollectionManager.TR.cardStatsNoCardClean(), true)
+            requireActivity().finish()
+            return
+        }
         super.onViewCreated(view, savedInstanceState)
         requireArguments().getString(ARG_TITLE)?.let { view.findViewById<MaterialToolbar>(R.id.toolbar)?.setTitle(it) }
     }

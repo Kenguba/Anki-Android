@@ -13,16 +13,18 @@
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?android:attr/colorBackground"
+        android:background="?attr/appBarColor"
         app:elevation="0dp"
         app:liftOnScroll="true"
-        app:liftOnScrollColor="?attr/colorSurface"
-        app:statusBarForeground="?android:attr/colorBackground">
+        app:liftOnScrollColor="?attr/appBarColor"
+        app:statusBarForeground="?attr/appBarColor">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/appBarColor"
+            android:theme="@style/ActionBarStyle"
             app:layout_scrollFlags="scroll|enterAlways|snap"
             app:menu="@menu/statistics"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
@@ -43,7 +45,9 @@
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?android:attr/textColor"
                 android:textSize="14sp"
+                app:drawableTint="?android:attr/textColor"
                 tools:text="Deck name here" />
         </com.google.android.material.appbar.MaterialToolbar>
     </com.google.android.material.appbar.AppBarLayout>

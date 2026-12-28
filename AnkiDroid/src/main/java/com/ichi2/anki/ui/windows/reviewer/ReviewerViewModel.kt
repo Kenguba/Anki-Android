@@ -323,7 +323,7 @@ class ReviewerViewModel(
         if (isPreviewMode && !currentCard.isCompleted) null else currentCard.await()
 
     private suspend fun emitEditNoteDestination() {
-        val cardId = previewSafeCard()?.id ?: return
+        val cardId = previewSafeCard()?.id?.takeIf { it > 0L } ?: return
         Timber.i("Opening 'edit note' for card %d", cardId)
         navigateFlow.emit(NoteEditorDestination.EditNoteFromPreviewer(cardId))
     }
@@ -335,6 +335,7 @@ class ReviewerViewModel(
 
     private suspend fun emitCardInfoDestination() {
         val cardId = previewSafeCard()?.id ?: return
+        if (cardId <= 0L) { actionFeedbackFlow.emit(TR.cardStatsNoCardClean()); return }
         val destination = CardInfoDestination(cardId, EntryPoint.CURRENT_CARD_STUDY)
         Timber.i("Launching 'card info' for card %d", cardId)
         navigateFlow.emit(destination)
@@ -342,7 +343,7 @@ class ReviewerViewModel(
 
     private suspend fun emitPreviousCardInfoDestination() {
         val previousCardId: CardId? = savedStateHandle.getLongOrNull(KEY_PREVIOUS_CARD_ID)
-        if (previousCardId == null) {
+        if (previousCardId == null || previousCardId <= 0L) {
             Timber.i("No previous answered card found, ignoring request for 'previous card info'")
             actionFeedbackFlow.emit(TR.cardStatsNoCardClean())
             return

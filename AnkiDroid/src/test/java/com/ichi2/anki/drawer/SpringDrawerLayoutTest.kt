@@ -327,12 +327,12 @@ class SpringDrawerLayoutTest : RobolectricTest() {
     }
 
     @Test
-    fun `rule 3 clicking help keeps drawer open and onSaveInstanceState persists open state`() {
+    fun `rule 3 clicking drawer item keeps drawer open and onSaveInstanceState persists open state`() {
         setIntroductionSlidesShown(true)
         val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
         val activity = controller.get()
         activity.drawerLayout.openDrawer(GravityCompat.START, false)
-        activity.findViewById<View>(R.id.nav_help).performClick()
+        activity.findViewById<View>(R.id.nav_drawer_settings).performClick()
         assertThat(activity.isDrawerOpen, equalTo(true))
         val out = Bundle()
         controller.saveInstanceState(out)

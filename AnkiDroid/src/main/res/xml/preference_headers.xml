@@ -66,38 +66,6 @@
             app:summaryEntries="@array/review_reminders_summary_entries" />
     </PreferenceCategory>
 
-    <!-- Group 3: Interface -->
-    <PreferenceCategory android:title="@string/pref_group_interface">
-
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.ReviewerOptionsFragment"
-            android:icon="@drawable/ic_cards_star"
-            android:key="@string/new_reviewer_options_key"
-            android:title="@string/pref_cat_reviewer"
-            app:summaryEntries="@array/study_screen_summary_entries" />
-
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.ControlsSettingsFragment"
-            android:icon="@drawable/ic_touch"
-            android:key="@string/pref_controls_screen_key"
-            android:title="@string/pref_cat_controls"
-            app:summaryEntries="@array/controls_summary_entries" />
-
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.AccessibilitySettingsFragment"
-            android:icon="@drawable/ic_accessibility_24"
-            android:key="@string/pref_accessibility_screen_key"
-            android:title="@string/accessibility"
-            app:summaryEntries="@array/accessibility_summary_entries" />
-
-        <com.ichi2.preferences.HeaderPreference
-            android:fragment="com.ichi2.anki.preferences.ReviewingSettingsFragment"
-            android:icon="@drawable/ic_flashcard_black"
-            android:key="@string/pref_reviewing_screen_key"
-            android:title="@string/pref_cat_reviewing"
-            app:summaryEntries="@array/reviewing_summary_entries" />
-    </PreferenceCategory>
-
     <!-- Group 5: Advanced -->
     <PreferenceCategory android:title="@string/pref_cat_advanced">
         <com.ichi2.preferences.HeaderPreference
@@ -113,6 +81,11 @@
             android:key="@string/pref_developer_options_screen_key"
             android:title="@string/pref_cat_dev_options"
             app:isPreferenceVisible="false" />
+
+        <com.ichi2.preferences.HeaderPreference
+            android:icon="@drawable/ic_help_black"
+            android:key="@string/pref_help_screen_key"
+            android:title="@string/help" />
 
         <com.ichi2.preferences.HeaderPreference
             android:fragment="com.ichi2.anki.preferences.AboutFragment"

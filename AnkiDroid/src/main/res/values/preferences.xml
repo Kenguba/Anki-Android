@@ -249,6 +249,7 @@
     <!-- Messages displayed after the user enabled developer options, and warned remaining messages will be in English -->
     <string name="dev_options_enabled_msg">Enabled developer options</string>
     <!-- About -->
+    <string name="pref_help_screen_key">helpScreen</string>
     <string name="about_screen_key">aboutScreen</string>
 
     <!-- Study Screen options -->

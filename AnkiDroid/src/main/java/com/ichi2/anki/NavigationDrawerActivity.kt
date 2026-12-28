@@ -58,15 +58,18 @@ import com.ichi2.anki.common.destinations.toIntent
 import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.storage.grantedStoragePermissions
 import com.ichi2.anki.common.style.ShareStyleTokens as S
-import com.ichi2.anki.dialogs.help.HelpDialog
 import com.ichi2.anki.drawer.SpringDrawerLayout
 import com.ichi2.anki.drawer.TouchZonePage
+import com.ichi2.anki.preferences.AccessibilitySettingsFragment
+import com.ichi2.anki.preferences.ControlsSettingsFragment
+import com.ichi2.anki.preferences.PreferencesActivity
+import com.ichi2.anki.preferences.ReviewerOptionsFragment
+import com.ichi2.anki.preferences.ReviewingSettingsFragment
 import com.ichi2.anki.preferences.TouchZoneSettingsFragment
 import com.ichi2.anki.settings.Prefs
 import com.ichi2.anki.settings.enums.DayTheme
 import com.ichi2.anki.settings.enums.DrawerMode
 import com.ichi2.anki.settings.enums.NightTheme
-import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.themes.Themes
 import timber.log.Timber
 
@@ -325,7 +328,10 @@ abstract class NavigationDrawerActivity(
             addView(ImageView(a).apply { id = R.id.nav_settings; contentDescription = getString(CommonString.settings); scaleType = ImageView.ScaleType.CENTER; setImageResource(R.drawable.ic_settings_black); setColorFilter(S.clTx(a)); background = bg(); setOnClickListener { openSettings() } }, LL.LayoutParams(h, h))
             addView(TextView(a).apply { text = "${TR.actionsSearch()} ${getString(CommonString.settings)}"; textSize = 14f; gravity = 16; setTextColor(tx2); setPadding(sp * 2, 0, sp * 2, 0); background = bg(); com.ichi2.anki.ui.topbar.MyTopAppBarView.applySearchBar(this, text, tx2); setOnClickListener { startActivity(with(DeferredNavigation){PreferencesDestination.Root.toIntent()}.putExtra("open_search", true)) } }, LL.LayoutParams(0, h, 1f).apply { marginStart = sp })
         }
-        bindRow(container, R.id.nav_help, R.id.nav_help, R.drawable.ic_help_black, getString(CommonString.help), false)
+        bindRow(container, R.id.nav_study_screen, R.id.nav_study_screen, R.drawable.ic_cards_star, getString(CommonString.pref_cat_reviewer), false)
+        bindRow(container, R.id.nav_controls_settings, R.id.nav_controls_settings, R.drawable.ic_touch, getString(CommonString.pref_cat_controls), false)
+        bindRow(container, R.id.nav_accessibility_settings, R.id.nav_accessibility_settings, R.drawable.ic_accessibility_24, getString(CommonString.accessibility), false)
+        bindRow(container, R.id.nav_reviewing_settings, R.id.nav_reviewing_settings, R.drawable.ic_flashcard_black, getString(CommonString.pref_cat_reviewing), false)
     }
 
     private fun bindRow(
@@ -568,9 +574,10 @@ abstract class NavigationDrawerActivity(
                 startActivity(SingleFragmentActivity.getIntent(this, TouchZoneSettingsFragment::class))
             }
 
-            R.id.nav_help -> {
-                showDialogFragment(HelpDialog.newHelpInstance())
-            }
+            R.id.nav_study_screen -> startActivity(PreferencesActivity.getIntent(this, ReviewerOptionsFragment::class))
+            R.id.nav_controls_settings -> startActivity(PreferencesActivity.getIntent(this, ControlsSettingsFragment::class))
+            R.id.nav_accessibility_settings -> startActivity(PreferencesActivity.getIntent(this, AccessibilitySettingsFragment::class))
+            R.id.nav_reviewing_settings -> startActivity(PreferencesActivity.getIntent(this, ReviewingSettingsFragment::class))
         }
     }
 

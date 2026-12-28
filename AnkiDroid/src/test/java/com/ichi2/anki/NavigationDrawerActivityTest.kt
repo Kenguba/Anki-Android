@@ -42,8 +42,12 @@ class NavigationDrawerActivityTest : RobolectricTest() {
                     R.id.drawer_item_browser,
                     R.id.drawer_item_stats,
                     R.id.nav_drawer_settings,
+                    R.id.nav_touch_zone_settings,
+                    R.id.nav_study_screen,
+                    R.id.nav_controls_settings,
+                    R.id.nav_accessibility_settings,
+                    R.id.nav_reviewing_settings,
                     R.id.nav_settings,
-                    R.id.nav_help,
                 )
             rowIds.forEach { id ->
                 assertThat(container.findViewById<View>(id), notNullValue())
@@ -54,12 +58,12 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         }
 
     @Test
-    fun `clicking help keeps drawer open and destroys cleanly`() {
+    fun `clicking drawer settings keeps drawer open and destroys cleanly`() {
         setIntroductionSlidesShown(true)
         val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
         val activity = controller.get()
         activity.drawerLayout.openDrawer(GravityCompat.START, false)
-        activity.findViewById<View>(R.id.nav_help).performClick()
+        activity.findViewById<View>(R.id.nav_drawer_settings).performClick()
         assertThat(activity.isDrawerOpen, equalTo(true))
         controller.pause().stop().destroy()
         advanceRobolectricLooper()
@@ -71,8 +75,7 @@ class NavigationDrawerActivityTest : RobolectricTest() {
         setIntroductionSlidesShown(true)
         val controller = startActivityControllerNormallyOpenCollectionWithIntent(DeckPicker::class.java, Intent())
         val activity = controller.get()
-        activity.drawerLayout.openDrawer(GravityCompat.START, false)
-        activity.findViewById<View>(R.id.nav_help).performClick()
+        HelpDialog.newHelpInstance().show(activity.supportFragmentManager, null)
         // the show transaction executes synchronously, but under the PAUSED looper the
         // dialog's MSG_SHOW is still queued, so its first page is not installed yet
         val helpDialog =
