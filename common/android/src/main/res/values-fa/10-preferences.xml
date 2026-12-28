@@ -57,7 +57,6 @@
     <string name="allow_card_external_launch_summ">کارت‌ها می‌توانند برنامه‌های دیگر را روی دستگاه شما باز کرده و باعث اقدامات ناخواسته احتمالی شوند.\nپیوندهای وب ممکن است با غیرفعال بودن این تنظیم همچنان برنامه‌های دیگر را باز کنند.\nتا زمانی که به تمام کارت‌ها و قالب‌های مجموعه خود اعتماد ندارید، آن را خاموش نگه دارید.</string>
     <string name="card_external_launch_denied_snackbar">هشدار امنیتی: کارت از اجرای برنامهٔ دیگر مسدود شد.\nاگر به تمام کارت‌ها و قالب‌های مجموعهٔ خود اعتماد دارید، می‌توانید این محدودیت را در تنظیمات پیشرفته فعال کنید.</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">کلفتی خط</string>
     <string name="use_input_tag" maxLength="41">پاسخ را در کارت بنویسید</string>
     <string name="use_input_tag_summ">از یک کادر نوشتن متن درون کارت برای نوشتن پاسخ استفاده کنید</string>
     <string name="reset_languages" maxLength="41">بازنشانی زبان‌ها</string>

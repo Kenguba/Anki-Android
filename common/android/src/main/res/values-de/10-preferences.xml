@@ -57,7 +57,6 @@
     <string name="allow_card_external_launch_summ">Karteikarten können andere Apps auf deinem Gerät öffnen und dadurch unerwünschte Aktionen auslösen.\nWeblinks können auch dann noch andere Apps öffnen, wenn diese Einstellung deaktiviert ist.\n Lass diese Einstellung deaktiviert, es sei denn, du vertraust allen Karteikarten und Vorlagen in deiner Sammlung.</string>
     <string name="card_external_launch_denied_snackbar">Sicherheit: Karteikarten wurde daran gesperrt, eine andere App zu starten. Wenn du allen Karteikarten und Vorlagen in deiner Sammlung vertraust, kannst du diese Sperre in den erweiterten Einstellungen aufheben.</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">Pinselbreite</string>
     <string name="use_input_tag" maxLength="41">Antwort in Karte eintippen</string>
     <string name="use_input_tag_summ">Innerhalb der Karte ein Texteingabefeld verwenden, um die Antwort einzutippen</string>
     <string name="reset_languages" maxLength="41">Sprachen zurücksetzen</string>

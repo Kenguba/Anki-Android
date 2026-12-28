@@ -59,7 +59,6 @@
     <string name="allow_card_external_launch_summ">Karty mohou otevírat jiné aplikace na vašem zařízení, což může spustit potenciálně nežádoucí akce.\nWebové odkazy mohou stále otevírat jiné aplikace, i když je toto nastavení vypnuto.\nPonechte vypnuté, pokud nedůvěřujete všem kartám a šablonám ve vaší kolekci.</string>
     <string name="card_external_launch_denied_snackbar">Security: Card blocked from launching another app.\nIf you trust all cards and templates in your collection, this can be unblocked in the advanced settings</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">Šířka tahu</string>
     <string name="use_input_tag" maxLength="41">Napište odpověď do karty</string>
     <string name="use_input_tag_summ">Odpověď vložte do textového pole na kartě</string>
     <string name="reset_languages" maxLength="41">Obnovit jazyky</string>
