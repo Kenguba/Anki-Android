@@ -59,7 +59,6 @@
     <string name="allow_card_external_launch_summ">Карткі могуць адкрываць іншыя праграмы ў вашай прыладзе і запускаць патэнцыйна непажаданыя дзеянні.\nВэб-спасылкі ўсё яшчэ могуць адкрывацца іншымі праграмамі, калі гэта налада адключана.\nПакіньце выключаным пакуль у вас няма даверу да ўсіх картак і шаблонаў у вашай калекцыі.</string>
     <string name="card_external_launch_denied_snackbar">Бяспека: картка не можа запускаць іншыя праграмы.\nКалі вы давяраеце ўсім карткам і шаблонам у вашай калекцыі, то гэту функцыю можна разблакіраваць у пашыраных наладах.</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">Шырыня штрыха</string>
     <string name="use_input_tag" maxLength="41">Уводзіць адказ на картцы</string>
     <string name="use_input_tag_summ">Дадае на картку поле ўводу для адказу</string>
     <string name="reset_languages" maxLength="41">Скінуць мовы</string>

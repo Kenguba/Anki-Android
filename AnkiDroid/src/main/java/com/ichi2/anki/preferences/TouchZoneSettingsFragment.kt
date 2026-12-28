@@ -131,6 +131,19 @@ class TouchZoneSettingsFragment : Fragment() {
         super.onPause()
     }
 
+    override fun onDestroyView() {
+        busy = false
+        if (::testBar.isInitialized) testBar.stop()
+        if (::overlay.isInitialized) {
+            drag = false
+            holdP = 0f
+            excl(false)
+            overlay.reset()
+        }
+        pCards.clear()
+        super.onDestroyView()
+    }
+
     private fun globalCard(c: Context, eink: Boolean) =
         col(c).apply {
             setOnClickListener { select(null) }

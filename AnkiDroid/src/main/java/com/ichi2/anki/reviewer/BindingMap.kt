@@ -94,4 +94,6 @@ class BindingMap<B : MappableBinding, A : MappableAction<B>>(
     }
 
     fun isBound(gesture: Gesture): Boolean = gesture in gestureMap
+
+    fun isBound(event: KeyEvent): Boolean = possibleKeyBindings(event).any(keyMap::containsKey)
 }

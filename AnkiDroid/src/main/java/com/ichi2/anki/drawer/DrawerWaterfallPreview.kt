@@ -18,6 +18,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
 import com.ichi2.anki.R
+import com.ichi2.anki.common.time.TimeManager
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.cos
@@ -39,7 +40,8 @@ class DrawerWaterfallPreview(
     private val context: Context,
     private val target: View,
 ) : Runnable {
-    private val forest: Bitmap? = BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest)
+    private var forest: Bitmap? = BitmapFactory.decodeResource(context.resources, R.drawable.drawer_preview_forest)
+    private var released = false
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val source = Rect()
     private val destination = RectF()
@@ -87,7 +89,7 @@ class DrawerWaterfallPreview(
     }
 
     fun resume() {
-        if (running) return
+        if (running || released) return
         animated = DrawerMotionController.animationsEnabled(context)
         running = true
         started = SystemClock.uptimeMillis()
@@ -101,9 +103,17 @@ class DrawerWaterfallPreview(
     }
 
     fun release() {
+        released = true
         pause()
         backdrop?.recycle()
         backdrop = null
+        forest?.recycle()
+        forest = null
+        for (i in sprites.indices) {
+            sprites[i]?.recycle()
+            sprites[i] = null
+        }
+        pool.release()
     }
 
     fun draw(
@@ -111,7 +121,7 @@ class DrawerWaterfallPreview(
         width: Float,
         height: Float,
     ) {
-        draw(canvas, width, height, Instant.now().toEpochMilli())
+        draw(canvas, width, height, TimeManager.time.intTimeMS())
     }
 
     fun draw(
@@ -120,7 +130,7 @@ class DrawerWaterfallPreview(
         height: Float,
         wallTime: Long,
     ) {
-        if (width <= 0 || height <= 0) return
+        if (released || width <= 0 || height <= 0) return
         val w = maxOf(1, width.roundToInt())
         val h = maxOf(1, height.roundToInt())
         var back = backdrop
@@ -238,6 +248,21 @@ class DrawerWaterfallPreview(
                 c[4] = 20 + random.next() * 38
                 c[5] = .35f + random.next() * .6f
             }
+        }
+
+        fun release() {
+            image?.recycle()
+            image = null
+            width = 0
+            height = 0
+            lastTime = -1f
+            pixels = IntArray(0)
+            u = FloatArray(0)
+            depth = FloatArray(0)
+            radial = FloatArray(0)
+            mask = FloatArray(0)
+            plume = FloatArray(0)
+            y3d = FloatArray(0)
         }
 
         fun resize(

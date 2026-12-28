@@ -337,7 +337,7 @@ class ReviewerViewModel(
     private suspend fun emitCardInfoDestination() {
         val card = previewSafeCard() ?: return
         val cardId = card.id.takeIf { it > 0L } ?: templatePreviewArgs?.id?.takeIf { it > 0L }?.let { nid ->
-            withCol { cardIdsOfNote(nid).map(::getCard).run { firstOrNull { it.ord == card.ord } ?: firstOrNull() }?.id }
+            withCol { cardIdsOfNote(nid).let { ids -> ids.asSequence().map(::getCard).firstOrNull { it.ord == card.ord }?.id ?: ids.firstOrNull() } }
         } ?: 0L
         if (cardId <= 0L) { actionFeedbackFlow.emit(TR.cardStatsNoCardClean()); return }
         val destination = CardInfoDestination(cardId, EntryPoint.CURRENT_CARD_STUDY)

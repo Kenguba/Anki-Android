@@ -33,6 +33,7 @@ import com.ichi2.anki.OnContextAndLongClickListener
 import com.ichi2.anki.R
 import com.ichi2.anki.analytics.AnalyticsDialogFragment
 import com.ichi2.anki.browser.IdsFile
+import com.ichi2.anki.common.preferences.sharedPrefs
 import com.ichi2.anki.common.utils.android.getColorFromAttr
 import com.ichi2.anki.common.utils.android.showThemedToast
 import com.ichi2.anki.databinding.DialogTagsBinding
@@ -248,8 +249,10 @@ class TagsDialog : AnalyticsDialogFragment {
             val tags = viewModel.tags.await()
 
             val sc = "t_${type?.name}"
+            val sp = context?.sharedPrefs() ?: run { showProgressJob.cancel(); return@launch }
+            val mk = TreeDlgMem.key(this@TagsDialog, sc)
             tagsArrayAdapter = withContext(Dispatchers.Default) {
-                TagsArrayAdapter(tags, { binding.root.showMaxTagSelectedNotice(tags) }, TreeDlgMem.read(this@TagsDialog, sc)) { t, e -> TreeDlgMem.save(this@TagsDialog, sc, t, e) }
+                TagsArrayAdapter(tags, { binding.root.showMaxTagSelectedNotice(tags) }, TreeDlgMem.read(sp, mk)) { t, e -> TreeDlgMem.save(sp, mk, t, e) }
             }
             binding.tagsList.adapter = tagsArrayAdapter
             if (tags.isEmpty) {

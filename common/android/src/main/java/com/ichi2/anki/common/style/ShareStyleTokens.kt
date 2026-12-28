@@ -163,6 +163,7 @@ object ShareStyleTokens {
         includeFontPadding = false; setElegantTextHeight(false); if (Build.VERSION.SDK_INT >= 28) isFallbackLineSpacing = false
         applySearchCursor(this, cursorRatio, cursorWDp, cursorOffY, cursorColor)
         var cal = false
+        var inkH = 0
         val icon = if (showIcon) { compoundDrawablePadding = px(padDp); context.getDrawable(R.drawable.ic_search_white)?.mutate()?.apply { setTint(tint); setCompoundDrawablesRelative(this, null, null, null) } } else null
         fun inkY(): IntArray? {
             val w = width; val h = height; if (w <= 0 || h <= 0) return null
@@ -175,11 +176,12 @@ object ShareStyleTokens {
             } finally { bg?.alpha = ba; icon?.alpha = 255; et?.isCursorVisible = cv; bm.recycle() }
         }
         fun sync(retry: Boolean) {
-            val ink = inkY(); if (ink != null) cal = true; val m = metrics(this, text?.ifEmpty { hint } ?: sample); val cur = paddingTop - paddingBottom
-            val maxP = (if (this is EditText) (height - maxOf(m[1], (textSize * cursorRatio + 0.5f).toInt())) / 2 else height - (ink?.get(1) ?: m[1])).coerceAtLeast(0)
-            val dy = padY(this, if (ink != null) (height - 1 + textOffY * 2 - ink[0]).let { if (it !in -1..1) cur + it else cur } else m[0] + textOffY * 2, maxP)
+            val ink = if (retry) inkY() else null; if (ink != null) { cal = true; inkH = ink[1] }; val m = metrics(this, text?.ifEmpty { hint } ?: sample); val cur = paddingTop - paddingBottom
+            val refH = ink?.get(1) ?: inkH.takeIf { it > 0 } ?: m[1]
+            val maxP = (if (this is EditText) (height - maxOf(m[1], (textSize * cursorRatio + 0.5f).toInt())) / 2 else height - refH).coerceAtLeast(0)
+            val dy = padY(this, if (ink != null) (height - 1 + textOffY * 2 - ink[0]).let { if (it !in -1..1) cur + it else cur } else if (!retry && cal) cur else m[0] + textOffY * 2, maxP)
             icon?.let {
-                val ic = if (iconRatio > 0f) ((ink?.get(1) ?: m[2]) * iconRatio + 0.5f).toInt().coerceAtLeast(1) else px(IC_16)
+                val ic = if (iconRatio > 0f) ((ink?.get(1) ?: inkH.takeIf { it > 0 } ?: m[2]) * iconRatio + 0.5f).toInt().coerceAtLeast(1) else px(IC_16)
                 val chg = ic != it.bounds.width(); val iy = Math.round(ic * iconOffRatio / 24f - (dy - ((height - dy - ic) and 1)) / 2f) + iconOffY; it.setBounds(0, iy, ic, ic + iy)
                 if (chg) setCompoundDrawablesRelative(it, null, null, null)
             }

@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.print.PrintDocumentAdapter
 import android.util.AttributeSet
+import android.view.KeyEvent
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
@@ -22,6 +23,8 @@ import androidx.fragment.app.findFragment
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.ichi2.anki.BuildConfig
+import com.ichi2.anki.cardviewer.handledGamepadKeyDown
+import com.ichi2.anki.cardviewer.handledGamepadKeyUp
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.crashreporting.runCatchingWithReport
 import timber.log.Timber
@@ -87,6 +90,18 @@ open class SafeWebViewLayout :
     val webViewScrollX get() = activeWebView?.scrollX ?: 0
 
     val webViewScrollY get() = activeWebView?.scrollY ?: 0
+
+    @MainThread
+    fun handledGamepadKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean = activeWebView.handledGamepadKeyDown(keyCode, event)
+
+    @MainThread
+    fun handledGamepadKeyUp(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean = activeWebView.handledGamepadKeyUp(keyCode, event)
 
     @MainThread
     fun zoomBy(zoomFactor: Float) {

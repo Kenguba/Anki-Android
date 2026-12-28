@@ -38,7 +38,6 @@ import androidx.annotation.ColorInt
 import androidx.core.animation.doOnCancel
 import androidx.core.animation.doOnEnd
 import androidx.core.graphics.ColorUtils
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
@@ -67,11 +66,14 @@ object AnchoredPreferenceDropdown {
     private const val KEY_HIDE_SYSTEM_BARS = "hideSystemBars"
     private const val KEY_FULLSCREEN_MODE = "fullscreenMode"
     private const val MAX_INLINE_SEG_OPTIONS = 3
-    internal const val SLIDE_ANIM_MS = 280L
-    private const val FADE_ANIM_MS = 200L
+    internal const val SLIDE_ANIM_MS = S.DU_300
+    private const val FADE_ANIM_MS = S.DU_150
+    private const val TAG_LIST_INSTALLED = "anchored_pref_installed"
     private const val MAX_INLINE_CJK_LEN = 3
     private const val MAX_INLINE_LATIN_LEN = 6
     private val SILENT_SUMMARY_PROVIDER = Preference.SummaryProvider<ListPreference> { null }
+    internal var activeSession: DropdownSession? = null
+    private var activeAnchor: View? = null
 
     /** Returns `true` when [pref] has 2..4 concise options suited for the anchored dropdown menu. */
     fun isShortDropdownCandidate(pref: ListPreference): Boolean {
@@ -151,6 +153,8 @@ object AnchoredPreferenceDropdown {
 
     /** Installs right-side `value + ⌄⌃` rendering and long-press drag-slide gesture on [listView]. */
     fun install(listView: RecyclerView) {
+        if (listView.getTag(TAG_LIST_INSTALLED.hashCode()) == true) return
+        listView.setTag(TAG_LIST_INSTALLED.hashCode(), true)
         (listView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
         fun rebindVisible() {
             for (i in 0 until listView.childCount) {
@@ -163,7 +167,11 @@ object AnchoredPreferenceDropdown {
                     bindRow(listView, view)
                 }
 
-                override fun onChildViewDetachedFromWindow(view: View) = Unit
+                override fun onChildViewDetachedFromWindow(view: View) {
+                    if (view === activeAnchor) {
+                        activeSession?.dismiss()
+                    }
+                }
             },
         )
         val observer =
@@ -240,7 +248,7 @@ object AnchoredPreferenceDropdown {
                 }
             }
             widgetFrame?.findViewWithTag<View>(TAG_INLINE_VALUE)?.let { widgetFrame.removeView(it) }
-            if (itemView.getTag(TAG_INLINE_VALUE.hashCode()) == true) {
+            if (itemView.getTag(TAG_INLINE_VALUE.hashCode()) != null) {
                 itemView.setOnTouchListener(null)
                 itemView.setTag(TAG_INLINE_VALUE.hashCode(), null)
             }
@@ -267,6 +275,9 @@ object AnchoredPreferenceDropdown {
                         ?: createInlineValueView(itemView.context).also { widgetFrame.addView(it) }
                 inline.findViewWithTag<TextView>(TAG_VALUE_TEXT)?.text = pref.entry ?: ""
             }
+            val prevBound = itemView.getTag(TAG_INLINE_VALUE.hashCode()) is ListPreference
+            itemView.setTag(TAG_INLINE_VALUE.hashCode(), pref)
+            if (prevBound) return
             val touchSlop = ViewConfiguration.get(itemView.context).scaledTouchSlop.toFloat()
             val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
             var downX = 0f
@@ -275,15 +286,16 @@ object AnchoredPreferenceDropdown {
             var session: DropdownSession? = null
             val longPressRunnable =
                 Runnable {
-                    if (!pref.isEnabled) return@Runnable
+                    val curPref = itemView.getTag(TAG_INLINE_VALUE.hashCode()) as? ListPreference ?: return@Runnable
+                    if (!curPref.isEnabled) return@Runnable
                     dragModeActive = true
                     itemView.parent?.requestDisallowInterceptTouchEvent(true)
                     itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                    session = show(itemView, pref, dragMode = true)
+                    session = show(itemView, curPref, dragMode = true)
                 }
-            itemView.setTag(TAG_INLINE_VALUE.hashCode(), true)
             itemView.setOnTouchListener { v, event ->
-                if (!pref.isEnabled) return@setOnTouchListener false
+                val curPref = v.getTag(TAG_INLINE_VALUE.hashCode()) as? ListPreference ?: return@setOnTouchListener false
+                if (!curPref.isEnabled) return@setOnTouchListener false
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         downX = event.rawX
@@ -296,7 +308,7 @@ object AnchoredPreferenceDropdown {
                     }
                     MotionEvent.ACTION_MOVE -> {
                         if (dragModeActive) {
-                            session?.updateDragPointer(event.rawX, event.rawY)
+                            (session ?: activeSession)?.updateDragPointer(event.rawX, event.rawY)
                             true
                         } else {
                             if (hypot((event.rawX - downX).toDouble(), (event.rawY - downY).toDouble()) > touchSlop) {
@@ -311,7 +323,7 @@ object AnchoredPreferenceDropdown {
                             dragModeActive = false
                             v.parent?.requestDisallowInterceptTouchEvent(false)
                             v.isPressed = false
-                            session?.commitDragSelectionAndDismiss()
+                            (session ?: activeSession)?.commitDragSelectionAndDismiss()
                             session = null
                             true
                         } else {
@@ -323,7 +335,7 @@ object AnchoredPreferenceDropdown {
                         if (dragModeActive) {
                             dragModeActive = false
                             v.parent?.requestDisallowInterceptTouchEvent(false)
-                            session?.dismiss()
+                            (session ?: activeSession)?.dismiss()
                             session = null
                         }
                         false
@@ -334,7 +346,7 @@ object AnchoredPreferenceDropdown {
         } else {
             widgetFrame?.findViewWithTag<View>(TAG_INLINE_VALUE)?.let { widgetFrame.removeView(it) }
             widgetFrame?.findViewWithTag<View>(TAG_INLINE_SEGMENTED)?.let { widgetFrame.removeView(it) }
-            if (itemView.getTag(TAG_INLINE_VALUE.hashCode()) == true) {
+            if (itemView.getTag(TAG_INLINE_VALUE.hashCode()) != null) {
                 itemView.setOnTouchListener(null)
                 itemView.setTag(TAG_INLINE_VALUE.hashCode(), null)
             }
@@ -504,9 +516,10 @@ object AnchoredPreferenceDropdown {
             } else {
                 (loc[1] - popupH + dp(S.SP_4)).coerceAtLeast(dp(S.PD_16))
             }
+        activeSession?.dismiss()
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
 
-        return DropdownSession(
+        val created = DropdownSession(
             popup = popup,
             rowViews = rowViews,
             selectedIndex = selectedIndex,
@@ -518,6 +531,15 @@ object AnchoredPreferenceDropdown {
                 popup.dismiss()
             },
         )
+        activeSession = created
+        activeAnchor = anchor
+        popup.setOnDismissListener {
+            if (activeSession === created) {
+                activeSession = null
+                activeAnchor = null
+            }
+        }
+        return created
     }
 
     internal data class RowViews(
@@ -635,7 +657,7 @@ object AnchoredPreferenceDropdown {
         val multiSelect: Boolean,
     ) : FrameLayout(context) {
         private val d = context.resources.displayMetrics.density
-        private val interpolator = FastOutSlowInInterpolator()
+        private val interpolator = S.ezMain()
         private val colorEval = ArgbEvaluator()
         private val labelsRow =
             LinearLayout(context).apply {
@@ -815,7 +837,6 @@ object AnchoredPreferenceDropdown {
                     val top = target.top.toFloat()
                     val bottom = target.bottom.toFloat()
                     val leaving = segmentViews.getOrNull(prevIdx)
-                    ind.setLayerType(LAYER_TYPE_HARDWARE, null)
                     var canceled = false
                     slideAnimator =
                         ValueAnimator.ofFloat(0f, 1f).apply {
@@ -829,10 +850,8 @@ object AnchoredPreferenceDropdown {
                             }
                             doOnCancel {
                                 canceled = true
-                                ind.setLayerType(LAYER_TYPE_NONE, null)
                             }
                             doOnEnd {
-                                ind.setLayerType(LAYER_TYPE_NONE, null)
                                 if (!canceled) {
                                     ind.setBounds(endL, top, endR, bottom)
                                     target.setTextColor(pri)

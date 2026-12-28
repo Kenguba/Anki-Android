@@ -3,6 +3,7 @@
 package com.ichi2.anki.dialogs
 
 import android.app.Dialog
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -401,13 +402,15 @@ class DeckSelectionDialog : AnalyticsDialogFragment() {
         }
 
         init {
+            val sp = requireContext().sharedPrefs()
+            val mk = TreeDlgMem.key(this@DeckSelectionDialog, dk)
             launchCatchingTask {
                 val (root, nodes) = withContext(Dispatchers.Default) {
                     val r = withCol { sched.deckDueTree() }
                     val map = HashMap<Long, DeckNode>()
                     fun idx(n: DeckNode) { map[n.did] = n; n.children.forEach(::idx) }
                     idx(r)
-                    TreeDlgMem.read(this@DeckSelectionDialog, dk).forEach { (k, e) -> k.toLongOrNull()?.let { map[it]?.collapsed = !e } }
+                    TreeDlgMem.read(sp, mk).forEach { (k, e) -> k.toLongOrNull()?.let { map[it]?.collapsed = !e } }
                     val out = ArrayList<DeckNode>(deckIds.size)
                     if (ALL_DECKS_ID in deckIds) out.add(DeckNode(deckTreeNode { deckId = ALL_DECKS_ID; name = "all" }, TR.sentenceCase.allDecks, null))
                     deckIds.asSequence().filter { it != ALL_DECKS_ID }.distinct().mapNotNullTo(out) { map[it] }
@@ -620,16 +623,40 @@ fun FragmentActivity.startDeckSelection(
 }
 
 object TreeDlgMem {
-    private fun key(f: Fragment, s: String) = "te_${(f.parentFragment ?: f.activity)?.javaClass?.simpleName}_$s"
+    private const val MAX_MEM = 256
+
+    fun key(f: Fragment, s: String) = "cache.te_${(f.parentFragment ?: f.activity)?.javaClass?.simpleName}_$s"
+
+    private fun readRaw(sp: SharedPreferences, k: String): Set<String> {
+        sp.getStringSet(k, null)?.let { return it }
+        val old = k.removePrefix("cache.")
+        val legacy = sp.getStringSet(old, null) ?: return emptySet()
+        val migrated = legacy.take(MAX_MEM).toSet()
+        sp.edit { putStringSet(k, migrated); remove(old) }
+        return migrated
+    }
+
+    fun read(sp: SharedPreferences, k: String): Map<String, Boolean> =
+        readRaw(sp, k).filter { it.length > 1 }.associate { it.drop(1) to (it[0] == '+') }
 
     fun read(f: Fragment, s: String): Map<String, Boolean> =
-        f.requireContext().sharedPrefs().getStringSet(key(f, s), null).orEmpty()
-            .filter { it.length > 1 }.associate { it.drop(1) to (it[0] == '+') }
+        f.context?.sharedPrefs()?.let { read(it, key(f, s)) }.orEmpty()
+
+    fun save(sp: SharedPreferences, k: String, id: String, exp: Boolean) {
+        val v = LinkedHashSet(readRaw(sp, k)).apply {
+            remove("+$id")
+            remove("-$id")
+            val iter = iterator()
+            while (size >= MAX_MEM && iter.hasNext()) { iter.next(); iter.remove() }
+            add((if (exp) "+" else "-") + id)
+        }
+        val old = k.removePrefix("cache.")
+        sp.edit { putStringSet(k, v); if (sp.contains(old)) remove(old) }
+    }
 
     fun save(f: Fragment, s: String, id: String, exp: Boolean) {
-        val sp = f.requireContext().sharedPrefs(); val k = key(f, s)
-        val v = HashSet(sp.getStringSet(k, null).orEmpty()).apply { remove("+$id"); remove("-$id"); add((if (exp) "+" else "-") + id) }
-        sp.edit { putStringSet(k, v) }
+        val sp = f.context?.sharedPrefs() ?: return
+        save(sp, key(f, s), id, exp)
     }
 
     fun prep(rv: RecyclerView) {

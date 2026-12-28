@@ -401,13 +401,17 @@ class ReviewerFragment :
 
     @NeedsTest("Whiteboard takes priority on key events")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (
-            event.action != KeyEvent.ACTION_DOWN ||
-            view?.let { binding.typeAnswerEditText }?.isFocused == true
-        ) {
-            return false
+        if (view?.let { binding.typeAnswerEditText }?.isFocused == true) return false
+        return when (event.action) {
+            KeyEvent.ACTION_DOWN ->
+                whiteboardFragment?.dispatchKeyEvent(event) == true ||
+                    (::bindingMap.isInitialized && bindingMap.onKeyDown(event)) ||
+                    view?.let { webViewLayout }?.handledGamepadKeyDown(event.keyCode, event) == true
+            KeyEvent.ACTION_UP ->
+                (!::bindingMap.isInitialized || !bindingMap.isBound(event)) &&
+                    view?.let { webViewLayout }?.handledGamepadKeyUp(event.keyCode, event) == true
+            else -> false
         }
-        return whiteboardFragment?.dispatchKeyEvent(event) == true || bindingMap.onKeyDown(event)
     }
 
     override fun onMenuItemClick(item: MenuItem): Boolean {

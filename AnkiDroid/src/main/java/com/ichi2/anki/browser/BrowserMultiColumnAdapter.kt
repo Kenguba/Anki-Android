@@ -66,9 +66,23 @@ class BrowserMultiColumnAdapter(
 
     // Search updates must not change the adapter's rows before RecyclerView is notified.
     private var rows: List<CardOrNoteId> = viewModel.cards.toList()
+    private var cachedColumnsSource: List<CardBrowserColumn>? = null
+    private var cachedColumnKeys: List<String> = emptyList()
+    private var cachedDeckIndex: Int = -1
+
+    private fun syncColumnCache(): List<String> {
+        val cols = viewModel.activeColumns
+        if (cols !== cachedColumnsSource && cols != cachedColumnsSource) {
+            cachedColumnsSource = cols
+            cachedColumnKeys = cols.map { it.ankiColumnKey }
+            cachedDeckIndex = cachedColumnKeys.indexOf("deck")
+        }
+        return cachedColumnKeys
+    }
 
     @MainThread
     fun refreshRows() {
+        syncColumnCache()
         rows = viewModel.cards.toList()
         notifyDataSetChanged()
     }
@@ -82,10 +96,14 @@ class BrowserMultiColumnAdapter(
         private var columnKeys: List<String> = emptyList()
         private var currentRowSelected: Boolean = false
         private var currentPaneHighlighted: Boolean = false
+        private var lastFill = 0
+        private var lastStroke = 0
+        private var lastStrokeW = -1
+        private var lastNight = false
 
         var numberOfColumns: Int = 0
             set(value) {
-                val activeKeys = viewModel.activeColumns.map { it.ankiColumnKey }
+                val activeKeys = syncColumnCache()
                 if (field == value && columnKeys == activeKeys) return
                 field = value
                 columnKeys = activeKeys
@@ -94,7 +112,7 @@ class BrowserMultiColumnAdapter(
                 binding.rowFooterLine.removeAllViews()
 
                 val layoutInflater = LayoutInflater.from(context)
-                val deckIndex = activeKeys.indexOf("deck")
+                val deckIndex = cachedDeckIndex
                 val dueIndex = activeKeys.indexOf("cardDue").takeIf { it >= 0 }
                 val views = mutableListOf<TextView>()
                 val secondaryInk = ShareStyleTokens.clTx2(context)
@@ -219,12 +237,14 @@ class BrowserMultiColumnAdapter(
         }
 
         fun setIsSelected(value: RowIsSelected) {
+            val changed = currentRowSelected != value || lastStrokeW < 0
             currentRowSelected = value
             binding.rowSelectedCheckBox.isChecked = value
-            updateCardSurface()
+            if (changed) updateCardSurface()
         }
 
         fun setPaneHighlighted(highlighted: Boolean) {
+            if (currentPaneHighlighted == highlighted && lastStrokeW >= 0) return
             currentPaneHighlighted = highlighted
             updateCardSurface()
         }
@@ -266,6 +286,8 @@ class BrowserMultiColumnAdapter(
             strokeWidthPx: Int,
         ) {
             val nightMode = Themes.isNightTheme
+            if (itemView.background != null && lastFill == fillColor && lastStroke == strokeColor && lastStrokeW == strokeWidthPx && lastNight == nightMode) return
+            lastFill = fillColor; lastStroke = strokeColor; lastStrokeW = strokeWidthPx; lastNight = nightMode
             val pressedColor = if (nightMode) lightenColorAbsolute(fillColor, 0.25f) else darkenColor(fillColor, 0.92f)
             val focusedColor = if (nightMode) lightenColorAbsolute(fillColor, 0.25f) else darkenColor(fillColor, 0.85f)
             val radiusPx = CARD_CORNER_RADIUS_DP.dp.toPx(context).toFloat()
@@ -305,7 +327,7 @@ class BrowserMultiColumnAdapter(
         }
 
         fun setIsTruncated(truncated: Boolean) {
-            val deckIndex = columnKeys.indexOf("deck")
+            val deckIndex = cachedDeckIndex
             columnViews.forEachIndexed { index, textView ->
                 if (index == deckIndex) {
                     textView.maxLines = 1
@@ -360,8 +382,8 @@ class BrowserMultiColumnAdapter(
 
         try {
             val (row, isSelected) = viewModel.transformBrowserRow(id)
-            val activeKeys = viewModel.activeColumns.map { it.ankiColumnKey }
-            val deckIndex = activeKeys.indexOf("deck")
+            syncColumnCache()
+            val deckIndex = cachedDeckIndex
 
             fun renderColumn(columnIndex: Int): String {
                 val cleaned =

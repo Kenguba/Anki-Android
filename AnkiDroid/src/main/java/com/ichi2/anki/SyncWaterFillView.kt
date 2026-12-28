@@ -7,6 +7,8 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.os.Build
+import android.os.PowerManager
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
@@ -50,6 +52,11 @@ class SyncWaterFillView @JvmOverloads constructor(
         frontWavePaint.color = ColorUtils.setAlphaComponent(base, if (dark) 0x99 else 0x85)
     }
 
+    internal fun canAnimate(): Boolean =
+        (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()) &&
+            context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true &&
+            S.widgetStrokeWidthPx(context) == 0
+
     fun setSyncState(running: Boolean, pct: Int = -1) {
         if (!running) {
             isSyncing = false
@@ -75,15 +82,17 @@ class SyncWaterFillView @JvmOverloads constructor(
         alpha = 1f
         if (visibility != VISIBLE) visibility = VISIBLE
 
-        if (!wasRunning || !isAttachedToWindow || width <= 0) {
+        if (!wasRunning || !isAttachedToWindow || width <= 0 || !canAnimate()) {
             levelAnimator?.cancel()
             displayedProgress = target.toFloat()
+            if (!canAnimate()) wavePhase = 0f
             invalidate()
         } else {
             levelAnimator?.cancel()
             levelAnimator =
                 ValueAnimator.ofFloat(displayedProgress, target.toFloat()).apply {
-                    duration = 280L
+                    duration = S.DU_300
+                    interpolator = S.ezMain()
                     addUpdateListener {
                         displayedProgress = it.animatedValue as Float
                         if (waveAnimator?.isRunning != true) invalidate()
@@ -95,6 +104,7 @@ class SyncWaterFillView @JvmOverloads constructor(
     }
 
     private fun startWave() {
+        if (!canAnimate()) { stopWave(); wavePhase = 0f; return }
         if (waveAnimator?.isRunning == true || !isAttachedToWindow) return
         waveAnimator =
             ValueAnimator.ofFloat(0f, (2.0 * PI).toFloat()).apply {
@@ -141,7 +151,7 @@ class SyncWaterFillView @JvmOverloads constructor(
 
         val frac = (MIN_FILL_FRAC + (displayedProgress.coerceIn(0f, 100f) / 100f) * (MAX_SYNC_FILL_FRAC - MIN_FILL_FRAC)).coerceIn(MIN_FILL_FRAC, MAX_SYNC_FILL_FRAC)
         val baseY = h * (1f - frac)
-        val amp = (h * 0.065f).coerceAtLeast(1.5f)
+        val amp = if (canAnimate()) (h * 0.065f).coerceAtLeast(1.5f) else 0f
 
         canvas.save()
         canvas.clipPath(clipPath)

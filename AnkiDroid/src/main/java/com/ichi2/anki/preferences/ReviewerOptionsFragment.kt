@@ -87,6 +87,8 @@ class ReviewerOptionsFragment :
     private var lastNight: Boolean? = null
     private var savedLightBars: Boolean? = null
     private var modernTopBg: Int? = null
+    private var skipNextResumeRefresh = false
+    private var batchApplyingKv = false
 
     private fun sw(id: Int) = findPreference<SwitchPreferenceCompat>(getString(id))
 
@@ -171,22 +173,27 @@ class ReviewerOptionsFragment :
                 val key = getString(r)
                 key to (if (reset) def else kv[k]?.toBooleanStrictOrNull() ?: prefs.getBoolean(key, def))
             }
-            prefs.edit {
-                if (reset) remove("injectionParams") else putString("injectionParams", "nightClasses=$night\nfontScale=$fontScale\ncanvasColor=$canvasColor")
-                putInt(getString(R.string.card_zoom_preference), cardZoom)
-                putInt(getString(R.string.image_zoom_preference), imgZoom)
-                putString(getString(R.string.hide_system_bars_key), hideVal)
-                putString(getString(R.string.reviewer_toolbar_position_key), tbVal)
-                resolvedBools.forEach { (key, v) -> putBoolean(key, v) }
+            batchApplyingKv = true
+            try {
+                prefs.edit {
+                    if (reset) remove("injectionParams") else putString("injectionParams", "nightClasses=$night\nfontScale=$fontScale\ncanvasColor=$canvasColor")
+                    putInt(getString(R.string.card_zoom_preference), cardZoom)
+                    putInt(getString(R.string.image_zoom_preference), imgZoom)
+                    putString(getString(R.string.hide_system_bars_key), hideVal)
+                    putString(getString(R.string.reviewer_toolbar_position_key), tbVal)
+                    resolvedBools.forEach { (key, v) -> putBoolean(key, v) }
+                }
+                showProgressState = progress; showAudioState = audio; showTimerState = timer
+                launchCatchingTask { CP.setShowRemainingDueCounts(progress); CP.setHideAudioPlayButtons(!audio); CP.timer(timer) }
+                findPreference<ListPreference>(getString(R.string.hide_system_bars_key))?.value = hideVal
+                findPreference<ListPreference>(getString(R.string.reviewer_toolbar_position_key))?.value = tbVal
+                sw(R.string.show_progress_preference)?.isChecked = progress
+                sw(R.string.show_audio_play_buttons_key)?.isChecked = audio
+                sw(R.string.show_answer_timer_key)?.isChecked = timer
+                resolvedBools.forEach { (key, v) -> findPreference<SwitchPreferenceCompat>(key)?.isChecked = v }
+            } finally {
+                batchApplyingKv = false
             }
-            showProgressState = progress; showAudioState = audio; showTimerState = timer
-            launchCatchingTask { CP.setShowRemainingDueCounts(progress); CP.setHideAudioPlayButtons(!audio); CP.timer(timer) }
-            findPreference<ListPreference>(getString(R.string.hide_system_bars_key))?.value = hideVal
-            findPreference<ListPreference>(getString(R.string.reviewer_toolbar_position_key))?.value = tbVal
-            sw(R.string.show_progress_preference)?.isChecked = progress
-            sw(R.string.show_audio_play_buttons_key)?.isChecked = audio
-            sw(R.string.show_answer_timer_key)?.isChecked = timer
-            resolvedBools.forEach { (key, v) -> findPreference<SwitchPreferenceCompat>(key)?.isChecked = v }
             refreshPreview(forceReload = true)
         }
         androidx.appcompat.app.AlertDialog.Builder(ctx)
@@ -381,6 +388,7 @@ class ReviewerOptionsFragment :
             insets
         }
 
+        skipNextResumeRefresh = true
         refreshPreview()
     }
 
@@ -392,7 +400,7 @@ class ReviewerOptionsFragment :
 
     override fun onResume() {
         super.onResume()
-        refreshPreview()
+        if (skipNextResumeRefresh) skipNextResumeRefresh = false else refreshPreview()
     }
 
     override fun onStop() { restoreHostWindowBars(true); super.onStop() }
@@ -408,7 +416,7 @@ class ReviewerOptionsFragment :
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         super.onSharedPreferenceChanged(sharedPreferences, key)
-        if (!isAdded || key == null) return
+        if (!isAdded || key == null || key == PREF_PREVIEW_RATIO || batchApplyingKv) return
         refreshPreview()
     }
 

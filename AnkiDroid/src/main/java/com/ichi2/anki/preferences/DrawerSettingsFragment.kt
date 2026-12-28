@@ -83,6 +83,21 @@ class DrawerSettingsFragment : Fragment() {
     private val tagRows = arrayOfNulls<LinearLayout>(3)
     private val thumbnails = arrayOfNulls<DrawerPreviewView>(3)
 
+    override fun onDestroyView() {
+        if (::slider.isInitialized) slider.cancel()
+        if (::preview.isInitialized) {
+            preview.pause()
+            preview.setProgressListener(null)
+            preview.setWaterfallPreview(null)
+        }
+        if (::waterfall.isInitialized) waterfall.release()
+        cards.fill(null)
+        checks.fill(null)
+        tagRows.fill(null)
+        thumbnails.fill(null)
+        super.onDestroyView()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

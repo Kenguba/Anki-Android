@@ -37,6 +37,8 @@ class FieldEditLine : FrameLayout {
     private var _name: String? = null
     private var expansionState = ExpansionState.EXPANDED
     private var mediaKey: String? = null
+    private var lastRaw: String? = null
+    private var hasBodyText = true
     private val hideSpans = ArrayList<HideTagSpan>(4)
     var enableAnimation = true
 
@@ -115,7 +117,7 @@ class FieldEditLine : FrameLayout {
         val raw = binding.editText.text?.toString().orEmpty(); val box = binding.mediaPreview
         val sounds = SOUND_RE.findAll(raw).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
         val images = IMG_RE.findAll(raw).map { it.groupValues[1].trim() }.filter { it.isNotEmpty() }.toList()
-        if (sounds.isEmpty() && images.isEmpty()) { if (mediaKey != null) { box.removeAllViews(); mediaKey = null }; box.isVisible = false; syncMediaTagSpans(); if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = true; return }
+        if (sounds.isEmpty() && images.isEmpty()) { if (mediaKey != null) { box.removeAllViews(); mediaKey = null; lastRaw = null }; box.isVisible = false; syncMediaTagSpans(); if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = true; return }
         val key = "${mediaDir?.path}|$sounds|$images"
         if (key != mediaKey) {
             mediaKey = key; box.removeAllViews()
@@ -139,7 +141,8 @@ class FieldEditLine : FrameLayout {
             })
         }
         box.isVisible = true; syncMediaTagSpans()
-        if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = IMG_RE.replace(SOUND_RE.replace(raw, ""), "").replace(STRIP_WS_RE, "").isNotBlank()
+        if (raw != lastRaw) { lastRaw = raw; hasBodyText = IMG_RE.replace(SOUND_RE.replace(raw, ""), "").replace(STRIP_WS_RE, "").isNotBlank() }
+        if (expansionState == ExpansionState.EXPANDED) binding.editText.isVisible = hasBodyText
     }
 
     fun setOrd(i: Int) { binding.editText.ord = i }
@@ -182,7 +185,17 @@ class FieldEditLine : FrameLayout {
     companion object {
         private val IMG_RE = Regex("(?i)<img[^>]+src\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>")
         private val STRIP_WS_RE = Regex("(?i)<br\\s*/?>|&nbsp;")
-        private val cache = LruCache<String, Bitmap>(24)
+        internal const val THUMB_CACHE_MAX_BYTES = 4 * 1024 * 1024
+        private val cache = object : LruCache<String, Bitmap>(THUMB_CACHE_MAX_BYTES) {
+            override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount.coerceAtLeast(1)
+        }
+        fun clearThumbCache() = cache.evictAll()
+        internal fun computeInSampleSize(outW: Int, outH: Int, req: Int): Int {
+            var s = 1
+            if (req <= 0) return s
+            while ((outW / (s * 2) >= req && outH / (s * 2) >= req) || maxOf(outW, outH) / (s * 2) >= req * 4) s *= 2
+            return s
+        }
         private val io = Executors.newSingleThreadExecutor()
         private fun loadThumb(iv: ImageView, f: File, req: Int) {
             val k = "${f.absolutePath}#$req"; cache.get(k)?.let { iv.setImageBitmap(it); return }; iv.tag = k
@@ -190,8 +203,7 @@ class FieldEditLine : FrameLayout {
         }
         private fun decodeThumb(f: File, req: Int): Bitmap? = if (!f.isFile) null else kotlin.runCatching {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(f.absolutePath, o)
-            var s = 1; while (o.outWidth / (s * 2) >= req && o.outHeight / (s * 2) >= req) s *= 2
-            BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = s })
+            BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = computeInSampleSize(o.outWidth, o.outHeight, req) })
         }.getOrNull()
     }
 }

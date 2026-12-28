@@ -61,7 +61,6 @@
     <string name="allow_card_external_launch_summ">تستطيع البطاقات فتح تطبيقات آخر على جهازك مما قد يؤدي إلى نتائج غير مرغوبة.\nروابط الويب قد تفتح تطبيقات أخرى حتى وإن كان هذا الخيار غير مفعل.\nدع هذا الخيار إلا إن كنت تأمن جميع البطاقات والقوالب في مجموعتك.</string>
     <string name="card_external_launch_denied_snackbar">الأمان: تم منع البطاقة من فتح تطبيق آخر.\nإن كنت تثق بجميع البطاقات والقوالب في مجموعتك فيمكنك أن تسمح لهذا في الخيارات المتقدمة.</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">عرض الخط</string>
     <string name="use_input_tag" maxLength="41">إدخال الجواب في البطاقة</string>
     <string name="use_input_tag_summ">استخدام مربع إدخال نصي داخل البطاقة لكتابة الجواب</string>
     <string name="reset_languages" maxLength="41">إعادة تعيين اللغات</string>

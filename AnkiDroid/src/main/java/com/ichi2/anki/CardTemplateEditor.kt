@@ -27,7 +27,7 @@ import anki.notetypes.notetypeId
 import com.ichi2.anki.CollectionManager.TR
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.android.input.*
-import com.ichi2.anki.cardviewer.SingleCardSide
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.databinding.ActivityCardTemplateEditorBinding
 import com.ichi2.anki.dialogs.*
 import com.ichi2.anki.editor.CodeEditorView
@@ -35,7 +35,7 @@ import com.ichi2.anki.libanki.*
 import com.ichi2.anki.libanki.Collection
 import com.ichi2.anki.libanki.utils.append
 import com.ichi2.anki.libanki.exception.ConfirmModSchemaException
-import com.ichi2.anki.model.*
+import com.ichi2.anki.model.SelectableDeck
 import com.ichi2.anki.notetype.*
 import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.previewer.TemplatePreviewerArguments
@@ -43,6 +43,8 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
 import com.ichi2.anki.utils.ext.showDialogFragment
+import com.ichi2.themes.Themes
+import com.ichi2.utils.createUnified
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.*
 import timber.log.Timber
@@ -74,6 +76,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   private lateinit var etSearch: EditText; private lateinit var tvCount: TextView
   private val icons = mutableListOf<ImageButton>(); private val tags = mutableMapOf<EditTab, TextView>(); private val sTexts = mutableListOf<TextView>()
   private val draftHandler = Handler(Looper.getMainLooper()); private var draftJob: Runnable? = null
+  private var printWv: WebView? = null
 
   @VisibleForTesting val displayDiscardChangesCallback = object : OnBackPressedCallback(false) {
     override fun handleOnBackPressed() { DiscardChangesDialog.showDialog(this@CardTemplateEditor) { clearDraft(); finish() } }
@@ -97,6 +100,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     if (savedInstanceState == null) {
       noteTypeId = intent.getLongExtra(EXTRA_NOTE_TYPE_ID, NOT_FOUND_NOTE_TYPE)
       noteId = intent.getLongExtra(EXTRA_NOTE_ID, -1L); startOrd = intent.getIntExtra(EXTRA_START_ORD_ID, -1)
+      dark = Themes.isNightTheme
     } else {
       noteTypeId = savedInstanceState.getLong(STATE_NOTE_TYPE_ID, NOT_FOUND_NOTE_TYPE)
       noteId = savedInstanceState.getLong(STATE_NOTE_ID, -1L)
@@ -135,7 +139,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     tempNoteType?.toBundle()?.let { outState.putAll(it) }
   }
 
-  override fun onDestroy() { draftJob?.let { draftHandler.removeCallbacks(it) }; codeEditor.shutdown(); super.onDestroy() }
+  override fun onDestroy() { draftJob?.let { draftHandler.removeCallbacks(it) }; printWv?.destroy(); printWv = null; codeEditor.shutdown(); super.onDestroy() }
 
   internal fun syncInset(i: Int = botIn, s: Boolean = miniBar) { botIn = i; miniBar = s; b.bottomToolbar.apply { isVisible = s; updatePadding(bottom = if (s) i else 0) }; b.rootLayout.updatePadding(bottom = if (s) 0 else i) }
   private fun strokeDrawable(pathData: String, sz: Int = 22) = object : android.graphics.drawable.Drawable() {
@@ -170,7 +174,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
         .also { b.partTagsRow.addView(it, lp(WC, WC).apply { marginEnd = 6.dp }); tags[tab] = it }
     }
 
-    etSearch = EditText(this).apply { background = null; hint = "Search"; maxLines = 1; textSize = 14f; inputType = InputType.TYPE_CLASS_TEXT; doAfterTextChanged { runSearch(it?.toString().orEmpty()) } }
+    etSearch = EditText(this).apply { background = null; hint = "Search"; maxLines = 1; textSize = 14f; inputType = InputType.TYPE_CLASS_TEXT; ShareStyleTokens.applySearchCursor(this); doAfterTextChanged { runSearch(it?.toString().orEmpty()) } }
     tvCount = TextView(this).apply { textSize = 12f; setPadding(6.dp, 0, 6.dp, 0) }
     val s36 = 36.dp
     val nav = listOf("↑" to -1, "↓" to 1).map { (t, d) -> TextView(this).apply { text = t; textSize = 16f; gravity = Gravity.CENTER; setOnClickListener { navSearch(d) } } }
@@ -196,8 +200,8 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
     codeEditor.fieldSuggestionsProvider = {
       when (currentEditTab) {
-        EditTab.FRONT -> fieldNames + SpecialFields.all(SingleCardSide.FRONT).map { it.name }
-        EditTab.BACK -> fieldNames + SpecialFields.all(SingleCardSide.BACK).map { it.name }
+        EditTab.FRONT -> fieldNames + CodeEditorView.builtinFields(front = true)
+        EditTab.BACK -> fieldNames + CodeEditorView.builtinFields(front = false)
         EditTab.STYLING -> emptyList()
       }
     }
@@ -269,7 +273,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   private fun confirm(msg: CharSequence, title: CharSequence? = null, @StringRes okRes: Int = CommonString.dialog_ok, onOk: () -> Unit) {
     AlertDialog.Builder(this).apply { if (title != null) setTitle(title) }.setMessage(msg)
-      .setPositiveButton(okRes) { _, _ -> onOk() }.setNegativeButton(CommonString.dialog_cancel, null).show()
+      .setPositiveButton(okRes) { _, _ -> onOk() }.setNegativeButton(CommonString.dialog_cancel, null).createUnified(this).show()
   }
 
   private fun popupMenu(anchor: View, build: ((CharSequence, Boolean?, () -> Unit) -> Unit) -> Unit) {
@@ -319,7 +323,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
   }
 
   private fun pick(title: String, items: Array<String>, cur: Int, fn: (Int) -> Unit) =
-    AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(items, cur) { d, w -> fn(w); d.dismiss() }.show()
+    AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(items, cur) { d, w -> fn(w); d.dismiss() }.createUnified(this).show()
 
   private fun toggleSearch(force: Boolean? = null) {
     val show = force ?: !b.searchBar.isVisible; b.searchBar.isVisible = show
@@ -350,7 +354,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     val input = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; hint = "1" }
     AlertDialog.Builder(this).setTitle("Goto Line").setView(input)
       .setPositiveButton(CommonString.dialog_ok) { _, _ -> input.text?.toString()?.toIntOrNull()?.let { codeEditor.gotoLine(it) } }
-      .setNegativeButton(CommonString.dialog_cancel, null).show()
+      .setNegativeButton(CommonString.dialog_cancel, null).createUnified(this).show()
   }
 
   private fun formatLint(pre: String, l: CodeEditorView.LintResult) = listOfNotNull(
@@ -365,14 +369,15 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     val lint = formatLint("", latestLint ?: CodeEditorView.checkTemplateIssues(t, currentEditTab == EditTab.STYLING, fieldNames)).ifEmpty { listOf("OK (0 issues)") }.joinToString("\n")
     AlertDialog.Builder(this).setTitle("Statistics")
       .setMessage("Lines: $lines\nWords: $words\nChars: ${t.length}\nBytes: ${t.toByteArray().size}\n\nLint:\n$lint")
-      .setPositiveButton(CommonString.dialog_ok, null).show()
+      .setPositiveButton(CommonString.dialog_ok, null).createUnified(this).show()
   }
 
   private fun printCode() {
     val pm = getSystemService<PrintManager>() ?: return
     val name = tvName.text?.toString().orEmpty().ifEmpty { "Template" }
     val esc = codeEditor.getCode().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    WebView(this).apply {
+    printWv?.destroy()
+    printWv = WebView(this).apply {
       webViewClient = object : WebViewClient() { override fun onPageFinished(v: WebView, u: String) { pm.print(name, v.createPrintDocumentAdapter(name), PrintAttributes.Builder().build()) } }
       loadDataWithBaseURL(null, "<pre style='font-family:monospace;white-space:pre-wrap;'>$esc</pre>", "text/html", "UTF-8", null)
     }
@@ -438,7 +443,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     if (CardTemplateNotetype.isOrdinalPendingAdd(m, ord)) { doDelete(ord); return }
     launchCatchingTask {
       val ids = withCol { notetypes.getCardIdsForNoteType(m.noteTypeId, m.getDeleteDbOrds(ord)) }
-      if (ids == null) { AlertDialog.Builder(this@CardTemplateEditor).setTitle(CommonString.orphan_note_title).setMessage(CommonString.orphan_note_message).setPositiveButton(CommonString.dialog_ok, null).show(); return@launchCatchingTask }
+      if (ids == null) { AlertDialog.Builder(this@CardTemplateEditor).setTitle(CommonString.orphan_note_title).setMessage(CommonString.orphan_note_message).setPositiveButton(CommonString.dialog_ok, null).createUnified(this@CardTemplateEditor).show(); return@launchCatchingTask }
       confirm(resources.getQuantityString(CommonPlurals.card_template_editor_confirm_delete, ids.size, ids.size, name)) { withSyncCheck { doDelete(ord) } }
     }
   }

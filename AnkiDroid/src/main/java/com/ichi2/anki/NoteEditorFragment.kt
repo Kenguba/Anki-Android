@@ -69,7 +69,6 @@ import androidx.draganddrop.DropHelper
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.ichi2.anki.cardviewer.*
 import com.ichi2.anki.common.storage.CollectionHelper.getMediaDirectory
@@ -368,7 +367,7 @@ class NoteEditorFragment :
     internal val multimediaController: NoteEditorMultimediaController = NoteEditorMultimediaController(this, multimediaFragmentLauncher)
     private var previewPlayer: SoundTagPlayer? = null
     private fun playFieldAudio(t: SoundOrVideoTag) { val d = kotlin.runCatching { getMediaDirectory(requireContext()) }.getOrNull() ?: return; val p = previewPlayer ?: SoundTagPlayer(getMediaBaseUrl(d), VideoPlayer(JavascriptEvaluator {})).also { previewPlayer = it }; lifecycleScope.launch { kotlin.runCatching { p.play(t, null) } } }
-    override fun onDestroyView() { previewPlayer?.release(); previewPlayer = null; super.onDestroyView() }
+    override fun onDestroyView() { previewPlayer?.release(); previewPlayer = null; FieldEditLine.clearThumbCache(); super.onDestroyView() }
 
     private val requestTemplateEditLauncher =
         registerForActivityResult(
