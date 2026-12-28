@@ -56,7 +56,6 @@
     <string name="allow_card_external_launch_summ">カードが他のアプリを開くことを許可します。便利な反面、ユーザーが意図していない動作を起こす可能性もあります。\nそのような許可をするほどには信頼していないカードやテンプレートがコレクション内にある場合は、オフのままにしてください。\n注：オフにしていても、カード内のWebリンクは他のアプリを開くことができます。</string>
     <string name="card_external_launch_denied_snackbar">安全を確保するため、別のアプリの起動をブロックしました。\nコレクション内のすべてのカードとテンプレートを信頼している場合、ブロックを解除することができます（「設定」→「高度な設定」→「カード内で別のアプリの起動を許可」）</string>
     <!-- preferences.xml entries-->
-    <string name="whiteboard_stroke_width" maxLength="41">線の太さ</string>
     <string name="use_input_tag" maxLength="41">答えを入力する欄をカード内に表示</string>
     <string name="use_input_tag_summ">答えをキーボード入力するタイプのカードの文字入力欄を、カードの下側ではなくカードの中に表示します</string>
     <string name="reset_languages" maxLength="41">言語設定をリセット</string>
