@@ -48,4 +48,18 @@ class TemplatePreviewerSidebarTest : RobolectricTest() {
             assertNotSame(initial, refreshed, "text change must reload the preview")
             assertEquals(2, refreshed.viewModel.ordFlow.value, "editing must not jump to the empty card 1")
         }
+
+    @Test
+    @Config(qualifiers = "sw600dp-w1000dp-h800dp-land")
+    fun `preview eye action stays visible with sidebar and edit intent clears top`() =
+        runTest {
+            val card = addBasicNote("front", "back").firstCard()
+            val intent = NoteEditorDestination.EditNoteFromPreviewer(card.id).toIntent()
+            assertTrue((intent.flags and android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0)
+            val activity = startRegularActivity<NoteEditorActivity>(intent)
+            assertTrue(activity.isPreviewerVisible)
+            val menu = activity.findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar).menu
+            activity.noteEditorFragment.onPrepareMenu(menu)
+            assertTrue(menu.findItem(R.id.action_preview).isVisible)
+        }
 }

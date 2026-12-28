@@ -1527,7 +1527,6 @@ class NoteEditorFragment :
         if (addNote) {
             menu.findItem(R.id.action_copy_note).isVisible = false
             menu.findItem(R.id.action_save).isVisible = allowSaveAction()
-            menu.findItem(R.id.action_preview).isVisible = allowPreviewAction()
         } else {
             // Hide add note item if fragment is in fragmented activity
             // because this item is already present in CardBrowser
@@ -1573,13 +1572,11 @@ class NoteEditorFragment :
      * Determines whether the preview action should be available to the user.
      *
      * Preview action is disabled in the following scenarios:
-     * - When running in a fragmented note editor (previewer is already visible in a side panel)
      * - When adding a new image occlusion note (uses built-in preview functionality)
      */
     // TODO: Move this logic to a [NoteEditorActivity.kt]
     private fun allowPreviewAction(): Boolean =
         when {
-            inNoteEditorActivity && noteEditorActivity?.isPreviewerVisible == true -> false
             addNote && currentNotetypeIsImageOcclusion() -> false
             else -> true
         }

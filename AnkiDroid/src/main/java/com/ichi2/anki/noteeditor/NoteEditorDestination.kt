@@ -35,6 +35,7 @@ fun NoteEditorDestination.toIntent(context: Context): Intent =
             }
         is NoteEditorDestination.EditNoteFromPreviewer ->
             Intent(context, NoteEditorActivity::class.java).also { intent ->
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 intent.putExtra(NoteEditorFragment.EXTRA_CALLER, NoteEditorCaller.PREVIEWER_EDIT.value)
                 intent.putExtra(NoteEditorFragment.EXTRA_EDIT_FROM_CARD_ID, cardId)
             }

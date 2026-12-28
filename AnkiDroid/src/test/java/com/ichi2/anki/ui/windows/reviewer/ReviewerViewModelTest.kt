@@ -348,4 +348,30 @@ class ReviewerViewModelTest : RobolectricTest() {
             assertEquals(initialFlag, col.getCard(card.id).flag)
             assertFalse(col.getNote(card.nid).hasTag(col, "marked"))
         }
+
+    @Test
+    fun `template preview edit action finishes back to editor`() =
+        runTest {
+            val note = addBasicNote("front", "back")
+            val args =
+                com.ichi2.anki.previewer.TemplatePreviewerArguments(
+                    notetypeFile = com.ichi2.anki.NotetypeFile(targetContext, note.notetype),
+                    fields = note.fields,
+                    tags = note.tags,
+                    id = note.id,
+                    ord = 0,
+                    fillEmpty = false,
+                )
+            val viewModel =
+                ReviewerViewModel(SavedStateHandle(mapOf(ReviewerFragment.ARG_TEMPLATE_PREVIEW to args)))
+                    .also { viewModelStore.put("reviewer", it) }
+            viewModel.finishResultFlow.test {
+                viewModel.onPageFinished(false)
+                advanceUntilIdle()
+                viewModel.executeAction(ViewerAction.EDIT)
+                advanceUntilIdle()
+                assertEquals(ReviewerFragment.RESULT_DEFAULT, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 }
