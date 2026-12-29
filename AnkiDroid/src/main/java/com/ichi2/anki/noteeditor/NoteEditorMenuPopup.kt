@@ -3,6 +3,7 @@ package com.ichi2.anki.noteeditor
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.graphics.drawable.*
 import android.view.*
 import android.widget.*
@@ -58,7 +59,7 @@ internal class NoteEditorMenuPopup(
         gravity = 1; setPadding(dp(4), dp(6), dp(4), dp(8)); background = bg(if (sel && !eink) soft else card, dp(14), if (sel) pri else 0, dp(2))
         isSelected = sel; contentDescription = lb
         addView(thumb(m), lp(-1, dp(56)))
-        addView(TextView(c).apply { text = lb; textSize = 12f; gravity = 17; setTextColor(if (sel) pri else tx2); setTypeface(typeface, if (sel) 1 else 0) }, lp(-1, -2) { topMargin = dp(6) })
+        addView(TextView(c).apply { text = lb; textSize = 12f; gravity = 17; setTextColor(if (sel) pri else tx2); setTypeface(typeface, if (sel) Typeface.BOLD else Typeface.NORMAL) }, lp(-1, -2) { topMargin = dp(6) })
         setOnClickListener { dismiss(); onLay(m) }
     }
 
