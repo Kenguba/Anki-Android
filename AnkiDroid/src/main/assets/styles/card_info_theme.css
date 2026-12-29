@@ -23,6 +23,7 @@ body{margin:0;padding:0;width:100%;height:auto!important;min-height:100%;overflo
 .ci-o3 .position-relative{order:1;display:flex;align-items:center;justify-content:space-between;gap:var(--anki-sp8)}
 .ci-o3 h1{border:0!important;font-size:16px!important;font-weight:600!important;line-height:1.25!important;color:var(--anki-fg)!important;text-align:left!important}
 .ci-o3 .forgetting-curve>div[dir]{order:2}.ci-o3 .graph{order:3;min-width:0}
-.ci-o3 .time-range-selector{display:flex!important;flex-wrap:wrap!important;gap:4px!important;padding:4px!important;background:var(--anki-track)!important;border-radius:16px!important}
-.ci-o3 .time-range-selector label{flex:1 1 auto;display:inline-flex!important;align-items:center;justify-content:center;min-height:32px;padding:4px 10px!important;margin:0!important;border-radius:12px;border:.5px solid transparent;font-size:var(--anki-fs-cap)!important;font-weight:600;line-height:1.25;color:var(--anki-fg-muted)!important;white-space:nowrap}
 .ci-o3 .forgetting-curve svg,.ci-o3 .forgetting-curve canvas{display:block;max-width:100%;height:auto}
+.ci-o1 .anki-kpi-grid{padding:var(--anki-sp12)}
+.ci-bar{height:6px;width:100%;border-radius:99px;background:var(--anki-track);overflow:hidden;margin-top:6px}
+.ci-bar-f{height:100%;border-radius:99px;background:var(--anki-accent)}

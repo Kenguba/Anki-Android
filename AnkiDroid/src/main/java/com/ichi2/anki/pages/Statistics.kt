@@ -46,6 +46,7 @@ class Statistics : PageFragment(R.layout.page_statistics) {
         StatisticsWebViewClient(
             isNightTheme = Themes.isNightTheme,
             themeCssVariables = StatisticsWebViewClient.buildThemeCssVariables(requireContext()),
+            injectUiEnhance = true,
         )
 
     override fun onViewCreated(
@@ -173,6 +174,7 @@ internal fun View.scrolledUpToBottom(dy: Int) = dy < 0 && canScrollVertically(-1
 internal open class StatisticsWebViewClient(
     private val isNightTheme: Boolean,
     private val themeCssVariables: String = "",
+    private val injectUiEnhance: Boolean = false,
 ) : PageWebViewClient() {
     override fun onPageStarted(
         view: WebView?,
@@ -182,22 +184,24 @@ internal open class StatisticsWebViewClient(
         super.onPageStarted(view, url, favicon)
         val webView = view ?: return
         if (url == null || !isInternalUrl(url.toUri())) return
-        val baseCss = loadThemeCss(webView) ?: return
+        val baseCss = loadAsset(webView, STATS_THEME_CSS_ASSET) ?: return
         val css = if (themeCssVariables.isNotEmpty()) "$baseCss\n$themeCssVariables" else baseCss
         val script = buildInjectThemeCssScript(css, isNightTheme)
         webView.evaluateAfterDOMContentLoaded(script)
+        if (injectUiEnhance) loadAsset(webView, STATS_UI_ENHANCE_JS_ASSET)?.let { webView.evaluateAfterDOMContentLoaded(it) }
     }
 
-    private fun loadThemeCss(webView: WebView): String? =
+    private fun loadAsset(webView: WebView, path: String): String? =
         try {
-            webView.context.assets.open(STATS_THEME_CSS_ASSET).bufferedReader().use { it.readText() }
+            webView.context.assets.open(path).bufferedReader().use { it.readText() }
         } catch (e: Exception) {
-            Timber.w(e, "Failed to read %s", STATS_THEME_CSS_ASSET)
+            Timber.w(e, "Failed to read %s", path)
             null
         }
 
     companion object {
         const val STATS_THEME_CSS_ASSET = "styles/statistics_theme.css"
+        const val STATS_UI_ENHANCE_JS_ASSET = "scripts/stats_ui_enhance.js"
         const val STYLE_ELEMENT_ID = "ankidroid-stats-theme"
 
         @VisibleForTesting
@@ -211,7 +215,9 @@ internal open class StatisticsWebViewClient(
                 "--anki-border:$bd;--anki-divider:$bd;--anki-fg:${hex(s.clTx(context))};" +
                 "--anki-fg-muted:${hex(s.clTx2(context))};--anki-accent:${hex(s.clPri(context))};" +
                 "--anki-pd:${s.PD_16}px;--anki-sp8:${s.SP_8}px;--anki-sp12:${s.SP_12}px;" +
-                "--anki-sp16:${s.SP_TITLE_16}px;--anki-fs-cap:${s.FS_CAP.toInt()}px;}"
+                "--anki-sp16:${s.SP_TITLE_16}px;--anki-fs-cap:${s.FS_CAP.toInt()}px;" +
+                "--anki-pri-soft:${hex(s.clPriSoft(context))};--anki-sp4:${s.SP_4}px;" +
+                "--anki-du300:${s.DU_300}ms;--anki-du-fade:${s.DU_150}ms;}"
         }
 
         @VisibleForTesting

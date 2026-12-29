@@ -39,13 +39,14 @@ class CardInfoThemeInjectionTest : RobolectricTest() {
     }
 
     @Test
-    fun `card info js is idempotent and uses native kv rows without progressbar`() {
+    fun `card info js is idempotent and uses kpi grid with progressbar`() {
         val js = targetContext.assets.open(CardInfoWebViewClient.CARD_INFO_JS_ASSET).bufferedReader().use { it.readText() }
         assertThat(js, containsString("__CI_INIT__"))
         assertThat(js, containsString("MutationObserver"))
         assertThat(js, containsString("ci-row"))
         assertThat(js, containsString("ci-sr-only"))
-        assertThat(js, not(containsString("progressbar")))
+        assertThat(js, containsString("anki-kpi-grid"))
+        assertThat(js, containsString("progressbar"))
     }
 
     @Test

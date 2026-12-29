@@ -45,7 +45,7 @@ internal class CardInfoWebViewClient(
     night: Boolean,
     vars: String = "",
     private val cfg: String = "{}",
-) : StatisticsWebViewClient(night, vars) {
+) : StatisticsWebViewClient(night, vars, injectUiEnhance = true) {
     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
         super.onPageStarted(view, url, favicon)
         if (view == null || url == null || !isInternalUrl(url.toUri())) return
@@ -69,7 +69,7 @@ internal class CardInfoWebViewClient(
             runCatching {
                 with(CollectionManager.TR) {
                     fun p(k: String, vararg v: String) = v.forEach { if (it.isNotEmpty()) m.put(it, k) }
-                    p("0", statisticsDueDate(), cardStatsNewCardPosition(), cardStatsInterval(), cardStatsFsrsRetrievability(), cardStatsFsrsStability(), cardStatsFsrsDifficulty(), cardStatsEase(), cardStatsReviewCount(), cardStatsLapseCount())
+                    arrayOf(statisticsDueDate() to "0a", cardStatsNewCardPosition() to "0b", cardStatsInterval() to "0c", cardStatsFsrsDifficulty() to "0d", cardStatsEase() to "0d", cardStatsReviewCount() to "0e", cardStatsLapseCount() to "0f", cardStatsFsrsStability() to "0g", cardStatsFsrsRetrievability() to "0h").forEach { (k, v) -> if (k.isNotEmpty()) m.put(k, v) }
                     p("1", cardStatsAdded(), cardStatsFirstReview(), cardStatsLatestReview(), cardStatsAverageTime(), cardStatsTotalTime())
                     p("2", cardStatsDeckName(), cardStatsNoteType(), cardStatsCardTemplate(), cardStatsPreset(), cardStatsCustomData())
                     p("2m", cardStatsCardId(), cardStatsNoteId())

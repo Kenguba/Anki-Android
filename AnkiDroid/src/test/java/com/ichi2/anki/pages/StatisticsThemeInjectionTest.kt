@@ -57,6 +57,7 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(darkVars, containsString("--anki-accent:#8CD5BF"))
         assertThat(darkVars, containsString("--anki-pd:16px"))
         assertThat(darkVars, containsString("--anki-fs-cap:12px"))
+        assertThat(darkVars, containsString("--anki-du-fade:150ms"))
 
         val einkVars = StatisticsWebViewClient.buildThemeCssVariables(DayTheme.EINK.themedContext(targetContext))
         assertThat(einkVars, containsString("--anki-bg:#FFFFFF"))
@@ -73,6 +74,7 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
             argThat<String> { contains(StatisticsWebViewClient.STYLE_ELEMENT_ID) },
             anyOrNull(),
         )
+        verify(internalWebView, never()).evaluateJavascript(argThat { contains("__STATS_UI__") }, anyOrNull())
 
         val externalWebView = mock<WebView> { on { context } doReturn themedCtx }
         client.onPageStarted(externalWebView, "https://docs.ankiweb.net/deck-options.html", null)
@@ -103,5 +105,7 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(css, containsString(".graphs-container"))
         assertThat(css, containsString(".range-box"))
         assertThat(css, containsString("var(--anki-pd)"))
+        assertThat(css, containsString(".anki-seg-thumb"))
+        assertThat(targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }, containsString("__STATS_UI__"))
     }
 }
