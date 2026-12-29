@@ -44,17 +44,13 @@ import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
+import java.lang.ref.WeakReference
 import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import com.ichi2.anki.common.style.ShareStyleTokens as S
 
-/**
- * Anchored right-side dropdown (`value + ⌄⌃`) for concise, short-option [ListPreference] rows
- * (2..4 options with short labels) across all settings screens, supporting both:
- * - Tap to open and tap any option to select & dismiss.
- * - Long-press to open, drag/slide finger across items with real-time hover highlight, and release to confirm.
- */
+/** Anchored dropdown for short-option [ListPreference] rows: tap to select, long-press drag to confirm. */
 object AnchoredPreferenceDropdown {
     internal const val TAG_INLINE_VALUE = "anchored_pref_dropdown_inline"
     internal const val TAG_VALUE_TEXT = "anchored_pref_dropdown_text"
@@ -72,8 +68,14 @@ object AnchoredPreferenceDropdown {
     private const val MAX_INLINE_CJK_LEN = 3
     private const val MAX_INLINE_LATIN_LEN = 6
     private val SILENT_SUMMARY_PROVIDER = Preference.SummaryProvider<ListPreference> { null }
-    internal var activeSession: DropdownSession? = null
-    private var activeAnchor: View? = null
+    private var sessionRef: WeakReference<DropdownSession>? = null
+    internal var activeSession: DropdownSession?
+        get() = sessionRef?.get()
+        set(value) { sessionRef = value?.let(::WeakReference) }
+    private var anchorRef: WeakReference<View>? = null
+    private var activeAnchor: View?
+        get() = anchorRef?.get()
+        set(value) { anchorRef = value?.let(::WeakReference) }
 
     /** Returns `true` when [pref] has 2..4 concise options suited for the anchored dropdown menu. */
     fun isShortDropdownCandidate(pref: ListPreference): Boolean {
