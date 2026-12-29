@@ -120,9 +120,7 @@ abstract class PageFragment(
             setAcceptThirdPartyCookies(true)
             with(settings) {
                 javaScriptEnabled = true
-                displayZoomControls = false
-                builtInZoomControls = true
-                setSupportZoom(true)
+                setSupportZoom(false)
             }
             setWebViewClient(pageWebViewClient)
             setWebChromeClient(PageChromeClient())

@@ -29,6 +29,7 @@ import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.updateBottomNavOnScroll
 import com.ichi2.anki.withProgress
 import com.ichi2.themes.Themes
+import com.ichi2.themes.applyRouteStatusBar
 import dev.androidbroadcast.vbpd.viewBinding
 import org.json.JSONObject
 import timber.log.Timber
@@ -54,6 +55,7 @@ class Statistics : PageFragment(R.layout.page_statistics) {
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        syncBar(view)
 
         // Hide the back arrow when requested (e.g. hosted in bottom nav)
         if (arguments?.getBoolean(ARG_HIDE_BACK_BUTTON) == true) {
@@ -81,6 +83,9 @@ class Statistics : PageFragment(R.layout.page_statistics) {
             }
         }
     }
+
+    override fun onResume() { super.onResume(); view?.let(::syncBar) }
+    private fun syncBar(v: View) = activity?.applyRouteStatusBar(ShareStyleTokens.clBg(requireContext()), activity?.findViewById(R.id.root_layout) ?: v)
 
     override fun onWebViewCreated() {
         // Also called when the WebView is recreated after a renderer crash, so the listener is re-attached.

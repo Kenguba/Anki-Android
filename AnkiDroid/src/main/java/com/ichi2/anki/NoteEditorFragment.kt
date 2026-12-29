@@ -625,7 +625,7 @@ class NoteEditorFragment :
         (requireActivity() as MenuHost).addMenuProvider(
             this,
             viewLifecycleOwner,
-            Lifecycle.State.RESUMED,
+            Lifecycle.State.STARTED,
         )
     }
 
@@ -1704,6 +1704,8 @@ class NoteEditorFragment :
     @NeedsTest("cards with a cloze notetype but no cloze in fields are previewed as empty card")
     @NeedsTest("clozes that don't start at '1' are correctly displayed")
     suspend fun performPreview() {
+        val note = editorNote ?: return
+        val nt = currentlySelectedNotetype ?: note.notetype
         val fields = prepareNoteFields()
         val tags = selectedTags ?: mutableListOf()
 
@@ -1711,10 +1713,10 @@ class NoteEditorFragment :
 
         val args =
             TemplatePreviewerArguments(
-                notetypeFile = NotetypeFile(requireContext(), editorNote!!.notetype),
+                notetypeFile = NotetypeFile(requireContext(), nt),
                 fields = fields,
                 tags = tags,
-                id = editorNote!!.id,
+                id = note.id,
                 ord = ord,
                 fillEmpty = false,
             )

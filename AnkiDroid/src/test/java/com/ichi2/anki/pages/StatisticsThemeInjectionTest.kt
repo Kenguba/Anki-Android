@@ -116,4 +116,26 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(js, containsString("熟练卡片正确率"))
         assertThat(js, containsString("innerWidth===lw"))
     }
+
+    @Test
+    fun `header 13 scroll-collapse and shared popover assets satisfy contract`() {
+        val css = targetContext.assets.open(StatisticsWebViewClient.STATS_THEME_CSS_ASSET).bufferedReader().use { it.readText() }
+        val js = targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }
+        assertThat(css, containsString(".range-box.anki-f"))
+        assertThat(css, containsString("translate3d(0,-100%,0)"))
+        assertThat(css, containsString(".anki-ts"))
+        assertThat(css, containsString(".anki-pop"))
+        assertThat(css, containsString(".anki-pop.t::after"))
+        assertThat(css, containsString(".anki-inf"))
+        assertThat(js, containsString("__ANKI_POP__"))
+        assertThat(js, containsString("anki-hr"))
+        assertThat(js, containsString("anki-f"))
+    }
+
+    @Test
+    fun `safe webview layout disables stretch overscroll by default`() {
+        val layout = com.ichi2.anki.workarounds.SafeWebViewLayout(targetContext)
+        val child = layout.getChildAt(0)
+        assertThat(child.overScrollMode, org.hamcrest.Matchers.`is`(android.view.View.OVER_SCROLL_NEVER))
+    }
 }

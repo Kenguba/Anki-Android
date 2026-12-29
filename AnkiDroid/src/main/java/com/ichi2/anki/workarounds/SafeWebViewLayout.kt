@@ -70,8 +70,7 @@ open class SafeWebViewLayout :
     protected open fun createWebView() = WebView(context)
 
     private fun attachWebView() {
-        uncheckedWebView.isVerticalScrollBarEnabled = false
-        uncheckedWebView.isHorizontalScrollBarEnabled = false
+        uncheckedWebView.apply { isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER }
         addView(uncheckedWebView, webViewLayoutParams)
     }
 

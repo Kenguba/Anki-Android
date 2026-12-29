@@ -30,21 +30,18 @@
 
             <com.ichi2.ui.FixedTextView
                 android:id="@+id/deck_name"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_stats_deck_pill"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:drawableEnd="@drawable/id_arrow_drop_down"
-                android:drawablePadding="8dp"
+                android:drawablePadding="4dp"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLines="1"
-                android:minHeight="36dp"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="8dp"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?android:attr/textColor"
-                android:textSize="14sp"
+                android:textSize="20sp"
+                android:textStyle="bold"
                 app:drawableTint="?android:attr/textColor"
                 tools:text="Deck name here" />
         </com.google.android.material.appbar.MaterialToolbar>

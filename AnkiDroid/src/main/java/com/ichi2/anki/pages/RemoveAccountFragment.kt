@@ -146,9 +146,7 @@ class RemoveAccountFragment :
         webViewLayout.isVisible = true
         with(webViewLayout.settings) {
             javaScriptEnabled = true
-            displayZoomControls = false
-            builtInZoomControls = true
-            setSupportZoom(true)
+            setSupportZoom(false)
         }
         webViewLayout.setWebViewClient(createWebViewClient())
         // BUG: custom sync server doesn't use this URL
