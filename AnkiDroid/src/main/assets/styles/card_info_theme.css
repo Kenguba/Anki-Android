@@ -1,6 +1,5 @@
 *,*::before,*::after{box-sizing:border-box}
-html{height:auto!important;overflow:visible!important}
-body{margin:0;padding:0;width:100%;height:auto!important;min-height:100%;overflow-x:hidden}
+body{margin:0;padding:0;width:100%;min-height:100%;overflow-x:clip}
 .ci-sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .ci-r,.ci-s,.ci-b,.ci-r>.row,.ci-o4{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;min-width:0}
 .ci-r>.row,.ci-o4{max-width:100%!important;margin:0!important;padding:0!important}
@@ -20,7 +19,7 @@ body{margin:0;padding:0;width:100%;height:auto!important;min-height:100%;overflo
 .ci-o3 .forgetting-curve{display:flex!important;flex-direction:column!important;gap:var(--anki-sp12)!important;max-width:100%!important;padding:var(--anki-pd)!important;min-height:0!important}
 .ci-o3 .forgetting-curve .container{display:contents!important;border-radius:0!important;padding:0!important}
 .ci-o3 h1,.ci-o3 .forgetting-curve>div[dir],.ci-o3 .graph{margin:0!important;padding:0!important}
-.ci-o3 .position-relative{order:1;display:flex;align-items:center;justify-content:space-between;gap:var(--anki-sp8)}
+.ci-o3 .position-relative{order:1;display:flex;align-items:center;justify-content:flex-start;gap:6px}
 .ci-o3 h1{border:0!important;font-size:16px!important;font-weight:600!important;line-height:1.25!important;color:var(--anki-fg)!important;text-align:left!important}
 .ci-o3 .forgetting-curve>div[dir]{order:2}.ci-o3 .graph{order:3;min-width:0}
 .ci-o3 .forgetting-curve svg,.ci-o3 .forgetting-curve canvas{display:block;max-width:100%;height:auto}

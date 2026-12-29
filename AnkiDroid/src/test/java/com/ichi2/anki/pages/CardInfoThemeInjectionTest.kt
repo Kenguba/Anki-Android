@@ -29,7 +29,9 @@ class CardInfoThemeInjectionTest : RobolectricTest() {
         val css = targetContext.assets.open(CardInfoWebViewClient.CARD_INFO_CSS_ASSET).bufferedReader().use { it.readText() }
         assertThat(css, containsString("--anki-surface"))
         assertThat(css, containsString("box-sizing:border-box"))
-        assertThat(css, containsString("overflow-x:hidden"))
+        assertThat(css, containsString("overflow-x:clip"))
+        assertThat(css, not(containsString("overflow:visible")))
+        assertThat(css, containsString("justify-content:flex-start;gap:6px"))
         assertThat(css, containsString("clip-path:inset(50%)"))
         assertThat(css, not(containsString("display:none")))
         assertThat(css, not(containsString(".ci-bt")))

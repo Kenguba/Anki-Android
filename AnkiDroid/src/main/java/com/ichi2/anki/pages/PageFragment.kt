@@ -121,6 +121,7 @@ abstract class PageFragment(
             with(settings) {
                 javaScriptEnabled = true
                 setSupportZoom(false)
+                textZoom = 100
             }
             setWebViewClient(pageWebViewClient)
             setWebChromeClient(PageChromeClient())

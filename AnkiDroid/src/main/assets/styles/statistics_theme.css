@@ -53,6 +53,7 @@ html, body {
   font-variant-numeric: tabular-nums;
   scrollbar-width: none !important;
   height: auto !important;
+  overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;
 }
 body { min-height: 100%; overflow-x: clip; }
 
@@ -185,7 +186,7 @@ table th, table td {
 .range-box{position:sticky!important;top:0!important;z-index:20!important;padding:6px var(--anki-pd) 8px!important;background:var(--anki-bg)!important;border:0!important;border-bottom:.5px solid var(--anki-divider)!important;box-shadow:var(--anki-hd-sh)!important;gap:8px!important;contain:layout style;transform:translate3d(0,0,0);transition:transform .24s,opacity .2s}
 .range-box.anki-f{transform:translate3d(0,-100%,0)!important;opacity:0!important;pointer-events:none!important}
 .range-box>div[dir],.anki-ts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center;gap:8px!important;width:100%;margin:0!important;padding:0!important}
-.anki-ts{grid-column:1/-1;order:1}.range-box :is(form,div:has(#statisticsSearchText),#statisticsSearchText){grid-column:1/-1!important;width:100%!important;order:2}
+.anki-ts{grid-column:1/-1;order:2}.range-box :is(form,div:has(>#statisticsSearchText),#statisticsSearchText){grid-column:1/-1!important;width:100%!important;order:1}
 .range-box #statisticsSearchText{min-height:36px!important;height:36px!important}
 :is(.range-box,.graphs-container,.anki-seg,.anki-chk-pill) input:is([type=radio],[type=checkbox]){position:absolute!important;opacity:0!important;width:0!important;height:0!important;margin:0!important;appearance:none!important;pointer-events:none!important}
 .anki-seg{position:relative!important;display:grid!important;grid-template-columns:repeat(var(--anki-n,3),minmax(0,1fr))!important;align-items:stretch!important;gap:var(--anki-sp4)!important;padding:var(--anki-sp4)!important;background:var(--anki-pri-soft)!important;border-radius:12px!important;width:100%!important;border:0!important}
@@ -202,10 +203,10 @@ table th, table td {
 .anki-kpi{display:flex;flex-direction:column;gap:2px;padding:10px var(--anki-sp12);background:var(--anki-surface-sub);border-radius:12px;min-width:0}
 .anki-kpi.anki-span2{grid-column:1/-1}.anki-kpi-l{font-size:var(--anki-fs-cap);color:var(--anki-fg-muted)}.anki-kpi-v{font-size:15px;font-weight:600;color:var(--anki-fg);font-variant-numeric:tabular-nums;word-break:break-word}
 .anki-cal-wrap,.anki-cal-wrap svg{width:100%!important;height:auto!important;display:block;overflow:hidden}
-.anki-cal-hd,.anki-hr{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--anki-sp8)}
+.anki-cal-hd,.anki-hr{display:flex!important;align-items:center!important;gap:var(--anki-sp8)}.anki-cal-hd{justify-content:space-between!important}
 .anki-donut-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--anki-sp8);width:100%;margin-top:var(--anki-sp12)}
 .anki-leg-i{display:flex;align-items:center;gap:6px;font-size:var(--anki-fs-cap);color:var(--anki-fg);font-variant-numeric:tabular-nums}.anki-leg-i.anki-z{opacity:.42}
 .graphs-container svg text{fill:var(--anki-fg-muted)}.graphs-container h1{text-align:left!important;margin-bottom:4px!important}
-.anki-hr{cursor:pointer}.anki-inf{width:18px;height:18px!important;flex:none;fill:var(--anki-fg-muted)}
+.anki-hr{display:inline-flex!important;gap:6px;cursor:pointer}.anki-inf{width:18px;height:18px!important;flex:none;fill:var(--anki-fg-muted)}
 .anki-pop{position:fixed;z-index:99;max-width:min(280px,92vw);padding:8px 12px;border-radius:12px;background:#1E293B;color:#fff;font-size:12px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .15s}
 .anki-pop.o{opacity:1;pointer-events:auto}.anki-pop::after{content:"";position:absolute;left:var(--ax);top:-4px;width:8px;height:8px;background:#1E293B;rotate:45deg}.anki-pop.t::after{top:auto;bottom:-4px}

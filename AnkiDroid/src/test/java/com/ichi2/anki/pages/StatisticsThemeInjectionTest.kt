@@ -133,6 +133,17 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
     }
 
     @Test
+    fun `r42 jelly icon kpi and forecast 5-col contract`() {
+        val css = targetContext.assets.open(StatisticsWebViewClient.STATS_THEME_CSS_ASSET).bufferedReader().use { it.readText() }
+        val js = targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }
+        assertThat(css, containsString("overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;"))
+        assertThat(css, containsString("div:has(>#statisticsSearchText)"))
+        assertThat(css, containsString(".anki-hr{display:inline-flex!important;gap:6px"))
+        assertThat(js, containsString("(?:没有|尚未)学习"))
+        assertThat(js, containsString("length<=16"))
+    }
+
+    @Test
     fun `safe webview layout disables stretch overscroll by default`() {
         val layout = com.ichi2.anki.workarounds.SafeWebViewLayout(targetContext)
         val child = layout.getChildAt(0)
