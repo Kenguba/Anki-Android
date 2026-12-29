@@ -136,7 +136,10 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
     fun `r42 jelly icon kpi and forecast 5-col contract`() {
         val css = targetContext.assets.open(StatisticsWebViewClient.STATS_THEME_CSS_ASSET).bufferedReader().use { it.readText() }
         val js = targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }
-        assertThat(css, containsString("overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;"))
+        assertThat(css, containsString("overscroll-behavior:none;touch-action:pan-y;overflow-x: clip;max-width:100%;-webkit-text-size-adjust:100%;"))
+        assertThat(js, containsString("u=r.top>h+16"))
+        assertThat(js, containsString("l.dataset.ankiR=1"))
+        assertThat(js, containsString("Q(\"#statisticsSearchText\",p)"))
         assertThat(css, containsString("div:has(>#statisticsSearchText)"))
         assertThat(css, containsString(".anki-hr{display:inline-flex!important;gap:6px"))
         assertThat(js, containsString("(?:没有|尚未)学习"))

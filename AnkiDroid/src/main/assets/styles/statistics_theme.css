@@ -53,9 +53,9 @@ html, body {
   font-variant-numeric: tabular-nums;
   scrollbar-width: none !important;
   height: auto !important;
-  overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;
+  overscroll-behavior:none;touch-action:pan-y;overflow-x: clip;max-width:100%;-webkit-text-size-adjust:100%;
 }
-body { min-height: 100%; overflow-x: clip; }
+body { min-height: 100%; }
 
 *::-webkit-scrollbar {
   display: none !important;
@@ -185,8 +185,8 @@ table th, table td {
 .range-box-pad{height:0!important;padding:0!important;margin:0!important}
 .range-box{position:sticky!important;top:0!important;z-index:20!important;padding:6px var(--anki-pd) 8px!important;background:var(--anki-bg)!important;border:0!important;border-bottom:.5px solid var(--anki-divider)!important;box-shadow:var(--anki-hd-sh)!important;gap:8px!important;contain:layout style;transform:translate3d(0,0,0);transition:transform .24s,opacity .2s}
 .range-box.anki-f{transform:translate3d(0,-100%,0)!important;opacity:0!important;pointer-events:none!important}
-.range-box>div[dir],.anki-ts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center;gap:8px!important;width:100%;margin:0!important;padding:0!important}
-.anki-ts{grid-column:1/-1;order:2}.range-box :is(form,div:has(>#statisticsSearchText),#statisticsSearchText){grid-column:1/-1!important;width:100%!important;order:1}
+.anki-ts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center;gap:8px!important;width:100%;margin:0!important;padding:0!important;order:2}
+.range-box>div:has(>#statisticsSearchText),.range-box form{padding:0!important;order:1}
 .range-box #statisticsSearchText{min-height:36px!important;height:36px!important}
 :is(.range-box,.graphs-container,.anki-seg,.anki-chk-pill) input:is([type=radio],[type=checkbox]){position:absolute!important;opacity:0!important;width:0!important;height:0!important;margin:0!important;appearance:none!important;pointer-events:none!important}
 .anki-seg{position:relative!important;display:grid!important;grid-template-columns:repeat(var(--anki-n,3),minmax(0,1fr))!important;align-items:stretch!important;gap:var(--anki-sp4)!important;padding:var(--anki-sp4)!important;background:var(--anki-pri-soft)!important;border-radius:12px!important;width:100%!important;border:0!important}
