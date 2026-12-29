@@ -98,11 +98,11 @@ class FieldEditLine : FrameLayout {
     fun setHintLocale(hintLocale: Locale?) { if (hintLocale != null) binding.editText.setHintLocale(hintLocale) }
 
     fun setContent(content: String?, replaceNewline: Boolean) {
-        binding.editText.setContent(content, replaceNewline)
         val empty = content.isNullOrBlank()
         expansionState = if (empty) ExpansionState.COLLAPSED else ExpansionState.EXPANDED
         binding.editText.isVisible = !empty
         setExpanderBackgroundImage()
+        binding.editText.setContent(content, replaceNewline)
     }
 
     internal fun syncMediaTagSpans(focused: Boolean = binding.editText.hasFocus()) {

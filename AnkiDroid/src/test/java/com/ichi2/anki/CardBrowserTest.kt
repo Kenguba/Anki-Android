@@ -1857,6 +1857,7 @@ class CardBrowserTest : RobolectricTest() {
                     R.id.action_capitalize to true,
                     R.id.action_toolbar_layout to true,
                     R.id.action_toggle_previewer to false,
+                    R.id.action_more to false,
                 )
 
             assertMenusEqual(expectedMenuItems, menu)
@@ -1900,6 +1901,7 @@ class CardBrowserTest : RobolectricTest() {
                     R.id.action_capitalize to true,
                     R.id.action_toolbar_layout to true,
                     R.id.action_toggle_previewer to false,
+                    R.id.action_more to false,
                 )
 
             assertMenusEqual(expectedMenuItems, menu)

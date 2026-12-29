@@ -149,7 +149,7 @@ import com.ichi2.anki.noteeditor.NoteEditorMultimediaController
 import com.ichi2.anki.noteeditor.Toolbar
 import com.ichi2.anki.noteeditor.Toolbar.TextFormatListener
 import com.ichi2.anki.noteeditor.Toolbar.TextWrapper
-import com.ichi2.anki.noteeditor.ToolbarLayoutDialogHost
+import com.ichi2.anki.noteeditor.NoteEditorMenuPopup
 import com.ichi2.anki.noteeditor.data.ToolbarPreferences
 import com.ichi2.anki.observability.undoableOp
 import com.ichi2.anki.pages.ImageOcclusion
@@ -311,7 +311,7 @@ class NoteEditorFragment :
     private val fieldState = FieldState.fromEditor(this)
     private lateinit var toolbar: Toolbar
     private val toolbarPreferences by lazy { ToolbarPreferences(sharedPrefs()) }
-    private val toolbarLayoutDialog = ToolbarLayoutDialogHost()
+    @VisibleForTesting internal var menuPopup: NoteEditorMenuPopup? = null
 
     // save field index as key and text as value when toggle sticky clicked in Field Edit Text
     @VisibleForTesting
@@ -601,7 +601,7 @@ class NoteEditorFragment :
             )
             setIconColor(MaterialColors.getColor(requireContext(), MaterialR.attr.colorOnSurface, 0))
         }
-        toolbarLayoutDialog.bind(binding.toolbarLayoutDialog, toolbarPreferences, savedInstanceState, ::updateToolbar)
+        if (savedInstanceState?.getBoolean("menuPopup") == true) view.post { if (isAdded) showNoteEditorMenuPopup() }
         setupEdgeToEdge()
         registerDeckSelectedHandler(REQUEST_DECK_SELECTION_NOTE_EDITOR, ::onDeckSelected)
         try {
@@ -632,7 +632,7 @@ class NoteEditorFragment :
     override fun onSaveInstanceState(outState: Bundle) {
         addInstanceStateToBundle(outState)
         super.onSaveInstanceState(outState)
-        toolbarLayoutDialog.onSaveInstanceState(outState)
+        outState.putBoolean("menuPopup", menuPopup?.popup?.isShowing == true)
     }
 
     private fun addInstanceStateToBundle(savedInstanceState: Bundle) {
@@ -868,9 +868,9 @@ class NoteEditorFragment :
                             .replaceFirst("\\[".toRegex(), "\u001f" + sourceText!![0] + "\u001f")
                     contents = contents.dropLast(1)
                 } else if (!editFields!!.isEmpty()) {
-                    editFields!![0].setText(sourceText!![0])
+                    setFieldContent(0, sourceText!![0])
                     if (editFields!!.size > 1) {
-                        editFields!![1].setText(sourceText!![1])
+                        setFieldContent(1, sourceText!![1])
                     }
                 }
             } else {
@@ -922,7 +922,7 @@ class NoteEditorFragment :
 
         if (!editFields.isNullOrEmpty()) {
             val hasSearch = !getTextFromSearchView.isNullOrEmpty()
-            if (hasSearch) editFields!!.first().setText(getTextFromSearchView)
+            if (hasSearch) setFieldContent(0, getTextFromSearchView)
             if (addNote || hasSearch) editFields!!.first().requestFocus()
             else binding.noteEditorLayout.let { sv -> sv.scrollTo(0, 0); sv.post { sv.scrollTo(0, 0) } }
         }
@@ -1554,6 +1554,10 @@ class NoteEditorFragment :
         }
         menu.findItem(R.id.action_capitalize).isChecked =
             sharedPrefs().getBoolean(PREF_NOTE_EDITOR_CAPITALIZE, true)
+        menu.findItem(R.id.action_more).isVisible = !inCardBrowserActivity
+        if (!inCardBrowserActivity) {
+            intArrayOf(R.id.action_add_note_from_note_editor, R.id.action_copy_note, R.id.action_font_size, R.id.action_capitalize, R.id.action_toolbar_layout, R.id.action_toggle_previewer).forEach { menu.findItem(it).isVisible = false }
+        }
     }
 
     /**
@@ -1619,15 +1623,11 @@ class NoteEditorFragment :
                 return true
             }
             R.id.action_font_size -> {
-                Timber.i("NoteEditor:: Font Size button pressed")
-                val fontSizeDialog = IntegerDialog()
-                fontSizeDialog.setArgs(getString(CommonString.menu_font_size), editTextFontSize, 2)
-                fontSizeDialog.setCallbackRunnable { fontSizeSp: Int? -> setFontSize(fontSizeSp) }
-                showDialogFragment(fontSizeDialog)
+                showFontSizeDialog()
                 return true
             }
-            R.id.action_toolbar_layout -> {
-                toolbarLayoutDialog.show()
+            R.id.action_more, R.id.action_toolbar_layout -> {
+                showNoteEditorMenuPopup()
                 return true
             }
             R.id.action_capitalize -> {
@@ -1638,6 +1638,15 @@ class NoteEditorFragment :
             }
         }
         return false
+    }
+
+    private fun showFontSizeDialog() = IntegerDialog().apply { setArgs(getString(CommonString.menu_font_size), editTextFontSize, 2); setCallbackRunnable(::setFontSize) }.let(::showDialogFragment)
+
+    private fun showNoteEditorMenuPopup() {
+        menuPopup?.dismiss()
+        val cap = sharedPrefs().getBoolean(PREF_NOTE_EDITOR_CAPITALIZE, true); val ea = noteEditorActivity
+        val anchor = requireActivity().findViewById<View>(R.id.action_more) ?: requireActivity().findViewById<View>(R.id.toolbar) ?: requireView()
+        menuPopup = NoteEditorMenuPopup(requireContext(), !addNote && !inCardBrowserActivity, !addNote, editFields?.any { !it.text.isNullOrEmpty() } == true, cap, inNoteEditorActivity && ea?.hasPreviewerPane == true, ea?.isPreviewerVisible == true, toolbarPreferences.layout, ::addNewNote, ::copyNote, ::showFontSizeDialog, { toggleCapitalize(!cap) }, { ea?.let { a -> a.setPreviewerVisible(!a.isPreviewerVisible); a.invalidateOptionsMenu() } }, { toolbarPreferences.layout = it; updateToolbar() }).also { it.show(anchor) }
     }
 
     private fun toggleCapitalize(value: Boolean) {
@@ -2122,7 +2131,7 @@ class NoteEditorFragment :
         for ((key, value) in toggleStickyText) {
             // handle fields for different note type with different size
             if (key < editFields!!.size) {
-                editFields!![key].setText(value)
+                setFieldContent(key, value)
             }
         }
         loadingStickyFields = false
@@ -2180,22 +2189,14 @@ class NoteEditorFragment :
         return pair?.second
     }
 
+    private fun setFieldContent(i: Int, v: String?) {
+        (fieldsLayoutContainer?.getChildAt(i) as? FieldEditLine)?.setContent(v, false) ?: editFields!![i].setText(v)
+    }
+
     private fun setEditFieldTexts(contents: String?) {
-        var fields: List<String>? = null
-        val len: Int
-        if (contents == null) {
-            len = 0
-        } else {
-            fields = Utils.splitFields(contents)
-            len = fields.size
-        }
-        for (i in editFields!!.indices) {
-            if (i < len) {
-                editFields!![i].setText(fields!![i])
-            } else {
-                editFields!![i].setText("")
-            }
-        }
+        val fields = contents?.let(Utils::splitFields)
+        val len = fields?.size ?: 0
+        for (i in editFields!!.indices) setFieldContent(i, if (i < len) fields!![i] else "")
     }
 
     private fun setDuplicateFieldStyles() {

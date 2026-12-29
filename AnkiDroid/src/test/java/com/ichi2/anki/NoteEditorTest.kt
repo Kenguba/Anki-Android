@@ -432,6 +432,11 @@ class NoteEditorTest : RobolectricTest() {
                 copiedEditor.currentFieldStrings.toList(),
                 "All fields should be copied even when the deck's remembered note type has fewer fields",
             )
+            val fieldsBox = copiedEditor.requireView().findViewById<android.widget.LinearLayout>(R.id.CardEditorEditFieldsLayout)
+            for (i in 0 until 3) {
+                val line = fieldsBox.getChildAt(i) as FieldEditLine
+                assertEquals(android.view.View.VISIBLE, line.binding.editText.visibility)
+            }
         }
 
     @Test

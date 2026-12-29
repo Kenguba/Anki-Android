@@ -42,4 +42,9 @@
         android:checkable="true"
         android:title="@string/note_editor_show_previewer"
         ankidroid:showAsAction="never"/>
+    <item
+        android:id="@+id/action_more"
+        android:icon="@drawable/ic_more_vertical"
+        android:title="@string/whiteboard_more_options"
+        ankidroid:showAsAction="always"/>
 </menu>

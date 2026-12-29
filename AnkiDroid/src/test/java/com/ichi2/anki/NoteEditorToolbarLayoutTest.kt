@@ -2,72 +2,58 @@
 
 package com.ichi2.anki
 
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
-import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.core.content.edit
 import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.common.destinations.NoteEditorDestination
 import com.ichi2.anki.noteeditor.getNoteEditorFragment
-import com.ichi2.anki.noteeditor.label
 import com.ichi2.anki.noteeditor.presentation.ToolbarLayoutMode
+import com.ichi2.anki.noteeditor.presentation.label
 import com.ichi2.anki.noteeditor.toIntent
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NoteEditorToolbarLayoutTest : RobolectricTest() {
-    @get:Rule
-    val composeRule = createEmptyComposeRule()
-
     @Test
-    fun `chooser reads existing stack preference and applies scroll and hidden`() {
+    fun `popup menu reads existing stack preference and applies scroll and hidden`() {
         getPreferences().edit {
             putBoolean("noteEditorShowToolbar", true)
             putBoolean("noteEditorScrollToolbar", false)
         }
         val activity = startEditor()
+        val f = activity.getNoteEditorFragment()
         openChooser(activity)
-        option(ToolbarLayoutMode.STACK).assertIsSelected()
-        option(ToolbarLayoutMode.SCROLL).performClick()
-        option(ToolbarLayoutMode.SCROLL).assertDoesNotExist()
+        assertTrue(option(f, ToolbarLayoutMode.STACK).isSelected)
+        option(f, ToolbarLayoutMode.SCROLL).performClick()
+        assertFalse(f.menuPopup!!.popup.isShowing)
         assertTrue(getPreferences().getBoolean("noteEditorScrollToolbar", false))
-        assertTrue(
-            activity
-                .getNoteEditorFragment()
-                .binding.editorToolbar.isVisible,
-        )
+        assertTrue(f.binding.editorToolbar.isVisible)
+
         openChooser(activity)
-        option(ToolbarLayoutMode.SCROLL).assertIsSelected()
-        option(ToolbarLayoutMode.HIDDEN).performClick()
-        option(ToolbarLayoutMode.HIDDEN).assertDoesNotExist()
+        assertTrue(option(f, ToolbarLayoutMode.SCROLL).isSelected)
+        option(f, ToolbarLayoutMode.HIDDEN).performClick()
+        assertFalse(f.menuPopup!!.popup.isShowing)
         assertFalse(getPreferences().getBoolean("noteEditorShowToolbar", true))
-        assertFalse(
-            activity
-                .getNoteEditorFragment()
-                .binding.editorToolbar.isVisible,
-        )
+        assertFalse(f.binding.editorToolbar.isVisible)
+
         openChooser(activity)
-        option(ToolbarLayoutMode.HIDDEN).assertIsSelected()
-        option(ToolbarLayoutMode.STACK).performClick()
-        option(ToolbarLayoutMode.STACK).assertDoesNotExist()
+        assertTrue(option(f, ToolbarLayoutMode.HIDDEN).isSelected)
+        option(f, ToolbarLayoutMode.STACK).performClick()
+        assertFalse(f.menuPopup!!.popup.isShowing)
         assertTrue(getPreferences().getBoolean("noteEditorShowToolbar", false))
         assertFalse(getPreferences().getBoolean("noteEditorScrollToolbar", true))
-        assertTrue(
-            activity
-                .getNoteEditorFragment()
-                .binding.editorToolbar.isVisible,
-        )
+        assertTrue(f.binding.editorToolbar.isVisible)
     }
 
     @Test
-    fun `chooser survives recreation and updates the recreated toolbar`() {
+    fun `popup survives recreation and updates the recreated toolbar`() {
         getPreferences().edit {
             putBoolean("noteEditorShowToolbar", true)
             putBoolean("noteEditorScrollToolbar", false)
@@ -79,23 +65,32 @@ class NoteEditorToolbarLayoutTest : RobolectricTest() {
             )
         advanceRobolectricLooper()
         openChooser(controller.get())
-        option(ToolbarLayoutMode.STACK).assertIsSelected()
+        assertTrue(option(controller.get().getNoteEditorFragment(), ToolbarLayoutMode.STACK).isSelected)
 
         controller.recreate()
         advanceRobolectricLooper()
 
-        option(ToolbarLayoutMode.STACK).assertIsSelected()
-        option(ToolbarLayoutMode.HIDDEN).performClick()
-        option(ToolbarLayoutMode.HIDDEN).assertDoesNotExist()
-        assertFalse(
-            controller
-                .get()
-                .getNoteEditorFragment()
-                .binding.editorToolbar.isVisible,
-        )
+        val f = controller.get().getNoteEditorFragment()
+        assertTrue(option(f, ToolbarLayoutMode.STACK).isSelected)
+        option(f, ToolbarLayoutMode.HIDDEN).performClick()
+        assertFalse(f.menuPopup!!.popup.isShowing)
+        assertFalse(f.binding.editorToolbar.isVisible)
     }
 
-    private fun option(layout: ToolbarLayoutMode) = composeRule.onNodeWithText(targetContext.getString(layout.label()))
+    private fun option(f: NoteEditorFragment, layout: ToolbarLayoutMode): View {
+        val label = targetContext.getString(layout.label())
+        val found = findByDesc(f.menuPopup!!.root, label)
+        assertNotNull("Missing layout card $label", found)
+        return found!!
+    }
+
+    private fun findByDesc(v: View, desc: String): View? {
+        if (v.contentDescription == desc) return v
+        if (v is ViewGroup) {
+            for (i in 0 until v.childCount) findByDesc(v.getChildAt(i), desc)?.let { return it }
+        }
+        return null
+    }
 
     private fun startEditor(): NoteEditorActivity =
         startActivityNormallyOpenCollectionWithIntent(
@@ -104,11 +99,9 @@ class NoteEditorToolbarLayoutTest : RobolectricTest() {
         ).also { advanceRobolectricLooper() }
 
     private fun openChooser(activity: NoteEditorActivity) {
-        composeRule.runOnIdle {
-            val fragment = activity.getNoteEditorFragment()
-            val menu = PopupMenu(activity, fragment.requireView()).menu
-            activity.menuInflater.inflate(R.menu.note_editor, menu)
-            assertTrue(fragment.onMenuItemSelected(menu.findItem(R.id.action_toolbar_layout)))
-        }
+        val fragment = activity.getNoteEditorFragment()
+        val menu = PopupMenu(activity, fragment.requireView()).menu
+        activity.menuInflater.inflate(R.menu.note_editor, menu)
+        assertTrue(fragment.onMenuItemSelected(menu.findItem(R.id.action_more)))
     }
 }
