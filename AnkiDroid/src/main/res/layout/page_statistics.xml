@@ -13,18 +13,17 @@
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/appBarColor"
+        android:background="?android:attr/colorBackground"
         app:elevation="0dp"
         app:liftOnScroll="true"
-        app:liftOnScrollColor="?attr/appBarColor"
-        app:statusBarForeground="?attr/appBarColor">
+        app:liftOnScrollColor="?android:attr/colorBackground"
+        app:statusBarForeground="?android:attr/colorBackground">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/appBarColor"
-            android:theme="@style/ActionBarStyle"
+            android:background="?android:attr/colorBackground"
             app:layout_scrollFlags="scroll|enterAlways|snap"
             app:menu="@menu/statistics"
             app:navigationContentDescription="@string/abc_action_bar_up_description"

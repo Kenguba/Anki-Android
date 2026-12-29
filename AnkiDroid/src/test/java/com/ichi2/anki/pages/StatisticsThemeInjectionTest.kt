@@ -55,6 +55,8 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(darkVars, containsString("--anki-bg:#000000"))
         assertThat(darkVars, containsString("--anki-surface:#1C1C1E"))
         assertThat(darkVars, containsString("--anki-accent:#8CD5BF"))
+        assertThat(darkVars, containsString("--anki-pd:16px"))
+        assertThat(darkVars, containsString("--anki-fs-cap:12px"))
 
         val einkVars = StatisticsWebViewClient.buildThemeCssVariables(DayTheme.EINK.themedContext(targetContext))
         assertThat(einkVars, containsString("--anki-bg:#FFFFFF"))
@@ -98,5 +100,8 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(css, containsString("white-space: nowrap !important;"))
         assertThat(css, containsString(".input-group { flex-wrap: wrap !important; gap: 8px !important; }"))
         assertThat(css, containsString("#statisticsSearchText { flex: 1 1 160px !important; min-width: 0 !important; }"))
+        assertThat(css, containsString(".graphs-container"))
+        assertThat(css, containsString(".range-box"))
+        assertThat(css, containsString("var(--anki-pd)"))
     }
 }

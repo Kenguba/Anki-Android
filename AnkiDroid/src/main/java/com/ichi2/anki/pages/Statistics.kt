@@ -203,16 +203,15 @@ internal open class StatisticsWebViewClient(
         @VisibleForTesting
         internal fun buildThemeCssVariables(context: Context): String {
             fun hex(c: Int) = "#${(c and 0xFFFFFF).toString(16).uppercase().padStart(6, '0')}"
-            val bd = hex(ShareStyleTokens.clLn(context))
+            val s = ShareStyleTokens
+            val bd = hex(s.clLn(context))
             return ":root,:root.night-mode,body.night-mode,body.nightMode,html.night-mode{" +
-                "--anki-bg:${hex(ShareStyleTokens.clBg(context))};" +
-                "--anki-surface:${hex(ShareStyleTokens.clCard(context))};" +
-                "--anki-surface-sub:${hex(ShareStyleTokens.clCard2(context))};" +
-                "--anki-track:${hex(ShareStyleTokens.clCard3(context))};" +
-                "--anki-border:$bd;--anki-divider:$bd;" +
-                "--anki-fg:${hex(ShareStyleTokens.clTx(context))};" +
-                "--anki-fg-muted:${hex(ShareStyleTokens.clTx2(context))};" +
-                "--anki-accent:${hex(ShareStyleTokens.clPri(context))};}"
+                "--anki-bg:${hex(s.clBg(context))};--anki-surface:${hex(s.clCard(context))};" +
+                "--anki-surface-sub:${hex(s.clCard2(context))};--anki-track:${hex(s.clCard3(context))};" +
+                "--anki-border:$bd;--anki-divider:$bd;--anki-fg:${hex(s.clTx(context))};" +
+                "--anki-fg-muted:${hex(s.clTx2(context))};--anki-accent:${hex(s.clPri(context))};" +
+                "--anki-pd:${s.PD_16}px;--anki-sp8:${s.SP_8}px;--anki-sp12:${s.SP_12}px;" +
+                "--anki-sp16:${s.SP_TITLE_16}px;--anki-fs-cap:${s.FS_CAP.toInt()}px;}"
         }
 
         @VisibleForTesting

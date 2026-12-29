@@ -13,6 +13,7 @@
   --anki-fg: #0F172A;
   --anki-fg-muted: #475569;
   --anki-accent: #0B6B53;
+  --anki-pd: 16px; --anki-sp8: 8px; --anki-sp12: 12px; --anki-sp16: 16px; --anki-fs-cap: 12px;
   --canvas: var(--anki-bg);
   --canvas-elevated: var(--anki-surface);
   --fg: var(--anki-fg);
@@ -59,33 +60,34 @@ body { min-height: 100%; overflow-x: hidden; }
 
 main, .container, .container-fluid {
   background-color: transparent !important;
-  padding-left: 16px !important;
-  padding-right: 16px !important;
-  padding-top: 12px !important;
+  padding-left: var(--anki-pd) !important;
+  padding-right: var(--anki-pd) !important;
+  padding-top: var(--anki-sp8) !important;
   padding-bottom: 24px !important;
 }
 main .container, main .container-fluid { padding: 0 !important; }
 
-.card, section[class*="card"], div[class*="graph-container"] {
+.card, section[class*="card"], div[class*="graph-container"], .graphs-container > .container {
   background-color: var(--anki-surface) !important;
   border: 0.5px solid var(--anki-border) !important;
   border-radius: 24px !important;
   box-shadow: none !important;
-  padding: 16px !important;
+  padding: var(--anki-pd) !important;
   margin-bottom: 24px !important;
   overflow-x: auto;
   max-width: 100%;
 }
 .card div[class*="graph-container"] { border: none !important; border-radius: 0 !important; padding: 0 !important; margin-bottom: 0 !important; }
-.card svg, .card canvas, div[class*="graph-container"] svg, div[class*="graph-container"] canvas { display: block; max-width: 100% !important; height: auto !important; }
+.card svg, .card canvas, div[class*="graph-container"] svg, div[class*="graph-container"] canvas, .graphs-container svg, .graphs-container canvas { display: block; max-width: 100% !important; height: auto !important; }
 
-.card h1, .card h2, section h1, section h2 {
+.card h1, .card h2, section h1, section h2, .graphs-container > .container h1 {
   font-size: 16px !important;
   font-weight: 600 !important;
-  line-height: 1.35 !important;
+  line-height: 1.25 !important;
   letter-spacing: -0.01em !important;
   color: var(--anki-fg) !important;
-  margin-bottom: 8px !important;
+  border: 0 !important;
+  margin-bottom: var(--anki-sp8) !important;
 }
 
 .card h3, section h3, .card p, .card small, .legend {
@@ -156,7 +158,7 @@ table th, table td {
   border-top: none !important;
   border-bottom: 0.5px solid var(--anki-divider) !important;
   padding: 8px 6px !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -172,3 +174,13 @@ table th, table td {
 .accordion-button { background: var(--anki-surface) !important; color: var(--anki-fg) !important; font-weight: 600 !important; box-shadow: none !important; }
 .accordion-button:not(.collapsed) { color: var(--anki-accent) !important; border-bottom: 0.5px solid var(--anki-divider) !important; }
 .btn-secondary, .btn-outline-secondary, .btn-outline-primary { background: var(--anki-surface-sub) !important; color: var(--anki-fg) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 999px !important; }
+
+.graphs-container,.range-box{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;margin:0!important}
+.graphs-container{padding:0 var(--anki-pd) 24px!important;gap:var(--anki-sp16)!important}
+.graphs-container>.container{width:100%!important;margin:0!important}
+.range-box-pad{height:0!important;padding:0!important;margin:0!important}
+.range-box{position:static!important;padding:var(--anki-sp8) var(--anki-pd) var(--anki-sp12)!important;background:var(--anki-bg)!important;border:0!important;box-shadow:none!important;gap:var(--anki-sp8)!important}
+.range-box>div[dir]{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:var(--anki-sp8)!important;width:100%;margin:0!important;padding:0!important}
+.range-box label{display:inline-flex!important;align-items:center;justify-content:center;min-height:32px;padding:4px 12px!important;margin:0!important;border-radius:999px!important;background:var(--anki-track)!important;border:.5px solid transparent!important;color:var(--anki-fg-muted)!important;font-size:var(--anki-fs-cap)!important;font-weight:600;line-height:1.25;white-space:nowrap!important}
+.range-box input[type=radio],.time-range-selector input{accent-color:var(--anki-accent);margin:0 4px 0 0}
+@supports selector(:has(*)){.range-box input[type=radio],.time-range-selector input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}.range-box label:has(input:checked),.time-range-selector label:has(input:checked){background:var(--anki-surface)!important;color:var(--anki-accent)!important;border-color:var(--anki-accent)!important}}

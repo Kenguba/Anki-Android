@@ -33,6 +33,9 @@ class CardInfoThemeInjectionTest : RobolectricTest() {
         assertThat(css, containsString("clip-path:inset(50%)"))
         assertThat(css, not(containsString("display:none")))
         assertThat(css, not(containsString(".ci-bt")))
+        assertThat(css, containsString(".forgetting-curve .container{display:contents!important"))
+        assertThat(css, containsString("var(--anki-pd)"))
+        assertThat(css, containsString("var(--anki-fs-cap)"))
     }
 
     @Test
