@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:background="?android:attr/colorBackground"
         app:elevation="0dp"
-        app:liftOnScroll="true"
+        app:liftOnScroll="false"
         app:liftOnScrollColor="?android:attr/colorBackground"
         app:statusBarForeground="?android:attr/colorBackground">
 
@@ -24,7 +24,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?android:attr/colorBackground"
-            app:layout_scrollFlags="scroll|enterAlways|snap"
             app:menu="@menu/statistics"
             app:navigationContentDescription="@string/abc_action_bar_up_description"
             app:navigationIcon="?attr/homeAsUpIndicator">

@@ -93,7 +93,7 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
                 .bufferedReader()
                 .use { it.readText() }
         assertThat(css, containsString("box-sizing: border-box;"))
-        assertThat(css, containsString("overflow-x: hidden;"))
+        assertThat(css, containsString("overflow-x: clip;"))
         assertThat(css, containsString("main .container, main .container-fluid { padding: 0 !important; }"))
         assertThat(css, containsString(".card div[class*=\"graph-container\"]"))
         assertThat(css, containsString("max-width: 100% !important; height: auto !important;"))
@@ -106,6 +106,14 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(css, containsString(".range-box"))
         assertThat(css, containsString("var(--anki-pd)"))
         assertThat(css, containsString(".anki-seg-thumb"))
-        assertThat(targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }, containsString("__STATS_UI__"))
+        assertThat(css, containsString("position:sticky!important;top:0!important"))
+        assertThat(css, containsString(":is(.range-box,.graphs-container,.anki-seg,.anki-chk-pill)"))
+        assertThat(css, containsString("minmax(0,1fr)"))
+        assertThat(css, org.hamcrest.Matchers.not(containsString("anki-s31")))
+        val js = targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }
+        assertThat(js, containsString("__STATS_UI__"))
+        assertThat(js, containsString("学习时长"))
+        assertThat(js, containsString("熟练卡片正确率"))
+        assertThat(js, containsString("innerWidth===lw"))
     }
 }
