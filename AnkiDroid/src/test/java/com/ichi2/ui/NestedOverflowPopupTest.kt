@@ -389,4 +389,25 @@ class NestedOverflowPopupTest : RobolectricTest() {
         assertThat(mixedRow.findViewById<ImageView>(R.id.icon).visibility, equalTo(View.INVISIBLE))
         popup.dismiss()
     }
+
+    @Test
+    fun `attach ignores explicit action item even when contentDescription matches overflow description`() {
+        val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+        val toolbar = Toolbar(activity)
+        val menuView = ActionMenuView(activity)
+        var actionClicked = false
+        val actionMore =
+            View(activity).apply {
+                id = R.id.action_more
+                contentDescription = activity.getString(AppCompatR.string.abc_action_menu_overflow_description)
+                setOnClickListener { actionClicked = true }
+            }
+        menuView.addView(actionMore)
+        toolbar.addView(menuView)
+        val popup = NestedOverflowPopup.attach(activity, toolbar)
+        actionMore.performClick()
+        assertTrue(actionClicked)
+        assertFalse(popup.isShowing)
+        popup.detach()
+    }
 }

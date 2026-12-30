@@ -152,4 +152,17 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         val child = layout.getChildAt(0)
         assertThat(child.overScrollMode, org.hamcrest.Matchers.`is`(android.view.View.OVER_SCROLL_NEVER))
     }
+
+    @Test
+    fun `r46 today zero-data 9-cell and option 01 header calendar contract`() {
+        val css = targetContext.assets.open(StatisticsWebViewClient.STATS_THEME_CSS_ASSET).bufferedReader().use { it.readText() }
+        val js = targetContext.assets.open(StatisticsWebViewClient.STATS_UI_ENHANCE_JS_ASSET).bufferedReader().use { it.readText() }
+        assertThat(js, containsString("return K.map((l,i)=>[l,\"0\",i>7])"))
+        assertThat(js, containsString("hd=(c,x)=>"))
+        assertThat(js, containsString("s.getBBox()"))
+        assertThat(js, containsString("anki-cal-yr"))
+        assertThat(css, containsString(".anki-cal-hd .anki-seg"))
+        assertThat(css, containsString(".anki-cal-yr"))
+        assertThat(css, org.hamcrest.Matchers.not(containsString(".btn-group")))
+    }
 }

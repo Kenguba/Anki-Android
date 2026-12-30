@@ -429,7 +429,7 @@ class NestedOverflowPopup(
         fun rebind() {
             if (bound?.isShown == false) dismiss()
             val mv = (hv as? ActionMenuView) ?: tb?.children?.filterIsInstance<ActionMenuView>()?.firstOrNull() ?: return
-            val btn = mv.children.firstOrNull { (it.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true || it.contentDescription?.contentEquals(oDesc) == true } ?: return
+            val btn = mv.children.firstOrNull { (it.layoutParams as? ActionMenuView.LayoutParams)?.isOverflowButton == true || (it.id == View.NO_ID && it.contentDescription?.contentEquals(oDesc) == true) } ?: return
             if (btn === bound && btn.isAttachedToWindow) return
             bound = btn
             btn.setOnTouchListener(null)

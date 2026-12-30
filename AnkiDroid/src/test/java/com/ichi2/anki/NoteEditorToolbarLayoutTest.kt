@@ -104,4 +104,13 @@ class NoteEditorToolbarLayoutTest : RobolectricTest() {
         activity.menuInflater.inflate(R.menu.note_editor, menu)
         assertTrue(fragment.onMenuItemSelected(menu.findItem(R.id.action_more)))
     }
+
+    @Test
+    fun `toolbar action_more button is not hijacked and opens NoteEditorMenuPopup`() {
+        val activity = startEditor()
+        val moreBtn = activity.findViewById<View>(R.id.action_more)
+        assertNotNull(moreBtn)
+        moreBtn.performClick()
+        assertTrue(activity.getNoteEditorFragment().menuPopup?.popup?.isShowing == true)
+    }
 }

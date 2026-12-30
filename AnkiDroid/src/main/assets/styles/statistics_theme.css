@@ -100,38 +100,6 @@ main .container, main .container-fluid { padding: 0 !important; }
   overflow-wrap: anywhere;
 }
 
-.btn-group, div[role="radiogroup"] {
-  background-color: var(--anki-pri-soft) !important;
-  border-radius: 12px !important;
-  padding: var(--anki-sp4) !important;
-  border: none !important;
-  display: inline-flex !important;
-  flex-wrap: wrap !important;
-  max-width: 100% !important;
-  gap: var(--anki-sp4) !important;
-}
-
-.btn-group .btn, div[role="radiogroup"] label {
-  border-radius: 8px !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: var(--anki-fg-muted) !important;
-  font-size: var(--anki-fs-cap) !important;
-  font-weight: 400 !important;
-  padding: 6px 10px !important;
-  white-space: nowrap !important;
-  background: transparent !important;
-  transition: color var(--anki-du300) cubic-bezier(.22,1,.36,1), background-color var(--anki-du300) cubic-bezier(.22,1,.36,1);
-}
-
-.btn-group .btn-check:checked + .btn,
-.btn-group .btn.active,
-div[role="radiogroup"] input:checked + label {
-  background-color: var(--anki-surface) !important;
-  color: var(--anki-accent) !important;
-  font-weight: 600 !important;
-}
-
 input[type="text"], input[type="search"], input[type="number"], .form-control, .form-select, textarea, #statisticsSearchText {
   background-color: var(--anki-surface) !important;
   color: var(--anki-fg) !important;
@@ -203,10 +171,11 @@ table th, table td {
 .anki-kpi{display:flex;flex-direction:column;gap:2px;padding:10px var(--anki-sp12);background:var(--anki-surface-sub);border-radius:12px;min-width:0}
 .anki-kpi.anki-span2{grid-column:1/-1}.anki-kpi-l{font-size:var(--anki-fs-cap);color:var(--anki-fg-muted)}.anki-kpi-v{font-size:15px;font-weight:600;color:var(--anki-fg);font-variant-numeric:tabular-nums;word-break:break-word}
 .anki-cal-wrap,.anki-cal-wrap svg{width:100%!important;height:auto!important;display:block;overflow:hidden}
-.anki-cal-hd,.anki-hr{display:flex!important;align-items:center!important;gap:var(--anki-sp8)}.anki-cal-hd{justify-content:space-between!important}
+.anki-cal-hd,.anki-hr{display:flex!important;align-items:center!important;gap:var(--anki-sp8)}.anki-cal-hd{justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;margin-bottom:10px!important}.anki-cal-hd .anki-seg{width:auto!important;min-width:0;padding:3px!important;border-radius:10px!important;gap:2px!important}.anki-cal-hd .anki-seg>label{min-height:24px;padding:2px 7px!important;font-size:11px!important;border-radius:7px!important}.anki-cal-yr{display:inline-flex!important;align-items:center!important;gap:4px;padding:3px 6px;border-radius:10px;background:var(--anki-pri-soft);color:var(--anki-accent);font-size:12px;font-weight:600;line-height:1;flex:none}.anki-cal-yr button{background:0!important;border:0!important;color:var(--anki-accent)!important;padding:0 4px!important;min-height:22px;line-height:1;cursor:pointer}
 .anki-donut-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--anki-sp8);width:100%;margin-top:var(--anki-sp12)}
 .anki-leg-i{display:flex;align-items:center;gap:6px;font-size:var(--anki-fs-cap);color:var(--anki-fg);font-variant-numeric:tabular-nums}.anki-leg-i.anki-z{opacity:.42}
 .graphs-container svg text{fill:var(--anki-fg-muted)}.graphs-container h1{text-align:left!important;margin-bottom:4px!important}
 .anki-hr{display:inline-flex!important;gap:6px;cursor:pointer}.anki-inf{width:18px;height:18px!important;flex:none;fill:var(--anki-fg-muted)}
 .anki-pop{position:fixed;z-index:99;max-width:min(280px,92vw);padding:8px 12px;border-radius:12px;background:#1E293B;color:#fff;font-size:12px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .15s}
 .anki-pop.o{opacity:1;pointer-events:auto}.anki-pop::after{content:"";position:absolute;left:var(--ax);top:-4px;width:8px;height:8px;background:#1E293B;rotate:45deg}.anki-pop.t::after{top:auto;bottom:-4px}
+.graphs-container .anki-cal-hd :is(h1,h2){margin:0!important;min-width:0;white-space: nowrap !important}

@@ -81,6 +81,6 @@ internal class NoteEditorMenuPopup(
         tail?.let { addView(iv(it, pri), lp(0, dp(11), 1f)) }
     }
 
-    fun show(anchor: View) = popup.showAsDropDown(anchor, -dp(240), dp(4), Gravity.END)
+    fun show(anchor: View) = popup.showAsDropDown(anchor, anchor.width - dp(288), dp(4))
     fun dismiss() { if (popup.isShowing) popup.dismiss() }
 }
