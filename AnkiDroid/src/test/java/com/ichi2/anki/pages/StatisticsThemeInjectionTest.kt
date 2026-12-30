@@ -167,9 +167,9 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(js, containsString("\"卡片记忆可提取性\":\"记忆提取\"")); assertThat(js, containsString("\"卡片记忆稳定期\":\"记忆稳定期\""))
         assertThat(js, org.hamcrest.Matchers.not(containsString("卡片记忆稳定性"))); assertThat(js, containsString("viewBox=\"2 2 20 20\""))
         assertThat(css, containsString(".range-box>.spin{display:none!important}")); assertThat(css, containsString("font-size:17px!important"))
-        assertThat(css, containsString("height:18px")); assertThat(css, containsString("width:17px"))
-        assertThat(css, containsString("clip-path:inset(50%)")); assertThat(css, containsString("height:24px"))
-        assertThat(css, containsString("padding:3px!important")); assertThat(css, containsString("transform:translateY(1px)"))
+        assertThat(css, containsString("height:24px")); assertThat(css, containsString("width:17px"))
+        assertThat(css, containsString("clip-path:inset(50%)")); assertThat(css, containsString("height:28px"))
+        assertThat(css, containsString("padding:2px!important")); assertThat(css, org.hamcrest.Matchers.not(containsString("transform:translateY(1px)")))
         assertThat(css, org.hamcrest.Matchers.not(containsString(".nav-tabs"))); assertThat(css, org.hamcrest.Matchers.not(containsString(".accordion-button")))
         assertThat(js, containsString("记忆保留率|True Retention")); assertThat(js, containsString("重新学习|学习|复习|已筛选"))
     }
