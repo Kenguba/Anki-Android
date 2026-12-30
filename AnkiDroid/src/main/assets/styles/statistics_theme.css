@@ -1,152 +1,42 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Emerald Sage shell & CSS-variable override for Anki Statistics WebView.
-   Strictly styles container cards, typography, radio pills, and root CSS tokens
-   without altering SvelteKit index.html, CSP, or core 4-state chart semantics. */
-
-:root {
-  --anki-bg: #EEF3F1;
-  --anki-surface: #FFFFFF;
-  --anki-surface-sub: #F5F8F7;
-  --anki-track: #E6EEEC;
-  --anki-border: #E2DED6;
-  --anki-divider: #E2DED6;
-  --anki-fg: #0F172A;
-  --anki-fg-muted: #475569;
-  --anki-accent: #0B6B53;
-  --anki-pd: 16px; --anki-sp8: 8px; --anki-sp12: 12px; --anki-sp16: 16px; --anki-fs-cap: 12px; --anki-pri-soft: #E2F0EC; --anki-sp4: 4px; --anki-du300: 300ms; --anki-du-fade: 150ms; --anki-hd-sh: 0 2px 6px rgba(15,23,42,.06);
-  --canvas: var(--anki-bg);
-  --canvas-elevated: var(--anki-surface);
-  --fg: var(--anki-fg);
-  --fg-subtle: var(--anki-fg-muted);
-  --border: var(--anki-border);
-  --accent: var(--anki-accent);
-  --bs-body-bg: var(--anki-bg);
-  --bs-card-bg: var(--anki-surface);
-  --bs-body-color: var(--anki-fg);
-  --bs-primary: var(--anki-accent);
-  --bs-border-color: var(--anki-border);
-  --bs-secondary-bg: var(--anki-surface-sub);
-  --bs-tertiary-bg: var(--anki-surface);
-}
-
-:root.night-mode,
-body.night-mode,
-body.nightMode,
-html.night-mode {
-  --anki-bg: #000000;
-  --anki-surface: #1C1C1E;
-  --anki-surface-sub: #2C2C2E;
-  --anki-track: #3A3A3C;
-  --anki-border: #38383A;
-  --anki-divider: #38383A;
-  --anki-fg: #FFFFFF;
-  --anki-fg-muted: #8D8D93;
-  --anki-accent: #8CD5BF;
-  --anki-pri-soft: #192F29;
-  --anki-hd-sh: 0 2px 8px rgba(0,0,0,.45);
-}
-
+:root{--anki-bg:#EEF3F1;--anki-surface:#FFFFFF;--anki-surface-sub:#F5F8F7;--anki-track:#E6EEEC;--anki-border:#E2DED6;--anki-divider:#E2DED6;--anki-fg:#0F172A;--anki-fg-muted:#475569;--anki-accent:#0B6B53;--anki-pd:16px; --anki-sp8:8px; --anki-sp12:12px; --anki-sp16:16px; --anki-fs-cap:12px; --anki-pri-soft:#E2F0EC; --anki-sp4:4px; --anki-du300:300ms; --anki-du-fade:150ms; --anki-hd-sh:0 2px 6px rgba(15,23,42,.06);--canvas:var(--anki-bg);--canvas-elevated:var(--anki-surface);--fg:var(--anki-fg);--fg-subtle:var(--anki-fg-muted);--border:var(--anki-border);--accent:var(--anki-accent);--bs-body-bg:var(--anki-bg);--bs-card-bg:var(--anki-surface);--bs-body-color:var(--anki-fg);--bs-primary:var(--anki-accent);--bs-border-color:var(--anki-border);--bs-secondary-bg:var(--anki-surface-sub);--bs-tertiary-bg:var(--anki-surface)}:root.night-mode,body.night-mode,body.nightMode,html.night-mode{--anki-bg:#000000;--anki-surface:#1C1C1E;--anki-surface-sub:#2C2C2E;--anki-track:#3A3A3C;--anki-border:#38383A;--anki-divider:#38383A;--anki-fg:#FFFFFF;--anki-fg-muted:#8D8D93;--anki-accent:#8CD5BF;--anki-pri-soft:#192F29;--anki-hd-sh:0 2px 8px rgba(0,0,0,.45)}
 *, *::before, *::after { box-sizing: border-box; }
-html, body {
-  background-color: var(--anki-bg) !important;
-  color: var(--anki-fg) !important;
-  font-variant-numeric: tabular-nums;
-  scrollbar-width: none !important;
-  height: auto !important;
-  overscroll-behavior:none;touch-action:pan-y;overflow-x: clip;max-width:100%;-webkit-text-size-adjust:100%;
+html, body { background-color: var(--anki-bg) !important; color: var(--anki-fg) !important; font-variant-numeric: tabular-nums; scrollbar-width: none !important; height: auto !important; overscroll-behavior:none;touch-action:pan-y;overflow-x: clip;max-width:100%;-webkit-text-size-adjust:100%;
 }
 body { min-height: 100%; }
-
-*::-webkit-scrollbar {
-  display: none !important;
+*::-webkit-scrollbar { display: none !important;
 }
-
-main, .container, .container-fluid {
-  background-color: transparent !important;
-  padding-left: var(--anki-pd) !important;
-  padding-right: var(--anki-pd) !important;
-  padding-top: 0 !important;
-  padding-bottom: 24px !important;
+main, .container, .container-fluid { background-color: transparent !important; padding-left: var(--anki-pd) !important; padding-right: var(--anki-pd) !important; padding-top: 0 !important; padding-bottom: 24px !important;
 }
 main .container, main .container-fluid { padding: 0 !important; }
-
-.card, section[class*="card"], div[class*="graph-container"], .graphs-container > .container {
-  background-color: var(--anki-surface) !important;
-  border: 0.5px solid var(--anki-border) !important;
-  border-radius: 24px !important;
-  box-shadow: none !important;
-  padding: var(--anki-pd) !important;
-  margin-bottom: 24px !important;
-  overflow-x: auto;
-  max-width: 100%;
+.card, section[class*="card"], div[class*="graph-container"], .graphs-container > .container { background-color: var(--anki-surface) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 24px !important; box-shadow: none !important; padding: var(--anki-pd) !important; margin-bottom: 24px !important; overflow-x: auto; max-width: 100%;
 }
 .card div[class*="graph-container"] { border: none !important; border-radius: 0 !important; padding: 0 !important; margin-bottom: 0 !important; }
 .card svg, .card canvas, div[class*="graph-container"] svg, div[class*="graph-container"] canvas, .graphs-container svg, .graphs-container canvas { display: block; max-width: 100% !important; height: auto !important; }
-
-.card h1, .card h2, section h1, section h2, .graphs-container > .container h1 {
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  line-height: 1.25 !important;
-  letter-spacing: -0.01em !important;
-  color: var(--anki-fg) !important;
-  border: 0 !important;
-  margin-bottom: var(--anki-sp8) !important;
+.card h1,.card h2,section h1,section h2,.graphs-container>.container :is(h1,h2){font-size:14.5px!important;font-weight:600!important;line-height:1.2!important;letter-spacing:-.01em!important;color:var(--anki-fg)!important;border:0!important;margin:0 0 var(--anki-sp8)!important;padding:0!important}
+.card h3, section h3, .card p, .card small, .legend { color: var(--anki-fg-muted) !important; font-size: 12px !important; line-height: 1.4 !important; overflow-wrap: anywhere;
 }
-
-.card h3, section h3, .card p, .card small, .legend {
-  color: var(--anki-fg-muted) !important;
-  font-size: 12px !important;
-  line-height: 1.4 !important;
-  overflow-wrap: anywhere;
-}
-
-input[type="text"], input[type="search"], input[type="number"], .form-control, .form-select, textarea, #statisticsSearchText {
-  background-color: var(--anki-surface) !important;
-  color: var(--anki-fg) !important;
-  border: 0.5px solid var(--anki-border) !important;
-  border-radius: 16px !important;
-  min-height: 40px !important;
-  padding: 0 14px !important;
-  max-width: 100%;
-  box-shadow: none !important;
+input[type="text"], input[type="search"], input[type="number"], .form-control, .form-select, textarea, #statisticsSearchText { background-color: var(--anki-surface) !important; color: var(--anki-fg) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 16px !important; min-height: 40px !important; padding: 0 14px !important; max-width: 100%; box-shadow: none !important;
 }
 .input-group { flex-wrap: wrap !important; gap: 8px !important; }
 #statisticsSearchText { flex: 1 1 160px !important; min-width: 0 !important; }
-
-input[type="text"]:focus, input[type="search"]:focus, .form-control:focus, .form-select:focus, .form-check-input:focus, #statisticsSearchText:focus {
-  border-color: var(--anki-accent) !important;
-  outline: none !important;
-  box-shadow: none !important;
+input[type="text"]:focus, input[type="search"]:focus, .form-control:focus, .form-select:focus, .form-check-input:focus, #statisticsSearchText:focus { border-color: var(--anki-accent) !important; outline: none !important; box-shadow: none !important;
 }
-
-table {
-  border-collapse: collapse !important;
-  width: 100% !important;
+table { border-collapse: collapse !important; width: 100% !important;
 }
-
-table th, table td {
-  border-left: none !important;
-  border-right: none !important;
-  border-top: none !important;
-  border-bottom: 0.5px solid var(--anki-divider) !important;
-  padding: 8px 6px !important;
-  font-size: 14px !important;
-  font-variant-numeric: tabular-nums !important;
+table th, table td { border-left: none !important; border-right: none !important; border-top: none !important; border-bottom: 0.5px solid var(--anki-divider) !important; padding: 8px 6px !important; font-size: 14px !important; font-variant-numeric: tabular-nums !important;
 }
-
 .btn-primary,.form-check-input:checked{background:var(--anki-accent)!important;border-color:var(--anki-accent)!important}
 .btn-primary{border-radius:999px!important;font-weight:600!important}
 .nav-tabs{border-bottom:.5px solid var(--anki-divider)!important}
 .nav-tabs .nav-link.active{color:var(--anki-accent)!important;border-bottom:2px solid var(--anki-accent)!important;background:0!important}
 .alert{background:var(--anki-surface-sub)!important;color:var(--anki-fg)!important;border:.5px solid var(--anki-border)!important;border-radius:16px!important}
-
 .sticky-top { background: var(--anki-bg) !important; border-bottom: 0.5px solid var(--anki-divider) !important; }
 .accordion-item, .modal-content, .dropdown-menu { background: var(--anki-surface) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 20px !important; overflow: hidden; }
 .accordion-item { margin-bottom: 12px !important; }
 .accordion-button { background: var(--anki-surface) !important; color: var(--anki-fg) !important; font-weight: 600 !important; box-shadow: none !important; }
 .accordion-button:not(.collapsed) { color: var(--anki-accent) !important; border-bottom: 0.5px solid var(--anki-divider) !important; }
 .btn-secondary, .btn-outline-secondary, .btn-outline-primary { background: var(--anki-surface-sub) !important; color: var(--anki-fg) !important; border: 0.5px solid var(--anki-border) !important; border-radius: 999px !important; }
-
 .graphs-container,.range-box{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;margin:0!important}
 .graphs-container{padding:var(--anki-sp8) var(--anki-pd) 24px!important;gap:var(--anki-sp16)!important}
 .graphs-container>.container{width:100%!important;margin:0!important}
@@ -171,11 +61,11 @@ table th, table td {
 .anki-kpi{display:flex;flex-direction:column;gap:2px;padding:10px var(--anki-sp12);background:var(--anki-surface-sub);border-radius:12px;min-width:0}
 .anki-kpi.anki-span2{grid-column:1/-1}.anki-kpi-l{font-size:var(--anki-fs-cap);color:var(--anki-fg-muted)}.anki-kpi-v{font-size:15px;font-weight:600;color:var(--anki-fg);font-variant-numeric:tabular-nums;word-break:break-word}
 .anki-cal-wrap,.anki-cal-wrap svg{width:100%!important;height:auto!important;display:block;overflow:hidden}
-.anki-cal-hd,.anki-hr{display:flex!important;align-items:center!important;gap:var(--anki-sp8)}.anki-cal-hd{justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;margin-bottom:10px!important}.anki-cal-hd .anki-seg{width:auto!important;min-width:0;padding:3px!important;border-radius:10px!important;gap:2px!important}.anki-cal-hd .anki-seg>label{min-height:24px;padding:2px 7px!important;font-size:11px!important;border-radius:7px!important}.anki-cal-yr{display:inline-flex!important;align-items:center!important;gap:4px;padding:3px 6px;border-radius:10px;background:var(--anki-pri-soft);color:var(--anki-accent);font-size:12px;font-weight:600;line-height:1;flex:none}.anki-cal-yr button{background:0!important;border:0!important;color:var(--anki-accent)!important;padding:0 4px!important;min-height:22px;line-height:1;cursor:pointer}
+.anki-cal-hd,.anki-hr{display:flex!important;align-items:center!important;gap:var(--anki-sp8)}.anki-cal-hd{justify-content:space-between!important;flex-wrap:nowrap!important;gap:6px!important;min-height:26px;margin:0 0 10px!important;padding:0!important}.anki-cal-hd .anki-seg{width:auto!important;min-width:0;padding:2px!important;border-radius:9px!important;gap:2px!important;margin:0!important}.anki-cal-hd .anki-seg>label{min-height:22px;padding:2px 6px!important;font-size:11px!important;line-height:1!important;border-radius:7px!important}.anki-cal-yr{display:inline-flex!important;align-items:center!important;gap:4px;min-height:26px;padding:2px 6px;border-radius:9px;background:var(--anki-pri-soft);color:var(--anki-accent);font-size:11px;font-weight:600;line-height:1;flex:none;margin:0!important}.anki-cal-yr button{background:0!important;border:0!important;color:var(--anki-accent)!important;padding:0 4px!important;min-height:22px;line-height:1;cursor:pointer}
 .anki-donut-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--anki-sp8);width:100%;margin-top:var(--anki-sp12)}
 .anki-leg-i{display:flex;align-items:center;gap:6px;font-size:var(--anki-fs-cap);color:var(--anki-fg);font-variant-numeric:tabular-nums}.anki-leg-i.anki-z{opacity:.42}
 .graphs-container svg text{fill:var(--anki-fg-muted)}.graphs-container h1{text-align:left!important;margin-bottom:4px!important}
-.anki-hr{display:inline-flex!important;gap:6px;cursor:pointer}.anki-inf{width:18px;height:18px!important;flex:none;fill:var(--anki-fg-muted)}
+.anki-hr{display:inline-flex!important;gap:6px;align-items:center!important;cursor:pointer}.anki-inf{width:15px;height:15px!important;display:block;flex:none;fill:var(--anki-fg-muted)}
 .anki-pop{position:fixed;z-index:99;max-width:min(280px,92vw);padding:8px 12px;border-radius:12px;background:#1E293B;color:#fff;font-size:12px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .15s}
 .anki-pop.o{opacity:1;pointer-events:auto}.anki-pop::after{content:"";position:absolute;left:var(--ax);top:-4px;width:8px;height:8px;background:#1E293B;rotate:45deg}.anki-pop.t::after{top:auto;bottom:-4px}
-.graphs-container .anki-cal-hd :is(h1,h2){margin:0!important;min-width:0;white-space: nowrap !important}
+.anki-cal-hd :is(h1,h2),.graphs-container :is(h1,h2){white-space: nowrap !important;}.graphs-container>.container .anki-cal-hd :is(h1,h2),.card .anki-cal-hd :is(h1,h2){margin:0!important;padding:0!important;min-width:0}
