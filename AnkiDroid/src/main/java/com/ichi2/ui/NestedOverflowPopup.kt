@@ -328,7 +328,7 @@ class NestedOverflowPopup(
         Tok.alignOpticalCenter(tv, s)
         val b = Rect()
         tv.paint.getTextBounds(s, 0, s.length, b)
-        val inkH = b.height().takeIf { it > 0 } ?: tv.textSize.toInt()
+        val inkH = (b.height().takeIf { it > 0 } ?: tv.textSize.toInt()) + 2.px()
         val iv =
             ImageView(ctx).apply {
                 id = R.id.icon

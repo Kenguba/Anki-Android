@@ -372,6 +372,8 @@ class NestedOverflowPopupTest : RobolectricTest() {
         val d = activity.resources.displayMetrics.density
         assertThat(iv.layoutParams.width, equalTo(iv.layoutParams.height))
         assertThat(iv.layoutParams.width in 1..(24 * d).toInt() && back.minimumHeight >= (48 * d).toInt(), equalTo(true))
+        val tb = android.graphics.Rect().also { tv.paint.getTextBounds("检查", 0, 2, it) }
+        assertThat(kotlin.math.abs(iv.layoutParams.width - ((tb.height().takeIf { it > 0 } ?: tv.textSize.toInt()) + (2 * d).toInt())) <= 1, equalTo(true))
         back.measure(View.MeasureSpec.makeMeasureSpec(popup.lockedWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         back.layout(0, 0, popup.lockedWidth, back.measuredHeight)
         assertThat(sub.paddingTop, equalTo(0))
