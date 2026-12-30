@@ -268,7 +268,7 @@ class NestedOverflowPopup(
         val sp8 = Tok.SP_8.px()
         ll.setPadding(0, if (back) 0 else sp8, 0, sp8)
         val items = m.visibleOverflowItems()
-        if (back) ll.addView(backBand(t, items))
+        if (back) ll.addView(backBand(t))
         var prev: Int? = null
         for (i in items) {
             if (prev != null && i.groupId != prev) ll.addView(View(ctx).apply { setBackgroundColor(Tok.clLn(ctx)); layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, Tok.bd05Px(ctx)).apply { marginStart = Tok.PD_16.px(); marginEnd = marginStart } })
@@ -298,33 +298,48 @@ class NestedOverflowPopup(
         return ll
     }
 
-    private fun backBand(
-        t: CharSequence?,
-        items: List<MenuItem>,
-    ): LinearLayout {
+    private fun backBand(t: CharSequence?): LinearLayout {
         val onPri = MaterialColors.getColor(ctx, MaterialR.attr.colorOnPrimary, Color.WHITE)
         val pad = Tok.PD_16.px()
         val head =
             LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = Tok.TP_48.px()
                 setBackgroundColor(Tok.clPri(ctx))
                 setPadding(pad, pad, pad, pad)
                 layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = Tok.SP_8.px() }
                 contentDescription = if (t.isNullOrEmpty()) uDesc else "$uDesc, $t"
                 setOnClickListener { handleBack() }
             }
+        val tv =
+            TextView(ctx).apply {
+                id = R.id.title
+                text = t ?: ""
+                textSize = 18f
+                typeface = Tok.semiboldTypeface()
+                setTextColor(onPri)
+                includeFontPadding = false
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+            }
+        val s = t?.toString()?.trim().orEmpty().ifEmpty { "A" }
+        Tok.alignOpticalCenter(tv, s)
+        val b = Rect()
+        tv.paint.getTextBounds(s, 0, s.length, b)
+        val inkH = b.height().takeIf { it > 0 } ?: tv.textSize.toInt()
         val iv =
             ImageView(ctx).apply {
                 id = R.id.icon
-                val p = Tok.SP_8.px()
+                val p = (inkH * 0.16f).toInt().coerceAtLeast(1)
                 setPadding(p, p, p, p)
                 background =
                     GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(ColorUtils.setAlphaComponent(onPri, 56))
                     }
-                layoutParams = LinearLayout.LayoutParams(Tok.HT_32.px(), Tok.HT_32.px()).apply { marginEnd = Tok.SP_12.px() }
+                layoutParams = LinearLayout.LayoutParams(inkH, inkH).apply { marginEnd = Tok.SP_12.px() }
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 val d = res(R.drawable.ic_baseline_chevron_left_24)?.mutate()
                 d?.apply {
@@ -334,46 +349,8 @@ class NestedOverflowPopup(
                 }
                 setImageDrawable(d)
             }
-        val col =
-            LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-            }
-        col.addView(
-            TextView(ctx).apply {
-                id = R.id.title
-                text = t ?: ""
-                textSize = 18f
-                typeface = Tok.semiboldTypeface()
-                setTextColor(onPri)
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            },
-        )
-        val pfx = t?.toString()?.trim().orEmpty()
-        val sub =
-            items.take(3).mapNotNull { it.title?.toString()?.trim()?.takeIf(String::isNotEmpty) }.joinToString(" · ") { s ->
-                if (pfx.isNotEmpty() && s.startsWith(pfx, true) && s.length > pfx.length) {
-                    s.substring(pfx.length).trim().replaceFirstChar(Char::uppercase)
-                } else {
-                    s
-                }
-            }
-        if (sub.isNotEmpty()) {
-            col.addView(
-                TextView(ctx).apply {
-                    tag = "subtitle"
-                    text = sub
-                    textSize = Tok.FS_CAP
-                    setTextColor(ColorUtils.setAlphaComponent(onPri, 217))
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                    layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = 2.px() }
-                },
-            )
-        }
         head.addView(iv)
-        head.addView(col)
+        head.addView(tv)
         return head
     }
 
