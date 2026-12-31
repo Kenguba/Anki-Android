@@ -42,7 +42,6 @@ import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
-import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.themes.Themes
 import com.ichi2.utils.createUnified
