@@ -7,6 +7,7 @@ import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.not
 import org.junit.Test
+import java.io.File
 
 class DebugConsoleModeTest {
     @Test
@@ -58,5 +59,18 @@ class DebugConsoleModeTest {
         assertThat(isBlockedThirdPartyDebugConsoleUrl(ERUDA_CDN_PRIMARY, DEBUG_CONSOLE_ERUDA), equalTo(false))
         assertThat(isBlockedThirdPartyDebugConsoleUrl(ERUDA_CDN_FALLBACK, DEBUG_CONSOLE_ERUDA), equalTo(false))
         assertThat(isBlockedThirdPartyDebugConsoleUrl(normalJs, DEBUG_CONSOLE_NONE), equalTo(false))
+    }
+
+    @Test
+    fun bootstrapScriptDefersNetworkLoadUntilAfterWindowLoadWithTimeout() {
+        val script =
+            listOf(
+                File("src/main/assets/scripts/debug_console_bootstrap.js"),
+                File("AnkiDroid/src/main/assets/scripts/debug_console_bootstrap.js"),
+            ).first(File::exists).readText()
+        assertThat(script, containsString("""window.addEventListener("load""""))
+        assertThat(script, containsString("setTimeout(fn, 0)"))
+        assertThat(script, containsString("LOAD_TIMEOUT_MS"))
+        assertThat(script, containsString("s.async = true"))
     }
 }
