@@ -98,11 +98,9 @@ abstract class CardViewerViewModel(
 
     @VisibleForTesting
     suspend fun prepareCardTextForDisplay(text: String): String {
-        val rendered =
-            replaceAvRefsWithPlayButtons(
-                text = withCol { media.escapeMediaFilenames(text) },
-                renderOutput = currentCard.await().let { card -> withCol { card.renderOutput(this) } },
-            )
+        val card = currentCard.await()
+        val (escaped, renderOutput) = withCol { media.escapeMediaFilenames(text) to card.renderOutput(this) }
+        val rendered = replaceAvRefsWithPlayButtons(text = escaped, renderOutput = renderOutput)
         return if (stripDebugConsoleScripts) stripCardDebugConsoleScripts(rendered) else rendered
     }
 
@@ -112,10 +110,9 @@ abstract class CardViewerViewModel(
         mediaErrorHandler.onCardSideChange()
 
         val card = currentCard.await()
-        val questionData = withCol { card.question(this) }
+        val (questionData, answer) =
+            withCol { card.question(this) to media.escapeMediaFilenames(card.answer(this)) }
         val question = mungeQA(questionData)
-        val answer =
-            withCol { media.escapeMediaFilenames(card.answer(this)) }
 
         eval.emit("_showQuestion(${Json.encodeToString(question)}, ${Json.encodeToString(answer)}, '${bodyClass()}');")
     }

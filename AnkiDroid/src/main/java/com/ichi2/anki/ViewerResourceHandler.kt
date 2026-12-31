@@ -7,16 +7,19 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.storage.CollectionHelper
+import com.ichi2.anki.pages.PostRequestBridge
 import com.ichi2.anki.previewer.isBlockedThirdPartyDebugConsoleUrl
 import com.ichi2.utils.AssetHelper.guessMimeType
 import com.ichi2.utils.withFileNameSafe
 import timber.log.Timber
+import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
 
 private const val RANGE_HEADER = "Range"
 private const val MATHJAX_PATH_PREFIX = "/_anki/js/vendor/mathjax/"
+private val CACHE_HEADERS = mapOf("Cache-Control" to "private, max-age=3600")
 
 class ViewerResourceHandler(
     context: Context,
@@ -24,6 +27,7 @@ class ViewerResourceHandler(
 ) {
     private val assetManager = context.assets
     private val mediaDir = CollectionHelper.getMediaDirectory(context)
+    private val mediaPrefix = runCatching { mediaDir.canonicalPath + File.separator }.getOrNull()
 
     fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
         val url = request.url
@@ -53,16 +57,18 @@ class ViewerResourceHandler(
                 return WebResourceResponse(guessMimeType(path), null, inputStream)
             }
 
-            val file = mediaDir.withFileNameSafe(path)
+            if (url.host != PostRequestBridge.HOST) return null
+            val file =
+                mediaPrefix?.let { p ->
+                    File(mediaDir, path).also { if (!it.canonicalPath.startsWith(p)) throw SecurityException("Path traversal detected") }
+                } ?: mediaDir.withFileNameSafe(path)
             if (!file.exists()) {
                 return null
             }
             request.requestHeaders[RANGE_HEADER]?.let { range ->
                 return handlePartialContent(file, range)
             }
-            val inputStream = FileInputStream(file)
-            val mimeType = guessMimeType(path)
-            return WebResourceResponse(mimeType, null, inputStream)
+            return WebResourceResponse(guessMimeType(path), null, 200, "OK", CACHE_HEADERS, BufferedInputStream(FileInputStream(file)))
         } catch (e: SecurityException) {
             Timber.w("Path traversal attempt blocked")
             return null

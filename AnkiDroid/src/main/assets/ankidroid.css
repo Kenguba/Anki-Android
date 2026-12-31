@@ -25,7 +25,8 @@ html body:not(.isMac) *::-webkit-scrollbar {
 
 @font-face {
     font-family: "Noto Sans Mono";
-    src: url("file:///android_asset/fonts/noto/NotoSansMono.ttf")
+    src: url("file:///android_asset/fonts/noto/NotoSansMono.ttf");
+    font-display: swap;
 }
 
 #typeans {

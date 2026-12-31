@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
@@ -99,7 +100,6 @@ import com.ichi2.utils.show
 import com.squareup.seismic.ShakeDetector
 import dev.androidbroadcast.vbpd.viewBinding
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -108,7 +108,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.reflect.jvm.jvmName
-import kotlin.time.Duration.Companion.milliseconds
 
 class ReviewerFragment :
     CardViewerFragment(R.layout.fragment_reviewer),
@@ -810,8 +809,7 @@ class ReviewerFragment :
         // Capture the fresh WebView's scale before any pinch zoom; this includes screen density.
         private val initialScale: Float = if (!isRobolectric) webViewLayout.scale else 1F
         private var scale: Float = initialScale
-        private var isScrolling: Boolean = false
-        private var isScrollingJob: Job? = null
+        private var lastScrollAtMs: Long = 0L
         private val gestureParser by lazy {
             GestureParser(lifecycleScope, bindingMap.isBound(Gesture.DOUBLE_TAP), doubleTapTimeout = Prefs.doubleTapInterval.toLong())
         }
@@ -830,18 +828,12 @@ class ReviewerFragment :
 
         init {
             webViewLayout.setOnScrollChangeListener { _, _, _, _, _ ->
-                isScrolling = true
-                isScrollingJob?.cancel()
-                isScrollingJob =
-                    lifecycleScope.launch {
-                        delay(300.milliseconds)
-                        isScrolling = false
-                    }
+                lastScrollAtMs = SystemClock.uptimeMillis()
             }
         }
 
         fun onGesture(rawGesture: RawGesture) {
-            if (isScrolling) return
+            if (SystemClock.uptimeMillis() - lastScrollAtMs < 300L) return
             gestureParser.parse(rawGesture, scale, webViewLayout) { gesture ->
                 if (gesture == null) return@parse
                 Timber.v("ReviewerFragment::onGesture %s", gesture)

@@ -74,13 +74,13 @@ import kotlin.time.Duration.Companion.milliseconds
 @NeedsTest("Pausing a video calls onMediaGroupCompleted")
 class CardMediaPlayer : Closeable {
     private val soundTagPlayer: SoundTagPlayer
-    private val ttsPlayer: Deferred<TtsPlayer>
+    private val ttsPlayer: Lazy<Deferred<TtsPlayer>>
     private val mediaErrorListener: MediaErrorListener
 
     @VisibleForTesting
     constructor(soundTagPlayer: SoundTagPlayer, ttsPlayer: Deferred<TtsPlayer>, mediaErrorListener: MediaErrorListener) {
         this.soundTagPlayer = soundTagPlayer
-        this.ttsPlayer = ttsPlayer
+        this.ttsPlayer = lazyOf(ttsPlayer)
         this.mediaErrorListener = mediaErrorListener
     }
 
@@ -91,7 +91,7 @@ class CardMediaPlayer : Closeable {
                 soundUriBase = getMediaBaseUrl(getMediaDirectory(appContext)),
                 videoPlayer = VideoPlayer(javascriptEvaluator),
             )
-        this.ttsPlayer = scope.async { AndroidTtsPlayer.createInstance(scope) }
+        this.ttsPlayer = lazy { scope.async { AndroidTtsPlayer.createInstance(scope) } }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
@@ -235,7 +235,7 @@ class CardMediaPlayer : Closeable {
 
     override fun close() {
         soundTagPlayer.release()
-        ttsPlayer.close(logPrefix = "ttsPlayer")
+        if (ttsPlayer.isInitialized()) ttsPlayer.value.close(logPrefix = "ttsPlayer")
         scope.cancel()
     }
 
@@ -330,7 +330,7 @@ class CardMediaPlayer : Closeable {
     private suspend fun awaitTtsPlayer(isAutomaticPlayback: Boolean): TtsPlayer? {
         val player =
             withTimeoutOrNull(TTS_PLAYER_TIMEOUT) {
-                ttsPlayer.await()
+                ttsPlayer.value.await()
             }
         if (player == null) {
             Timber.v("timeout waiting for TTS Player")

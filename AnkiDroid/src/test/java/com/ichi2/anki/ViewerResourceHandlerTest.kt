@@ -61,9 +61,35 @@ class ViewerResourceHandlerTest : RobolectricTest() {
             .bufferedReader()
             .use { it.readText() }
 
-    private fun request(path: String): WebResourceRequest =
+    @Test
+    fun `external host request skips local media directory lookup`() {
+        File(mediaDir, "external.js").writeText("local")
+
+        val response =
+            ViewerResourceHandler(targetContext).shouldInterceptRequest(
+                request("/external.js", baseUrl = "https://cdn.example.com"),
+            )
+
+        assertNull(response)
+    }
+
+    @Test
+    fun `served media file includes private cache-control header`() {
+        File(mediaDir, "cached.txt").writeText("ok")
+
+        val response = assertNotNull(ViewerResourceHandler(targetContext).shouldInterceptRequest(request("/cached.txt")))
+
+        assertEquals(200, response.statusCode)
+        assertEquals("private, max-age=3600", response.responseHeaders["Cache-Control"])
+        assertEquals("ok", response.data.reader().readText())
+    }
+
+    private fun request(
+        path: String,
+        baseUrl: String = PostRequestBridge.BASE_URL.removeSuffix("/"),
+    ): WebResourceRequest =
         mock {
-            on { url } doReturn "${PostRequestBridge.BASE_URL.removeSuffix("/")}$path".toUri()
+            on { url } doReturn "$baseUrl$path".toUri()
             on { method } doReturn "GET"
             on { requestHeaders } doReturn emptyMap()
         }

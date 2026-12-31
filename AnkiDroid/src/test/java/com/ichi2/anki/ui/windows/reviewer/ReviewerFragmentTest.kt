@@ -445,6 +445,26 @@ class ReviewerFragmentTest : RobolectricTest() {
             }
         }
 
+    @Test
+    fun `answer timer uses tabular numerals and minimum width`() =
+        runTest {
+            addBasicNote()
+            withReviewer {
+                assertEquals("tnum", binding.timer.fontFeatureSettings)
+                assertTrue(binding.timer.minWidth > 0)
+            }
+        }
+
+    @Test
+    fun `reviewer web assets include scroll guard and font swap`() {
+        val js = targetContext.assets.open("scripts/ankidroid-reviewer.js").bufferedReader().use { it.readText() }
+        val css = targetContext.assets.open("ankidroid.css").bufferedReader().use { it.readText() }
+
+        assertContains(js, "const didScroll =")
+        assertContains(js, "document.scrollingElement")
+        assertContains(css, "font-display: swap;")
+    }
+
     private val ReviewerFragment.currentDialog: DialogFragment?
         get() = parentFragmentManager.findFragmentByTag(DIALOG_FRAGMENT_TAG) as DialogFragment?
 

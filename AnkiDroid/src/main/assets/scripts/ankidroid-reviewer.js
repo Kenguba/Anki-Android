@@ -91,6 +91,8 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
         exceededSlop = false,
         primaryStartX = 0,
         primaryStartY = 0,
+        startScrollX = 0,
+        startScrollY = 0,
         startTouches = new Map();
 
     document.addEventListener(
@@ -105,6 +107,8 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
                 const firstTouch = event.changedTouches[0] || event.touches[0];
                 primaryStartX = firstTouch.pageX;
                 primaryStartY = firstTouch.pageY;
+                startScrollX = window.scrollX;
+                startScrollY = window.scrollY;
             }
             for (let i = 0; i < event.changedTouches.length; i++) {
                 const touch = event.changedTouches[i];
@@ -161,6 +165,7 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
             const startY = primaryStartY;
             const endX = firstChangedTouch ? firstChangedTouch.pageX : startX;
             const endY = firstChangedTouch ? firstChangedTouch.pageY : startY;
+            const didScroll = window.scrollX !== startScrollX || window.scrollY !== startScrollY;
 
             resetTouches();
 
@@ -179,8 +184,7 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
                 return;
             }
 
-            // Ignore gesture if it takes too long
-            if (elapsed > GESTURE_TIMEOUT) {
+            if (didScroll || elapsed > GESTURE_TIMEOUT) {
                 return;
             }
 
@@ -203,6 +207,8 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
         exceededSlop = false;
         primaryStartX = 0;
         primaryStartY = 0;
+        startScrollX = 0;
+        startScrollY = 0;
         startTouches.clear();
     }
 
@@ -248,25 +254,17 @@ globalThis.ankidroid.onTypeAnswerKeyDown = function (event) {
     function getScrollDirection(target) {
         let node = target;
         while (node && node.nodeType === Node.ELEMENT_NODE) {
-            const style = window.getComputedStyle(node);
-
-            const isHorizontallyScrollable =
-                (style.overflowX === "auto" || style.overflowX === "scroll") &&
-                node.scrollWidth > node.clientWidth;
-
-            const isVerticallyScrollable =
-                (style.overflowY === "auto" || style.overflowY === "scroll") &&
-                node.scrollHeight > node.clientHeight;
-
-            if (isHorizontallyScrollable && isVerticallyScrollable) {
-                return "hv";
-            }
-            if (isHorizontallyScrollable) {
-                return "h";
-            }
-            if (isVerticallyScrollable) {
-                return "v";
-            }
+            const isRoot = node === document.documentElement || node === document.body;
+            const el = isRoot ? document.scrollingElement || document.documentElement : node;
+            const style = window.getComputedStyle(el);
+            const h =
+                (isRoot ? style.overflowX !== "hidden" : style.overflowX === "auto" || style.overflowX === "scroll") &&
+                el.scrollWidth > el.clientWidth;
+            const v =
+                (isRoot ? style.overflowY !== "hidden" : style.overflowY === "auto" || style.overflowY === "scroll") &&
+                el.scrollHeight > el.clientHeight;
+            if (h || v) return h && v ? "hv" : h ? "h" : "v";
+            if (isRoot) return null;
             node = node.parentNode;
         }
         // No scrollable parent was found.

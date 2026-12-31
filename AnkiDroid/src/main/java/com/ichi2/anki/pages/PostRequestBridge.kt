@@ -194,11 +194,15 @@ class PostRequestBridge(
                 if (!isSupported) Timber.w("WebView doesn't support PostRequestBridge: POST requests will fail")
             }
 
+        @Volatile
+        private var cachedScript: String? = null
+
         /** Reads `post-request-bridge.js`, which replaces `fetch()` in the pages */
         private fun readScript(context: Context): String =
-            context.assets
+            cachedScript ?: context.assets
                 .open(SCRIPT_PATH)
                 .bufferedReader()
                 .use { it.readText() }
+                .also { cachedScript = it }
     }
 }
