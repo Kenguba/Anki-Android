@@ -1,6 +1,7 @@
 "use strict";
 (() => {
     const mode = document.documentElement?.dataset?.debugConsole || "none";
+    if (mode !== "vconsole" && mode !== "eruda") return;
     const noop = () => {};
     const LOAD_TIMEOUT_MS = 8000;
     const SOURCES = {
@@ -59,12 +60,6 @@
     }
 
     cleanup();
-    if (mode === "none") {
-        globalThis.VConsole = function () { return { destroy: noop, show: noop, hide: noop }; };
-        globalThis.eruda = { init: noop, destroy: noop, show: noop, hide: noop };
-        return;
-    }
-
     if (mode === "vconsole") {
         globalThis.eruda = { init: noop, destroy: noop, show: noop, hide: noop };
         scheduleLoad(() => loadWithFallback(SOURCES.vconsole, 0, () => {
@@ -76,7 +71,7 @@
             globalThis.vConsole = inst;
             globalThis.VConsole = function () { return inst; };
         }));
-    } else if (mode === "eruda") {
+    } else {
         globalThis.VConsole = function () { return { destroy: noop, show: noop, hide: noop }; };
         scheduleLoad(() => loadWithFallback(SOURCES.eruda, 0, () => {
             const realEruda = globalThis.eruda;

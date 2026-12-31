@@ -59,13 +59,14 @@ fun stdHtml(
     val imgZoomCss = if (imgZoom != 100) "img { zoom: $imgZoom%; }" else ""
 
     val resolvedDebugMode = debugConsoleMode?.let(::normalizeDebugConsoleMode)
-    val debugAttr = if (resolvedDebugMode != null) """ data-debug-console="$resolvedDebugMode"""" else ""
+    val injectDebugBootstrap = shouldInjectDebugConsoleBootstrap(resolvedDebugMode)
+    val debugAttr = if (injectDebugBootstrap) """ data-debug-console="$resolvedDebugMode"""" else ""
     val jsAssets: List<String> =
         listOf(
             "backend/js/jquery.min.js",
             "backend/js/reviewer.js",
             "scripts/ankidroid-cardviewer.js",
-        ) + extraJsAssets + listOfNotNull("scripts/debug_console_bootstrap.js".takeIf { resolvedDebugMode != null })
+        ) + extraJsAssets + listOfNotNull("scripts/debug_console_bootstrap.js".takeIf { injectDebugBootstrap })
     val jsTxt =
         jsAssets.joinToString("\n") {
             """<script src="file:///android_asset/$it"></script>"""
@@ -169,9 +170,8 @@ internal const val VCONSOLE_CDN_FALLBACK = "https://unpkg.com/vconsole@3.15.1/di
 internal const val ERUDA_CDN_PRIMARY = "https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.js?ankidroid_debug=1"
 internal const val ERUDA_CDN_FALLBACK = "https://unpkg.com/eruda@3.4.3/eruda.js?ankidroid_debug=1"
 
-private val SCRIPT_TAG_RE = Regex("<script\\b([^>]*)>([\\s\\S]*?)</script>", RegexOption.IGNORE_CASE)
 private val DEBUG_SRC_RE = Regex("\\bsrc\\s*=\\s*['\"]?[^'\"\\s>]*(?:vconsole|eruda)[^'\"\\s>]*", RegexOption.IGNORE_CASE)
-private val DEBUG_INLINE_RE = Regex("(?:new\\s+(?:window\\.|globalThis\\.)?VConsole\\b|eruda\\.init\\b|createElement\\s*\\(\\s*['\"]script['\"]\\s*\\)[\\s\\S]*?(?:vconsole|eruda))", RegexOption.IGNORE_CASE)
+private val DEBUG_INLINE_RE = Regex("(?:new\\s+(?:window\\.|globalThis\\.)?VConsole\\b|eruda\\.init\\b|createElement\\s*\\(\\s*['\"]script['\"]\\s*\\))", RegexOption.IGNORE_CASE)
 private val CARD_LOGIC_RE = Regex("(?:ankidroid\\b|playAudio|innerHTML|textContent|addEventListener\\s*\\(\\s*['\"]click)", RegexOption.IGNORE_CASE)
 private val DEBUG_URL_RE = Regex("(?:^|[/_.-])(?:vconsole|eruda)(?:[._@-][^/?#]*)?\\.(?:js|css)(?:\\?|#|$)", RegexOption.IGNORE_CASE)
 
@@ -182,22 +182,56 @@ fun normalizeDebugConsoleMode(raw: String?): String =
         else -> DEBUG_CONSOLE_NONE
     }
 
-/** Removes standalone vConsole/Eruda script tags from card HTML while preserving normal card scripts. */
+/** Only injects `debug_console_bootstrap.js` when an active online console (`vconsole` or `eruda`) is selected. */
+fun shouldInjectDebugConsoleBootstrap(mode: String?): Boolean =
+    mode == DEBUG_CONSOLE_VCONSOLE || mode == DEBUG_CONSOLE_ERUDA
+
+private fun findDebugKeyword(s: String, from: Int): Int {
+    val v = s.indexOf("vconsole", from, ignoreCase = true)
+    val e = s.indexOf("eruda", from, ignoreCase = true)
+    return when {
+        v < 0 -> e
+        e < 0 -> v
+        else -> minOf(v, e)
+    }
+}
+
+/** Removes standalone vConsole/Eruda script tags via linear keyword lookup without full-card regex scans. */
 fun stripCardDebugConsoleScripts(html: String): String {
-    if (!html.contains("vconsole", ignoreCase = true) && !html.contains("eruda", ignoreCase = true)) return html
-    return SCRIPT_TAG_RE.replace(html) { m ->
-        val attrs = m.groupValues[1]
-        val body = m.groupValues[2]
-        when {
-            DEBUG_SRC_RE.containsMatchIn(attrs) -> ""
-            body.length <= 1200 && DEBUG_INLINE_RE.containsMatchIn(body) && !CARD_LOGIC_RE.containsMatchIn(body) -> ""
-            else -> m.value
+    var hit = findDebugKeyword(html, 0)
+    if (hit < 0) return html
+    var out: StringBuilder? = null
+    var cursor = 0
+    while (hit >= 0) {
+        val open = html.lastIndexOf("<script", hit, ignoreCase = true)
+        val openEnd = if (open >= cursor) html.indexOf('>', open + 7) else -1
+        val close = if (openEnd >= 0) html.indexOf("</script>", openEnd + 1, ignoreCase = true) else -1
+        if (open >= cursor && openEnd in (open + 7)..<close && hit < close) {
+            val tagEnd = close + 9
+            val isScriptTag = open + 7 == openEnd || !html[open + 7].isLetterOrDigit()
+            val attrs = html.substring(open + 7, openEnd)
+            val body = html.substring(openEnd + 1, close)
+            val strip =
+                isScriptTag && (
+                    DEBUG_SRC_RE.containsMatchIn(attrs) ||
+                        (body.length <= 1200 && DEBUG_INLINE_RE.containsMatchIn(body) && !CARD_LOGIC_RE.containsMatchIn(body))
+                    )
+            if (strip) {
+                if (out == null) out = StringBuilder(html.length)
+                out.append(html, cursor, open)
+                cursor = tagEnd
+            }
+            hit = findDebugKeyword(html, tagEnd)
+        } else {
+            hit = findDebugKeyword(html, hit + 5)
         }
     }
+    return out?.append(html, cursor, html.length)?.toString() ?: html
 }
 
 /** Blocks third-party/template vConsole or Eruda requests while allowing only the active mode's pinned official CDN URLs. */
 fun isBlockedThirdPartyDebugConsoleUrl(url: String, debugConsoleMode: String): Boolean {
+    if (!url.contains("vconsole", ignoreCase = true) && !url.contains("eruda", ignoreCase = true)) return false
     if (!DEBUG_URL_RE.containsMatchIn(url)) return false
     val allowed =
         when (normalizeDebugConsoleMode(debugConsoleMode)) {

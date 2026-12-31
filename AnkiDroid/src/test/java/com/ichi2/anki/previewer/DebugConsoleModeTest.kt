@@ -20,10 +20,18 @@ class DebugConsoleModeTest {
     }
 
     @Test
+    fun shouldInjectDebugConsoleBootstrapSkipsNoneMode() {
+        assertThat(shouldInjectDebugConsoleBootstrap(null), equalTo(false))
+        assertThat(shouldInjectDebugConsoleBootstrap(DEBUG_CONSOLE_NONE), equalTo(false))
+        assertThat(shouldInjectDebugConsoleBootstrap(DEBUG_CONSOLE_VCONSOLE), equalTo(true))
+        assertThat(shouldInjectDebugConsoleBootstrap(DEBUG_CONSOLE_ERUDA), equalTo(true))
+    }
+
+    @Test
     fun stripCardDebugConsoleScriptsRemovesTemplateTailInjectionsOnly() {
         val html =
             """
-            <div id="word">hello</div>
+            <div id="word">hello vconsole note</div>
             <script>document.getElementById("word").textContent = "ok";</script>
             <script src="https://unpkg.com/vconsole@latest/dist/vconsole.min.js"></script>
             <script>var vConsole = new window.VConsole();</script>
@@ -31,6 +39,7 @@ class DebugConsoleModeTest {
             <script>eruda.init();</script>
             """.trimIndent()
         val stripped = stripCardDebugConsoleScripts(html)
+        assertThat(stripped, containsString("hello vconsole note"))
         assertThat(stripped, containsString("document.getElementById(\"word\").textContent = \"ok\";"))
         assertThat(stripped, not(containsString("vconsole.min.js")))
         assertThat(stripped, not(containsString("new window.VConsole()")))

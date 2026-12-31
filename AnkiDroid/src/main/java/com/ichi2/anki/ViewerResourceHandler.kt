@@ -35,7 +35,10 @@ class ViewerResourceHandler(
         if (path == "/favicon.ico") {
             return WebResourceResponse(null, null, ByteArrayInputStream(ByteArray(0)))
         }
-        if (debugConsoleMode != null && isBlockedThirdPartyDebugConsoleUrl(url.toString(), debugConsoleMode)) {
+        if (debugConsoleMode != null &&
+            (path.contains("vconsole", ignoreCase = true) || path.contains("eruda", ignoreCase = true)) &&
+            isBlockedThirdPartyDebugConsoleUrl(url.toString(), debugConsoleMode)
+        ) {
             return WebResourceResponse("application/javascript", "UTF-8", ByteArrayInputStream(ByteArray(0)))
         }
 
