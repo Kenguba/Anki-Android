@@ -210,7 +210,7 @@ class BookExpandOverlayController(
 
     private fun initViews() {
         if (ready) return; ready = true; host.isVisible = false
-        mask = View(ctx).apply { setBackgroundColor(if (isNight) 0x61000000 else 0x2E000000); setOnClickListener { dismiss() } }
+        mask = View(ctx).apply { setBackgroundColor(S.maskColor()); setOnClickListener { dismiss() } }
         host.addView(mask, FrameLp(MATCH_PARENT, MATCH_PARENT))
         shadowLayer = WhiteCardView(ctx).apply { isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         host.addView(shadowLayer, FrameLp(MATCH_PARENT, MATCH_PARENT))

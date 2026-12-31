@@ -63,9 +63,8 @@ class DeckPickerFloatingActionMenu(
         if (pendingMenuReset) return
         toggleListener.onBeginToggle(isOpening = true)
         deckPicker.activeSnackBar?.dismiss()
-        val dimmedAlpha = 1f - ShareStyleTokens.OP_56
-        linearLayout.alpha = dimmedAlpha
-        studyOptionsFrame?.let { it.alpha = dimmedAlpha }
+        binding.fabBGLayout.setBackgroundColor(ShareStyleTokens.maskColor())
+        studyOptionsFrame?.let { it.alpha = 1f - ShareStyleTokens.OP_MASK }
         isFABOpen = true
 
         setCreateDeckButtonLabel()

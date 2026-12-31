@@ -6,6 +6,7 @@ package com.ichi2.anki.contextmenu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.android.R as CommonR
 
 /**
@@ -56,10 +57,8 @@ open class MouseContextMenuHandler(
             menuContentProvider.onMenuItemSelected(menuItem)
         }
 
-        popupMenu.setOnDismissListener {
+        ShareStyleTokens.showPopupMenuWithMask(popupMenu, anchorView) {
             viewGroup.removeView(anchorView)
         }
-
-        popupMenu.show()
     }
 }

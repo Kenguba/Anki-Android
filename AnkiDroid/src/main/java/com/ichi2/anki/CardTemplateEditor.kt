@@ -42,6 +42,7 @@ import com.ichi2.anki.previewer.TemplatePreviewerArguments
 import com.ichi2.anki.snackbar.showSnackbar
 import com.ichi2.anki.ui.internationalization.sentenceCase
 import com.ichi2.anki.ui.windows.reviewer.ReviewerFragment
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.utils.ext.showDialogFragment
 import com.ichi2.themes.Themes
 import com.ichi2.utils.createUnified
@@ -283,7 +284,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
       if (chk != null) { mi.isCheckable = true; mi.isChecked = chk }
       acts[id++] = fn
     }
-    pop.setOnMenuItemClickListener { acts[it.itemId]?.invoke() != null }; pop.show()
+    pop.setOnMenuItemClickListener { acts[it.itemId]?.invoke() != null }; ShareStyleTokens.showPopupMenuWithMask(pop, anchor)
   }
 
   private fun showHamburger(anchor: View) {

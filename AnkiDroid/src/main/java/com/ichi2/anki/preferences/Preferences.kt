@@ -450,7 +450,7 @@ class OptDialog : DialogFragment() {
             w.statusBarColor = Color.TRANSPARENT
             WindowInsetsControllerCompat(w, w.decorView).isAppearanceLightStatusBars = ColorUtils.calculateLuminance(bg) > 0.5
         } else {
-            w.addFlags(FLAG_DIM_BEHIND)
+            S.applyWindowMask(w)
             w.setGravity(Gravity.CENTER)
         }
         w.setLayout(MATCH_PARENT, if (full) MATCH_PARENT else (h + (S.PD_16 * 2 * dm.density).toInt()).coerceAtMost(maxH))

@@ -99,7 +99,7 @@ class NestedOverflowPopup(
             }
             return super.dispatchKeyEvent(e)
         }
-    }.apply { addView(cardContainer, FrameLayout.LayoutParams(0, 0)) }
+    }.apply { setBackgroundColor(Tok.maskColor()); addView(cardContainer, FrameLayout.LayoutParams(0, 0)) }
 
     private val backCb = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() { handleBack() }

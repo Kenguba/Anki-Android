@@ -19,6 +19,7 @@ val BottomSheetDialogFragment.behavior
             )
 
 fun BottomSheetDialogFragment.applyDynamicTopCornerRadius() {
+    S.applyWindowMask(dialog?.window)
     val sheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
     val apply = {
         val ctx = sheet.context

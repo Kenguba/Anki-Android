@@ -520,6 +520,7 @@ object AnchoredPreferenceDropdown {
             }
         activeSession?.dismiss()
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
+        S.applyPopupMask(popup)
 
         val created = DropdownSession(
             popup = popup,

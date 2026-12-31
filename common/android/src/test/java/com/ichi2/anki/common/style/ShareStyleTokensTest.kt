@@ -13,6 +13,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.RoundedCorner
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.animation.PathInterpolator
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.shape.MaterialShapeDrawable
@@ -67,6 +68,8 @@ class ShareStyleTokensTest {
         assertEquals(48, ShareStyleTokens.TP_48)
         assertEquals(17f, ShareStyleTokens.FS_17)
         assertEquals(12f, ShareStyleTokens.FS_CAP)
+        assertEquals(0.32f, ShareStyleTokens.OP_MASK)
+        assertEquals(0x52000000, ShareStyleTokens.maskColor())
         assertEquals(0.56f, ShareStyleTokens.OP_56)
         assertEquals(16f to 0.38f, ShareStyleTokens.FS_16 to ShareStyleTokens.OP_DIS)
         assertEquals(150L, ShareStyleTokens.DU_150)
@@ -95,6 +98,35 @@ class ShareStyleTokensTest {
         assertEquals(0.5f * density, bd05Dimen)
         assertEquals(ShareStyleTokens.bd05Px(appContext), bd05Dimen.toInt().coerceAtLeast(1))
         assertEquals(28f * density to 16f * density, res.getDimension(R.dimen.dialog_corner_radius) to res.getDimension(R.dimen.popup_corner_radius))
+        val maskTv = TypedValue()
+        res.getValue(R.dimen.share_style_op_mask, maskTv, true)
+        assertEquals(ShareStyleTokens.OP_MASK, maskTv.float)
+    }
+
+    @Test
+    fun `applyWindowMask and dialog styles enforce single-source OP_MASK 32 percent`() {
+        val ctx = themed(DayTheme.LIGHT)
+        val dialog = Dialog(ctx)
+        ShareStyleTokens.applyWindowMask(dialog.window)
+        val attrs = dialog.window!!.attributes
+        assertTrue(attrs.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0)
+        assertEquals(ShareStyleTokens.OP_MASK, attrs.dimAmount)
+
+        val styles =
+            listOf(
+                R.style.ThemeOverlay_AnkiDroid_AlertDialog,
+                R.style.AppCompatProgressDialogStyle,
+                R.style.ThemeOverlay_App_BottomSheetDialog,
+            )
+        for (styleRes in styles) {
+            val ta = ctx.obtainStyledAttributes(styleRes, intArrayOf(android.R.attr.backgroundDimEnabled, android.R.attr.backgroundDimAmount))
+            try {
+                assertTrue(ta.getBoolean(0, false))
+                assertEquals(ShareStyleTokens.OP_MASK, ta.getFloat(1, -1f))
+            } finally {
+                ta.recycle()
+            }
+        }
     }
 
     @Test

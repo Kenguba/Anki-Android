@@ -23,16 +23,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
 import com.ichi2.anki.multiprofile.ProfileId
@@ -139,7 +142,11 @@ fun SwitchProfilesScreen(
             onDismissRequest = onSwitchBlockedDismiss,
             shape = shape,
             containerColor = bg,
-            text = { Text(stringResource(CommonString.switch_profile_blocked, stringResource(CommonString.app_name))) },
+            text = {
+                val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+                SideEffect { S.applyWindowMask(dialogWindow) }
+                Text(stringResource(CommonString.switch_profile_blocked, stringResource(CommonString.app_name)))
+            },
             confirmButton = {
                 TextButton(onClick = onSwitchBlockedDismiss) {
                     Text(stringResource(CommonString.dialog_ok))
@@ -153,7 +160,11 @@ fun SwitchProfilesScreen(
             onDismissRequest = onSwitchFailedDismiss,
             shape = shape,
             containerColor = bg,
-            text = { Text(stringResource(CommonString.switch_profile_failed, profile.name)) },
+            text = {
+                val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+                SideEffect { S.applyWindowMask(dialogWindow) }
+                Text(stringResource(CommonString.switch_profile_failed, profile.name))
+            },
             confirmButton = {
                 TextButton(onClick = onSwitchFailedDismiss) {
                     Text(stringResource(CommonString.dialog_ok))

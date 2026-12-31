@@ -31,6 +31,7 @@ import com.ichi2.anki.DispatchKeyEventListener
 import com.ichi2.anki.R
 import com.ichi2.anki.android.back.doubleBackPressCallback
 import com.ichi2.anki.cardviewer.Gesture
+import com.ichi2.anki.common.style.ShareStyleTokens
 import com.ichi2.anki.common.utils.android.systemIsInNightMode
 import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.compat.CompatHelper.Companion.compat
@@ -358,6 +359,7 @@ class WhiteboardFragment :
         val yOffset = -(anchorView.height + popupBrushBinding.root.measuredHeight)
         val xOffset = (anchorView.width - popupBrushBinding.root.measuredWidth) / 2
         brushConfigPopup?.showAsDropDown(anchorView, xOffset, yOffset)
+        ShareStyleTokens.applyPopupMask(brushConfigPopup)
     }
 
     /**
@@ -417,6 +419,7 @@ class WhiteboardFragment :
         val yOffset = -(anchorView.height + eraserWidthBinding.root.measuredHeight)
         val xOffset = (anchorView.width - eraserWidthBinding.root.measuredWidth) / 2
         eraserPopup?.showAsDropDown(anchorView, xOffset, yOffset)
+        ShareStyleTokens.applyPopupMask(eraserPopup)
     }
 
     @SuppressLint("RtlHardcoded")

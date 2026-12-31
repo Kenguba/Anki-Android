@@ -52,6 +52,7 @@ fun AlertDialog.applyUnifiedWindow(ctx: Context = context): AlertDialog {
             if (sw > 0) setStroke(sw, S.widgetStrokeColor(ctx))
         }
     window?.setBackgroundDrawable(InsetDrawable(bg, inset, inset, inset, inset))
+    S.applyWindowMask(window)
     return this
 }
 
@@ -216,6 +217,7 @@ fun Dialog.outlineWindow() {
         return
     }
     applyDynamicCornerRadius()
+    S.applyWindowMask(window)
     var strokeWidth = 0f
     var strokeColor = Color.TRANSPARENT
     context.withStyledAttributes(attrs = intArrayOf(R.attr.widgetStrokeWidth, R.attr.widgetStrokeColor)) {

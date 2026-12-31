@@ -54,6 +54,8 @@
         <item name="dialogCornerRadius">@dimen/m3_alert_dialog_corner_size</item>
         <item name="materialAlertDialogBodyTextStyle">@style/AnkiDroid.AlertDialog.Body.Text</item>
         <item name="android:windowBackground">@drawable/material_dialog_background</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">@dimen/share_style_op_mask</item>
     </style>
 
     <style name="AnkiDroid.AlertDialog.Body.Text" parent="MaterialAlertDialog.Material3.Body.Text">
@@ -67,6 +69,8 @@
         <item name="android:background">?attr/dialogBackground</item>
         <item name="android:buttonBarButtonStyle">@style/CustomButtonBarButtonStyle</item>
         <item name="dialogCornerRadius">@dimen/dialog_corner_radius</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">@dimen/share_style_op_mask</item>
     </style>
 
     <style name="CustomButtonBarButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
@@ -76,6 +80,8 @@
     <style name="ThemeOverlay.App.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:navigationBarColor" tools:ignore="NewApi">@android:color/transparent</item>
         <item name="colorSurfaceContainerLow">?attr/dialogBackground</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">@dimen/share_style_op_mask</item>
     </style>
 
     <style name="Widget.AnkiDroid.WhiteboardToolbarCard.Eink" parent="Widget.Material3.CardView.Elevated">

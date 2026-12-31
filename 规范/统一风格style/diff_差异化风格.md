@@ -23,7 +23,7 @@
 - `dlgFullPct`：`80`（学习界面内下级选项自适应弹窗：复用 `createUnified` 统一弹窗入口，内容高度 `< 80%` 可用视口时居中留边 `pd16` + `rd28`，`>= 80%` 时切全屏贴满无圆角壳）。
 - `fsCap / fsHead / lhTight`：`12sp` / `24sp` / `1.25`。
 - `htBtn / htInput`：`48dp` / `48dp`。
-- `opDis / opGhost`：`0.38` / `0.10`。
+- `opDis / opGhost / opMask`：`0.38` / `0.10` / `0.32`（`OP_MASK` / `@dimen/share_style_op_mask`，纯黑 32% 蒙版单源，全仓弹窗、底部抽屉、下拉/溢出菜单、FAB 与书架遮罩统一引用，侧边栏导航抽屉除外）。
 - `bdFocus`：`2dp`。
 - `sh3 / ezIn / ezOut / ezInOut`：暂不启用，登记前仅用 `sh0~sh2` 与 `ezMain / ezSpring`。
 

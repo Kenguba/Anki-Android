@@ -18,11 +18,17 @@ import android.view.Gravity
 import android.view.RoundedCorner
 import android.view.View
 import android.view.ViewGroup
+import android.app.Activity
+import android.view.Window
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.animation.PathInterpolator
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.PopupMenu
+import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
@@ -31,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.widget.doAfterTextChanged
 import com.ichi2.anki.common.android.R
+import com.ichi2.anki.common.utils.ext.findActivity
 import java.nio.ByteBuffer
 import androidx.appcompat.R as AppCompatR
 import androidx.appcompat.R.id as Aid
@@ -74,6 +81,7 @@ object ShareStyleTokens {
     const val FS_CAP = 12f
     const val FONT_FEATURE_TNUM = "tnum"
 
+    const val OP_MASK = 0.32f
     const val OP_56 = 0.56f
     const val OP_DIS = 0.38f
     const val SC_DLG_IN = 0.95f
@@ -87,6 +95,67 @@ object ShareStyleTokens {
     fun ezSpring(): TimeInterpolator = PathInterpolator(0.34f, 1.56f, 0.64f, 1f)
 
     fun bd05Px(context: Context): Int = (0.5f * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+
+    @ColorInt fun maskColor(): Int = Color.argb((255f * OP_MASK + 0.5f).toInt(), 0, 0, 0)
+
+    fun applyWindowMask(window: Window?) {
+        window ?: return
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.setDimAmount(OP_MASK)
+    }
+
+    fun applyPopupMask(popup: PopupWindow?) {
+        val content = popup?.contentView ?: return
+        val root = content.rootView ?: return
+        val lp = root.layoutParams as? WindowManager.LayoutParams ?: return
+        val wm = content.context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
+        lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+        lp.dimAmount = OP_MASK
+        runCatching { wm.updateViewLayout(root, lp) }
+    }
+
+    fun showPopupMenuWithMask(
+        popupMenu: PopupMenu,
+        anchor: View,
+        onDismiss: (() -> Unit)? = null,
+    ) {
+        val decor = anchor.context.findActivity<Activity>()?.window?.decorView as? ViewGroup
+        val scrim =
+            decor?.let { host ->
+                View(anchor.context).apply {
+                    setBackgroundColor(maskColor())
+                    host.addView(
+                        this,
+                        FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        ),
+                    )
+                }
+            }
+        var cleaned = false
+        val cleanup = {
+            if (!cleaned) {
+                cleaned = true
+                scrim?.let { (it.parent as? ViewGroup)?.removeView(it) }
+                onDismiss?.invoke()
+            }
+        }
+        val detachListener =
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = Unit
+                override fun onViewDetachedFromWindow(v: View) {
+                    anchor.removeOnAttachStateChangeListener(this)
+                    cleanup()
+                }
+            }
+        anchor.addOnAttachStateChangeListener(detachListener)
+        popupMenu.setOnDismissListener {
+            anchor.removeOnAttachStateChangeListener(detachListener)
+            cleanup()
+        }
+        popupMenu.show()
+    }
 
     fun dialogCornerPx(rawPx: Int?, density: Float): Float =
         if (rawPx != null && rawPx > 0) rawPx.toFloat().coerceAtMost(RD_36 * density) else RD_DLG * density

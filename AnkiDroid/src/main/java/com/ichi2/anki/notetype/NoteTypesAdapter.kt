@@ -6,6 +6,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import com.ichi2.anki.common.style.ShareStyleTokens
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -110,7 +111,7 @@ internal class NoteTypesAdapter(
                             }
                             true
                         }
-                    }.show()
+                    }.also { ShareStyleTokens.showPopupMenuWithMask(it, binding.moreActionsButton) }
             }
             binding.checkbox.setOnCheckedChangeListener { _, isChecked ->
                 noteTypeItemState?.let { onItemChecked(it, isChecked) }

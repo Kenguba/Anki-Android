@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.ichi2.anki.common.android.R
+import com.ichi2.anki.common.style.ShareStyleTokens
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 
@@ -71,6 +72,7 @@ fun AnkiDroidDialog(
             val window = (LocalView.current.parent as DialogWindowProvider).window
             // A slide here competes with initial field focus and keyboard positioning.
             SideEffect {
+                ShareStyleTokens.applyWindowMask(window)
                 if (window.attributes.windowAnimations != R.style.Animation_AnkiDroidDialog) {
                     window.setWindowAnimations(R.style.Animation_AnkiDroidDialog)
                 }
