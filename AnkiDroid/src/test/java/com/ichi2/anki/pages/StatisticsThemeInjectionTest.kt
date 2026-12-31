@@ -172,5 +172,7 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(css, containsString("padding:2px!important")); assertThat(css, org.hamcrest.Matchers.not(containsString("transform:translateY(1px)")))
         assertThat(css, org.hamcrest.Matchers.not(containsString(".nav-tabs"))); assertThat(css, org.hamcrest.Matchers.not(containsString(".accordion-button")))
         assertThat(js, containsString("记忆保留率|True Retention")); assertThat(js, containsString("重新学习|学习|复习|已筛选"))
+        assertThat(css, containsString("anki-seg-chk{margin-right:2px")); assertThat(css, containsString("font-size:10px;"))
+        assertThat(css, containsString("width:1%!important;white-space:nowrap")); assertThat(js, containsString("nth-last-child(2)"))
     }
 }
