@@ -174,5 +174,8 @@ class StatisticsThemeInjectionTest : RobolectricTest() {
         assertThat(js, containsString("记忆保留率|True Retention")); assertThat(js, containsString("重新学习|学习|复习|已筛选"))
         assertThat(css, containsString("anki-seg-chk{margin-right:2px")); assertThat(css, containsString("font-size:10px;"))
         assertThat(css, containsString("width:1%!important;white-space:nowrap")); assertThat(js, containsString("nth-last-child(2)"))
+        assertThat(css, containsString("border-radius:10px!important;gap:2px!important")); assertThat(css, containsString("padding:0 10px!important;margin:0 0 0 auto!important"))
+        assertThat(css, containsString(".anki-cal-hd:has(>.anki-chk-pill){flex-wrap:wrap!important;gap:6px!important}"))
+        assertThat(js, containsString(".anki-chk-pill.anki-wide")); assertThat(js, containsString("""replace(/\s*[:：]\s*$/,"")"""))
     }
 }
