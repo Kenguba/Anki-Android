@@ -94,12 +94,17 @@ abstract class CardViewerViewModel(
     /** From the [desktop code](https://github.com/ankitects/anki/blob/1ff55475b93ac43748d513794bcaabd5d7df6d9d/qt/aqt/reviewer.py#L358) */
     private suspend fun mungeQA(text: String) = typeAnsFilter(prepareCardTextForDisplay(text))
 
+    protected open val stripDebugConsoleScripts: Boolean get() = false
+
     @VisibleForTesting
-    suspend fun prepareCardTextForDisplay(text: String): String =
-        replaceAvRefsWithPlayButtons(
-            text = withCol { media.escapeMediaFilenames(text) },
-            renderOutput = currentCard.await().let { card -> withCol { card.renderOutput(this) } },
-        )
+    suspend fun prepareCardTextForDisplay(text: String): String {
+        val rendered =
+            replaceAvRefsWithPlayButtons(
+                text = withCol { media.escapeMediaFilenames(text) },
+                renderOutput = currentCard.await().let { card -> withCol { card.renderOutput(this) } },
+            )
+        return if (stripDebugConsoleScripts) stripCardDebugConsoleScripts(rendered) else rendered
+    }
 
     protected open suspend fun showQuestion() {
         Timber.v("showQuestion")

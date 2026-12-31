@@ -540,4 +540,6 @@ open class PrefsRepository protected constructor(
     var cardBrowserNoSorting by booleanPref(R.string.pref_browser_no_sorting, false)
 
     var deckPickerViewMode by stringPref(R.string.deck_picker_view_mode_key, "shelf")
+
+    var cardDebugConsoleMode by stringPref(R.string.card_debug_console_mode_key, "none")
 }

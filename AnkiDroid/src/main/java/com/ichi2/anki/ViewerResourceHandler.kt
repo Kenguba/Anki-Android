@@ -7,6 +7,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.storage.CollectionHelper
+import com.ichi2.anki.previewer.isBlockedThirdPartyDebugConsoleUrl
 import com.ichi2.utils.AssetHelper.guessMimeType
 import com.ichi2.utils.withFileNameSafe
 import timber.log.Timber
@@ -19,6 +20,7 @@ private const val MATHJAX_PATH_PREFIX = "/_anki/js/vendor/mathjax/"
 
 class ViewerResourceHandler(
     context: Context,
+    private val debugConsoleMode: String? = null,
 ) {
     private val assetManager = context.assets
     private val mediaDir = CollectionHelper.getMediaDirectory(context)
@@ -32,6 +34,9 @@ class ViewerResourceHandler(
         }
         if (path == "/favicon.ico") {
             return WebResourceResponse(null, null, ByteArrayInputStream(ByteArray(0)))
+        }
+        if (debugConsoleMode != null && isBlockedThirdPartyDebugConsoleUrl(url.toString(), debugConsoleMode)) {
+            return WebResourceResponse("application/javascript", "UTF-8", ByteArrayInputStream(ByteArray(0)))
         }
 
         try {

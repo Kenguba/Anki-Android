@@ -146,11 +146,14 @@ class ReviewerFragment :
 
     private lateinit var tagsDialogFactory: TagsDialogFactory
 
+    override fun debugConsoleMode(): String? = if (isPreviewMode) null else Prefs.cardDebugConsoleMode
+
     override fun onLoadInitialHtml(): String =
         stdHtml(
             context = requireContext(),
             extraJsAssets = listOf("scripts/ankidroid-reviewer.js", "scripts/type-answer.js", "scripts/js-api.js"),
             nightMode = Themes.isNightTheme,
+            debugConsoleMode = debugConsoleMode(),
         )
 
     override fun onStart() {

@@ -182,6 +182,8 @@ abstract class CardViewerFragment(
         webViewLayout.destroy() // stops <audio> playbacks
     }
 
+    protected open fun debugConsoleMode(): String? = null
+
     protected open fun onLoadInitialHtml(): String =
         stdHtml(
             context = requireContext(),
@@ -249,7 +251,7 @@ abstract class CardViewerFragment(
     open inner class CardViewerWebViewClient(
         val savedInstanceState: Bundle?,
     ) : SafeWebViewClient() {
-        private val resourceHandler = ViewerResourceHandler(requireContext())
+        private val resourceHandler = ViewerResourceHandler(requireContext(), debugConsoleMode())
         private var hasLoaded = false
 
         override fun shouldInterceptRequest(

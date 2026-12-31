@@ -38,6 +38,7 @@ fun stdHtml(
     context: Context = appContext,
     extraJsAssets: List<String> = emptyList(),
     nightMode: Boolean = false,
+    debugConsoleMode: String? = null,
 ): String {
     val languageDirectionality = if (LanguageUtils.appLanguageIsRTL()) "rtl" else "ltr"
     val baseTheme = if (nightMode) "dark" else "light"
@@ -57,12 +58,14 @@ fun stdHtml(
     val imgZoom = Prefs.imageZoom.coerceIn(50, 300)
     val imgZoomCss = if (imgZoom != 100) "img { zoom: $imgZoom%; }" else ""
 
+    val resolvedDebugMode = debugConsoleMode?.let(::normalizeDebugConsoleMode)
+    val debugAttr = if (resolvedDebugMode != null) """ data-debug-console="$resolvedDebugMode"""" else ""
     val jsAssets: List<String> =
         listOf(
             "backend/js/jquery.min.js",
             "backend/js/reviewer.js",
             "scripts/ankidroid-cardviewer.js",
-        ) + extraJsAssets
+        ) + extraJsAssets + listOfNotNull("scripts/debug_console_bootstrap.js".takeIf { resolvedDebugMode != null })
     val jsTxt =
         jsAssets.joinToString("\n") {
             """<script src="file:///android_asset/$it"></script>"""
@@ -70,7 +73,7 @@ fun stdHtml(
 
     return """
         <!DOCTYPE html>
-        <html class="$docClass" dir="$languageDirectionality" data-bs-theme="$baseTheme">
+        <html class="$docClass" dir="$languageDirectionality" data-bs-theme="$baseTheme"$debugAttr>
         <head>
             <title>AnkiDroid</title>
             <style>
@@ -156,3 +159,51 @@ fun sanitizeCanvasColor(raw: String?): String = raw?.trim()?.takeIf { HEX_COLOR_
 
 fun injectionParams(context: Context): Map<String, String> =
     parseInjectionParams(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString("injectionParams", null))
+
+const val DEBUG_CONSOLE_NONE = "none"
+const val DEBUG_CONSOLE_VCONSOLE = "vconsole"
+const val DEBUG_CONSOLE_ERUDA = "eruda"
+
+internal const val VCONSOLE_CDN_PRIMARY = "https://cdn.jsdelivr.net/npm/vconsole@3.15.1/dist/vconsole.min.js?ankidroid_debug=1"
+internal const val VCONSOLE_CDN_FALLBACK = "https://unpkg.com/vconsole@3.15.1/dist/vconsole.min.js?ankidroid_debug=1"
+internal const val ERUDA_CDN_PRIMARY = "https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.js?ankidroid_debug=1"
+internal const val ERUDA_CDN_FALLBACK = "https://unpkg.com/eruda@3.4.3/eruda.js?ankidroid_debug=1"
+
+private val SCRIPT_TAG_RE = Regex("<script\\b([^>]*)>([\\s\\S]*?)</script>", RegexOption.IGNORE_CASE)
+private val DEBUG_SRC_RE = Regex("\\bsrc\\s*=\\s*['\"]?[^'\"\\s>]*(?:vconsole|eruda)[^'\"\\s>]*", RegexOption.IGNORE_CASE)
+private val DEBUG_INLINE_RE = Regex("(?:new\\s+(?:window\\.|globalThis\\.)?VConsole\\b|eruda\\.init\\b|createElement\\s*\\(\\s*['\"]script['\"]\\s*\\)[\\s\\S]*?(?:vconsole|eruda))", RegexOption.IGNORE_CASE)
+private val CARD_LOGIC_RE = Regex("(?:ankidroid\\b|playAudio|innerHTML|textContent|addEventListener\\s*\\(\\s*['\"]click)", RegexOption.IGNORE_CASE)
+private val DEBUG_URL_RE = Regex("(?:^|[/_.-])(?:vconsole|eruda)(?:[._@-][^/?#]*)?\\.(?:js|css)(?:\\?|#|$)", RegexOption.IGNORE_CASE)
+
+fun normalizeDebugConsoleMode(raw: String?): String =
+    when (raw) {
+        DEBUG_CONSOLE_VCONSOLE -> DEBUG_CONSOLE_VCONSOLE
+        DEBUG_CONSOLE_ERUDA -> DEBUG_CONSOLE_ERUDA
+        else -> DEBUG_CONSOLE_NONE
+    }
+
+/** Removes standalone vConsole/Eruda script tags from card HTML while preserving normal card scripts. */
+fun stripCardDebugConsoleScripts(html: String): String {
+    if (!html.contains("vconsole", ignoreCase = true) && !html.contains("eruda", ignoreCase = true)) return html
+    return SCRIPT_TAG_RE.replace(html) { m ->
+        val attrs = m.groupValues[1]
+        val body = m.groupValues[2]
+        when {
+            DEBUG_SRC_RE.containsMatchIn(attrs) -> ""
+            body.length <= 1200 && DEBUG_INLINE_RE.containsMatchIn(body) && !CARD_LOGIC_RE.containsMatchIn(body) -> ""
+            else -> m.value
+        }
+    }
+}
+
+/** Blocks third-party/template vConsole or Eruda requests while allowing only the active mode's pinned official CDN URLs. */
+fun isBlockedThirdPartyDebugConsoleUrl(url: String, debugConsoleMode: String): Boolean {
+    if (!DEBUG_URL_RE.containsMatchIn(url)) return false
+    val allowed =
+        when (normalizeDebugConsoleMode(debugConsoleMode)) {
+            DEBUG_CONSOLE_VCONSOLE -> url == VCONSOLE_CDN_PRIMARY || url == VCONSOLE_CDN_FALLBACK
+            DEBUG_CONSOLE_ERUDA -> url == ERUDA_CDN_PRIMARY || url == ERUDA_CDN_FALLBACK
+            else -> false
+        }
+    return !allowed
+}

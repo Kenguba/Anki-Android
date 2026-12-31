@@ -92,6 +92,8 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             R.string.pref_allow_dangerous_js_api, // allow_dangerous_js_api
             // Security-sensitive settings (GHSL-2026-085)
             R.string.pref_allow_card_external_launch_key, // allowCardExternalLaunch
+            // Study-screen debug console selector
+            R.string.card_debug_console_mode_key, // cardDebugConsoleMode
         ).toStringResourceSet()
 
     @Test
