@@ -127,7 +127,7 @@ object ShareStyleTokens {
         val h = anchor?.rootView ?: c.context.findActivity<Activity>()?.window?.decorView ?: return
         fun sync() {
             val pr = c.rootView ?: return
-            val f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            val f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0
             pr.systemUiVisibility = (pr.systemUiVisibility and f.inv()) or (h.systemUiVisibility and f)
             if (Build.VERSION.SDK_INT >= 30) {
                 val m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
