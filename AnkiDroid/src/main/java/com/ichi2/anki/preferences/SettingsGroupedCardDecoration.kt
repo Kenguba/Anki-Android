@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import com.google.android.material.color.MaterialColors
@@ -80,7 +81,8 @@ class SettingsGroupedCardDecoration(
         }
     }
 
-    private val shapes = java.util.WeakHashMap<View, Int>()
+    private class CardRipple(val k: Int, c: ColorStateList, b: Drawable, m: Drawable) : RippleDrawable(c, b, m)
+    private val shapes = java.util.WeakHashMap<View, CardRipple>()
 
     override fun getItemOffsets(
         outRect: Rect,
@@ -95,9 +97,11 @@ class SettingsGroupedCardDecoration(
             is SearchPreference -> {
                 outRect.set(sideMarginPx, spBarPx, sideMarginPx, sp4Px)
                 view.background = null
+                shapes.remove(view)
                 MyTopAppBarView.alignSearchField(view, com.bytehamster.lib.preferencesearch.R.id.search)
             }
             is PreferenceCategory -> {
+                shapes.remove(view)
                 if (firstCategoryTopDp != null || categoryGapDp != null || categoryBottomDp != null) {
                     val isFirst = (0 until pos).none { adapter.getItem(it) is PreferenceCategory }
                     val topPx = (if (isFirst) (firstCategoryTopDp ?: ShareStyleTokens.SP_8) else (categoryGapDp ?: ShareStyleTokens.SP_8)).px()
@@ -121,14 +125,16 @@ class SettingsGroupedCardDecoration(
                 val topR = if (isCardRow(adapter, pos - 1)) 0f else cardRadiusPx
                 val botR = if (isCardRow(adapter, pos + 1)) 0f else cardRadiusPx
                 val k = (if (topR > 0f) 1 else 0) or (if (botR > 0f) 2 else 0) or (widgetStrokeWidthPx shl 2)
-                view.clipToOutline = topR > 0f || botR > 0f; if (shapes.put(view, k) == k && view.background is RippleDrawable) return
+                view.clipToOutline = topR > 0f || botR > 0f
+                if ((view.background as? CardRipple)?.k == k) return
+                shapes[view]?.takeIf { it.k == k }?.let { view.background = it; return }
                 val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
                 fun rect(c: Int) = GradientDrawable().apply { cornerRadii = radii; setColor(c) }
                 val card = rect(ShareStyleTokens.clCard(context)).apply {
                     if (widgetStrokeWidthPx > 0) setStroke(widgetStrokeWidthPx, widgetStrokeColor)
                 }
                 val rc = MaterialColors.getColor(context, android.R.attr.colorControlHighlight, 0x1F000000)
-                view.background = RippleDrawable(ColorStateList.valueOf(rc), card, rect(-1))
+                view.background = CardRipple(k, ColorStateList.valueOf(rc), card, rect(-1)).also { shapes[view] = it }
             }
         }
     }

@@ -130,6 +130,22 @@ class ShareStyleTokensTest {
     }
 
     @Test
+    fun `attachPopupMask adds immediate non-clickable 32 percent scrim and removes cleanly`() {
+        val ctx = themed(DayTheme.LIGHT)
+        val root = android.widget.FrameLayout(ctx)
+        val anchor = android.view.View(ctx)
+        root.addView(anchor)
+        val clear = ShareStyleTokens.attachPopupMask(anchor)
+        val scrim = root.findViewWithTag<android.view.View>(ShareStyleTokens.TAG_POPUP_MASK)
+        assertNotNull(scrim)
+        assertEquals(ShareStyleTokens.maskColor(), (scrim.background as android.graphics.drawable.ColorDrawable).color)
+        assertEquals(false, scrim.isClickable)
+        clear()
+        clear()
+        assertEquals(null, root.findViewWithTag<android.view.View>(ShareStyleTokens.TAG_POPUP_MASK))
+    }
+
+    @Test
     fun `dialogCornerPx falls back to RD_DLG and clamps to RD_36`() {
         val density = 2f
         val fallback = ShareStyleTokens.RD_DLG * density

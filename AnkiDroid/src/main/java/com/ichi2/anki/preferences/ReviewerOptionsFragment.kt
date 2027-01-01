@@ -40,6 +40,11 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
+import androidx.lifecycle.lifecycleScope
+import com.ichi2.anki.common.utils.android.isRobolectric
+import com.ichi2.anki.pages.PostRequestBridge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
@@ -73,6 +78,10 @@ class ReviewerOptionsFragment :
     PreferenceXmlSource {
     override val preferenceResource: Int = R.xml.preferences_reviewer
     override val analyticsScreenNameConstant: String = "prefs.studyScreen"
+    override val firstCategoryTopDp: Int get() = FIRST_CAT_TOP_DP
+    override val categoryGapDp: Int get() = CATEGORY_GAP_DP
+    override val categoryBottomDp: Int get() = CATEGORY_BOTTOM_DP
+    override val showFragmentChevron: Boolean get() = true
 
     internal var previewRatio: Float = DEFAULT_PREVIEW_RATIO
     internal var studyNowButton: TextView? = null
@@ -220,18 +229,6 @@ class ReviewerOptionsFragment :
         val d = resources.displayMetrics.density
         fun Int.dp() = (this * d + 0.5f).toInt()
         binding.myTopAppBar.isVisible = false
-        for (i in listView.itemDecorationCount - 1 downTo 0) {
-            if (listView.getItemDecorationAt(i) is SettingsGroupedCardDecoration) listView.removeItemDecorationAt(i)
-        }
-        listView.addItemDecoration(
-            SettingsGroupedCardDecoration(
-                ctx,
-                firstCategoryTopDp = FIRST_CAT_TOP_DP,
-                categoryGapDp = CATEGORY_GAP_DP,
-                categoryBottomDp = CATEGORY_BOTTOM_DP,
-                showFragmentChevron = true,
-            ),
-        )
         listView.clipToPadding = false
         listView.overScrollMode = View.OVER_SCROLL_NEVER
         listView.updatePadding(top = 0)
@@ -388,8 +385,12 @@ class ReviewerOptionsFragment :
             insets
         }
 
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { PostRequestBridge.preload(ctx.applicationContext) }
+        val top = Prefs.toolbarPosition == ToolbarPosition.TOP
+        syncPreviewTopColor(modernTopBg.takeIf { !top } ?: ThemeUtils.getThemeAttrColor(ctx, if (top) com.ichi2.anki.common.android.R.attr.appBarColor else MaterialR.attr.colorSurfaceDim))
+        syncHostWindowBars()
         skipNextResumeRefresh = true
-        refreshPreview()
+        if (isRobolectric) refreshPreview() else view.postOnAnimation { if (isAdded && this.view != null) refreshPreview() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

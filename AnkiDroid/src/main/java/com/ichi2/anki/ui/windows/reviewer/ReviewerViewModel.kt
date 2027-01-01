@@ -91,6 +91,7 @@ class ReviewerViewModel(
         savedStateHandle[ReviewerFragment.ARG_TEMPLATE_PREVIEW]
     private val isPreviewMode: Boolean =
         savedStateHandle.get<Boolean>(ReviewerFragment.ARG_PREVIEW_MODE) == true || templatePreviewArgs != null
+    private var initialQueueReady = templatePreviewArgs == null
     private var queueState: Deferred<CurrentQueueState?> =
         if (templatePreviewArgs != null) {
             CompletableDeferred(null)
@@ -165,14 +166,10 @@ class ReviewerViewModel(
 
     init {
         if (templatePreviewArgs == null) {
-            ChangeManager.subscribe(this)
+            if (!isPreviewMode) ChangeManager.subscribe(this)
             launchCatchingIO {
-                if (!isPreviewMode) withCol { startTimebox() }
-                updateUndoAndRedoLabels()
-                // The height of the answer buttons may increase if `Show button time` is enabled.
-                // To ensure consistent height, load the times to match the height of the `Show answer`
-                // button with the answer buttons.
-                updateNextTimes()
+                if (!isPreviewMode) { withCol { startTimebox() }; updateUndoAndRedoLabels() }
+                if (!isPreviewMode || Prefs.answerButtonsPosition == "top") updateNextTimes()
             }
         }
         cardMediaPlayer.setOnMediaGroupCompletedListener {
@@ -680,12 +677,7 @@ class ReviewerViewModel(
             loadAndPlayMedia(CardSide.QUESTION)
             return
         }
-        queueState =
-            asyncIO {
-                withCol {
-                    sched.currentQueueState()
-                }
-            }
+        if (initialQueueReady) initialQueueReady = false else queueState = asyncIO { withCol { sched.currentQueueState() } }
         val state = queueState.await()
         if (state == null) {
             if (isPreviewMode) {
@@ -726,8 +718,7 @@ class ReviewerViewModel(
             loadAndPlayMedia(CardSide.QUESTION)
             startAutoAdvanceIf(!willAutoplay())
         }
-        canBuryNoteFlow.emit(isBuryNoteAvailable(card))
-        canSuspendNoteFlow.emit(isSuspendNoteAvailable(card))
+        if (!isPreviewMode) { canBuryNoteFlow.emit(isBuryNoteAvailable(card)); canSuspendNoteFlow.emit(isSuspendNoteAvailable(card)) }
         countsFlow.emit(StudyCounts(state))
         emitHeaderMeta(card)
     }

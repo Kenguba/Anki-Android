@@ -861,4 +861,43 @@ class SettingsAndSyncUiPolishTest : RobolectricTest() {
         assertThat(prefInput2.compoundDrawablesRelative[0], notNullValue())
         assertThat(prefInput2.paddingStart > 0, equalTo(true))
     }
+
+    @Test
+    fun `grouped card decoration restores card ripple after resetState and dropdown uses frame-0 mask with gap`() {
+        launchActivity<PreferencesActivity>(PreferencesDestination.Root).use { scenario ->
+            scenario.onActivity { activity ->
+                val adv = AdvancedSettingsFragment()
+                activity.supportFragmentManager.commitNow { replace(R.id.settings_container, adv) }
+                val rv = adv.listView
+                rv.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY))
+                rv.layout(0, 0, 1080, 1920)
+                val dbgPref = adv.findPreference<ListPreference>(activity.getString(R.string.card_debug_console_mode_key))!!
+                val row = AnchoredPreferenceDropdown.findAnchorView(rv, dbgPref)!!
+                val deco = (0 until rv.itemDecorationCount).map { rv.getItemDecorationAt(it) }.filterIsInstance<SettingsGroupedCardDecoration>().single()
+                val rect = android.graphics.Rect()
+                deco.getItemOffsets(rect, row, rv, androidx.recyclerview.widget.RecyclerView.State())
+                val cardBg = row.background
+                val maskOnly = android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x1F000000),
+                    null,
+                    android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE),
+                )
+                row.background = maskOnly
+                deco.getItemOffsets(rect, row, rv, androidx.recyclerview.widget.RecyclerView.State())
+                assertThat(row.background, org.hamcrest.Matchers.sameInstance(cardBg))
+
+                val d = activity.resources.displayMetrics.density
+                val session = AnchoredPreferenceDropdown.show(row, dbgPref, dragMode = false)
+                val lp = session.popup.contentView.rootView.layoutParams as? android.view.WindowManager.LayoutParams
+                assertThat((lp?.flags ?: 0) and android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND, equalTo(0))
+                val scrim = (row.rootView as ViewGroup).findViewWithTag<View>(S.TAG_POPUP_MASK)
+                assertThat(scrim, notNullValue())
+                assertThat((scrim.background as android.graphics.drawable.ColorDrawable).color, equalTo(S.maskColor()))
+                val loc = IntArray(2).also(row::getLocationInWindow)
+                assertThat(lp?.y, equalTo(loc[1] + row.height + (S.SP_4 * d).toInt()))
+                session.dismiss()
+                assertThat((row.rootView as ViewGroup).findViewWithTag<View>(S.TAG_POPUP_MASK), nullValue())
+            }
+        }
+    }
 }

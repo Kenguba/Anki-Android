@@ -342,10 +342,31 @@ class ReviewerFragmentTest : RobolectricTest() {
         assertTrue(whiteboard.isHidden)
     }
 
+    @Test
+    fun `software rendering in settings preview keeps host Activity hardware accelerated`() =
+        runTest {
+            addBasicNote()
+            Prefs.useSoftwareRendering = true
+            val scenario = androidx.test.core.app.ActivityScenario.launch<com.ichi2.anki.preferences.PreferencesActivity>(
+                com.ichi2.anki.preferences.PreferencesActivity.getIntent(targetContext, com.ichi2.anki.preferences.ReviewerOptionsFragment::class),
+            )
+            scenario.use { sc ->
+                sc.onActivity { act ->
+                    advanceRobolectricLooper()
+                    val pf = act.supportFragmentManager.findFragmentById(R.id.fragment_container) as com.ichi2.anki.preferences.PreferencesFragment
+                    val ro = pf.childFragmentManager.findFragmentById(R.id.settings_container) as com.ichi2.anki.preferences.ReviewerOptionsFragment
+                    val preview = ro.childFragmentManager.findFragmentByTag("preview_reviewer_fragment") as ReviewerFragment
+                    assertEquals(View.LAYER_TYPE_NONE, act.findViewById<View>(R.id.root_layout).layerType, "host root")
+                    assertEquals(View.LAYER_TYPE_NONE, preview.requireView().layerType, "preview root")
+                    assertEquals(View.LAYER_TYPE_SOFTWARE, assertIs<WebView>(preview.binding.webViewLayout.getChildAt(0)).layerType, "preview WebView")
+                }
+            }
+        }
+
     private fun ReviewerFragment.assertRenderingLayerType(expected: Int) {
-        assertEquals(expected, requireView().layerType, "study screen root")
-        assertEquals(expected, binding.backButton.layerType, "toolbar button")
-        assertEquals(expected, binding.answerArea.layerType, "answer buttons")
+        assertEquals(View.LAYER_TYPE_NONE, requireView().layerType, "study screen root")
+        assertEquals(View.LAYER_TYPE_NONE, binding.backButton.layerType, "toolbar button")
+        assertEquals(View.LAYER_TYPE_NONE, binding.answerArea.layerType, "answer buttons")
         assertEquals(expected, assertIs<WebView>(binding.webViewLayout.getChildAt(0)).layerType, "card WebView")
     }
 

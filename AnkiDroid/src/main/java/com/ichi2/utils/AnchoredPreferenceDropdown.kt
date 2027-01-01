@@ -12,6 +12,7 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
@@ -493,10 +494,15 @@ object AnchoredPreferenceDropdown {
         rowViews.indices.forEach { styleRow(it, highlighted = false) }
 
         val dm = ctx.resources.displayMetrics
-        val maxPopupW = (dm.widthPixels - dp(S.PD_16 * 2)).coerceAtMost(dp(280))
+        val loc = IntArray(2).also(anchor::getLocationInWindow)
+        val fr = Rect().also(anchor::getWindowVisibleDisplayFrame)
+        if (fr.width() <= 0 || fr.height() <= 0) fr.set(0, 0, dm.widthPixels, dm.heightPixels)
+        val m = dp(S.PD_16)
+        val gap = dp(S.SP_4)
+        val maxPopupW = (fr.width() - m * 2).coerceAtMost(dp(280)).coerceAtLeast(dp(168))
         container.measure(
             View.MeasureSpec.makeMeasureSpec(maxPopupW, View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(fr.height().coerceAtLeast(1), View.MeasureSpec.AT_MOST),
         )
         val popupW = container.measuredWidth.coerceIn(dp(168), maxPopupW)
         val popupH = container.measuredHeight
@@ -508,19 +514,21 @@ object AnchoredPreferenceDropdown {
                 elevation = dp(S.SP_8).toFloat()
             }
 
-        val loc = IntArray(2)
-        anchor.getLocationOnScreen(loc)
-        val x = (loc[0] + anchor.width - popupW).coerceIn(dp(S.PD_16), (dm.widthPixels - popupW - dp(S.PD_16)).coerceAtLeast(dp(S.PD_16)))
-        val spaceBelow = dm.heightPixels - (loc[1] + anchor.height) - dp(S.PD_16)
+        val rtl = anchor.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val rawX = if (rtl) loc[0] else loc[0] + anchor.width - popupW
+        val x = rawX.coerceIn(fr.left + m, (fr.right - popupW - m).coerceAtLeast(fr.left + m))
+        val below = fr.bottom - (loc[1] + anchor.height) - m
+        val above = loc[1] - fr.top - m
         val y =
-            if (spaceBelow >= popupH) {
-                loc[1] + anchor.height - dp(S.SP_4)
+            if (below >= popupH || below >= above) {
+                (loc[1] + anchor.height + gap).coerceAtMost((fr.bottom - popupH - m).coerceAtLeast(fr.top + m))
             } else {
-                (loc[1] - popupH + dp(S.SP_4)).coerceAtLeast(dp(S.PD_16))
+                (loc[1] - popupH - gap).coerceAtLeast(fr.top + m)
             }
         activeSession?.dismiss()
+        val clearMask = S.attachPopupMask(anchor)
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
-        S.applyPopupMask(popup)
+        S.syncPopupBars(popup, anchor)
 
         val created = DropdownSession(
             popup = popup,
@@ -537,6 +545,7 @@ object AnchoredPreferenceDropdown {
         activeSession = created
         activeAnchor = anchor
         popup.setOnDismissListener {
+            clearMask()
             if (activeSession === created) {
                 activeSession = null
                 activeAnchor = null

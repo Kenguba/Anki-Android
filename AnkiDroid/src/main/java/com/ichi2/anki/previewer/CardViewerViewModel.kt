@@ -110,9 +110,12 @@ abstract class CardViewerViewModel(
         mediaErrorHandler.onCardSideChange()
 
         val card = currentCard.await()
-        val (questionData, answer) =
-            withCol { card.question(this) to media.escapeMediaFilenames(card.answer(this)) }
-        val question = mungeQA(questionData)
+        val (escapedQ, renderOut, answer) =
+            withCol {
+                Triple(media.escapeMediaFilenames(card.question(this)), card.renderOutput(this), media.escapeMediaFilenames(card.answer(this)))
+            }
+        val rendered = replaceAvRefsWithPlayButtons(text = escapedQ, renderOutput = renderOut)
+        val question = typeAnsFilter(if (stripDebugConsoleScripts) stripCardDebugConsoleScripts(rendered) else rendered)
 
         eval.emit("_showQuestion(${Json.encodeToString(question)}, ${Json.encodeToString(answer)}, '${bodyClass()}');")
     }

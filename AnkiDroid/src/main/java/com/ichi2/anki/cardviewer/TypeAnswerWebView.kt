@@ -6,18 +6,21 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.MutableContextWrapper
 import android.util.AttributeSet
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.core.content.getSystemService
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import com.ichi2.anki.AnkiDroidApp
 import com.ichi2.anki.common.utils.android.isRobolectric
 import com.ichi2.anki.settings.Prefs
+import com.ichi2.anki.settings.enums.AppTheme
 import com.ichi2.anki.workarounds.SafeWebViewLayout
 import com.ichi2.ui.applyNoSuggest
 
@@ -62,7 +65,8 @@ open class TypeAnswerWebView(
     companion object {
         private var pooled: TypeAnswerWebView? = null
         private var pk = 0
-        private fun key(c: Context) = (c.resources.configuration.uiMode and 48) * 31 + AnkiDroidApp.instance.profileManager?.activeProfileContext?.profileId?.value.hashCode() * 17 + Prefs.cardDebugConsoleMode.hashCode()
+        private fun night(c: Context) = when (Prefs.appTheme) { AppTheme.DAY -> 0; AppTheme.NIGHT -> 1; else -> c.resources.configuration.uiMode and 48 }
+        private fun key(c: Context) = night(c) * 31 + AnkiDroidApp.instance.profileManager?.activeProfileContext?.profileId?.value.hashCode() * 17 + Prefs.cardDebugConsoleMode.hashCode()
         fun warmup(c: Context) { if (!isRobolectric && pooled == null) { pooled = TypeAnswerWebView(MutableContextWrapper(c.applicationContext)); pk = key(c) } }
         fun acquire(c: Context): TypeAnswerWebView {
             val k = key(c); val w = pooled; pooled = null
@@ -73,7 +77,7 @@ open class TypeAnswerWebView(
         fun release(w: TypeAnswerWebView, p: ViewGroup): Boolean {
             if (w.destroyed || pooled != null) return false
             p.removeView(w); (w.context as? MutableContextWrapper)?.let { it.baseContext = it.baseContext.applicationContext }
-            w.apply { bridgeName?.let { WebViewCompat.removeWebMessageListener(this, it); bridgeName = null }; docScript?.remove(); docScript = null; noSuggest = false; stopLoading(); webChromeClient = null; setOnScrollChangeListener(null); scrollTo(0, 0); loadUrl("about:blank"); clearHistory() }
+            w.apply { setLayerType(View.LAYER_TYPE_NONE, null); webViewClient = WebViewClient(); bridgeName?.let { WebViewCompat.removeWebMessageListener(this, it); bridgeName = null }; docScript?.remove(); docScript = null; noSuggest = false; stopLoading(); webChromeClient = null; setOnScrollChangeListener(null); scrollTo(0, 0); loadUrl("about:blank"); clearHistory() }
             pooled = w; pk = key(w.context); return true
         }
         fun clearPool() { pooled?.let(SafeWebViewLayout::destroyWebView); pooled = null }

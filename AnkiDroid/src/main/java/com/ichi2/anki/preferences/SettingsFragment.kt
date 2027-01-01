@@ -28,6 +28,7 @@ import com.ichi2.anki.common.utils.dp
 import com.ichi2.anki.databinding.FragmentSettingsBinding
 import com.ichi2.anki.ui.topbar.MyTopAppBarTokens
 import com.ichi2.preferences.DialogFragmentProvider
+import com.ichi2.themes.applyRouteStatusBar
 import com.ichi2.utils.AnchoredPreferenceDropdown
 import com.ichi2.utils.UnifiedListPreferenceDialogFragmentCompat
 import dev.androidbroadcast.vbpd.viewBinding
@@ -82,6 +83,9 @@ abstract class SettingsFragment :
     ) {
         super.onViewCreated(view, savedInstanceState)
         view.setBackgroundColor(ShareStyleTokens.clBg(requireContext()))
+        if (this !is ReviewerOptionsFragment && parentFragment !is OptDialog) {
+            activity?.applyRouteStatusBar(ShareStyleTokens.clBg(requireContext()))
+        }
         val title = preferenceManager?.preferenceScreen?.title ?: ""
         binding.myTopAppBar.apply {
             this.title = title
@@ -101,7 +105,7 @@ abstract class SettingsFragment :
         listView.addItemDecoration(
             SettingsGroupedCardDecoration(
                 requireContext(),
-                firstCategoryTopDp = categoryGapDp,
+                firstCategoryTopDp = firstCategoryTopDp,
                 categoryGapDp = categoryGapDp,
                 categoryBottomDp = categoryBottomDp,
                 showFragmentChevron = showFragmentChevron,
@@ -133,6 +137,9 @@ abstract class SettingsFragment :
 
     protected open val showFragmentChevron: Boolean
         get() = false
+
+    protected open val firstCategoryTopDp: Int?
+        get() = categoryGapDp
 
     protected open val categoryGapDp: Int?
         get() = null

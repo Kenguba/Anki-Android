@@ -95,7 +95,6 @@ import com.ichi2.anki.workarounds.SafeWebViewLayout
 import com.ichi2.compose.theme.AnkiDroidTheme
 import com.ichi2.themes.*
 import com.ichi2.ui.TypeAnswerEditText
-import com.ichi2.utils.ViewGroupUtils.setRenderWorkaround
 import com.ichi2.utils.show
 import com.squareup.seismic.ShakeDetector
 import dev.androidbroadcast.vbpd.viewBinding
@@ -320,12 +319,16 @@ class ReviewerFragment :
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
 
-        setRenderWorkaround(requireActivity())
+        applyWebViewLayer()
     }
 
     override fun onWebViewRecreated() {
         super.onWebViewRecreated()
-        setRenderWorkaround(requireActivity())
+        applyWebViewLayer()
+    }
+
+    private fun applyWebViewLayer() {
+        webViewLayout.getChildAt(0)?.setLayerType(if (Prefs.useSoftwareRendering) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_NONE, null)
     }
 
     private fun ensureTypeAnswer(): TypeAnswerEditText = typeAnswerEditText ?: binding.typeAnswerStub.inflate().also { typeAnswerCard = it }.findViewById<TypeAnswerEditText>(R.id.type_answer_edit_text).apply {
@@ -462,7 +465,7 @@ class ReviewerFragment :
         } else if (pos != "top" && area.parent === binding.mainLayout) {
             binding.mainLayout.removeView(area); binding.bottomLayout.addView(area, lp)
         }
-        if (!visible) return
+        if (!visible || (isSettingsPreview && pos != "top")) return
 
         val insetsController = WindowInsetsControllerCompat(window, binding.rootLayout)
         viewModel.showingAnswer

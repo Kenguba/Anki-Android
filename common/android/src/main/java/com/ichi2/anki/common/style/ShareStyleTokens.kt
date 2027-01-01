@@ -21,6 +21,7 @@ import android.view.ViewGroup
 import android.app.Activity
 import android.view.Window
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.animation.PathInterpolator
 import android.widget.EditText
@@ -82,6 +83,7 @@ object ShareStyleTokens {
     const val FONT_FEATURE_TNUM = "tnum"
 
     const val OP_MASK = 0.32f
+    const val TAG_POPUP_MASK = "share_style_popup_mask"
     const val OP_56 = 0.56f
     const val OP_DIS = 0.38f
     const val SC_DLG_IN = 0.95f
@@ -104,56 +106,48 @@ object ShareStyleTokens {
         window.setDimAmount(OP_MASK)
     }
 
-    fun applyPopupMask(popup: PopupWindow?) {
-        val content = popup?.contentView ?: return
-        val root = content.rootView ?: return
-        val lp = root.layoutParams as? WindowManager.LayoutParams ?: return
-        val wm = content.context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
-        lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
-        lp.dimAmount = OP_MASK
-        runCatching { wm.updateViewLayout(root, lp) }
+    private fun View.onWin(inFn: (() -> Unit)? = null, outFn: (() -> Unit)? = null): View.OnAttachStateChangeListener = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) { if (inFn != null) { v.removeOnAttachStateChangeListener(this); inFn() } }
+        override fun onViewDetachedFromWindow(v: View) { v.removeOnAttachStateChangeListener(this); outFn?.invoke() }
+    }.also(::addOnAttachStateChangeListener)
+
+    fun attachPopupMask(anchor: View?): () -> Unit {
+        val host = (anchor?.rootView?.takeIf { it is ViewGroup } ?: anchor?.context?.findActivity<Activity>()?.window?.decorView) as? ViewGroup ?: return {}
+        val scrim = View(host.context).apply { tag = TAG_POPUP_MASK; setBackgroundColor(maskColor()); isClickable = false; isFocusable = false }
+        host.addView(scrim, FrameLayout.LayoutParams(-1, -1))
+        var done = false; var l: View.OnAttachStateChangeListener? = null
+        val clear = { if (!done) { done = true; l?.let { anchor?.removeOnAttachStateChangeListener(it) }; (scrim.parent as? ViewGroup)?.removeView(scrim) } }
+        if (anchor != null && anchor !== host) l = anchor.onWin(outFn = clear)
+        return clear
     }
 
-    fun showPopupMenuWithMask(
-        popupMenu: PopupMenu,
-        anchor: View,
-        onDismiss: (() -> Unit)? = null,
-    ) {
-        val decor = anchor.context.findActivity<Activity>()?.window?.decorView as? ViewGroup
-        val scrim =
-            decor?.let { host ->
-                View(anchor.context).apply {
-                    setBackgroundColor(maskColor())
-                    host.addView(
-                        this,
-                        FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                        ),
-                    )
-                }
-            }
-        var cleaned = false
-        val cleanup = {
-            if (!cleaned) {
-                cleaned = true
-                scrim?.let { (it.parent as? ViewGroup)?.removeView(it) }
-                onDismiss?.invoke()
+    @Suppress("DEPRECATION")
+    fun syncPopupBars(popup: PopupWindow?, anchor: View? = null) {
+        val c = popup?.contentView ?: return
+        val h = anchor?.rootView ?: c.context.findActivity<Activity>()?.window?.decorView ?: return
+        fun sync() {
+            val pr = c.rootView ?: return
+            val f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            pr.systemUiVisibility = (pr.systemUiVisibility and f.inv()) or (h.systemUiVisibility and f)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val m = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                h.windowInsetsController?.systemBarsAppearance?.let { pr.windowInsetsController?.setSystemBarsAppearance(it and m, m) }
             }
         }
-        val detachListener =
-            object : View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: View) = Unit
-                override fun onViewDetachedFromWindow(v: View) {
-                    anchor.removeOnAttachStateChangeListener(this)
-                    cleanup()
-                }
-            }
-        anchor.addOnAttachStateChangeListener(detachListener)
-        popupMenu.setOnDismissListener {
-            anchor.removeOnAttachStateChangeListener(detachListener)
-            cleanup()
-        }
+        sync()
+        if (!c.isAttachedToWindow) c.onWin(inFn = ::sync)
+    }
+
+    fun applyPopupMask(popup: PopupWindow?, anchor: View? = null) {
+        val c = popup?.contentView ?: return
+        val clear = attachPopupMask(anchor ?: c.context.findActivity<Activity>()?.window?.decorView)
+        syncPopupBars(popup, anchor)
+        c.onWin(outFn = clear)
+    }
+
+    fun showPopupMenuWithMask(popupMenu: PopupMenu, anchor: View, onDismiss: (() -> Unit)? = null) {
+        val clear = attachPopupMask(anchor)
+        popupMenu.setOnDismissListener { clear(); onDismiss?.invoke() }
         popupMenu.show()
     }
 

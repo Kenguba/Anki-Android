@@ -65,9 +65,11 @@ class RouteTransitionPerfTest : RobolectricTest() {
     @Test
     fun `TypeAnswerWebView single-slot pool reuses, caps, and invalidates on key change`() {
         val first = TypeAnswerWebView.acquire(targetContext)
+        first.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
         val parent = FrameLayout(targetContext)
         parent.addView(first)
         assertThat(TypeAnswerWebView.release(first, parent), equalTo(true))
+        assertThat(first.layerType, equalTo(android.view.View.LAYER_TYPE_NONE))
         val second = TypeAnswerWebView.acquire(targetContext)
         assertThat(second, sameInstance(first))
         val extra = TypeAnswerWebView.acquire(targetContext)
@@ -79,6 +81,14 @@ class RouteTransitionPerfTest : RobolectricTest() {
         assertThat(afterKey, not(sameInstance(second)))
         assertThat(shadowOf(second).wasDestroyCalled(), equalTo(true))
         Prefs.cardDebugConsoleMode = "none"
+        TypeAnswerWebView.clearPool()
+        com.ichi2.anki.settings.PrefsRepository(targetContext).appTheme = com.ichi2.anki.settings.enums.AppTheme.NIGHT
+        TypeAnswerWebView.warmup(targetContext)
+        val nightPool = TypeAnswerWebView.acquire(targetContext)
+        parent.addView(nightPool)
+        assertThat(TypeAnswerWebView.release(nightPool, parent), equalTo(true))
+        assertThat(TypeAnswerWebView.acquire(targetContext), sameInstance(nightPool))
+        com.ichi2.anki.settings.PrefsRepository(targetContext).appTheme = com.ichi2.anki.settings.enums.AppTheme.FOLLOW_SYSTEM
         TypeAnswerWebView.clearPool()
         RuntimeEnvironment.setQualifiers("+night")
         val dark = TypeAnswerWebView.acquire(targetContext)
