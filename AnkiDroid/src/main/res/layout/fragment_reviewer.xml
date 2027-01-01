@@ -158,31 +158,12 @@
             android:layout_marginHorizontal="@dimen/reviewer_side_margin">
 
             <!-- Use the same card style of the WebView -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/type_answer_container"
-                style="@style/CardView.ViewerStyle"
+            <ViewStub
+                android:id="@+id/type_answer_stub"
+                android:inflatedId="@+id/type_answer_container"
+                android:layout="@layout/view_reviewer_type_answer"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/type_answer_hint"
-                    app:boxBackgroundMode="filled"
-                    app:boxStrokeWidth="0dp"
-                    app:endIconMode="clear_text">
-
-                    <com.ichi2.ui.TypeAnswerEditText
-                        android:id="@+id/type_answer_edit_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="actionDone"
-                        android:inputType="text|textNoSuggestions"
-                        />
-                </com.google.android.material.textfield.TextInputLayout>
-            </com.google.android.material.card.MaterialCardView>
+                android:layout_height="wrap_content" />
 
             <androidx.fragment.app.FragmentContainerView
                 android:id="@+id/check_pronunciation_container"

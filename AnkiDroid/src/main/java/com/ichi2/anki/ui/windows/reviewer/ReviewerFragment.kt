@@ -132,11 +132,14 @@ class ReviewerFragment :
     private val isPreviewMode: Boolean get() = isSettingsPreview || isTemplatePreview
     private var cardDef: Array<Any>? = null
     private var menuJob: Job? = null
+    private var typeAnswerCard: View? = null
+    @VisibleForTesting
+    internal var typeAnswerEditText: TypeAnswerEditText? = null
 
     override val baseSnackbarBuilder: SnackbarBuilder = {
         anchorView =
             when {
-                binding.typeAnswerContainer.isVisible -> binding.typeAnswerContainer
+                typeAnswerCard?.isVisible == true -> typeAnswerCard
                 binding.answerArea.isVisible -> binding.answerArea
                 Prefs.toolbarPosition == ToolbarPosition.BOTTOM -> binding.toolsLayout
                 else -> null
@@ -169,6 +172,8 @@ class ReviewerFragment :
         setupMenu(true)
         if (!isSettingsPreview && Prefs.toolbarPosition == ToolbarPosition.TOP) activity?.applyRouteStatusBar()
     }
+
+    override fun onDestroyView() { typeAnswerCard = null; typeAnswerEditText = null; super.onDestroyView() }
 
     override fun onStop() {
         super.onStop()
@@ -277,7 +282,7 @@ class ReviewerFragment :
             .onEach {
                 // reset zoom if the card changes (incl. bury/suspend)
                 reviewerWebViewClient.resetZoom()
-                binding.typeAnswerEditText.text = null
+                typeAnswerEditText?.text = null
                 whiteboardFragment?.resetCanvas()
             }.launchIn(viewScope)
 
@@ -323,25 +328,13 @@ class ReviewerFragment :
         setRenderWorkaround(requireActivity())
     }
 
-    private fun setupTypeAnswer() {
-        binding.typeAnswerEditText.apply {
-            setOnEditorActionListener { _, actionId, _ ->
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
-                    viewModel.onShowAnswer()
-                    return@setOnEditorActionListener true
-                }
-                false
-            }
-            setOnFocusChangeListener { editTextView, hasFocus ->
-                val insetsController = WindowInsetsControllerCompat(window, editTextView)
-                if (hasFocus) {
-                    insetsController.show(WindowInsetsCompat.Type.ime())
-                } else {
-                    insetsController.hide(WindowInsetsCompat.Type.ime())
-                }
-            }
-        }
+    private fun ensureTypeAnswer(): TypeAnswerEditText = typeAnswerEditText ?: binding.typeAnswerStub.inflate().also { typeAnswerCard = it }.findViewById<TypeAnswerEditText>(R.id.type_answer_edit_text).apply {
+        typeAnswerEditText = this
+        setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_DONE) { viewModel.onShowAnswer(); true } else false }
+        setOnFocusChangeListener { v, f -> WindowInsetsControllerCompat(window, v).let { if (f) it.show(WindowInsetsCompat.Type.ime()) else it.hide(WindowInsetsCompat.Type.ime()) } }
+    }
 
+    private fun setupTypeAnswer() {
         val isHtmlTypeAnswerEnabled = Prefs.isHtmlTypeAnswerEnabled
         val autoFocusTypeAnswer = Prefs.autoFocusTypeAnswer
 
@@ -366,7 +359,7 @@ class ReviewerFragment :
 
         viewModel.typeAnswerFlow.collectInViewLifecycle { typeInAnswer ->
             if (typeInAnswer == null) {
-                binding.typeAnswerContainer.isVisible = false
+                typeAnswerCard?.isVisible = false
                 return@collectInViewLifecycle
             }
 
@@ -379,8 +372,9 @@ class ReviewerFragment :
                 return@collectInViewLifecycle
             }
 
-            binding.typeAnswerContainer.isVisible = true
-            binding.typeAnswerEditText.apply {
+            val field = ensureTypeAnswer()
+            typeAnswerCard?.isVisible = true
+            field.apply {
                 if (syncTypeAnswerProperties(typeInAnswer)) {
                     context?.getSystemService<InputMethodManager>()?.restartInput(this)
                 }
@@ -399,7 +393,7 @@ class ReviewerFragment :
                     request.complete(typedAnswer)
                 }
             } else {
-                val typedAnswer = binding.typeAnswerEditText.text.toString()
+                val typedAnswer = typeAnswerEditText?.text?.toString().orEmpty()
                 request.complete(typedAnswer)
             }
         }
@@ -407,7 +401,7 @@ class ReviewerFragment :
 
     @NeedsTest("Whiteboard takes priority on key events")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (view?.let { binding.typeAnswerEditText }?.isFocused == true) return false
+        if (typeAnswerEditText?.isFocused == true) return false
         return when (event.action) {
             KeyEvent.ACTION_DOWN ->
                 whiteboardFragment?.dispatchKeyEvent(event) == true ||

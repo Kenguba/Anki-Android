@@ -231,6 +231,7 @@ class ProfileManager private constructor(
                     profileBaseDir = profileBaseDir.file,
                 )
             activeProfileContext = wrapper
+            com.ichi2.anki.cardviewer.TypeAnswerWebView.clearPool()
             ensureProfileCollectionPath(wrapper)
         } catch (e: Exception) {
             Timber.w(e, "Failed to load profile context for $profileId")

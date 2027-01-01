@@ -42,6 +42,8 @@ import androidx.fragment.app.commitNow
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.ichi2.anki.common.preferences.sharedPrefs
+import com.ichi2.anki.common.style.ShareStyleTokens
+import com.ichi2.themes.applyRouteStatusBar
 import androidx.recyclerview.widget.RecyclerView
 import com.bytehamster.lib.preferencesearch.SearchConfiguration
 import com.bytehamster.lib.preferencesearch.SearchPreferenceFragment
@@ -308,10 +310,11 @@ class PreferencesActivity :
     SingleFragmentActivity(),
     SearchPreferenceResultListener {
     private var dirty = 0
-    private val pl = SharedPreferences.OnSharedPreferenceChangeListener { _, k -> dirty = dirty or if (k == getString(R.string.pref_language_key)) 3 else 1 }
+    private val pl = SharedPreferences.OnSharedPreferenceChangeListener { _, k -> if (k != null && DECK_KEYS.any { k == getString(it) }) dirty = dirty or if (k == getString(R.string.pref_language_key)) 3 else 1 }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyRouteStatusBar(ShareStyleTokens.clBg(this), findViewById(R.id.root_layout))
         sharedPrefs().registerOnSharedPreferenceChangeListener(pl)
 
         supportFragmentManager.registerFragmentLifecycleCallbacks(
@@ -351,6 +354,7 @@ class PreferencesActivity :
     }
 
     companion object {
+        private val DECK_KEYS = intArrayOf(R.string.pref_language_key, R.string.app_theme_key, R.string.day_theme_key, R.string.night_theme_key, R.string.pref_deck_picker_background_key, R.string.dev_bottom_nav_key, R.string.deck_picker_view_mode_key, R.string.drawer_mode_key)
         /**
          * Builds an [Intent] which opens [PreferencesFragment], optionally at [initialFragment].
          *

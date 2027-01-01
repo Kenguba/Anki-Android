@@ -169,7 +169,7 @@ class ReviewerFragmentTest : RobolectricTest() {
             targetContext.sharedPrefs().edit { putBoolean("useInputTag", false) }
             col.addNoSuggestNote()
             withReviewer {
-                val field = binding.typeAnswerEditText
+                val field = assertNotNull(typeAnswerEditText)
                 assertTrue(field.onCheckIsTextEditor())
                 assertNotEquals(InputType.TYPE_NULL, field.inputType)
                 val info = EditorInfo()
@@ -190,7 +190,7 @@ class ReviewerFragmentTest : RobolectricTest() {
             val noSuggestCard = col.addNoSuggestNote().firstCard()
             val normalCard = addBasicWithTypingNote("Normal question", "Answer").firstCard()
             withReviewer {
-                val field = binding.typeAnswerEditText
+                val field = assertNotNull(typeAnswerEditText)
                 val originalInputType = field.inputType
                 val inputMethodManager = Shadow.extract<RecordingInputMethodManager>(field.context.getSystemService<InputMethodManager>())
                 assertEquals(noSuggestCard.id, viewModel.getCardId())

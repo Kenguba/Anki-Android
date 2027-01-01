@@ -23,6 +23,7 @@ import androidx.fragment.app.findFragment
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.ichi2.anki.BuildConfig
+import com.ichi2.anki.cardviewer.TypeAnswerWebView
 import com.ichi2.anki.cardviewer.handledGamepadKeyDown
 import com.ichi2.anki.cardviewer.handledGamepadKeyUp
 import com.ichi2.anki.common.annotations.NeedsTest
@@ -68,6 +69,8 @@ open class SafeWebViewLayout :
     }
 
     protected open fun createWebView() = WebView(context)
+
+    protected open fun recycleWebView(webView: WebView): Boolean = false
 
     private fun attachWebView() {
         uncheckedWebView.apply { isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false; overScrollMode = OVER_SCROLL_NEVER }
@@ -149,6 +152,7 @@ open class SafeWebViewLayout :
         listener: WebViewCompat.WebMessageListener,
     ) {
         val webView = activeWebView ?: return
+        (webView as? TypeAnswerWebView)?.let { it.bridgeName?.let { n -> WebViewCompat.removeWebMessageListener(webView, n) }; it.bridgeName = jsObjectName }
         WebViewCompat.addWebMessageListener(webView, jsObjectName, allowedOriginRules, listener)
     }
 
@@ -164,7 +168,8 @@ open class SafeWebViewLayout :
         allowedOriginRules: Set<String>,
     ) {
         val webView = activeWebView ?: return
-        WebViewCompat.addDocumentStartJavaScript(webView, script, allowedOriginRules)
+        val h = WebViewCompat.addDocumentStartJavaScript(webView, script, allowedOriginRules)
+        (webView as? TypeAnswerWebView)?.let { it.docScript?.remove(); it.docScript = h }
     }
 
     @MainThread
@@ -335,7 +340,7 @@ open class SafeWebViewLayout :
     fun destroy() {
         when (webViewState) {
             WebViewState.ACTIVE -> {
-                destroyWebView(uncheckedWebView, this)
+                if (!recycleWebView(uncheckedWebView)) destroyWebView(uncheckedWebView, this)
                 // Mark destroyed even if [destroyWebView] partially failed; using a partially torn-down
                 // WebView is unsafe.
             }

@@ -27,6 +27,7 @@ import anki.collection.OpChanges
 import com.ichi2.anki.analytics.initializeAnalytics
 import com.ichi2.anki.analytics.launchPreviousAnrReporting
 import com.ichi2.anki.browser.IdsFile
+import com.ichi2.anki.cardviewer.TypeAnswerWebView
 import com.ichi2.anki.browser.SharedPreferencesLastDeckIdRepository
 import com.ichi2.anki.common.android.AdaptionUtil
 import com.ichi2.anki.common.android.Animations
@@ -236,6 +237,7 @@ open class AnkiDroidApp :
         Looper.myQueue().addIdleHandler {
             setupContextMenus()
             setupRecurringAlarms()
+            TypeAnswerWebView.warmup(this)
             false
         }
 
@@ -243,6 +245,8 @@ open class AnkiDroidApp :
         setupTextToSpeech()
         setupCustomFieldFilters()
     }
+
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) TypeAnswerWebView.clearPool() }
 
     override fun onTerminate() {
         // WARN: onTerminate is not called on production Android devices, only emulated environments

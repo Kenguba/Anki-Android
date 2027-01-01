@@ -38,9 +38,7 @@ import com.ichi2.anki.common.android.R
 @Composable
 fun AnkiDroidTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val colorScheme = remember(context) { context.toMaterial3ColorScheme() }
-    val ankiColors = remember(context, colorScheme) { context.toAnkiDroidColors(colorScheme) }
-    val ankiDimensions = remember(context) { context.toAnkiDroidDimensions() }
+    val (colorScheme, ankiColors, ankiDimensions) = remember(context) { context.readThemeTokens() }
     CompositionLocalProvider(
         LocalDimensions provides Dimensions(),
         LocalAnkiDroidDimensions provides ankiDimensions,
@@ -50,6 +48,18 @@ fun AnkiDroidTheme(content: @Composable () -> Unit) {
     }
 }
 
+private fun Context.readThemeTokens(): Triple<ColorScheme, AnkiDroidColors, AnkiDroidDimensions> {
+    lateinit var scheme: ColorScheme
+    lateinit var colors: AnkiDroidColors
+    var elevationPx = 0f
+    withStyledAttributes(attrs = R.styleable.ComposeTheme) {
+        scheme = readColorScheme()
+        colors = readAnkiColors(scheme)
+        elevationPx = getDimension(R.styleable.ComposeTheme_studyScreenElevation, 0f)
+    }
+    return Triple(scheme, colors, AnkiDroidDimensions(studyScreenElevation = (elevationPx / resources.displayMetrics.density).dp))
+}
+
 /**
  * Reads the [AnkiDroidColors] extras from the active XML theme. The View
  * screens tint their FABs with the fabNormalColor attr and colorOnPrimary, so
@@ -57,26 +67,27 @@ fun AnkiDroidTheme(content: @Composable () -> Unit) {
  */
 @VisibleForTesting
 internal fun Context.toAnkiDroidColors(scheme: ColorScheme): AnkiDroidColors {
-    val defaults = scheme.toDefaultAnkiDroidColors()
-    var colors = defaults
-    withStyledAttributes(attrs = R.styleable.ComposeTheme) {
-        colors =
-            AnkiDroidColors(
-                fabContainer = color(R.styleable.ComposeTheme_fabNormalColor, defaults.fabContainer),
-                onFab = scheme.onPrimary,
-                showAnswerButton = color(R.styleable.ComposeTheme_showAnswerButtonBackground, defaults.showAnswerButton),
-                againButton = color(R.styleable.ComposeTheme_againBackgroundColor, defaults.againButton),
-                onAgainButton = color(R.styleable.ComposeTheme_againTextColor, defaults.onAgainButton),
-                hardButton = color(R.styleable.ComposeTheme_hardBackgroundColor, defaults.hardButton),
-                onHardButton = color(R.styleable.ComposeTheme_hardTextColor, defaults.onHardButton),
-                goodButton = color(R.styleable.ComposeTheme_goodBackgroundColor, defaults.goodButton),
-                onGoodButton = color(R.styleable.ComposeTheme_goodTextColor, defaults.onGoodButton),
-                easyButton = color(R.styleable.ComposeTheme_easyBackgroundColor, defaults.easyButton),
-                onEasyButton = color(R.styleable.ComposeTheme_easyTextColor, defaults.onEasyButton),
-                textTertiary = color(R.styleable.ComposeTheme_shareStyleTextTertiary, defaults.textTertiary),
-            )
-    }
+    lateinit var colors: AnkiDroidColors
+    withStyledAttributes(attrs = R.styleable.ComposeTheme) { colors = readAnkiColors(scheme) }
     return colors
+}
+
+private fun TypedArray.readAnkiColors(scheme: ColorScheme): AnkiDroidColors {
+    val defaults = scheme.toDefaultAnkiDroidColors()
+    return AnkiDroidColors(
+        fabContainer = color(R.styleable.ComposeTheme_fabNormalColor, defaults.fabContainer),
+        onFab = scheme.onPrimary,
+        showAnswerButton = color(R.styleable.ComposeTheme_showAnswerButtonBackground, defaults.showAnswerButton),
+        againButton = color(R.styleable.ComposeTheme_againBackgroundColor, defaults.againButton),
+        onAgainButton = color(R.styleable.ComposeTheme_againTextColor, defaults.onAgainButton),
+        hardButton = color(R.styleable.ComposeTheme_hardBackgroundColor, defaults.hardButton),
+        onHardButton = color(R.styleable.ComposeTheme_hardTextColor, defaults.onHardButton),
+        goodButton = color(R.styleable.ComposeTheme_goodBackgroundColor, defaults.goodButton),
+        onGoodButton = color(R.styleable.ComposeTheme_goodTextColor, defaults.onGoodButton),
+        easyButton = color(R.styleable.ComposeTheme_easyBackgroundColor, defaults.easyButton),
+        onEasyButton = color(R.styleable.ComposeTheme_easyTextColor, defaults.onEasyButton),
+        textTertiary = color(R.styleable.ComposeTheme_shareStyleTextTertiary, defaults.textTertiary),
+    )
 }
 
 @VisibleForTesting
@@ -90,66 +101,51 @@ internal fun Context.toAnkiDroidDimensions(): AnkiDroidDimensions {
 
 @VisibleForTesting
 internal fun Context.toMaterial3ColorScheme(): ColorScheme {
-    var scheme: ColorScheme = lightColorScheme()
-    withStyledAttributes(attrs = R.styleable.ComposeTheme) {
-        val isLight = getBoolean(R.styleable.ComposeTheme_isLightTheme, true)
-        val base = if (isLight) lightColorScheme() else darkColorScheme()
-        val surface = color(R.styleable.ComposeTheme_colorSurface, base.surface)
-        scheme =
-            base.copy(
-                primary = color(R.styleable.ComposeTheme_colorPrimary, base.primary),
-                onPrimary = color(R.styleable.ComposeTheme_colorOnPrimary, base.onPrimary),
-                primaryContainer = color(R.styleable.ComposeTheme_colorPrimaryContainer, base.primaryContainer),
-                onPrimaryContainer = color(R.styleable.ComposeTheme_colorOnPrimaryContainer, base.onPrimaryContainer),
-                secondary = color(R.styleable.ComposeTheme_colorSecondary, base.secondary),
-                onSecondary = color(R.styleable.ComposeTheme_colorOnSecondary, base.onSecondary),
-                secondaryContainer = color(R.styleable.ComposeTheme_colorSecondaryContainer, base.secondaryContainer),
-                onSecondaryContainer = color(R.styleable.ComposeTheme_colorOnSecondaryContainer, base.onSecondaryContainer),
-                tertiary = color(R.styleable.ComposeTheme_colorTertiary, base.tertiary),
-                onTertiary = color(R.styleable.ComposeTheme_colorOnTertiary, base.onTertiary),
-                tertiaryContainer = color(R.styleable.ComposeTheme_colorTertiaryContainer, base.tertiaryContainer),
-                onTertiaryContainer = color(R.styleable.ComposeTheme_colorOnTertiaryContainer, base.onTertiaryContainer),
-                error = color(R.styleable.ComposeTheme_colorError, base.error),
-                onError = color(R.styleable.ComposeTheme_colorOnError, base.onError),
-                errorContainer = color(R.styleable.ComposeTheme_colorErrorContainer, base.errorContainer),
-                onErrorContainer = color(R.styleable.ComposeTheme_colorOnErrorContainer, base.onErrorContainer),
-                surface = surface,
-                onSurface = color(R.styleable.ComposeTheme_colorOnSurface, base.onSurface),
-                surfaceVariant = color(R.styleable.ComposeTheme_colorSurfaceVariant, base.surfaceVariant),
-                onSurfaceVariant = color(R.styleable.ComposeTheme_colorOnSurfaceVariant, base.onSurfaceVariant),
-                outline = color(R.styleable.ComposeTheme_colorOutline, base.outline),
-                outlineVariant = color(R.styleable.ComposeTheme_colorOutlineVariant, base.outlineVariant),
-                inverseSurface = color(R.styleable.ComposeTheme_colorSurfaceInverse, base.inverseSurface),
-                inverseOnSurface = color(R.styleable.ComposeTheme_colorOnSurfaceInverse, base.inverseOnSurface),
-                inversePrimary = color(R.styleable.ComposeTheme_colorPrimaryInverse, base.inversePrimary),
-                surfaceContainer = color(R.styleable.ComposeTheme_colorSurfaceContainer, base.surfaceContainer),
-                surfaceContainerHigh =
-                    color(
-                        R.styleable.ComposeTheme_colorSurfaceContainerHigh,
-                        base.surfaceContainerHigh,
-                    ),
-                surfaceContainerHighest =
-                    color(
-                        R.styleable.ComposeTheme_colorSurfaceContainerHighest,
-                        base.surfaceContainerHighest,
-                    ),
-                surfaceContainerLow =
-                    color(
-                        R.styleable.ComposeTheme_colorSurfaceContainerLow,
-                        base.surfaceContainerLow,
-                    ),
-                surfaceContainerLowest =
-                    color(
-                        R.styleable.ComposeTheme_colorSurfaceContainerLowest,
-                        base.surfaceContainerLowest,
-                    ),
-                surfaceDim = color(R.styleable.ComposeTheme_colorSurfaceDim, base.surfaceDim),
-                surfaceBright = color(R.styleable.ComposeTheme_colorSurfaceBright, base.surfaceBright),
-                background = color(R.styleable.ComposeTheme_android_colorBackground, base.background),
-                onBackground = color(R.styleable.ComposeTheme_colorOnBackground, base.onBackground),
-            )
-    }
+    lateinit var scheme: ColorScheme
+    withStyledAttributes(attrs = R.styleable.ComposeTheme) { scheme = readColorScheme() }
     return scheme
+}
+
+private fun TypedArray.readColorScheme(): ColorScheme {
+    val isLight = getBoolean(R.styleable.ComposeTheme_isLightTheme, true)
+    val base = if (isLight) lightColorScheme() else darkColorScheme()
+    val surface = color(R.styleable.ComposeTheme_colorSurface, base.surface)
+    return base.copy(
+        primary = color(R.styleable.ComposeTheme_colorPrimary, base.primary),
+        onPrimary = color(R.styleable.ComposeTheme_colorOnPrimary, base.onPrimary),
+        primaryContainer = color(R.styleable.ComposeTheme_colorPrimaryContainer, base.primaryContainer),
+        onPrimaryContainer = color(R.styleable.ComposeTheme_colorOnPrimaryContainer, base.onPrimaryContainer),
+        secondary = color(R.styleable.ComposeTheme_colorSecondary, base.secondary),
+        onSecondary = color(R.styleable.ComposeTheme_colorOnSecondary, base.onSecondary),
+        secondaryContainer = color(R.styleable.ComposeTheme_colorSecondaryContainer, base.secondaryContainer),
+        onSecondaryContainer = color(R.styleable.ComposeTheme_colorOnSecondaryContainer, base.onSecondaryContainer),
+        tertiary = color(R.styleable.ComposeTheme_colorTertiary, base.tertiary),
+        onTertiary = color(R.styleable.ComposeTheme_colorOnTertiary, base.onTertiary),
+        tertiaryContainer = color(R.styleable.ComposeTheme_colorTertiaryContainer, base.tertiaryContainer),
+        onTertiaryContainer = color(R.styleable.ComposeTheme_colorOnTertiaryContainer, base.onTertiaryContainer),
+        error = color(R.styleable.ComposeTheme_colorError, base.error),
+        onError = color(R.styleable.ComposeTheme_colorOnError, base.onError),
+        errorContainer = color(R.styleable.ComposeTheme_colorErrorContainer, base.errorContainer),
+        onErrorContainer = color(R.styleable.ComposeTheme_colorOnErrorContainer, base.onErrorContainer),
+        surface = surface,
+        onSurface = color(R.styleable.ComposeTheme_colorOnSurface, base.onSurface),
+        surfaceVariant = color(R.styleable.ComposeTheme_colorSurfaceVariant, base.surfaceVariant),
+        onSurfaceVariant = color(R.styleable.ComposeTheme_colorOnSurfaceVariant, base.onSurfaceVariant),
+        outline = color(R.styleable.ComposeTheme_colorOutline, base.outline),
+        outlineVariant = color(R.styleable.ComposeTheme_colorOutlineVariant, base.outlineVariant),
+        inverseSurface = color(R.styleable.ComposeTheme_colorSurfaceInverse, base.inverseSurface),
+        inverseOnSurface = color(R.styleable.ComposeTheme_colorOnSurfaceInverse, base.inverseOnSurface),
+        inversePrimary = color(R.styleable.ComposeTheme_colorPrimaryInverse, base.inversePrimary),
+        surfaceContainer = color(R.styleable.ComposeTheme_colorSurfaceContainer, base.surfaceContainer),
+        surfaceContainerHigh = color(R.styleable.ComposeTheme_colorSurfaceContainerHigh, base.surfaceContainerHigh),
+        surfaceContainerHighest = color(R.styleable.ComposeTheme_colorSurfaceContainerHighest, base.surfaceContainerHighest),
+        surfaceContainerLow = color(R.styleable.ComposeTheme_colorSurfaceContainerLow, base.surfaceContainerLow),
+        surfaceContainerLowest = color(R.styleable.ComposeTheme_colorSurfaceContainerLowest, base.surfaceContainerLowest),
+        surfaceDim = color(R.styleable.ComposeTheme_colorSurfaceDim, base.surfaceDim),
+        surfaceBright = color(R.styleable.ComposeTheme_colorSurfaceBright, base.surfaceBright),
+        background = color(R.styleable.ComposeTheme_android_colorBackground, base.background),
+        onBackground = color(R.styleable.ComposeTheme_colorOnBackground, base.onBackground),
+    )
 }
 
 private fun TypedArray.color(

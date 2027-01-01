@@ -209,7 +209,6 @@ open class AnkiActivity(
             // Note: this is run in `onStart`, since it appears the decorView can be null in `onCreate`
             CompatHelper.compat.hideStatusBar(window)
         }
-        customTabActivityHelper.bindCustomTabsService(this)
     }
 
     override fun onStop() {
@@ -421,7 +420,7 @@ open class AnkiActivity(
      */
     internal fun mayOpenUrl(
         @StringRes url: Int,
-    ) = customTabActivityHelper.mayLaunchUrl(getString(url))
+    ) { customTabActivityHelper.bindCustomTabsService(this); customTabActivityHelper.mayLaunchUrl(getString(url)) }
 
     /**
      * Opens a URL in a custom tab, with fallback to a browser if no custom tab implementation is available.
@@ -437,6 +436,7 @@ open class AnkiActivity(
             showSnackbar(getString(CommonString.no_browser_msg, url.toString()))
             return
         }
+        customTabActivityHelper.bindCustomTabsService(this)
         val appBarColor = MaterialColors.getColor(this, CommonR.attr.appBarColor, 0)
         val colorSchemeParams =
             CustomTabColorSchemeParams

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/type_answer_container" style="@style/CardView.ViewerStyle" android:layout_width="match_parent" android:layout_height="wrap_content">
+<com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/type_answer_hint" app:boxBackgroundMode="filled" app:boxStrokeWidth="0dp" app:endIconMode="clear_text">
+<com.ichi2.ui.TypeAnswerEditText android:id="@+id/type_answer_edit_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionDone" android:inputType="text|textNoSuggestions"/>
+</com.google.android.material.textfield.TextInputLayout>
+</com.google.android.material.card.MaterialCardView>

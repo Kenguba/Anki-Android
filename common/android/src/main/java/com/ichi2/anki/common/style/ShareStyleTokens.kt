@@ -226,6 +226,8 @@ object ShareStyleTokens {
         tv.textCursorDrawable = object : GradientDrawable() { override fun setBounds(l: Int, t: Int, r: Int, b: Int) { val y = (t + b - tv.paddingTop + tv.paddingBottom) / 2 + offY - ch / 2; val x = l.coerceAtLeast(0); super.setBounds(x, y, x + cw, y + ch) } }.apply { setColor(color); setSize(cw, ch) }
     }
 
+    private val inkCache = android.util.LruCache<String, IntArray>(16)
+
     fun applySearchBar(tv: TextView, sample: CharSequence? = tv.hint ?: tv.text, tint: Int = clTx2(tv.context), padDp: Int = SP_8, iconRatio: Float = 1.38f, iconOffRatio: Float = 0.26f, iconOffY: Int = 0, textOffY: Int = 0, cursorRatio: Float = 1.16f, cursorWDp: Int = 2, cursorOffY: Int = 0, cursorColor: Int = clPri(tv.context), showIcon: Boolean = true): Unit = with(tv) {
         if (once()) return
         gravity = gravity and Gravity.VERTICAL_GRAVITY_MASK.inv() or Gravity.CENTER_VERTICAL
@@ -236,12 +238,15 @@ object ShareStyleTokens {
         val icon = if (showIcon) { compoundDrawablePadding = px(padDp); context.getDrawable(R.drawable.ic_search_white)?.mutate()?.apply { setTint(tint); setCompoundDrawablesRelative(this, null, null, null) } } else null
         fun inkY(): IntArray? {
             val w = width; val h = height; if (w <= 0 || h <= 0) return null
+            val key = "$h|${textSize.toRawBits()}|${this is EditText}|${text?.ifEmpty { hint } ?: sample}"
+            inkCache.get(key)?.let { return it }
             val bg = background; val ba = bg?.alpha ?: 0; val et = this as? EditText; val cv = et?.isCursorVisible ?: false; val bm = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
             return try {
                 bg?.mutate()?.alpha = 0; icon?.alpha = 0; et?.isCursorVisible = false; draw(Canvas(bm))
                 val rb = bm.rowBytes; val p = ByteArray(rb * h); bm.copyPixelsToBuffer(ByteBuffer.wrap(p))
                 val f = p.indexOfFirst { it.toInt() and 0xFF > 47 }; if (f < 0) return null
-                val t = f / rb; val b = p.indexOfLast { it.toInt() and 0xFF > 47 } / rb; if (b - t + 1 >= textSize * 0.5f) intArrayOf(t + b, b - t + 1) else null
+                val t = f / rb; val b = p.indexOfLast { it.toInt() and 0xFF > 47 } / rb
+                if (b - t + 1 >= textSize * 0.5f) intArrayOf(t + b, b - t + 1).also { inkCache.put(key, it) } else null
             } finally { bg?.alpha = ba; icon?.alpha = 255; et?.isCursorVisible = cv; bm.recycle() }
         }
         fun sync(retry: Boolean) {

@@ -30,6 +30,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import com.ichi2.anki.CommonString
+import com.ichi2.anki.common.android.animationDisabled
+import com.ichi2.anki.common.utils.android.isRobolectric
 import com.ichi2.anki.R
 import com.ichi2.anki.ViewerResourceHandler
 import com.ichi2.anki.compat.CompatHelper.Companion.resolveActivityCompat
@@ -158,7 +160,7 @@ abstract class CardViewerFragment(
         webViewLayout.setBackgroundColor(ThemeUtils.getThemeAttrColor(requireContext(), android.R.attr.colorBackground))
         if (deferWebView) {
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { PostRequestBridge.preload(requireContext()) }
-            pending = Runnable { pending = null; if (isAdded && getView() != null) setupWebView(savedInstanceState) }.also(view::postOnAnimation)
+            pending = Runnable { pending = null; if (isAdded && getView() != null) setupWebView(savedInstanceState) }.also { if (!isRobolectric && !requireActivity().animationDisabled()) view.postDelayed(it, 120L) else view.postOnAnimation(it) }
         } else setupWebView(savedInstanceState)
         setupErrorListeners()
         viewModel.eval.collectInViewLifecycle(Lifecycle.State.CREATED) { eval ->

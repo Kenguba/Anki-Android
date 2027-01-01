@@ -329,6 +329,7 @@ open class DeckPicker :
         }
     private lateinit var deckListAdapter: DeckAdapter
     private var lastFocusedDeck: DeckId? = null
+    private var lastMenuState: OptionsMenuState? = null
     private var backgroundImageErrorShown = false
     private lateinit var pullToSyncWrapper: SwipeRefreshLayout
 
@@ -1008,7 +1009,7 @@ open class DeckPicker :
             }
         }
 
-        fun onOptionsMenuUpdated(unused: OptionsMenuState) = invalidateOptionsMenu()
+        fun onOptionsMenuUpdated(s: OptionsMenuState) { if (lastMenuState == s) return; lastMenuState = s; invalidateOptionsMenu() }
 
         fun onStudiedTodayChanged(studiedToday: String) {
             deckPickerBinding.reviewSummaryTextView.text = studiedToday
@@ -1034,6 +1035,7 @@ open class DeckPicker :
 
             val decksListShown = deckPickerBinding.deckPickerContent.isVisible
             val placeholderShown = deckPickerBinding.noDecksPlaceholder.isVisible
+            if (isInInitialState == placeholderShown && isInInitialState != decksListShown) return
             if (isInInitialState) {
                 deckPickerBinding.deckPickerContent.fadeOut()
                 deckPickerBinding.noDecksPlaceholder.fadeIn().startDelay =
@@ -1793,7 +1795,7 @@ open class DeckPicker :
             updateDeckList()
             title = resources.getString(R.string.app_name)
         }
-        window.decorView.postOnAnimation { if (!isDestroyed && !isFinishing) invalidateOptionsMenu() }
+        if (lastMenuState == null) window.decorView.postOnAnimation { if (!isDestroyed && !isFinishing) invalidateOptionsMenu() }
     }
 
     public override fun onSaveInstanceState(outState: Bundle) {
@@ -2488,7 +2490,7 @@ open class DeckPicker :
                 viewModel.focusedDeck = did
                 currentDeckStudyState()
             }
-        deckListAdapter.updateSelectedDeck(did)
+        if (study.availability != StudyAvailability.CardsAvailable || fragmented) deckListAdapter.updateSelectedDeck(did)
         // Also forget the last deck used by the Browser
         CardBrowser.clearLastDeckId()
 
@@ -2511,7 +2513,7 @@ open class DeckPicker :
     @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
     fun updateDeckList() {
         launchCatchingTask {
-            withProgress { viewModel.updateDeckList().join() }
+            if (viewModel.flowOfDeckList.value.data.isEmpty()) withProgress { viewModel.updateDeckList().join() } else viewModel.updateDeckList().join()
         }
     }
 

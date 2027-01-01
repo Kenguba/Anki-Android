@@ -56,6 +56,7 @@ class SettingsGroupedCardDecoration(
     private val widgetStrokeColor = ShareStyleTokens.widgetStrokeColor(context)
     private val dividerPaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ShareStyleTokens.clLn(context)
             strokeWidth = ShareStyleTokens.bd05Px(context).toFloat()
         }
 
@@ -138,7 +139,6 @@ class SettingsGroupedCardDecoration(
         state: RecyclerView.State,
     ) {
         val adapter = parent.adapter as? PreferenceGroupAdapter ?: return
-        dividerPaint.color = ShareStyleTokens.clLn(context)
         for (i in 0 until parent.childCount) {
             val child = parent.getChildAt(i)
             val pos = parent.getChildAdapterPosition(child)
