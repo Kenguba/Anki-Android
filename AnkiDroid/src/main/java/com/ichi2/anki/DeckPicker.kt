@@ -1442,7 +1442,7 @@ open class DeckPicker :
         menu.findItem(R.id.action_empty_cards)?.title = TR.sentenceCase.emptyCards
         menu.findItem(R.id.action_deck_rename)?.title = TR.sentenceCase.renameDeck
         menu.findItem(R.id.action_deck_delete)?.title = TR.sentenceCase.deleteDeck
-        menu.findItem(R.id.action_sync)?.let { si -> (MenuItemCompat.getActionProvider(si) as? SyncActionProvider)?.let { p -> val v = si.actionView ?: p.onCreateActionView(si).also { si.actionView = it }; si.isVisible = false; (v.parent as? android.view.ViewGroup)?.removeView(v); syncSlot.removeAllViews(); syncSlot.addView(v) } }
+        menu.findItem(R.id.action_sync)?.let { si -> (MenuItemCompat.getActionProvider(si) as? SyncActionProvider)?.let { p -> val v = si.actionView ?: p.onCreateActionView(si).also { si.actionView = it }; si.isVisible = false; if (syncSlot.getChildAt(0) !== v) { (v.parent as? android.view.ViewGroup)?.removeView(v); syncSlot.removeAllViews(); syncSlot.addView(v) } } }
         setupMediaSyncMenuItem(menu)
         // redraw menu synchronously to avoid flicker
         updateMenuFromState(menu)
@@ -1793,8 +1793,7 @@ open class DeckPicker :
             updateDeckList()
             title = resources.getString(R.string.app_name)
         }
-        // Update sync status (if we've come back from a screen)
-        invalidateOptionsMenu()
+        window.decorView.postOnAnimation { if (!isDestroyed && !isFinishing) invalidateOptionsMenu() }
     }
 
     public override fun onSaveInstanceState(outState: Bundle) {

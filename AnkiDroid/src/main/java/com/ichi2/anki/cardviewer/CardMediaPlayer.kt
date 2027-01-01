@@ -234,7 +234,7 @@ class CardMediaPlayer : Closeable {
     }
 
     override fun close() {
-        soundTagPlayer.release()
+        val p = soundTagPlayer; CoroutineScope(Dispatchers.IO).launch { runCatching { p.release() } }
         if (ttsPlayer.isInitialized()) ttsPlayer.value.close(logPrefix = "ttsPlayer")
         scope.cancel()
     }

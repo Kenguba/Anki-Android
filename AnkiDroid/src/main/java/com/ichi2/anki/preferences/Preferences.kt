@@ -9,6 +9,7 @@ package com.ichi2.anki.preferences
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
@@ -40,6 +41,7 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.ichi2.anki.common.preferences.sharedPrefs
 import androidx.recyclerview.widget.RecyclerView
 import com.bytehamster.lib.preferencesearch.SearchConfiguration
 import com.bytehamster.lib.preferencesearch.SearchPreferenceFragment
@@ -305,8 +307,12 @@ class PreferencesFragment :
 class PreferencesActivity :
     SingleFragmentActivity(),
     SearchPreferenceResultListener {
+    private var dirty = 0
+    private val pl = SharedPreferences.OnSharedPreferenceChangeListener { _, k -> dirty = dirty or if (k == getString(R.string.pref_language_key)) 3 else 1 }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sharedPrefs().registerOnSharedPreferenceChangeListener(pl)
 
         supportFragmentManager.registerFragmentLifecycleCallbacks(
             object : FragmentManager.FragmentLifecycleCallbacks() {
@@ -333,6 +339,9 @@ class PreferencesActivity :
             false,
         )
     }
+
+    override fun onDestroy() { sharedPrefs().unregisterOnSharedPreferenceChangeListener(pl); super.onDestroy() }
+    override fun finish() { if (dirty != 0) setResult(RESULT_OK, Intent().putExtra(EXTRA_LOCALE, (dirty and 2) != 0)); super.finish() }
 
     override fun onSearchResultClicked(result: SearchPreferenceResult) {
         val fragment = supportFragmentManager.findFragmentByTag(FRAGMENT_TAG)
@@ -365,6 +374,7 @@ class PreferencesActivity :
 const val PENDING_NOTIFICATIONS_ONLY = 1000000
 
 const val EXTRA_INITIAL_FRAGMENT = "initial_fragment"
+const val EXTRA_LOCALE = "locale_changed"
 
 /**
  * @return the [SettingsFragment] which uses the given [screen] resource.

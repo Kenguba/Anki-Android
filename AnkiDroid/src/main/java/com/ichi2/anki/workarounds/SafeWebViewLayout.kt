@@ -371,7 +371,6 @@ open class SafeWebViewLayout :
             runCatchingWithReport("destroyWebView", onlyIfSilent = true) {
                 webView?.apply {
                     stopLoading()
-                    loadUrl("about:blank")
                     webChromeClient = null
                     // remove listeners this class exposes
                     setOnScrollChangeListener(null)

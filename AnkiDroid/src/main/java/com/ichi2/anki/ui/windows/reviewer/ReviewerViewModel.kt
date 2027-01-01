@@ -261,6 +261,7 @@ class ReviewerViewModel(
             }
             return
         }
+        if (!currentCard.isCompleted && !mutationSignal.isCompleted) return
         mutationSignal.await()
 
         val typedAnswerResult = CompletableDeferred<String>()

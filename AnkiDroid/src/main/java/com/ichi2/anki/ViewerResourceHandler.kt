@@ -25,9 +25,10 @@ class ViewerResourceHandler(
     context: Context,
     private val debugConsoleMode: String? = null,
 ) {
-    private val assetManager = context.assets
-    private val mediaDir = CollectionHelper.getMediaDirectory(context)
-    private val mediaPrefix = runCatching { mediaDir.canonicalPath + File.separator }.getOrNull()
+    private val appCtx = context.applicationContext
+    private val assetManager = appCtx.assets
+    private val mediaDir by lazy { CollectionHelper.getMediaDirectory(appCtx) }
+    private val mediaPrefix by lazy { runCatching { mediaDir.canonicalPath + File.separator }.getOrNull() }
 
     fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
         val url = request.url

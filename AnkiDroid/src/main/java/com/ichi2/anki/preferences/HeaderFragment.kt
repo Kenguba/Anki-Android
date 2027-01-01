@@ -8,6 +8,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.preference.Preference
+import androidx.preference.PreferenceGroupAdapter
 import com.bytehamster.lib.preferencesearch.SearchConfiguration
 import com.bytehamster.lib.preferencesearch.SearchPreference
 import com.google.android.material.color.DynamicColors
@@ -41,6 +42,8 @@ class HeaderFragment : SettingsFragment() {
         get() = ShareStyleTokens.SP_8
 
     private var highlightedPreferenceKey: String = ""
+    private var sr = false; private var acctKey: String? = null
+    private fun searchPref() = requirePreference<SearchPreference>(R.string.search_preference_key)
     private val settingsPortUi = SettingsPortUi(this)
 
     override fun initSubscreen() {
@@ -69,10 +72,7 @@ class HeaderFragment : SettingsFragment() {
         requirePreference<HeaderPreference>(R.string.pref_notifications_screen_key).isVisible = !Prefs.newReviewRemindersEnabled
         requirePreference<HeaderPreference>(R.string.pref_switch_profile_screen_key).isVisible = Prefs.switchProfileEnabled
 
-        configureSearchBar(
-            requireActivity() as AppCompatActivity,
-            requirePreference<SearchPreference>(R.string.search_preference_key).searchConfiguration,
-        )
+        searchPref().apply { searchConfiguration.setActivity(requireActivity() as AppCompatActivity); setOnPreferenceClickListener { ensureSearch(); false } }
     }
 
     override fun onViewCreated(
@@ -88,12 +88,15 @@ class HeaderFragment : SettingsFragment() {
             startActivity(AccountActivity.getIntent(requireContext()))
             true
         }
-        if (savedInstanceState == null && activity?.intent?.getBooleanExtra("open_search", false) == true) { activity?.intent?.removeExtra("open_search"); requirePreference<SearchPreference>(R.string.search_preference_key).searchConfiguration.showSearchFragment() }
+        if (savedInstanceState == null && activity?.intent?.getBooleanExtra("open_search", false) == true) { activity?.intent?.removeExtra("open_search"); ensureSearch(); searchPref().searchConfiguration.showSearchFragment() } else view.postOnAnimation { ensureSearch() }
     }
+
+    internal fun ensureSearch() { if (sr || !isAdded) return; sr = true; configureSearchBar(requireActivity() as AppCompatActivity, searchPref().searchConfiguration) }
 
     override fun onResume() {
         super.onResume()
-        findAccountHeaderPreference()?.let { listView.adapter?.notifyDataSetChanged() }
+        val k = "${Prefs.username}|${Prefs.isCustomSyncEnabled}|${Prefs.customSyncUri}"; val prev = acctKey; acctKey = k; val a = listView.adapter
+        if (prev != null && prev != k && a is PreferenceGroupAdapter) findAccountHeaderPreference()?.let { val i = a.getPreferenceAdapterPosition(it); if (i >= 0) a.notifyItemChanged(i) }
     }
 
     private fun findAccountHeaderPreference(): AccountHeaderPreference? {

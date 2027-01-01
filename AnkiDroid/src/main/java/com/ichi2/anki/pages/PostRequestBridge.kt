@@ -197,6 +197,7 @@ class PostRequestBridge(
         @Volatile
         private var cachedScript: String? = null
 
+        fun preload(c: Context) { if (cachedScript == null) readScript(c.applicationContext) }
         /** Reads `post-request-bridge.js`, which replaces `fetch()` in the pages */
         private fun readScript(context: Context): String =
             cachedScript ?: context.assets

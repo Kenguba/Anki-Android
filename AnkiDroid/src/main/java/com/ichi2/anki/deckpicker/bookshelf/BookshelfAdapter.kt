@@ -244,8 +244,8 @@ class BookshelfAdapter(
 
         fun langDisplayName(code: String) = LANG_ORDER.firstOrNull { it.first == code }?.second ?: "其他"
 
-        fun detectDeckLanguage(name: String) =
-            PREFIX_RE.find(name)?.groupValues?.get(1)?.lowercase() ?: RULES.firstOrNull { it.second.containsMatchIn(name) }?.first ?: "other"
+        private val LANG_CACHE = java.util.concurrent.ConcurrentHashMap<String, String>()
+        fun detectDeckLanguage(name: String) = LANG_CACHE.getOrPut(name) { PREFIX_RE.find(name)?.groupValues?.get(1)?.lowercase() ?: RULES.firstOrNull { it.second.containsMatchIn(name) }?.first ?: "other" }
 
         fun resolveDeckLanguage(did: DeckId, name: String, overrides: Map<DeckId, String> = emptyMap()) =
             overrides[did]?.takeIf { it in CODES } ?: detectDeckLanguage(name)

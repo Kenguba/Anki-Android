@@ -42,6 +42,10 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.ichi2.anki.preferences.EXTRA_LOCALE
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
@@ -513,20 +517,10 @@ abstract class NavigationDrawerActivity(
     }
 
     private val preferencesLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val preferences = preferences
-            Timber.i(
-                "Handling Activity Result: %d. Result: %d",
-                REQUEST_PREFERENCES_UPDATE,
-                result.resultCode,
-            )
-
-            // We trigger a notifications channel set-up since the user may have changed the locale set
-            // from within the app, which should cause the notification channel names to be reloaded to
-            // match the new locale
-            setupNotificationChannels(applicationContext)
-            // Restart the activity on preference change
-            // collection path hasn't been changed so just restart the current activity
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            Timber.i("Handling Activity Result: %d. Result: %d", REQUEST_PREFERENCES_UPDATE, r.resultCode)
+            if (r.resultCode != RESULT_OK) return@registerForActivityResult
+            if (r.data?.getBooleanExtra(EXTRA_LOCALE, false) == true) lifecycleScope.launch(Dispatchers.IO) { setupNotificationChannels(applicationContext) }
             ActivityCompat.recreate(this)
         }
 

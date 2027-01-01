@@ -79,6 +79,8 @@ class SettingsGroupedCardDecoration(
         }
     }
 
+    private val shapes = java.util.WeakHashMap<View, Int>()
+
     override fun getItemOffsets(
         outRect: Rect,
         view: View,
@@ -117,6 +119,8 @@ class SettingsGroupedCardDecoration(
                 outRect.set(sideMarginPx, topMargin, sideMarginPx, 0)
                 val topR = if (isCardRow(adapter, pos - 1)) 0f else cardRadiusPx
                 val botR = if (isCardRow(adapter, pos + 1)) 0f else cardRadiusPx
+                val k = (if (topR > 0f) 1 else 0) or (if (botR > 0f) 2 else 0) or (widgetStrokeWidthPx shl 2)
+                view.clipToOutline = topR > 0f || botR > 0f; if (shapes.put(view, k) == k && view.background is RippleDrawable) return
                 val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
                 fun rect(c: Int) = GradientDrawable().apply { cornerRadii = radii; setColor(c) }
                 val card = rect(ShareStyleTokens.clCard(context)).apply {
@@ -124,7 +128,6 @@ class SettingsGroupedCardDecoration(
                 }
                 val rc = MaterialColors.getColor(context, android.R.attr.colorControlHighlight, 0x1F000000)
                 view.background = RippleDrawable(ColorStateList.valueOf(rc), card, rect(-1))
-                view.clipToOutline = topR > 0f || botR > 0f
             }
         }
     }

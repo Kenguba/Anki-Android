@@ -28,6 +28,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import com.ichi2.anki.CommonString
 import com.ichi2.anki.R
 import com.ichi2.anki.ViewerResourceHandler
@@ -146,12 +147,19 @@ abstract class CardViewerFragment(
             }
     }
 
+    protected open val deferWebView get() = false
+    private var pending: Runnable? = null
+
     @CallSuper
     override fun onViewCreated(
         view: View,
         savedInstanceState: Bundle?,
     ) {
-        setupWebView(savedInstanceState)
+        webViewLayout.setBackgroundColor(ThemeUtils.getThemeAttrColor(requireContext(), android.R.attr.colorBackground))
+        if (deferWebView) {
+            viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { PostRequestBridge.preload(requireContext()) }
+            pending = Runnable { pending = null; if (isAdded && getView() != null) setupWebView(savedInstanceState) }.also(view::postOnAnimation)
+        } else setupWebView(savedInstanceState)
         setupErrorListeners()
         viewModel.eval.collectInViewLifecycle(Lifecycle.State.CREATED) { eval ->
             webViewLayout.evaluateJavascript(eval)
@@ -178,6 +186,7 @@ abstract class CardViewerFragment(
     }
 
     override fun onDestroyView() {
+        pending?.let { view?.removeCallbacks(it) }; pending = null
         super.onDestroyView()
         webViewLayout.destroy() // stops <audio> playbacks
     }
@@ -194,7 +203,6 @@ abstract class CardViewerFragment(
         with(webViewLayout) {
             setWebViewClient(onCreateWebViewClient(savedInstanceState))
             setWebChromeClient(onCreateWebChromeClient())
-            setBackgroundColor(ThemeUtils.getThemeAttrColor(requireContext(), android.R.attr.colorBackground))
             scrollBars = View.SCROLLBARS_OUTSIDE_OVERLAY
             setAcceptThirdPartyCookies(true)
             with(settings) {

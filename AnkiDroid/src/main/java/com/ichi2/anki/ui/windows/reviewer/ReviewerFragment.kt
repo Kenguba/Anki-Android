@@ -155,6 +155,9 @@ class ReviewerFragment :
             debugConsoleMode = debugConsoleMode(),
         )
 
+    override val deferWebView get() = !isPreviewMode
+    private var firstResume = true
+
     override fun onStart() {
         super.onStart()
         shakeDetector?.start()
@@ -162,6 +165,7 @@ class ReviewerFragment :
 
     override fun onResume() {
         super.onResume()
+        if (firstResume) { firstResume = false; return }
         setupMenu(true)
         if (!isSettingsPreview && Prefs.toolbarPosition == ToolbarPosition.TOP) activity?.applyRouteStatusBar()
     }

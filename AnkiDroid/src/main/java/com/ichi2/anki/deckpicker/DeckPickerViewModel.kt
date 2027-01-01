@@ -53,6 +53,7 @@ import com.ichi2.anki.syncAuth
 import com.ichi2.anki.utils.Destination
 import com.ichi2.utils.NetworkUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
@@ -500,7 +501,7 @@ class DeckPickerViewModel :
                 ensureActive()
 
                 if (triggerBackup && Build.FINGERPRINT != "robolectric") {
-                    launchCatchingIO { performBackupInBackground() }
+                    launchCatchingIO { delay(300L); performBackupInBackground() }
                 }
                 if (promptUpgrade) {
                     flowOfPromptUserToUpdateScheduler.emit(Unit)
