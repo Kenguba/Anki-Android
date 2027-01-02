@@ -654,10 +654,15 @@ class ReviewerViewModel(
         cardMediaPlayer.autoplayAllForSide(side)
     }
 
+    private var cardKey: String? = null
+    private fun keyOf(c: Card, n: Note) = "reviewer|${c.currentDeckId()}|${n.noteTypeId}|${c.ord}|${c.id}|${c.nid}|${c.mod}|${n.mod}"
+    fun currentCacheKey(e: String) = cardKey?.let { "$it|${showingAnswer.value}\n$e" }
+    suspend fun verifyRetained(k: String) = !isPreviewMode && templatePreviewArgs == null && updateCurrentCard(k).also { if (!it) initialQueueReady = true }
+
     private suspend fun updateMarkIcon() {
         Timber.v("ReviewerViewModel::updateMarkIcon")
         val card = currentCard.await()
-        val isMarkedValue = withCol { card.note(this@withCol).hasTag(this@withCol, MARKED_TAG) }
+        val isMarkedValue = withCol { val n = card.note(this@withCol); cardKey = keyOf(card, n); n.hasTag(this@withCol, MARKED_TAG) }
         isMarkedFlow.emit(isMarkedValue)
     }
 
@@ -667,7 +672,7 @@ class ReviewerViewModel(
         flagFlow.emit(card.flag)
     }
 
-    private suspend fun updateCurrentCard() {
+    private suspend fun updateCurrentCard(ret: String? = null): Boolean {
         Timber.v("ReviewerViewModel::updateCurrentCard")
         if (templatePreviewArgs != null) {
             countsFlow.emit(StudyCounts())
@@ -675,7 +680,7 @@ class ReviewerViewModel(
             onCardUpdatedFlow.emit(Unit)
             showQuestion()
             loadAndPlayMedia(CardSide.QUESTION)
-            return
+            return false
         }
         if (initialQueueReady) initialQueueReady = false else queueState = asyncIO { withCol { sched.currentQueueState() } }
         val state = queueState.await()
@@ -694,33 +699,42 @@ class ReviewerViewModel(
                 } else {
                     eval.emit("_showQuestion('<div style=\'padding:24px;text-align:center\'>AnkiDroid</div>', 'card');")
                 }
-                return
+                return false
             }
+            if (ret != null) return false
             finishResultFlow.emit(RESULT_NO_MORE_CARDS)
-            return
+            return false
         }
         if (!isPreviewMode) {
             state.timeboxReached?.let {
+                if (ret != null) return false
                 timeBoxReachedFlow.emit(it)
-                return
+                return false
             }
         }
 
         val card = state.topCard
+        val ans = ret?.substringAfter("${withCol { keyOf(card, card.note(this)) }}|", "")
+        if (ret != null && ans.isNullOrEmpty()) return false
         currentCard = CompletableDeferred(card)
         if (!isPreviewMode) {
             setupAnswerTimer(card)
             autoAdvance.onCardChange(card)
         }
-        onCardUpdatedFlow.emit(Unit) // must be before showQuestion()
-        showQuestion()
-        if (!isPreviewMode) {
-            loadAndPlayMedia(CardSide.QUESTION)
-            startAutoAdvanceIf(!willAutoplay())
+        if (ret != null) {
+            showingAnswer.emit(ans!!.startsWith("true\n")); updateMarkIcon(); updateFlagIcon(); mutationSignal.complete(Unit)
+        } else {
+            onCardUpdatedFlow.emit(Unit) // must be before showQuestion()
+            showQuestion()
+            if (!isPreviewMode) {
+                loadAndPlayMedia(CardSide.QUESTION)
+                startAutoAdvanceIf(!willAutoplay())
+            }
         }
         if (!isPreviewMode) { canBuryNoteFlow.emit(isBuryNoteAvailable(card)); canSuspendNoteFlow.emit(isSuspendNoteAvailable(card)) }
         countsFlow.emit(StudyCounts(state))
         emitHeaderMeta(card)
+        return true
     }
 
     fun refreshHeaderMeta() = launchCatchingIO { emitHeaderMeta(currentCard.takeIf { it.isCompleted }?.await()) }

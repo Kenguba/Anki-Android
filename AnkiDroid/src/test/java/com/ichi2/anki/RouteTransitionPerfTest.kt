@@ -24,7 +24,15 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import android.content.MutableContextWrapper
+import androidx.webkit.WebViewCompat
+import com.ichi2.anki.cardviewer.TypeAnswerWebView.SlotState.*
+import java.lang.ref.WeakReference
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.*
+import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(AndroidJUnit4::class)
 class RouteTransitionPerfTest : RobolectricTest() {
@@ -102,5 +110,64 @@ class RouteTransitionPerfTest : RobolectricTest() {
         assertThat(BookshelfAdapter.detectDeckLanguage("[fr] Vocab"), equalTo("fr"))
         assertThat(ViewerResourceHandler(targetContext).shouldInterceptRequest(mockWebResourceRequest("https://appassets.androidplatform.net/favicon.ico")), notNullValue())
         android.widget.EditText(targetContext).let { ShareStyleTokens.applySearchBar(it, "搜"); ShareStyleTokens.applySearchBar(it, "搜") }
+    }
+
+    private val t get() = TypeAnswerWebView
+    private val c get() = targetContext
+    private val app get() = RuntimeEnvironment.getApplication() as AnkiDroidApp
+    private val u = "https://appassets.androidplatform.net/c"
+    private fun dead(w: TypeAnswerWebView, v: Boolean = true) = assertEquals(v, shadowOf(w).wasDestroyCalled())
+    private fun ml() = WebViewCompat.WebMessageListener { _, _, _, _, _ -> }
+    private fun acq() = t.acquire(c)
+    private fun st(s: TypeAnswerWebView.SlotState) = assertEquals(s, t.slotState)
+    private fun idle(ms: Long) = ShadowLooper.idleMainLooper(ms, TimeUnit.MILLISECONDS)
+    private fun rel(w: TypeAnswerWebView, p: FrameLayout) { p.addView(w); assertTrue(t.release(w, p)) }
+    private fun key(id: Int = 1) = "r|$id\n${t.envKey(c)}"
+    private fun park(p: FrameLayout) = acq().also { it.retainedKey = key(); rel(it, p) }
+
+    @Test
+    fun `TypeAnswerWebView 6 states scroll invalidation preview`() {
+        val p = FrameLayout(c)
+        val w = acq(); st(ACTIVE); rel(w, p); st(PREWARMED)
+        val a = acq(); assertSame(w, a); a.loadUrl(u); a.scrollTo(12, 345)
+        a.retainedKey = key(); rel(a, p); st(RETAINED); assertEquals(u, shadowOf(a).lastLoadedUrl)
+        val r = acq(); assertSame(a, r); st(RESTORED); r.scrollTo(0, 0); r.restoreScroll(); assertEquals(12 to 345, r.scrollX to r.scrollY)
+        rel(r, p); val sp = c.sharedPrefs(); sp.edit().putString("injectionParams", "1").apply()
+        val z = acq(); assertNotSame(r, z); st(INVALIDATED); dead(r)
+        sp.edit().remove("injectionParams").apply(); rel(z, p); t.onCollectionChanged(); st(INVALIDATED); dead(z)
+        t.bypassNext = true; val pv = acq(); assertTrue(pv.noPool); p.addView(pv); assertFalse(t.release(pv, p))
+    }
+
+    @Test
+    fun `TypeAnswerWebView lowmem timeout leak bridge`() {
+        val p = FrameLayout(c)
+        val kept = park(p); app.onTrimMemory(20); st(RETAINED); dead(kept, false)
+        idle(t.idleTimeoutMs); st(TIMEOUT); dead(kept)
+        for (l in intArrayOf(10, 15, 40)) { val x = park(p); app.onTrimMemory(l); st(LOW_MEMORY); dead(x) }
+        val wl = park(p); app.onLowMemory(); st(LOW_MEMORY); dead(wl)
+        val w = Robolectric.buildActivity(Activity::class.java).setup().use { ac ->
+            val ref = WeakReference(ac.get())
+            t.acquire(ref.get()!!).also { assertSame(ref.get(), (it.context as MutableContextWrapper).baseContext); it.bridgeDelegate = ml(); rel(it, p) }
+        }
+        assertSame(c.applicationContext, (w.context as MutableContextWrapper).baseContext); assertNull(w.bridgeDelegate)
+        val r = acq(); assertSame(w, r); ml().let { r.bridgeDelegate = it; assertSame(it, r.bridgeDelegate) }
+        r.destroy(); assertNull(r.bridgeDelegate)
+    }
+
+    @Test
+    fun `TypeAnswerWebView three slots hot-plug`() {
+        val p = FrameLayout(c); val (dMs, dTr, dKy) = Triple(t.idleTimeoutMs, t.trimPolicy, t.keyPolicy); val n = t.invalidators.size
+        try {
+            val w = park(p); t.idleTimeoutMs = 5_000L; t.trimPolicy = { it >= 80 }; t.keyPolicy = { _, _ -> true }
+            app.onTrimMemory(40); st(RETAINED); dead(w, false)
+            val r = acq(); assertSame(w, r); st(RESTORED)
+            rel(r, p); idle(5_000L); st(TIMEOUT); dead(r)
+            t.keyPolicy = dKy; val w2 = park(p); t.invalidators.add { _, _, _, _ -> true }; assertEquals(n + 1, t.invalidators.size)
+            val w3 = acq(); assertNotSame(w2, w3); dead(w2); st(INVALIDATED); t.invalidators.removeAt(n)
+            w3.loadUrl(u); w3.scrollTo(7, 89); w3.bridgeDelegate = ml(); w3.retainedKey = key(2)
+            rel(w3, p); assertNull(w3.bridgeDelegate); val r3 = acq(); assertSame(w3, r3)
+            ml().let { r3.bridgeDelegate = it; assertSame(it, r3.bridgeDelegate) }; assertEquals(u, shadowOf(r3).lastLoadedUrl)
+            r3.scrollTo(0, 0); r3.restoreScroll(); assertEquals(7 to 89, r3.scrollX to r3.scrollY)
+        } finally { t.idleTimeoutMs = dMs; t.trimPolicy = dTr; t.keyPolicy = dKy; while (t.invalidators.size > n) t.invalidators.removeAt(n) }
     }
 }

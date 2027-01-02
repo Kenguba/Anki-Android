@@ -246,7 +246,8 @@ open class AnkiDroidApp :
         setupCustomFieldFilters()
     }
 
-    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) TypeAnswerWebView.clearPool() }
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (TypeAnswerWebView.trimPolicy(level)) TypeAnswerWebView.onLowMemory() }
+    override fun onLowMemory() { super.onLowMemory(); TypeAnswerWebView.onLowMemory() }
 
     override fun onTerminate() {
         // WARN: onTerminate is not called on production Android devices, only emulated environments
@@ -694,6 +695,7 @@ open class AnkiDroidApp :
         handler: Any?,
     ) {
         Timber.d("ChangeSubscriber - opExecuted called with changes: %s", changes)
+        if (changes.noteText || changes.card || changes.studyQueues) TypeAnswerWebView.onCollectionChanged()
         if (changes.studyQueues) {
             DeckPickerWidget.updateDeckPickerWidgets(this)
             CardAnalysisWidget.updateCardAnalysisWidgets(this)

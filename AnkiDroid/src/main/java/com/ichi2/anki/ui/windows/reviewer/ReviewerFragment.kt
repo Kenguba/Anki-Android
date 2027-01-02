@@ -51,6 +51,7 @@ import com.ichi2.anki.NavigationDrawerActivity.Companion.EXTRA_STARTED_WITH_SHOR
 import com.ichi2.anki.R
 import com.ichi2.anki.android.AnkiShakeDetector
 import com.ichi2.anki.cardviewer.Gesture
+import com.ichi2.anki.cardviewer.TypeAnswerWebView
 import com.ichi2.anki.common.annotations.NeedsTest
 import com.ichi2.anki.common.destinations.DeckOptionsDestination
 import com.ichi2.anki.common.destinations.navigate
@@ -172,7 +173,8 @@ class ReviewerFragment :
         if (!isSettingsPreview && Prefs.toolbarPosition == ToolbarPosition.TOP) activity?.applyRouteStatusBar()
     }
 
-    override fun onDestroyView() { typeAnswerCard = null; typeAnswerEditText = null; super.onDestroyView() }
+    override fun onRetainedAttached(key: String) { viewLifecycleOwner.lifecycleScope.launch { if (!viewModel.verifyRetained(key)) webViewLayout.invalidateAndRecreate(this@ReviewerFragment) } }
+    override fun onDestroyView() { webViewLayout.twv?.retainedKey = if (isPreviewMode) null else viewModel.currentCacheKey(TypeAnswerWebView.envKey(requireContext())); typeAnswerCard = null; typeAnswerEditText = null; super.onDestroyView() }
 
     override fun onStop() {
         super.onStop()
@@ -184,6 +186,7 @@ class ReviewerFragment :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        TypeAnswerWebView.bypassNext = isPreviewMode
         if (!isPreviewMode) {
             tagsDialogFactory = TagsDialogFactory(this).attachToActivity<TagsDialogFactory>(requireActivity())
         }

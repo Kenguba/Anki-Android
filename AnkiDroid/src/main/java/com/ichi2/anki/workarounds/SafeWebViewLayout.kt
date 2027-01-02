@@ -152,7 +152,7 @@ open class SafeWebViewLayout :
         listener: WebViewCompat.WebMessageListener,
     ) {
         val webView = activeWebView ?: return
-        (webView as? TypeAnswerWebView)?.let { it.bridgeName?.let { n -> WebViewCompat.removeWebMessageListener(webView, n) }; it.bridgeName = jsObjectName }
+        if (webView is TypeAnswerWebView) { webView.bindBridge(jsObjectName, allowedOriginRules, listener); return }
         WebViewCompat.addWebMessageListener(webView, jsObjectName, allowedOriginRules, listener)
     }
 
@@ -168,8 +168,8 @@ open class SafeWebViewLayout :
         allowedOriginRules: Set<String>,
     ) {
         val webView = activeWebView ?: return
-        val h = WebViewCompat.addDocumentStartJavaScript(webView, script, allowedOriginRules)
-        (webView as? TypeAnswerWebView)?.let { it.docScript?.remove(); it.docScript = h }
+        if (webView is TypeAnswerWebView) { webView.bindDocScript(script, allowedOriginRules); return }
+        WebViewCompat.addDocumentStartJavaScript(webView, script, allowedOriginRules)
     }
 
     @MainThread
@@ -302,6 +302,9 @@ open class SafeWebViewLayout :
         } catch (e: IllegalStateException) {
             null
         }
+
+    internal val twv get() = activeWebView as? TypeAnswerWebView
+    @MainThread internal fun invalidateAndRecreate(l: OnWebViewRecreatedListener) { if (webViewState == WebViewState.ACTIVE) { TypeAnswerWebView.slotState = TypeAnswerWebView.SlotState.INVALIDATED; destroyWebView(uncheckedWebView, this); recreateInnerWebView(l) } }
 
     private fun recreateInnerWebView(listener: OnWebViewRecreatedListener) {
         uncheckedWebView = createWebView()

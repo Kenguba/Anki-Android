@@ -158,7 +158,9 @@ abstract class CardViewerFragment(
         savedInstanceState: Bundle?,
     ) {
         webViewLayout.setBackgroundColor(ThemeUtils.getThemeAttrColor(requireContext(), android.R.attr.colorBackground))
-        if (deferWebView) {
+        val ret = webViewLayout.twv?.takeIf { it.retainedKey != null }
+        if (ret != null) { setupWebView(savedInstanceState, false); ret.restoreScroll(); onRetainedAttached(ret.retainedKey!!) }
+        else if (deferWebView) {
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { PostRequestBridge.preload(requireContext()) }
             pending = Runnable { pending = null; if (isAdded && getView() != null) setupWebView(savedInstanceState) }.also { if (!isRobolectric && !requireActivity().animationDisabled()) view.postDelayed(it, 120L) else view.postOnAnimation(it) }
         } else setupWebView(savedInstanceState)
@@ -201,7 +203,8 @@ abstract class CardViewerFragment(
             nightMode = Themes.isNightTheme,
         )
 
-    private fun setupWebView(savedInstanceState: Bundle?) {
+    protected open fun onRetainedAttached(key: String) {}
+    private fun setupWebView(savedInstanceState: Bundle?, load: Boolean = true) {
         with(webViewLayout) {
             setWebViewClient(onCreateWebViewClient(savedInstanceState))
             setWebChromeClient(onCreateWebChromeClient())
@@ -222,7 +225,7 @@ abstract class CardViewerFragment(
                 mediaPlaybackRequiresUserGesture = false
             }
             PostRequestBridge(viewModel, viewLifecycleOwner.lifecycleScope).attachTo(this)
-            loadDataWithBaseURL(
+            if (load) loadDataWithBaseURL(
                 PostRequestBridge.BASE_URL,
                 onLoadInitialHtml(),
                 "text/html",
