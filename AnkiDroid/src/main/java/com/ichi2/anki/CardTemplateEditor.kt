@@ -122,7 +122,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     fieldNames = dbNt.fieldsNames
     if (tempNoteType == null) {
       val draft = loadDraft(dbNt)
-      tempNoteType = CardTemplateNotetype(draft ?: dbNt)
+      tempNoteType = CardTemplateNotetype(draft ?: dbNt.deepClone())
       selectedOrd = if (startOrd in 0 until tempNoteType!!.templateCount) startOrd else 0
       if (draft != null) showSnackbar("已恢复自动保存草稿")
     }
@@ -392,7 +392,8 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
     return "**Front template**\n```html\n${t.qfmt}\n```\n\n**Back template**\n```html\n${t.afmt}\n```\n\n**Styling**\n```css\n${m.css}\n```"
   }
 
-  @CheckResult fun noteTypeHasChanged() = tempNoteType?.let { getColUnsafe.notetypes.get(noteTypeId) != it.notetype } == true
+  private fun sameNt(a: NotetypeJson, b: NotetypeJson) = a.toString() == b.toString()
+  @CheckResult fun noteTypeHasChanged() = tempNoteType?.let { getColUnsafe.notetypes.get(noteTypeId)?.let { db -> !sameNt(db, it.notetype) } } == true
   private fun updateDiscard() { displayDiscardChangesCallback.isEnabled = noteTypeHasChanged() }
   private fun markDirty() { updateDiscard(); scheduleDraft() }
 
@@ -405,11 +406,11 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   @VisibleForTesting fun saveNoteTypeNow() {
     if (saving) return; val m = tempNoteType ?: return
-    if (!noteTypeHasChanged()) { clearDraft(); finish(); return }
+    if (!noteTypeHasChanged()) { clearDraft(); Toast.makeText(this, "未检测到变更", Toast.LENGTH_SHORT).show(); finish(); return }
     saving = true
     launchCatchingTask {
-      try { withProgress(CommonString.saving_model) { m.saveToDatabase() }; clearDraft(); setResult(RESULT_OK); finish() }
-      catch (e: Exception) { Timber.e(e, "Save failed"); showSnackbar(getString(CommonString.card_template_editor_save_error, e.localizedMessage ?: "")) }
+      try { withProgress(CommonString.saving_model) { m.saveToDatabase() }; clearDraft(); setResult(RESULT_OK); Toast.makeText(this@CardTemplateEditor, "已保存", Toast.LENGTH_SHORT).show(); finish() }
+      catch (e: Exception) { Timber.e(e, "Save failed"); showSnackbar(getString(CommonString.card_template_editor_save_error, e.localizedMessage?.takeIf { it.isNotBlank() } ?: e.message ?: e.javaClass.simpleName)) }
       finally { saving = false }
     }
   }
@@ -490,7 +491,7 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
       launchCatchingTask {
         undoableOp { notetypes.restoreNotetypeToStock(notetypeId { ntid = m.noteTypeId }, null) }; clearDraft()
         withCol { notetypes.get(m.noteTypeId) }?.let { fresh ->
-          tempNoteType = CardTemplateNotetype(fresh); selectedOrd = selectedOrd.coerceIn(0, (fresh.templates.length() - 1).coerceAtLeast(0))
+          tempNoteType = CardTemplateNotetype(fresh.deepClone()); selectedOrd = selectedOrd.coerceIn(0, (fresh.templates.length() - 1).coerceAtLeast(0))
           rebuildTabs(); loadBuffer(); updateDiscard()
         }
         showSnackbar(TR.cardTemplatesRestoredToDefault())
@@ -508,8 +509,8 @@ open class CardTemplateEditor : AnkiActivity(R.layout.activity_card_template_edi
 
   private fun draftFile() = File(cacheDir, "card_template_draft_${noteTypeId}.json")
   private fun scheduleDraft() { draftJob?.let { draftHandler.removeCallbacks(it) }; draftJob = Runnable { tempNoteType?.let { kotlin.runCatching { draftFile().writeText(it.notetype.toString()) } } }; draftHandler.postDelayed(draftJob!!, 600L) }
-  private fun loadDraft(dbNt: NotetypeJson) = draftFile().takeIf { it.exists() }?.let { f -> kotlin.runCatching { NotetypeJson(JSONObject(f.readText())).takeIf { it.id == dbNt.id && it != dbNt } }.getOrNull() }
-  private fun clearDraft() { kotlin.runCatching { draftFile().delete() } }
+  private fun loadDraft(dbNt: NotetypeJson) = draftFile().takeIf { it.exists() }?.let { f -> kotlin.runCatching { NotetypeJson(JSONObject(f.readText())).takeIf { it.id == dbNt.id && !sameNt(it, dbNt) } }.getOrNull() }
+  private fun clearDraft() { draftJob?.let { draftHandler.removeCallbacks(it) }; kotlin.runCatching { draftFile().delete() } }
 
   override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
     if (event.isCtrlPressed) when (keyCode) {

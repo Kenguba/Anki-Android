@@ -13,6 +13,8 @@ import com.ichi2.utils.positiveButton
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.robolectric.shadows.ShadowToast
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,7 +27,7 @@ internal fun RobolectricTest.withCardTemplateEditor(
 ) {
     val intent = CardTemplateEditor.getIntent(targetContext, noteType.id, noteId, ord)
     val editor = startActivityNormallyOpenCollectionWithIntent(CardTemplateEditor::class.java, intent)
-    advanceRobolectricLooper()
+    RobolectricTest.advanceRobolectricLooper()
     editor.block()
 }
 
@@ -275,6 +277,45 @@ class CardTemplateEditorTest : RobolectricTest() {
             et.computeScroll()
             codeEditor.shutdown()
             assertFalse(codeEditor.isScrollActive())
+        }
+    }
+
+    @Test
+    fun `pasting 3271 lines isolates cache saves to database and persists after reload`() {
+        val nt = col.notetypes.basic
+        nt.templates[0].qfmt = (1..2570).joinToString("\n") { "old_$it" }
+        col.notetypes.save(nt)
+        val pasted = (1..3271).joinToString("\n") { i ->
+            when (i) {
+                1 -> "<style>.card { color: #0B6B53; }</style>"
+                3271 -> "<div>{{Front}}</div>"
+                else -> "line_$i"
+            }
+        }
+        withCardTemplateEditor(col.notetypes.get(nt.id)!!) {
+            assertNotSame(col.notetypes.get(nt.id), tempNoteType!!.notetype)
+            assertFalse(noteTypeHasChanged())
+            codeEditor.editText.setText(pasted)
+            assertTrue(noteTypeHasChanged())
+            saveNoteTypeNow()
+            advanceRobolectricLooper()
+            assertEquals("已保存", ShadowToast.getTextOfLatestToast())
+        }
+        col.notetypes.clearCache()
+        withCardTemplateEditor(col.notetypes.get(nt.id)!!) {
+            assertEquals(3271, codeEditor.lineCount())
+            assertEquals(pasted, codeEditor.getCode())
+            assertFalse(noteTypeHasChanged())
+        }
+    }
+
+    @Test
+    fun `saving without edits shows no-change toast`() {
+        withCardTemplateEditor(col.notetypes.basic) {
+            assertFalse(noteTypeHasChanged())
+            saveNoteTypeNow()
+            advanceRobolectricLooper()
+            assertEquals("未检测到变更", ShadowToast.getTextOfLatestToast())
         }
     }
 }
